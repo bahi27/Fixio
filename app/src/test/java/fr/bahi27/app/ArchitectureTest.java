@@ -1,5 +1,7 @@
 package fr.bahi27.app;
 
+import static com.tngtech.archunit.base.DescribedPredicate.alwaysTrue;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
@@ -59,5 +61,9 @@ class ArchitectureTest {
           .matching("fr.bahi27.domain.(*)..")
           .should()
           .notDependOnEachOther()
-          .because("un domaine passe par les services, jamais par les classes d'un autre domaine");
+          // common est le noyau partage (pagination, exception metier), pas un domaine metier
+          .ignoreDependency(alwaysTrue(), resideInAPackage("fr.bahi27.domain.common.."))
+          .because(
+              "un domaine ne depend que du noyau partage common, jamais des classes d'un autre"
+                  + " domaine");
 }

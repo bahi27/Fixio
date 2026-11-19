@@ -1,0 +1,155 @@
+package fr.bahi27.domain.user;
+
+import fr.bahi27.domain.common.RegleMetierException;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+public class Utilisateur {
+
+  private final Long id;
+  private String email;
+  private String motDePasseHash;
+  private String nom;
+  private String prenom;
+  private String telephone;
+  private final Role role;
+  private StatutUtilisateur statut;
+  private final Instant creeLe;
+  private Instant modifieLe;
+  private final List<Adresse> adresses = new ArrayList<>();
+
+  public Utilisateur(
+      String email, String motDePasseHash, String nom, String prenom, String telephone, Role role) {
+    this(
+        null,
+        email,
+        motDePasseHash,
+        nom,
+        prenom,
+        telephone,
+        role,
+        StatutUtilisateur.ACTIF,
+        Instant.now(),
+        Instant.now());
+  }
+
+  /** Reconstitue un utilisateur deja enregistre, identifiant, statut et dates compris. */
+  public Utilisateur(
+      Long id,
+      String email,
+      String motDePasseHash,
+      String nom,
+      String prenom,
+      String telephone,
+      Role role,
+      StatutUtilisateur statut,
+      Instant creeLe,
+      Instant modifieLe) {
+    this.id = id;
+    this.email = normaliserEmail(email);
+    this.motDePasseHash = motDePasseHash;
+    this.nom = nom;
+    this.prenom = prenom;
+    this.telephone = telephone;
+    this.role = role;
+    this.statut = statut;
+    this.creeLe = creeLe;
+    this.modifieLe = modifieLe;
+  }
+
+  public void changerEmail(String nouvelEmail) {
+    this.email = normaliserEmail(nouvelEmail);
+    this.modifieLe = Instant.now();
+  }
+
+  /** Une connexion n'est possible que sur un compte actif. */
+  public void verifierPeutSeConnecter() {
+    if (statut != StatutUtilisateur.ACTIF) {
+      throw new RegleMetierException("Ce compte n'est pas actif");
+    }
+  }
+
+  public void desactiver() {
+    this.statut = StatutUtilisateur.DESACTIVE;
+    this.modifieLe = Instant.now();
+  }
+
+  /** Ajoute une adresse ; si elle est par defaut, elle devient la seule. */
+  public void ajouterAdresse(Adresse adresse) {
+    if (adresse.estParDefaut()) {
+      for (Adresse existante : adresses) {
+        existante.retirerParDefaut();
+      }
+    }
+    adresses.add(adresse);
+  }
+
+  /** Change l'adresse par defaut : les autres perdent le drapeau. */
+  public void definirAdresseParDefaut(Adresse adresse) {
+    if (!adresses.contains(adresse)) {
+      throw new RegleMetierException("Cette adresse n'appartient pas a cet utilisateur");
+    }
+    for (Adresse existante : adresses) {
+      existante.retirerParDefaut();
+    }
+    adresse.marquerParDefaut();
+    modifieLe = Instant.now();
+  }
+
+  private static String normaliserEmail(String email) {
+    if (email == null || email.isBlank()) {
+      throw new RegleMetierException("L'email est obligatoire");
+    }
+    String emailNormalise = email.trim().toLowerCase(Locale.ROOT);
+    if (!emailNormalise.contains("@")) {
+      throw new RegleMetierException("L'email n'est pas valide");
+    }
+    return emailNormalise;
+  }
+
+  public Long getId() {
+    return id;
+  }
+
+  public String getEmail() {
+    return email;
+  }
+
+  public String getMotDePasseHash() {
+    return motDePasseHash;
+  }
+
+  public String getNom() {
+    return nom;
+  }
+
+  public String getPrenom() {
+    return prenom;
+  }
+
+  public String getTelephone() {
+    return telephone;
+  }
+
+  public Role getRole() {
+    return role;
+  }
+
+  public StatutUtilisateur getStatut() {
+    return statut;
+  }
+
+  public Instant getCreeLe() {
+    return creeLe;
+  }
+
+  public Instant getModifieLe() {
+    return modifieLe;
+  }
+
+  public List<Adresse> getAdresses() {
+    return List.copyOf(adresses);
+  }
+}
