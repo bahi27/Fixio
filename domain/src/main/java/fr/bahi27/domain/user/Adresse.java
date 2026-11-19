@@ -52,12 +52,12 @@ public class Adresse {
   }
 
   /** Une adresse par defaut remplace la precedente, elle est pilotee par l'utilisateur. */
-  void marquerParDefaut() {
+  public void marquerParDefaut() {
     this.parDefaut = true;
     this.modifieLe = Instant.now();
   }
 
-  void retirerParDefaut() {
+  public void retirerParDefaut() {
     this.parDefaut = false;
     this.modifieLe = Instant.now();
   }
