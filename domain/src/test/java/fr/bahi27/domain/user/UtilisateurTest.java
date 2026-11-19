@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.bahi27.domain.common.RegleMetierException;
+import java.time.Instant;
 import org.junit.jupiter.api.Test;
 
 class UtilisateurTest {
@@ -50,7 +51,7 @@ class UtilisateurTest {
     Utilisateur utilisateur = creerUtilisateur("alice@exemple.fr");
 
     assertEquals(StatutUtilisateur.ACTIF, utilisateur.getStatut());
-    assertDoesNotThrow(utilisateur::verifierPeutSeConnecter);
+    assertDoesNotThrow(() -> utilisateur.verifierPeutSeConnecter(Instant.now()));
   }
 
   @Test
@@ -60,7 +61,62 @@ class UtilisateurTest {
     utilisateur.desactiver();
 
     assertEquals(StatutUtilisateur.DESACTIVE, utilisateur.getStatut());
-    assertThrows(RegleMetierException.class, utilisateur::verifierPeutSeConnecter);
+    assertThrows(
+        RegleMetierException.class, () -> utilisateur.verifierPeutSeConnecter(Instant.now()));
+  }
+
+  @Test
+  void cinqEchecsVerrouillentLeCompteQuinzeMinutes() {
+    Utilisateur utilisateur = creerUtilisateur("alice@exemple.fr");
+    Instant maintenant = Instant.parse("2026-01-01T10:00:00Z");
+
+    for (int essai = 1; essai <= Utilisateur.MAX_ECHECS_CONNEXION; essai++) {
+      utilisateur.enregistrerEchecConnexion(maintenant);
+    }
+
+    assertEquals(maintenant.plusSeconds(15 * 60), utilisateur.getVerrouilleJusqua());
+    assertTrue(utilisateur.estVerrouille(maintenant));
+    assertThrows(RegleMetierException.class, () -> utilisateur.verifierPeutSeConnecter(maintenant));
+  }
+
+  @Test
+  void quatreEchecsNeVerrouillentPasLeCompte() {
+    Utilisateur utilisateur = creerUtilisateur("alice@exemple.fr");
+    Instant maintenant = Instant.parse("2026-01-01T10:00:00Z");
+
+    for (int essai = 1; essai < Utilisateur.MAX_ECHECS_CONNEXION; essai++) {
+      utilisateur.enregistrerEchecConnexion(maintenant);
+    }
+
+    assertFalse(utilisateur.estVerrouille(maintenant));
+    assertDoesNotThrow(() -> utilisateur.verifierPeutSeConnecter(maintenant));
+  }
+
+  @Test
+  void leVerrouillageExpireApresQuinzeMinutes() {
+    Utilisateur utilisateur = creerUtilisateur("alice@exemple.fr");
+    Instant maintenant = Instant.parse("2026-01-01T10:00:00Z");
+    for (int essai = 1; essai <= Utilisateur.MAX_ECHECS_CONNEXION; essai++) {
+      utilisateur.enregistrerEchecConnexion(maintenant);
+    }
+
+    Instant apres = maintenant.plusSeconds(15 * 60);
+
+    assertFalse(utilisateur.estVerrouille(apres));
+    assertDoesNotThrow(() -> utilisateur.verifierPeutSeConnecter(apres));
+  }
+
+  @Test
+  void uneConnexionReussieRemetLesCompteursAZero() {
+    Utilisateur utilisateur = creerUtilisateur("alice@exemple.fr");
+    Instant maintenant = Instant.parse("2026-01-01T10:00:00Z");
+    utilisateur.enregistrerEchecConnexion(maintenant);
+    utilisateur.enregistrerEchecConnexion(maintenant);
+
+    utilisateur.reinitialiserEchecsConnexion();
+
+    assertEquals(0, utilisateur.getNbEchecsConnexion());
+    assertEquals(null, utilisateur.getVerrouilleJusqua());
   }
 
   @Test

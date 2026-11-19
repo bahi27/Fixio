@@ -8,6 +8,11 @@ import java.util.Locale;
 
 public class Utilisateur {
 
+  /** Au-dela, le compte est verrouille quelques minutes : la force brute devient inutile. */
+  public static final int MAX_ECHECS_CONNEXION = 5;
+
+  public static final long DUREE_VERROUILLAGE_MINUTES = 15;
+
   private final Long id;
   private String email;
   private String motDePasseHash;
@@ -18,6 +23,8 @@ public class Utilisateur {
   private StatutUtilisateur statut;
   private final Instant creeLe;
   private Instant modifieLe;
+  private int nbEchecsConnexion;
+  private Instant verrouilleJusqua;
   private final List<Adresse> adresses = new ArrayList<>();
 
   public Utilisateur(
@@ -47,6 +54,35 @@ public class Utilisateur {
       StatutUtilisateur statut,
       Instant creeLe,
       Instant modifieLe) {
+    this(
+        id,
+        email,
+        motDePasseHash,
+        nom,
+        prenom,
+        telephone,
+        role,
+        statut,
+        creeLe,
+        modifieLe,
+        0,
+        null);
+  }
+
+  /** Reconstitue un utilisateur avec son etat de verrouillage. */
+  public Utilisateur(
+      Long id,
+      String email,
+      String motDePasseHash,
+      String nom,
+      String prenom,
+      String telephone,
+      Role role,
+      StatutUtilisateur statut,
+      Instant creeLe,
+      Instant modifieLe,
+      int nbEchecsConnexion,
+      Instant verrouilleJusqua) {
     this.id = id;
     this.email = normaliserEmail(email);
     this.motDePasseHash = motDePasseHash;
@@ -57,6 +93,8 @@ public class Utilisateur {
     this.statut = statut;
     this.creeLe = creeLe;
     this.modifieLe = modifieLe;
+    this.nbEchecsConnexion = nbEchecsConnexion;
+    this.verrouilleJusqua = verrouilleJusqua;
   }
 
   public void changerEmail(String nouvelEmail) {
@@ -64,11 +102,34 @@ public class Utilisateur {
     this.modifieLe = Instant.now();
   }
 
-  /** Une connexion n'est possible que sur un compte actif. */
-  public void verifierPeutSeConnecter() {
+  /** Une connexion n'est possible que sur un compte actif et non verrouille. */
+  public void verifierPeutSeConnecter(Instant maintenant) {
     if (statut != StatutUtilisateur.ACTIF) {
       throw new RegleMetierException("Ce compte n'est pas actif");
     }
+    if (estVerrouille(maintenant)) {
+      throw new RegleMetierException("Ce compte est temporairement verrouille");
+    }
+  }
+
+  public boolean estVerrouille(Instant maintenant) {
+    return verrouilleJusqua != null && maintenant.isBefore(verrouilleJusqua);
+  }
+
+  /** Cinq echecs verrouillent le compte quinze minutes. */
+  public void enregistrerEchecConnexion(Instant maintenant) {
+    nbEchecsConnexion++;
+    if (nbEchecsConnexion >= MAX_ECHECS_CONNEXION) {
+      verrouilleJusqua = maintenant.plusSeconds(DUREE_VERROUILLAGE_MINUTES * 60);
+      nbEchecsConnexion = 0;
+    }
+    modifieLe = maintenant;
+  }
+
+  public void reinitialiserEchecsConnexion() {
+    nbEchecsConnexion = 0;
+    verrouilleJusqua = null;
+    modifieLe = Instant.now();
   }
 
   public void desactiver() {
@@ -151,5 +212,13 @@ public class Utilisateur {
 
   public List<Adresse> getAdresses() {
     return List.copyOf(adresses);
+  }
+
+  public int getNbEchecsConnexion() {
+    return nbEchecsConnexion;
+  }
+
+  public Instant getVerrouilleJusqua() {
+    return verrouilleJusqua;
   }
 }
