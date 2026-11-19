@@ -185,6 +185,36 @@ class UtilisateurTest {
     assertThrows(UnsupportedOperationException.class, () -> utilisateur.getAdresses().clear());
   }
 
+  @Test
+  void modifieLIdentiteEtNettoieLesEspaces() {
+    Utilisateur utilisateur = creerUtilisateur("alice@exemple.fr");
+
+    utilisateur.modifierIdentite("  Martin ", " Alice ", " 0600000000 ");
+
+    assertEquals("Martin", utilisateur.getNom());
+    assertEquals("Alice", utilisateur.getPrenom());
+    assertEquals("0600000000", utilisateur.getTelephone());
+  }
+
+  @Test
+  void accepteUnTelephoneVide() {
+    Utilisateur utilisateur = creerUtilisateur("alice@exemple.fr");
+
+    utilisateur.modifierIdentite("Martin", "Alice", "   ");
+
+    assertEquals(null, utilisateur.getTelephone());
+  }
+
+  @Test
+  void refuseUnNomOuUnPrenomVide() {
+    Utilisateur utilisateur = creerUtilisateur("alice@exemple.fr");
+
+    assertThrows(
+        RegleMetierException.class, () -> utilisateur.modifierIdentite("  ", "Alice", null));
+    assertThrows(
+        RegleMetierException.class, () -> utilisateur.modifierIdentite("Martin", "", null));
+  }
+
   private Utilisateur creerUtilisateur(String email) {
     return new Utilisateur(
         email, "hash-de-mot-de-passe", "Martin", "Alice", "0600000000", Role.CLIENT);

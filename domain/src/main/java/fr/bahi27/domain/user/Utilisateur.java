@@ -102,6 +102,17 @@ public class Utilisateur {
     this.modifieLe = Instant.now();
   }
 
+  /** Met a jour l'identite ; les champs obligatoires ne peuvent pas devenir vides. */
+  public void modifierIdentite(String nom, String prenom, String telephone) {
+    if (nom == null || nom.isBlank() || prenom == null || prenom.isBlank()) {
+      throw new RegleMetierException("Le nom et le prenom sont obligatoires");
+    }
+    this.nom = nom.trim();
+    this.prenom = prenom.trim();
+    this.telephone = telephone == null || telephone.isBlank() ? null : telephone.trim();
+    this.modifieLe = Instant.now();
+  }
+
   /** Une connexion n'est possible que sur un compte actif et non verrouille. */
   public void verifierPeutSeConnecter(Instant maintenant) {
     if (statut != StatutUtilisateur.ACTIF) {

@@ -85,7 +85,7 @@ validé sur un clone propre.
 - [x] Inscription (email unique, mot de passe haché, rôle CLIENT ou ARTISAN)
 - [x] Connexion avec jeton (proposer l'approche avant de coder, application stateless)
 - [x] Un utilisateur ne peut jamais s'attribuer le rôle ADMIN lui-même
-- [ ] Consulter et modifier son profil
+- [x] Consulter et modifier son profil
 - [ ] Gérer ses adresses (une seule adresse par défaut)
 - [ ] Désactiver son compte
 - [ ] Contrôle d'accès : chaque endpoint indique quel rôle y a droit

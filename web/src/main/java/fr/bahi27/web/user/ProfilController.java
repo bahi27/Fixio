@@ -1,0 +1,36 @@
+package fr.bahi27.web.user;
+
+import fr.bahi27.application.user.ProfilService;
+import fr.bahi27.web.common.UtilisateurCourant;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/** Profil de l'utilisateur connecte : uniquement ses propres donnees. */
+@RestController
+@RequestMapping("/api/utilisateurs/moi")
+public class ProfilController {
+
+  private final ProfilService profilService;
+
+  public ProfilController(ProfilService profilService) {
+    this.profilService = profilService;
+  }
+
+  @GetMapping
+  public UtilisateurReponse consulter(HttpServletRequest requete) {
+    Long utilisateurId = UtilisateurCourant.depuis(requete).getId();
+    return UtilisateurReponse.depuis(profilService.consulter(utilisateurId));
+  }
+
+  @PutMapping
+  public UtilisateurReponse modifier(
+      HttpServletRequest requete, @Valid @RequestBody ModificationProfilRequete corps) {
+    Long utilisateurId = UtilisateurCourant.depuis(requete).getId();
+    return UtilisateurReponse.depuis(profilService.modifier(utilisateurId, corps.versCommande()));
+  }
+}
