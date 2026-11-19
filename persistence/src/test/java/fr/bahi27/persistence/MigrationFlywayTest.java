@@ -35,7 +35,7 @@ class MigrationFlywayTest {
             String.class);
 
     assertThat(tables).isEqualTo(1);
-    assertThat(versionsAppliquees).containsExactly("1", "2");
+    assertThat(versionsAppliquees).containsExactly("1", "2", "3");
   }
 
   @Test
@@ -45,6 +45,7 @@ class MigrationFlywayTest {
             "SELECT count(*) FROM information_schema.columns WHERE table_name = 'utilisateur'",
             Integer.class);
 
-    assertThat(colonnes).isEqualTo(10);
+    // 10 colonnes de V2 + nb_echecs_connexion et verrouille_jusqua ajoutees par V3.
+    assertThat(colonnes).isEqualTo(12);
   }
 }

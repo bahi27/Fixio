@@ -48,6 +48,12 @@ public class UtilisateurEntity {
   @Column(name = "modifie_le", nullable = false)
   private Instant modifieLe;
 
+  @Column(name = "nb_echecs_connexion", nullable = false)
+  private int nbEchecsConnexion;
+
+  @Column(name = "verrouille_jusqua")
+  private Instant verrouilleJusqua;
+
   protected UtilisateurEntity() {
     // requis par JPA
   }
@@ -62,7 +68,9 @@ public class UtilisateurEntity {
       Role role,
       StatutUtilisateur statut,
       Instant creeLe,
-      Instant modifieLe) {
+      Instant modifieLe,
+      int nbEchecsConnexion,
+      Instant verrouilleJusqua) {
     this.id = id;
     this.email = email;
     this.motDePasseHash = motDePasseHash;
@@ -73,6 +81,8 @@ public class UtilisateurEntity {
     this.statut = statut;
     this.creeLe = creeLe;
     this.modifieLe = modifieLe;
+    this.nbEchecsConnexion = nbEchecsConnexion;
+    this.verrouilleJusqua = verrouilleJusqua;
   }
 
   public Long getId() {
@@ -113,5 +123,13 @@ public class UtilisateurEntity {
 
   public Instant getModifieLe() {
     return modifieLe;
+  }
+
+  public int getNbEchecsConnexion() {
+    return nbEchecsConnexion;
+  }
+
+  public Instant getVerrouilleJusqua() {
+    return verrouilleJusqua;
   }
 }
