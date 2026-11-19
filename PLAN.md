@@ -179,3 +179,9 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-11-19 | Healthcheck `pg_isready` sur PostgreSQL et `docker compose up -d --wait` dans les scripts | La base est vraiment prete avant le demarrage de l'application, sans boucle sleep fragile |
 | 2026-11-19 | `container_name` retire de docker-compose | Un nom fixe empechait deux clones (ou deux dossiers) de demarrer en meme temps ; Docker genere desormais un nom unique par projet |
 | 2026-11-19 | `run.sh` valide sur un clone propre (base arretee au prealable) | `git clone`, `./run.sh` puis `/actuator/health` = 200, Swagger UI = 200, OpenAPI titre `bahi27 API` version `0.0.1-SNAPSHOT` |
+| 2026-11-19 | Domaine `user` : regles metier dans les entites (email normalise en minuscules, une seule adresse par defaut, compte non actif ne peut pas se connecter) | Les regles vivent dans `domain`, les services se contenteront d'orchestrer |
+| 2026-11-19 | Pagination maison `PageRequete` / `PageResultat` dans `domain.common` | Evite toute dependance Spring Data dans le domaine et garde des noms metier |
+| 2026-11-19 | `domain.common` exclu de la regle ArchUnit "domaines isoles" | C'est le noyau partage (exception, pagination), pas un domaine metier |
+| 2026-11-19 | Migration `V2__utilisateur_et_adresse.sql` (email unique, index, cles etrangeres) | Le schema suit `docs/partie-1.puml` ; toute evolution passe ensuite par une migration |
+| 2026-11-19 | Auto-configuration Flyway rendue explicite (`org.springframework.boot:spring-boot-flyway`) | En Spring Boot 4 l'auto-configuration Flyway est dans un module separe ; sans lui les migrations n'etaient jamais appliquees |
+| 2026-11-19 | `@EntityScan` + `@EnableJpaRepositories` dans `app` (packages `fr.bahi27.persistence.user`) | Les entites et repositories vivent hors du package scanne par defaut (`fr.bahi27.app`) et n'etaient donc pas cables |
