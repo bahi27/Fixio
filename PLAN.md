@@ -82,9 +82,9 @@ validé sur un clone propre.
 ## Phase 1 : module `user`
 
 - [x] Migration : tables `utilisateur` et `adresse` (V2, email unique, index, clés étrangères)
-- [ ] Inscription (email unique, mot de passe haché, rôle CLIENT ou ARTISAN)
-- [ ] Connexion avec jeton (proposer l'approche avant de coder, application stateless)
-- [ ] Un utilisateur ne peut jamais s'attribuer le rôle ADMIN lui-même
+- [x] Inscription (email unique, mot de passe haché, rôle CLIENT ou ARTISAN)
+- [x] Connexion avec jeton (proposer l'approche avant de coder, application stateless)
+- [x] Un utilisateur ne peut jamais s'attribuer le rôle ADMIN lui-même
 - [ ] Consulter et modifier son profil
 - [ ] Gérer ses adresses (une seule adresse par défaut)
 - [ ] Désactiver son compte
@@ -185,3 +185,8 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-11-19 | Migration `V2__utilisateur_et_adresse.sql` (email unique, index, cles etrangeres) | Le schema suit `docs/partie-1.puml` ; toute evolution passe ensuite par une migration |
 | 2026-11-19 | Auto-configuration Flyway rendue explicite (`org.springframework.boot:spring-boot-flyway`) | En Spring Boot 4 l'auto-configuration Flyway est dans un module separe ; sans lui les migrations n'etaient jamais appliquees |
 | 2026-11-19 | `@EntityScan` + `@EnableJpaRepositories` dans `app` (packages `fr.bahi27.persistence.user`) | Les entites et repositories vivent hors du package scanne par defaut (`fr.bahi27.app`) et n'etaient donc pas cables |
+| 2026-11-19 | Jetons opaques : valeur aleatoire de 32 octets remise au client, seule son empreinte SHA-256 est stockee (table `jeton`, 7 jours) | Un vol de base ne permet pas de rejouer un jeton ; la revocation se fait en base (logout, changement de mot de passe) |
+| 2026-11-19 | Mots de passe haches avec BCrypt (cout 12) via `spring-security-crypto` isole dans le module `security` | Pas de Spring Security complet (pas de filtre magique) : seule la primitive de hachage est utilisee, et `domain` reste pur |
+| 2026-11-19 | Verrouillage du compte : 5 echecs consecutifs => 15 minutes de blocage (compteur remis a zero apres un succes) | Ralentit les attaques par force brute sans infrastructure supplementaire |
+| 2026-11-19 | Filtre `AuthentificationFilter` sur `/api/*` (sauf `/api/auth/`) : repond 401 au format d'erreur unique | Un seul point de controle ; les controllers lisent l'utilisateur depose dans la requete |
+| 2026-11-19 | Jackson 3 (`tools.jackson.databind.ObjectMapper`) pour serialiser l'erreur 401 | Spring Boot 4.1 fournit Jackson 3 ; `com.fasterxml` n'est plus sur le classpath |
