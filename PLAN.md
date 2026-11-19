@@ -81,7 +81,7 @@ validé sur un clone propre.
 
 ## Phase 1 : module `user`
 
-- [ ] Migration : tables `utilisateur` et `adresse`
+- [x] Migration : tables `utilisateur` et `adresse` (V2, email unique, index, clés étrangères)
 - [ ] Inscription (email unique, mot de passe haché, rôle CLIENT ou ARTISAN)
 - [ ] Connexion avec jeton (proposer l'approche avant de coder, application stateless)
 - [ ] Un utilisateur ne peut jamais s'attribuer le rôle ADMIN lui-même

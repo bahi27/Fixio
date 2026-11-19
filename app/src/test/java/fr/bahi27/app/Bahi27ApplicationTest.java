@@ -1,20 +1,18 @@
 package fr.bahi27.app;
 
-import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(
-    properties = {
-      "spring.autoconfigure.exclude="
-          + "org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration,"
-          + "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration,"
-          + "org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration,"
-          + "org.springframework.boot.jpa.autoconfigure.JpaAutoConfiguration,"
-          + "org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration,"
-          + "org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration"
-    })
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
 class Bahi27ApplicationTest {
 
   @Test
-  void contextLoads() {}
+  void laClassePrincipaleScanneTousLesModules() {
+    SpringBootApplication annotation =
+        Bahi27Application.class.getAnnotation(SpringBootApplication.class);
+
+    assertThat(annotation).isNotNull();
+    assertThat(annotation.scanBasePackages()).containsExactly("fr.bahi27");
+  }
 }

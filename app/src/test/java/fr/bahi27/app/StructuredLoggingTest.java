@@ -6,24 +6,16 @@ import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.PatternLayout;
 import ch.qos.logback.classic.spi.LoggingEvent;
+import java.io.IOException;
+import java.util.List;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.env.YamlPropertySourceLoader;
+import org.springframework.core.env.PropertySource;
+import org.springframework.core.io.ClassPathResource;
 
-@SpringBootTest(
-    properties = {
-      "spring.autoconfigure.exclude="
-          + "org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration,"
-          + "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration,"
-          + "org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration,"
-          + "org.springframework.boot.jpa.autoconfigure.JpaAutoConfiguration,"
-          + "org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration,"
-          + "org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration"
-    })
 class StructuredLoggingTest {
 
-  @Value("${logging.pattern.console}")
-  private String patternConsole;
+  private final String patternConsole = patternDeLaConfiguration();
 
   @Test
   void formatDeLogContientHorodatageIsoNiveauLoggerEtMessage() {
@@ -57,5 +49,16 @@ class StructuredLoggingTest {
     evenement.setThreadName("main");
     evenement.setMessage("Message de controle");
     return evenement;
+  }
+
+  private String patternDeLaConfiguration() {
+    try {
+      List<PropertySource<?>> sources =
+          new YamlPropertySourceLoader()
+              .load("application", new ClassPathResource("application.yml"));
+      return (String) sources.get(0).getProperty("logging.pattern.console");
+    } catch (IOException e) {
+      throw new IllegalStateException("application.yml illisible", e);
+    }
   }
 }
