@@ -110,6 +110,47 @@ class ConnexionServiceTest {
     assertEquals(0, utilisateurRepository.retrouver(utilisateur.getId()).getNbEchecsConnexion());
   }
 
+  @Test
+  void fait_le_meme_nombre_de_calculs_de_hachage_pour_un_email_inconnu() {
+    creerUtilisateur("jean@exemple.fr");
+    CompteurPasswordHasher compteur = new CompteurPasswordHasher();
+    ConnexionService service =
+        new ConnexionService(utilisateurRepository, jetonRepository, compteur, jetonRepository);
+
+    assertThrows(
+        RegleMetierException.class,
+        () -> service.connecter("jean@exemple.fr", "mauvais-mot-de-passe"));
+    int calculsEmailConnu = compteur.appelsCorrespond();
+
+    compteur.reinitialiser();
+    assertThrows(
+        RegleMetierException.class,
+        () -> service.connecter("inconnu@exemple.fr", "mauvais-mot-de-passe"));
+    int calculsEmailInconnu = compteur.appelsCorrespond();
+
+    assertEquals(1, calculsEmailConnu);
+    assertEquals(calculsEmailConnu, calculsEmailInconnu);
+  }
+
+  @Test
+  void traite_un_email_invalide_comme_un_email_inconnu() {
+    RegleMetierException erreur =
+        assertThrows(
+            RegleMetierException.class,
+            () -> connexionService.connecter("pas-un-email", MOT_DE_PASSE));
+
+    assertEquals(ConnexionService.MESSAGE_ECHEC, erreur.getMessage());
+  }
+
+  @Test
+  void accepte_un_email_sans_tenir_compte_des_majuscules() {
+    creerUtilisateur("jean@exemple.fr");
+
+    ConnexionResultat resultat = connexionService.connecter("  Jean@Exemple.FR ", MOT_DE_PASSE);
+
+    assertEquals("jean@exemple.fr", resultat.utilisateur().getEmail());
+  }
+
   private Utilisateur creerUtilisateur(String email) {
     Utilisateur utilisateur =
         new Utilisateur(email, "hache:" + MOT_DE_PASSE, "Dupont", "Jean", null, Role.CLIENT);
