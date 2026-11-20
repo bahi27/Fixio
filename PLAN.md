@@ -86,6 +86,7 @@ validé sur un clone propre.
 - [x] Connexion avec jeton (proposer l'approche avant de coder, application stateless)
 - [x] Sécurité portée par Spring Security : refus par défaut, liste blanche explicite, jeton opaque
 - [x] Un utilisateur ne peut jamais s'attribuer le rôle ADMIN lui-même
+- [x] Premier compte ADMIN créé au démarrage depuis les variables d'environnement (aucun ADMIN si absentes)
 - [x] Consulter et modifier son profil
 - [x] Gérer ses adresses (une seule adresse par défaut)
 - [x] Désactiver son compte
