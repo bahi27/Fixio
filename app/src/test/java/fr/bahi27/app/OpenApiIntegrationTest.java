@@ -54,4 +54,32 @@ class OpenApiIntegrationTest {
     assertThat(response.statusCode()).isEqualTo(200);
     assertThat(response.body()).contains("swagger-ui");
   }
+
+  @Test
+  void chaqueEndpointEstDocumenteAvecUnResumeEtSesCodes() throws Exception {
+    HttpRequest request =
+        HttpRequest.newBuilder()
+            .uri(URI.create("http://localhost:" + port + "/v3/api-docs"))
+            .GET()
+            .build();
+
+    HttpResponse<String> response =
+        HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+
+    assertThat(response.statusCode()).isEqualTo(200);
+    assertThat(response.body())
+        .contains("Creer un compte CLIENT ou ARTISAN")
+        .contains("Se connecter et obtenir un jeton")
+        .contains("Consulter son profil")
+        .contains("Modifier son profil")
+        .contains("Desactiver son compte")
+        .contains("Lister ses adresses")
+        .contains("Ajouter une adresse")
+        .contains("Definir une adresse par defaut")
+        .contains("Supprimer une adresse")
+        .contains("Compte cree")
+        .contains("Email ou mot de passe incorrect")
+        .contains("Jeton absent ou invalide")
+        .contains("Adresse supprimee");
+  }
 }
