@@ -4,10 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import fr.bahi27.application.user.ProfilService;
 import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.user.Jeton;
 import fr.bahi27.domain.user.Role;
+import fr.bahi27.domain.user.StatutUtilisateur;
 import fr.bahi27.domain.user.Utilisateur;
 import fr.bahi27.web.common.AuthentificationFilter;
+import fr.bahi27.web.common.FakeJetonRepository;
 import fr.bahi27.web.common.FakeUtilisateurRepository;
+import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -15,6 +19,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 class ProfilControllerTest {
 
   private FakeUtilisateurRepository utilisateurRepository;
+  private FakeJetonRepository jetonRepository;
   private ProfilController controller;
   private MockHttpServletRequest requete;
   private Utilisateur connecte;
@@ -22,7 +27,8 @@ class ProfilControllerTest {
   @BeforeEach
   void preparer() {
     utilisateurRepository = new FakeUtilisateurRepository();
-    controller = new ProfilController(new ProfilService(utilisateurRepository));
+    jetonRepository = new FakeJetonRepository();
+    controller = new ProfilController(new ProfilService(utilisateurRepository, jetonRepository));
     connecte =
         utilisateurRepository.sauvegarder(
             new Utilisateur("jean@exemple.fr", "hache", "Dupont", "Jean", null, Role.CLIENT));
@@ -61,5 +67,23 @@ class ProfilControllerTest {
             controller.modifier(
                 requete,
                 new ModificationProfilRequete("autre@exemple.fr", "Dupont", "Jean", null)));
+  }
+
+  @Test
+  void desactive_le_compte_connecte_et_revoque_ses_jetons() {
+    jetonRepository.sauvegarder(
+        new Jeton(
+            null,
+            connecte.getId(),
+            "empreinte:jeton",
+            Instant.now(),
+            Instant.now().plusSeconds(3600),
+            null));
+
+    controller.desactiver(requete);
+
+    Utilisateur desactive = utilisateurRepository.trouverParId(connecte.getId()).orElseThrow();
+    assertEquals(StatutUtilisateur.DESACTIVE, desactive.getStatut());
+    assertEquals(0, jetonRepository.taille());
   }
 }

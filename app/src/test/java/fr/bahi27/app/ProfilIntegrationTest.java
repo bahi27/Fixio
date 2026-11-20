@@ -117,6 +117,44 @@ class ProfilIntegrationTest {
     assertThat(response.statusCode()).isEqualTo(401);
   }
 
+  @Test
+  void desactive_son_compte_puis_ne_peut_plus_se_connecter() throws Exception {
+    String email = "desactivation@exemple.fr";
+    String jeton = inscrireEtConnecter(email);
+
+    HttpResponse<String> suppression = envoyer("DELETE", "/api/utilisateurs/moi", null, jeton);
+    HttpResponse<String> connexion =
+        envoyer(
+            "POST",
+            "/api/auth/connexion",
+            """
+            {"email":"%s","motDePasse":"motdepasse-solide"}
+            """
+                .formatted(email),
+            null);
+
+    assertThat(suppression.statusCode()).isEqualTo(204);
+    assertThat(connexion.statusCode()).isEqualTo(400);
+    assertThat(connexion.body()).contains("Ce compte n'est pas actif");
+  }
+
+  @Test
+  void le_jeton_est_revoque_apres_la_desactivation() throws Exception {
+    String jeton = inscrireEtConnecter("revocation@exemple.fr");
+
+    envoyer("DELETE", "/api/utilisateurs/moi", null, jeton);
+    HttpResponse<String> consultation = get("/api/utilisateurs/moi", jeton);
+
+    assertThat(consultation.statusCode()).isEqualTo(401);
+  }
+
+  @Test
+  void refuse_la_desactivation_sans_jeton() throws Exception {
+    HttpResponse<String> response = envoyer("DELETE", "/api/utilisateurs/moi", null, null);
+
+    assertThat(response.statusCode()).isEqualTo(401);
+  }
+
   private String inscrireEtConnecter(String email) throws Exception {
     String inscription =
         """

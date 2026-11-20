@@ -49,8 +49,9 @@ public class UserConfiguration {
   }
 
   @Bean
-  public ProfilService profilService(UtilisateurRepository utilisateurRepository) {
-    return new ProfilService(utilisateurRepository);
+  public ProfilService profilService(
+      UtilisateurRepository utilisateurRepository, JetonRepository jetonRepository) {
+    return new ProfilService(utilisateurRepository, jetonRepository);
   }
 
   @Bean
