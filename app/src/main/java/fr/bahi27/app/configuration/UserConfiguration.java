@@ -1,5 +1,6 @@
 package fr.bahi27.app.configuration;
 
+import fr.bahi27.application.user.AdminInitialService;
 import fr.bahi27.application.user.AdresseService;
 import fr.bahi27.application.user.AuthentificationService;
 import fr.bahi27.application.user.ConnexionService;
@@ -54,6 +55,12 @@ public class UserConfiguration {
   @Bean
   public AdresseService adresseService(AdresseRepository adresseRepository) {
     return new AdresseService(adresseRepository);
+  }
+
+  @Bean
+  public AdminInitialService adminInitialService(
+      UtilisateurRepository utilisateurRepository, PasswordHasher passwordHasher) {
+    return new AdminInitialService(utilisateurRepository, passwordHasher);
   }
 
   @Bean
