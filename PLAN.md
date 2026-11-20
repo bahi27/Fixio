@@ -91,7 +91,7 @@ validé sur un clone propre.
 - [x] Contrôle d'accès : chaque endpoint indique quel rôle y a droit
 - [x] Tests : cas normaux et cas d'erreur (email déjà pris, mot de passe faible, accès refusé)
 - [x] Swagger : chaque endpoint documenté (résumé et codes de retour)
-- [ ] Seuil JaCoCo relevé à 80 % des lignes et 70 % des branches, par module
+- [x] Seuil JaCoCo relevé à 80 % des lignes et 70 % des branches, par module
 
 ## Phase 2 : module `catalog`
 
@@ -140,6 +140,8 @@ validé sur un clone propre.
 - [ ] Nettoyage : code mort, doublons, dépendances inutiles
 - [ ] Documentation à jour : README, OpenAPI, ce plan
 - [ ] Désactiver Swagger UI et l'exposition de l'API docs (`/v3/api-docs`) en production
+- [ ] Limiter les essais de connexion par adresse IP (le verrouillage par compte existe
+      déjà : 5 échecs, 15 minutes)
 - [x] Rendre le port PostgreSQL configurable dans `.env` (déjà en place : `DATABASE_PORT`
       lu par `docker-compose.yml` et `application.yml`, exemples dans `.env.example`)
 - [ ] Déploiement de test (Docker) sur un petit serveur
@@ -195,3 +197,5 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-11-19 | Adresses d'un utilisateur renvoyees en liste simple, sans pagination | La liste est bornee par utilisateur (adresse postale), pas par le nombre d'utilisateurs : aucune croissance illimitee a proteger |
 | 2026-11-20 | La desactivation d'un compte supprime tous ses jetons dans la meme operation | Un compte desactive ne doit plus pouvoir agir avec un jeton deja emis |
 | 2026-11-20 | `Utilisateur.normaliserEmail` exposee en public static | L'unicite de l'email doit etre verifiee sur la valeur normalisee, avant toute mutation de l'entite |
+| 2026-11-20 | Seuil JaCoCo releve a 80 % des lignes et 70 % des branches, applique par module | Mesure du 2026-11-20 : domain 94,6 % / 92,2 %, security 85,7 %, application 100 % / 94,7 %, persistence 100 %, web 95,0 % / 95,0 %. Le seuil a ete verifie en ajoutant puis en retirant une classe non testee : le build est passe au rouge sur `application` et sur `persistence` |
+| 2026-11-20 | Limitation des essais de connexion laissee en phase 5 pour la partie par adresse IP | Le verrouillage par compte est deja en place ; il manque le compteur par IP (necessite un stockage partage, donc un choix d'infrastructure) |
