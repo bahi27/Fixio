@@ -1,6 +1,8 @@
 package fr.bahi27.web.user;
 
 import fr.bahi27.application.user.ProfilService;
+import fr.bahi27.domain.user.Role;
+import fr.bahi27.web.common.RolesAutorises;
 import fr.bahi27.web.common.UtilisateurCourant;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 /** Profil de l'utilisateur connecte : uniquement ses propres donnees. */
 @RestController
 @RequestMapping("/api/utilisateurs/moi")
+@RolesAutorises({Role.CLIENT, Role.ARTISAN})
 public class ProfilController {
 
   private final ProfilService profilService;

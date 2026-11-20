@@ -1,0 +1,92 @@
+package fr.bahi27.app;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import fr.bahi27.domain.user.PasswordHasher;
+import fr.bahi27.domain.user.Role;
+import fr.bahi27.domain.user.Utilisateur;
+import fr.bahi27.domain.user.UtilisateurRepository;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+/** Un ADMIN ne peut pas utiliser les endpoints de self-service d'un client ou d'un artisan. */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Testcontainers
+class AccesParRoleIntegrationTest {
+
+  private static final Pattern JETON = Pattern.compile("\"jeton\":\"([^\"]+)\"");
+
+  @Container @ServiceConnection
+  static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17");
+
+  @LocalServerPort private int port;
+
+  @Autowired private UtilisateurRepository utilisateurRepository;
+  @Autowired private PasswordHasher passwordHasher;
+
+  @Test
+  void refuse_le_profil_a_un_administrateur() throws Exception {
+    String jeton = connecterAdministrateur("admin.profil@exemple.fr");
+
+    assertThat(envoyer("GET", "/api/utilisateurs/moi", null, jeton).statusCode()).isEqualTo(403);
+  }
+
+  @Test
+  void refuse_les_adresses_a_un_administrateur() throws Exception {
+    String jeton = connecterAdministrateur("admin.adresse@exemple.fr");
+
+    HttpResponse<String> liste = envoyer("GET", "/api/utilisateurs/moi/adresses", null, jeton);
+
+    assertThat(liste.statusCode()).isEqualTo(403);
+    assertThat(liste.body()).contains("Acces refuse").contains("\"status\":403");
+  }
+
+  private String connecterAdministrateur(String email) throws Exception {
+    String motDePasse = "motdepasse-solide";
+    utilisateurRepository.sauvegarder(
+        new Utilisateur(
+            email, passwordHasher.hacher(motDePasse), "Admin", "Super", null, Role.ADMIN));
+
+    HttpResponse<String> connexion =
+        envoyer(
+            "POST",
+            "/api/auth/connexion",
+            """
+            {"email":"%s","motDePasse":"%s"}
+            """
+                .formatted(email, motDePasse),
+            null);
+    Matcher matcher = JETON.matcher(connexion.body());
+    assertThat(matcher.find()).isTrue();
+    return matcher.group(1);
+  }
+
+  private HttpResponse<String> envoyer(String methode, String chemin, String corps, String jeton)
+      throws Exception {
+    HttpRequest.Builder constructeur =
+        HttpRequest.newBuilder(URI.create("http://localhost:" + port + chemin));
+    if (jeton != null) {
+      constructeur.header("Authorization", "Bearer " + jeton);
+    }
+    if (corps == null) {
+      constructeur.method(methode, HttpRequest.BodyPublishers.noBody());
+    } else {
+      constructeur.header("Content-Type", "application/json");
+      constructeur.method(methode, HttpRequest.BodyPublishers.ofString(corps));
+    }
+    return HttpClient.newHttpClient()
+        .send(constructeur.build(), HttpResponse.BodyHandlers.ofString());
+  }
+}

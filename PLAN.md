@@ -88,7 +88,7 @@ validé sur un clone propre.
 - [x] Consulter et modifier son profil
 - [x] Gérer ses adresses (une seule adresse par défaut)
 - [x] Désactiver son compte
-- [ ] Contrôle d'accès : chaque endpoint indique quel rôle y a droit
+- [x] Contrôle d'accès : chaque endpoint indique quel rôle y a droit
 - [ ] Tests : cas normaux et cas d'erreur (email déjà pris, mot de passe faible, accès refusé)
 - [ ] Swagger : chaque endpoint documenté (résumé et codes de retour)
 - [ ] Seuil JaCoCo relevé à 80 % des lignes et 70 % des branches, par module
