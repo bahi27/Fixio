@@ -84,6 +84,7 @@ validé sur un clone propre.
 - [x] Migration : tables `utilisateur` et `adresse` (V2, email unique, index, clés étrangères)
 - [x] Inscription (email unique, mot de passe haché, rôle CLIENT ou ARTISAN)
 - [x] Connexion avec jeton (proposer l'approche avant de coder, application stateless)
+- [x] Sécurité portée par Spring Security : refus par défaut, liste blanche explicite, jeton opaque
 - [x] Un utilisateur ne peut jamais s'attribuer le rôle ADMIN lui-même
 - [x] Consulter et modifier son profil
 - [x] Gérer ses adresses (une seule adresse par défaut)
