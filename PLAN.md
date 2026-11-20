@@ -142,6 +142,8 @@ validé sur un clone propre.
 - [ ] Désactiver Swagger UI et l'exposition de l'API docs (`/v3/api-docs`) en production
 - [ ] Limiter les essais de connexion par adresse IP (le verrouillage par compte existe
       déjà : 5 échecs, 15 minutes)
+- [ ] Endpoint de déconnexion (`POST /api/auth/deconnexion`) révoquant le jeton courant
+      (la révocation existe en base et est utilisée à la désactivation du compte)
 - [x] Rendre le port PostgreSQL configurable dans `.env` (déjà en place : `DATABASE_PORT`
       lu par `docker-compose.yml` et `application.yml`, exemples dans `.env.example`)
 - [ ] Déploiement de test (Docker) sur un petit serveur
@@ -189,7 +191,7 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-11-19 | Migration `V2__utilisateur_et_adresse.sql` (email unique, index, cles etrangeres) | Le schema suit `docs/partie-1.puml` ; toute evolution passe ensuite par une migration |
 | 2026-11-19 | Auto-configuration Flyway rendue explicite (`org.springframework.boot:spring-boot-flyway`) | En Spring Boot 4 l'auto-configuration Flyway est dans un module separe ; sans lui les migrations n'etaient jamais appliquees |
 | 2026-11-19 | `@EntityScan` + `@EnableJpaRepositories` dans `app` (packages `fr.bahi27.persistence.user`) | Les entites et repositories vivent hors du package scanne par defaut (`fr.bahi27.app`) et n'etaient donc pas cables |
-| 2026-11-19 | Jetons opaques : valeur aleatoire de 32 octets remise au client, seule son empreinte SHA-256 est stockee (table `jeton`, 7 jours) | Un vol de base ne permet pas de rejouer un jeton ; la revocation se fait en base (logout, changement de mot de passe) |
+| 2026-11-19 | Jetons opaques : valeur aleatoire de 32 octets remise au client, seule son empreinte SHA-256 est stockee (table `jeton`) | Un vol de base ne permet pas de rejouer un jeton ; la revocation se fait en base (desactivation du compte, futur endpoint de deconnexion) |
 | 2026-11-19 | Mots de passe haches avec BCrypt (cout 12) via `spring-security-crypto` isole dans le module `security` | Pas de Spring Security complet (pas de filtre magique) : seule la primitive de hachage est utilisee, et `domain` reste pur |
 | 2026-11-19 | Verrouillage du compte : 5 echecs consecutifs => 15 minutes de blocage (compteur remis a zero apres un succes) | Ralentit les attaques par force brute sans infrastructure supplementaire |
 | 2026-11-19 | Filtre `AuthentificationFilter` sur `/api/*` (sauf `/api/auth/`) : repond 401 au format d'erreur unique | Un seul point de controle ; les controllers lisent l'utilisateur depose dans la requete |
