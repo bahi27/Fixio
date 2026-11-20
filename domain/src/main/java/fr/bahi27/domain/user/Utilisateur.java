@@ -170,7 +170,8 @@ public class Utilisateur {
     modifieLe = Instant.now();
   }
 
-  private static String normaliserEmail(String email) {
+  /** Normalise un email selon la regle metier : non vide, en minuscules, avec un arobase. */
+  public static String normaliserEmail(String email) {
     if (email == null || email.isBlank()) {
       throw new RegleMetierException("L'email est obligatoire");
     }

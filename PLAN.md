@@ -87,9 +87,11 @@ validé sur un clone propre.
 - [x] Un utilisateur ne peut jamais s'attribuer le rôle ADMIN lui-même
 - [x] Consulter et modifier son profil
 - [x] Gérer ses adresses (une seule adresse par défaut)
-- [ ] Désactiver son compte
+- [x] Désactiver son compte
 - [ ] Contrôle d'accès : chaque endpoint indique quel rôle y a droit
 - [ ] Tests : cas normaux et cas d'erreur (email déjà pris, mot de passe faible, accès refusé)
+- [ ] Swagger : chaque endpoint documenté (résumé et codes de retour)
+- [ ] Seuil JaCoCo relevé à 80 % des lignes et 70 % des branches, par module
 
 ## Phase 2 : module `catalog`
 
@@ -191,3 +193,5 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-11-19 | Filtre `AuthentificationFilter` sur `/api/*` (sauf `/api/auth/`) : repond 401 au format d'erreur unique | Un seul point de controle ; les controllers lisent l'utilisateur depose dans la requete |
 | 2026-11-19 | Jackson 3 (`tools.jackson.databind.ObjectMapper`) pour serialiser l'erreur 401 | Spring Boot 4.1 fournit Jackson 3 ; `com.fasterxml` n'est plus sur le classpath |
 | 2026-11-19 | Adresses d'un utilisateur renvoyees en liste simple, sans pagination | La liste est bornee par utilisateur (adresse postale), pas par le nombre d'utilisateurs : aucune croissance illimitee a proteger |
+| 2026-11-20 | La desactivation d'un compte supprime tous ses jetons dans la meme operation | Un compte desactive ne doit plus pouvoir agir avec un jeton deja emis |
+| 2026-11-20 | `Utilisateur.normaliserEmail` exposee en public static | L'unicite de l'email doit etre verifiee sur la valeur normalisee, avant toute mutation de l'entite |
