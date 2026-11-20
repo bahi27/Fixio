@@ -53,6 +53,45 @@ class AccesParRoleIntegrationTest {
     assertThat(liste.body()).contains("Acces refuse").contains("\"status\":403");
   }
 
+  @Test
+  void refuse_la_modification_du_profil_a_un_administrateur() throws Exception {
+    String jeton = connecterAdministrateur("admin.modification@exemple.fr");
+
+    HttpResponse<String> reponse =
+        envoyer(
+            "PUT",
+            "/api/utilisateurs/moi",
+            """
+            {"email":"autre@exemple.fr","nom":"Autre","prenom":"Nom","telephone":null}
+            """,
+            jeton);
+
+    assertThat(reponse.statusCode()).isEqualTo(403);
+  }
+
+  @Test
+  void refuse_la_desactivation_du_compte_a_un_administrateur() throws Exception {
+    String jeton = connecterAdministrateur("admin.desactivation@exemple.fr");
+
+    assertThat(envoyer("DELETE", "/api/utilisateurs/moi", null, jeton).statusCode()).isEqualTo(403);
+  }
+
+  @Test
+  void refuse_tous_les_endpoints_d_adresse_a_un_administrateur() throws Exception {
+    String jeton = connecterAdministrateur("admin.adresses@exemple.fr");
+    String adresse =
+        """
+        {"rue":"1 rue Test","codePostal":"75001","ville":"Paris","pays":"France","parDefaut":false}
+        """;
+
+    assertThat(envoyer("POST", "/api/utilisateurs/moi/adresses", adresse, jeton).statusCode())
+        .isEqualTo(403);
+    assertThat(envoyer("PUT", "/api/utilisateurs/moi/adresses/1/defaut", null, jeton).statusCode())
+        .isEqualTo(403);
+    assertThat(envoyer("DELETE", "/api/utilisateurs/moi/adresses/1", null, jeton).statusCode())
+        .isEqualTo(403);
+  }
+
   private String connecterAdministrateur(String email) throws Exception {
     String motDePasse = "motdepasse-solide";
     utilisateurRepository.sauvegarder(
