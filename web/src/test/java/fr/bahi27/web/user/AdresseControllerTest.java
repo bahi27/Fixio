@@ -9,9 +9,9 @@ import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.user.Adresse;
 import fr.bahi27.domain.user.Role;
 import fr.bahi27.domain.user.Utilisateur;
-import fr.bahi27.web.common.AuthentificationFilter;
 import fr.bahi27.web.common.FakeAdresseRepository;
 import fr.bahi27.web.common.FakeUtilisateurRepository;
+import fr.bahi27.web.common.UtilisateurCourant;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,7 +33,7 @@ class AdresseControllerTest {
             .sauvegarder(
                 new Utilisateur("jean@exemple.fr", "hache", "Dupont", "Jean", null, Role.CLIENT));
     requete = new MockHttpServletRequest();
-    requete.setAttribute(AuthentificationFilter.ATTRIBUT_UTILISATEUR, connecte);
+    requete.setAttribute(UtilisateurCourant.ATTRIBUT_UTILISATEUR, connecte);
   }
 
   @Test

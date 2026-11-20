@@ -15,7 +15,7 @@ class UtilisateurCourantTest {
     MockHttpServletRequest requete = new MockHttpServletRequest();
     Utilisateur utilisateur =
         new Utilisateur("jean@exemple.fr", "hache", "Dupont", "Jean", null, Role.CLIENT);
-    requete.setAttribute(AuthentificationFilter.ATTRIBUT_UTILISATEUR, utilisateur);
+    requete.setAttribute(UtilisateurCourant.ATTRIBUT_UTILISATEUR, utilisateur);
 
     assertEquals(utilisateur, UtilisateurCourant.depuis(requete));
   }

@@ -32,19 +32,6 @@ public class GlobalExceptionHandler {
     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
   }
 
-  @ExceptionHandler(AccesRefuseException.class)
-  public ResponseEntity<ErrorResponse> handleAccesRefuse(
-      AccesRefuseException ex, HttpServletRequest request) {
-    log.warn("Acces refuse sur {} : role insuffisant", request.getRequestURI());
-    ErrorResponse error =
-        ErrorResponse.of(
-            HttpStatus.FORBIDDEN.value(),
-            HttpStatus.FORBIDDEN.getReasonPhrase(),
-            "Acces refuse",
-            request.getRequestURI());
-    return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
-  }
-
   @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
   public ResponseEntity<ErrorResponse> handleNoResourceFound(
       org.springframework.web.servlet.resource.NoResourceFoundException ex,

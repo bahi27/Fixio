@@ -11,9 +11,15 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.core.annotation.Order;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -23,7 +29,10 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(GlobalExceptionHandlerIntegrationTest.TestErrorController.class)
+@Import({
+  GlobalExceptionHandlerIntegrationTest.TestErrorController.class,
+  GlobalExceptionHandlerIntegrationTest.SecuriteDesTests.class
+})
 @Testcontainers
 class GlobalExceptionHandlerIntegrationTest {
 
@@ -113,6 +122,23 @@ class GlobalExceptionHandlerIntegrationTest {
 
   private HttpResponse<String> envoyer(HttpRequest request) throws Exception {
     return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+  }
+
+  /**
+   * Le controleur d'erreurs n'existe que pour les tests : il est volontairement laisse ouvert ici
+   * pour pouvoir provoquer les erreurs HTTP.
+   */
+  @TestConfiguration
+  @Order(1)
+  static class SecuriteDesTests {
+
+    @Bean
+    SecurityFilterChain chaineDeTests(HttpSecurity http) throws Exception {
+      return http.securityMatcher("/test/**")
+          .authorizeHttpRequests(requetes -> requetes.anyRequest().permitAll())
+          .csrf(AbstractHttpConfigurer::disable)
+          .build();
+    }
   }
 
   @RestController

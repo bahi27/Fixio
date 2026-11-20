@@ -45,7 +45,9 @@ class HealthEndpointIntegrationTest {
 
     assertThat(sante.statusCode()).isEqualTo(200);
     assertThat(sante.body()).contains("\"status\":\"UP\"");
-    assertThat(environnement.statusCode()).isEqualTo(404);
+    // Non expose par actuator et non liste en route publique : refus par defaut.
+    assertThat(environnement.statusCode()).isIn(401, 404);
+    assertThat(environnement.body()).doesNotContain("propertySources");
   }
 
   private HttpRequest requete(String chemin) {
