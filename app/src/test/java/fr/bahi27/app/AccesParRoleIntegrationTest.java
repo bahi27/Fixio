@@ -77,6 +77,31 @@ class AccesParRoleIntegrationTest {
   }
 
   @Test
+  void refuse_le_changement_de_mot_de_passe_a_un_administrateur() throws Exception {
+    String jeton = connecterAdministrateur("admin.motdepasse@exemple.fr");
+
+    HttpResponse<String> reponse =
+        envoyer(
+            "PUT",
+            "/api/utilisateurs/moi/mot-de-passe",
+            """
+            {"ancienMotDePasse":"motdepasse-solide","nouveauMotDePasse":"nouveau-mot-de-passe"}
+            """,
+            jeton);
+
+    assertThat(reponse.statusCode()).isEqualTo(403);
+  }
+
+  @Test
+  void un_administrateur_peut_se_deconnecter_de_son_propre_jeton() throws Exception {
+    String jeton = connecterAdministrateur("admin.deconnexion@exemple.fr");
+
+    // La deconnexion ne touche qu'a son propre jeton : elle n'est pas reservee a un role.
+    assertThat(envoyer("POST", "/api/auth/deconnexion", null, jeton).statusCode()).isEqualTo(204);
+    assertThat(envoyer("POST", "/api/auth/deconnexion", null, jeton).statusCode()).isEqualTo(401);
+  }
+
+  @Test
   void refuse_tous_les_endpoints_d_adresse_a_un_administrateur() throws Exception {
     String jeton = connecterAdministrateur("admin.adresses@exemple.fr");
     String adresse =
