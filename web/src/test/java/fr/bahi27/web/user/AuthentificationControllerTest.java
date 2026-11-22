@@ -2,6 +2,7 @@ package fr.bahi27.web.user;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import fr.bahi27.application.user.AuthentificationService;
 import fr.bahi27.application.user.ConnexionResultat;
 import fr.bahi27.application.user.ConnexionService;
 import fr.bahi27.application.user.InscriptionCommand;
@@ -9,9 +10,11 @@ import fr.bahi27.application.user.InscriptionService;
 import fr.bahi27.domain.user.Role;
 import fr.bahi27.domain.user.StatutUtilisateur;
 import fr.bahi27.domain.user.Utilisateur;
+import fr.bahi27.web.common.UtilisateurCourant;
 import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpServletRequest;
 
 class AuthentificationControllerTest {
 
@@ -19,6 +22,7 @@ class AuthentificationControllerTest {
 
   private Utilisateur utilisateur;
   private InscriptionServiceFixe inscriptionService;
+  private AuthentificationServiceFixe authentificationService;
   private AuthentificationController controleur;
 
   @BeforeEach
@@ -36,7 +40,10 @@ class AuthentificationControllerTest {
             CREE_LE,
             CREE_LE);
     inscriptionService = new InscriptionServiceFixe();
-    controleur = new AuthentificationController(inscriptionService, new ConnexionServiceFixe());
+    authentificationService = new AuthentificationServiceFixe();
+    controleur =
+        new AuthentificationController(
+            inscriptionService, new ConnexionServiceFixe(), authentificationService);
   }
 
   @Test
@@ -66,6 +73,16 @@ class AuthentificationControllerTest {
 
     assertThat(reponse.jeton()).isEqualTo("jeton-abc");
     assertThat(reponse.utilisateur().email()).isEqualTo("jean@exemple.fr");
+  }
+
+  @Test
+  void deconnecter_revoque_le_jeton_courant() {
+    MockHttpServletRequest requete = new MockHttpServletRequest();
+    requete.setAttribute(UtilisateurCourant.ATTRIBUT_JETON, "jeton-abc");
+
+    controleur.deconnecter(requete);
+
+    assertThat(authentificationService.jetonDeconnecte).isEqualTo("jeton-abc");
   }
 
   @Test
@@ -112,6 +129,20 @@ class AuthentificationControllerTest {
     @Override
     public ConnexionResultat connecter(String email, String motDePasse) {
       return new ConnexionResultat("jeton-abc", utilisateur);
+    }
+  }
+
+  private final class AuthentificationServiceFixe extends AuthentificationService {
+
+    private String jetonDeconnecte;
+
+    private AuthentificationServiceFixe() {
+      super(null, null, null);
+    }
+
+    @Override
+    public void deconnecter(String jeton) {
+      jetonDeconnecte = jeton;
     }
   }
 }

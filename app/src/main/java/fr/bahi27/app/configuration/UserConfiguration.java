@@ -5,6 +5,7 @@ import fr.bahi27.application.user.AdresseService;
 import fr.bahi27.application.user.AuthentificationService;
 import fr.bahi27.application.user.ConnexionService;
 import fr.bahi27.application.user.InscriptionService;
+import fr.bahi27.application.user.MotDePasseService;
 import fr.bahi27.application.user.NettoyageJetonService;
 import fr.bahi27.application.user.ProfilService;
 import fr.bahi27.domain.user.AdresseRepository;
@@ -56,6 +57,14 @@ public class UserConfiguration {
   @Bean
   public AdresseService adresseService(AdresseRepository adresseRepository) {
     return new AdresseService(adresseRepository);
+  }
+
+  @Bean
+  public MotDePasseService motDePasseService(
+      UtilisateurRepository utilisateurRepository,
+      JetonRepository jetonRepository,
+      PasswordHasher passwordHasher) {
+    return new MotDePasseService(utilisateurRepository, jetonRepository, passwordHasher);
   }
 
   @Bean

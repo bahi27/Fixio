@@ -8,6 +8,8 @@ public final class UtilisateurCourant {
 
   public static final String ATTRIBUT_UTILISATEUR = "utilisateurAuthentifie";
 
+  public static final String ATTRIBUT_JETON = "jetonAuthentifie";
+
   private UtilisateurCourant() {}
 
   public static Utilisateur depuis(HttpServletRequest requete) {
@@ -16,5 +18,14 @@ public final class UtilisateurCourant {
       throw new IllegalStateException("Aucun utilisateur authentifie sur cette requete");
     }
     return utilisateur;
+  }
+
+  /** Jeton brut presente par le client, utile uniquement pour le revoquer. */
+  public static String jeton(HttpServletRequest requete) {
+    Object valeur = requete.getAttribute(ATTRIBUT_JETON);
+    if (!(valeur instanceof String jeton)) {
+      throw new IllegalStateException("Aucun jeton authentifie sur cette requete");
+    }
+    return jeton;
   }
 }

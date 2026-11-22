@@ -74,6 +74,26 @@ class AuthentificationServiceTest {
     assertTrue(authentificationService.authentifier("jeton-actif").isEmpty());
   }
 
+  @Test
+  void la_deconnexion_supprime_le_jeton_presente() {
+    Utilisateur utilisateur = creerUtilisateur();
+    enregistrerJeton(
+        utilisateur.getId(), "jeton-a-revoquer", Instant.now().plusSeconds(3600), null);
+
+    authentificationService.deconnecter("jeton-a-revoquer");
+
+    assertTrue(authentificationService.authentifier("jeton-a-revoquer").isEmpty());
+    assertTrue(jetonRepository.trouverParEmpreinte("empreinte:jeton-a-revoquer").isEmpty());
+  }
+
+  @Test
+  void la_deconnexion_sans_jeton_ne_fait_rien() {
+    authentificationService.deconnecter(null);
+    authentificationService.deconnecter("  ");
+
+    assertEquals(0, jetonRepository.taille());
+  }
+
   private Utilisateur creerUtilisateur() {
     return utilisateurRepository.sauvegarder(
         new Utilisateur(

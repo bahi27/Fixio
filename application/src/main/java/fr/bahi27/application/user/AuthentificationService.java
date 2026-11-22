@@ -37,4 +37,12 @@ public class AuthentificationService {
         .flatMap(utilisateurRepository::trouverParId)
         .filter(utilisateur -> utilisateur.getStatut() == StatutUtilisateur.ACTIF);
   }
+
+  /** Deconnexion : le jeton presente est efface, il ne pourra plus servir. */
+  public void deconnecter(String jeton) {
+    if (jeton == null || jeton.isBlank()) {
+      return;
+    }
+    jetonRepository.supprimerParEmpreinte(jetonService.empreinte(jeton));
+  }
 }

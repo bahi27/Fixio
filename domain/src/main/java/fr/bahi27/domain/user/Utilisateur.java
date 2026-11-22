@@ -102,6 +102,15 @@ public class Utilisateur {
     this.modifieLe = Instant.now();
   }
 
+  /** Le hachage est calcule en amont ; l'entite ne connait pas la politique de mot de passe. */
+  public void changerMotDePasse(String nouveauMotDePasseHash) {
+    if (nouveauMotDePasseHash == null || nouveauMotDePasseHash.isBlank()) {
+      throw new RegleMetierException("Le mot de passe ne peut pas etre vide");
+    }
+    this.motDePasseHash = nouveauMotDePasseHash;
+    this.modifieLe = Instant.now();
+  }
+
   /** Met a jour l'identite ; les champs obligatoires ne peuvent pas devenir vides. */
   public void modifierIdentite(String nom, String prenom, String telephone) {
     if (nom == null || nom.isBlank() || prenom == null || prenom.isBlank()) {

@@ -34,13 +34,14 @@ public class JetonAuthenticationFilter extends OncePerRequestFilter {
   protected void doFilterInternal(
       HttpServletRequest request, HttpServletResponse response, FilterChain chain)
       throws ServletException, IOException {
-    Optional<Utilisateur> utilisateur =
-        authentificationService.authentifier(extraireJeton(request.getHeader("Authorization")));
-    utilisateur.ifPresent(trouve -> declarerAuthentifie(request, trouve));
+    String jeton = extraireJeton(request.getHeader("Authorization"));
+    Optional<Utilisateur> utilisateur = authentificationService.authentifier(jeton);
+    utilisateur.ifPresent(trouve -> declarerAuthentifie(request, trouve, jeton));
     chain.doFilter(request, response);
   }
 
-  private void declarerAuthentifie(HttpServletRequest request, Utilisateur utilisateur) {
+  private void declarerAuthentifie(
+      HttpServletRequest request, Utilisateur utilisateur, String jeton) {
     UsernamePasswordAuthenticationToken authentification =
         UsernamePasswordAuthenticationToken.authenticated(
             utilisateur,
@@ -49,6 +50,7 @@ public class JetonAuthenticationFilter extends OncePerRequestFilter {
     SecurityContextHolder.getContext().setAuthentication(authentification);
     // les controllers lisent ce meme utilisateur sans dependre de Spring Security
     request.setAttribute(UtilisateurCourant.ATTRIBUT_UTILISATEUR, utilisateur);
+    request.setAttribute(UtilisateurCourant.ATTRIBUT_JETON, jeton);
   }
 
   private static String extraireJeton(String enteteAuthorization) {

@@ -215,6 +215,24 @@ class UtilisateurTest {
         RegleMetierException.class, () -> utilisateur.modifierIdentite("Martin", "", null));
   }
 
+  @Test
+  void refuseUnHachageDeMotDePasseVide() {
+    Utilisateur utilisateur = creerUtilisateur("alice@exemple.fr");
+
+    assertThrows(RegleMetierException.class, () -> utilisateur.changerMotDePasse(null));
+    assertThrows(RegleMetierException.class, () -> utilisateur.changerMotDePasse("  "));
+    assertEquals("hash-de-mot-de-passe", utilisateur.getMotDePasseHash());
+  }
+
+  @Test
+  void changeLeHachageDuMotDePasse() {
+    Utilisateur utilisateur = creerUtilisateur("alice@exemple.fr");
+
+    utilisateur.changerMotDePasse("nouveau-hash");
+
+    assertEquals("nouveau-hash", utilisateur.getMotDePasseHash());
+  }
+
   private Utilisateur creerUtilisateur(String email) {
     return new Utilisateur(
         email, "hash-de-mot-de-passe", "Martin", "Alice", "0600000000", Role.CLIENT);
