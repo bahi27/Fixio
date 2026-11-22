@@ -96,6 +96,8 @@ validé sur un clone propre.
 - [x] Nettoyage planifié des jetons expirés
 - [x] Contrôle d'accès : chaque endpoint indique quel rôle y a droit
 - [x] Tests : cas normaux et cas d'erreur (email déjà pris, mot de passe faible, accès refusé)
+- [x] Tests de sécurité sur toutes les routes protégées : sans jeton (401), mauvais rôle (403),
+      jeton d'un autre utilisateur, jeton expiré, jeton révoqué, compte désactivé
 - [x] Swagger : chaque endpoint documenté (résumé et codes de retour)
 - [x] Seuil JaCoCo relevé à 80 % des lignes et 70 % des branches, par module
 

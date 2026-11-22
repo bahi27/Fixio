@@ -89,6 +89,19 @@ class DeconnexionEtMotDePasseIntegrationTest {
   }
 
   @Test
+  void le_changement_de_mot_de_passe_ne_touche_pas_au_compte_d_un_autre() throws Exception {
+    String emailAutre = "autre.compte@exemple.fr";
+    String jetonAutre = inscrireEtConnecter(emailAutre);
+    String monJeton = inscrireEtConnecter("mon.compte@exemple.fr");
+
+    changerMotDePasse(MOT_DE_PASSE, "nouveau-mot-de-passe", monJeton);
+
+    assertThat(get("/api/utilisateurs/moi", jetonAutre).statusCode()).isEqualTo(200);
+    assertThat(connexion(emailAutre, MOT_DE_PASSE).statusCode()).isEqualTo(200);
+    assertThat(connexion(emailAutre, "nouveau-mot-de-passe").statusCode()).isEqualTo(400);
+  }
+
+  @Test
   void refuse_le_changement_si_l_ancien_mot_de_passe_est_faux() throws Exception {
     String jeton = inscrireEtConnecter("ancien.faux@exemple.fr");
 
