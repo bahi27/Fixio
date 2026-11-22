@@ -91,6 +91,8 @@ validé sur un clone propre.
 - [x] Consulter et modifier son profil
 - [x] Gérer ses adresses (une seule adresse par défaut)
 - [x] Désactiver son compte
+- [x] Déconnexion : le jeton courant est révoqué, les autres sessions restent ouvertes
+- [x] Changement de mot de passe (ancien mot de passe exigé, tous les jetons révoqués)
 - [x] Nettoyage planifié des jetons expirés
 - [x] Contrôle d'accès : chaque endpoint indique quel rôle y a droit
 - [x] Tests : cas normaux et cas d'erreur (email déjà pris, mot de passe faible, accès refusé)
@@ -146,8 +148,6 @@ validé sur un clone propre.
 - [ ] Désactiver Swagger UI et l'exposition de l'API docs (`/v3/api-docs`) en production
 - [ ] Limiter les essais de connexion par adresse IP (le verrouillage par compte existe
       déjà : 5 échecs, 15 minutes)
-- [ ] Endpoint de déconnexion (`POST /api/auth/deconnexion`) révoquant le jeton courant
-      (la révocation existe en base et est utilisée à la désactivation du compte)
 - [x] Rendre le port PostgreSQL configurable dans `.env` (déjà en place : `DATABASE_PORT`
       lu par `docker-compose.yml` et `application.yml`, exemples dans `.env.example`)
 - [ ] Déploiement de test (Docker) sur un petit serveur

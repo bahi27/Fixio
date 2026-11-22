@@ -1,5 +1,6 @@
 package fr.bahi27.web.user;
 
+import fr.bahi27.application.user.MotDePasseService;
 import fr.bahi27.application.user.ProfilService;
 import fr.bahi27.web.common.UtilisateurCourant;
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,8 +21,11 @@ public class ProfilController {
 
   private final ProfilService profilService;
 
-  public ProfilController(ProfilService profilService) {
+  private final MotDePasseService motDePasseService;
+
+  public ProfilController(ProfilService profilService, MotDePasseService motDePasseService) {
     this.profilService = profilService;
+    this.motDePasseService = motDePasseService;
   }
 
   @GetMapping
@@ -41,5 +45,16 @@ public class ProfilController {
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void desactiver(HttpServletRequest requete) {
     profilService.desactiver(UtilisateurCourant.depuis(requete).getId());
+  }
+
+  /** Change le mot de passe et deconnecte tous les appareils de l'utilisateur. */
+  @PutMapping("/mot-de-passe")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void changerMotDePasse(
+      HttpServletRequest requete, @Valid @RequestBody ChangementMotDePasseRequete corps) {
+    motDePasseService.changer(
+        UtilisateurCourant.depuis(requete).getId(),
+        corps.ancienMotDePasse(),
+        corps.nouveauMotDePasse());
   }
 }
