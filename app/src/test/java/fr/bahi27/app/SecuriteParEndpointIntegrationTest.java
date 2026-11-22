@@ -38,6 +38,7 @@ class SecuriteParEndpointIntegrationTest {
 
   private static final Pattern JETON = Pattern.compile("\"jeton\":\"([^\"]+)\"");
   private static final String MOT_DE_PASSE = "motdepasse-solide";
+  private static final String RUE_VICTIME = "7 rue de la Victime";
 
   @Container @ServiceConnection
   static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17");
@@ -97,6 +98,37 @@ class SecuriteParEndpointIntegrationTest {
   @Test
   void un_jeton_inconnu_est_refuse_sur_toutes_les_routes_protegees() throws Exception {
     assertThat(routesQuiRepondentAutrementQue401("jeton-qui-n-existe-pas")).isEmpty();
+  }
+
+  /** Avec son propre jeton valide, personne ne recoit les donnees d'un autre compte. */
+  @Test
+  void le_jeton_d_un_utilisateur_ne_donne_jamais_les_donnees_d_un_autre() throws Exception {
+    String emailVictime = "victime.partout@exemple.fr";
+    String jetonVictime = inscrireEtConnecter(emailVictime);
+    HttpResponse<String> creation =
+        requetes.envoyer(
+            "POST",
+            "/api/utilisateurs/moi/adresses",
+            """
+            {"libelle":"Domicile","rue":"%s","codePostal":"13001","ville":"Marseille",
+             "pays":"France","parDefaut":true}
+            """
+                .formatted(RUE_VICTIME),
+            jetonVictime);
+    assertThat(creation.statusCode()).isEqualTo(201);
+
+    String jetonIntrus = inscrireEtConnecter("intrus.partout@exemple.fr");
+    List<String> fuites = new ArrayList<>();
+    for (Route route : InventaireRoutes.protegees(contexte)) {
+      HttpResponse<String> reponse =
+          requetes.envoyer(route.methode(), route.chemin(), "{}", jetonIntrus);
+      String corps = reponse.body() == null ? "" : reponse.body();
+      if (corps.contains(emailVictime) || corps.contains(RUE_VICTIME)) {
+        fuites.add(route.methode() + " " + route.chemin() + " -> " + reponse.statusCode());
+      }
+    }
+
+    assertThat(fuites).as("routes qui exposent les donnees d'un autre compte").isEmpty();
   }
 
   /** Liste (methode, chemin, statut obtenu) des routes qui n'ont pas repondu 401. */
