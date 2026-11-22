@@ -148,7 +148,11 @@ validé sur un clone propre.
 - [ ] Test de bout en bout : inscription -> demande -> offre -> acceptation -> mission terminée
 - [ ] Nettoyage : code mort, doublons, dépendances inutiles
 - [ ] Documentation à jour : README, OpenAPI, ce plan
-- [ ] Désactiver Swagger UI et l'exposition de l'API docs (`/v3/api-docs`) en production
+- [x] Swagger UI et `/v3/api-docs` inaccessibles hors développement (ouverts seulement avec le
+      profil `dev` : `bahi27.securite.documentation-publique`)
+- [ ] HTTPS obligatoire en production : les jetons ne doivent jamais circuler en clair
+- [ ] En-têtes de sécurité (HSTS, `X-Content-Type-Options`, `Content-Security-Policy`) et CORS
+- [ ] Rotation des jetons si le besoin apparaît (aujourd'hui : un seul jeton opaque de 24 h)
 - [ ] Limiter les essais de connexion par adresse IP (le verrouillage par compte existe
       déjà : 5 échecs, 15 minutes)
 - [x] Rendre le port PostgreSQL configurable dans `.env` (déjà en place : `DATABASE_PORT`
@@ -210,3 +214,9 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-11-20 | Limitation des essais de connexion laissee en phase 5 pour la partie par adresse IP | Le verrouillage par compte est deja en place ; il manque le compteur par IP (necessite un stockage partage, donc un choix d'infrastructure) |
 | 2026-11-20 | Duree de vie reelle du jeton : 24 heures (`ConnexionService.DUREE_JETON_HEURES`), sans jeton de rafraichissement | Precision de la ligne du 2026-11-19 qui annoncait 7 jours : le code applique 24 h. L'utilisateur se reconnecte a l'expiration ; un rafraichissement pourra etre ajoute si le besoin apparait |
 | 2026-11-20 | Nettoyage des jetons expires par tache planifiee (`@Scheduled`, delai configurable `bahi27.jetons.nettoyage-delai-ms`, 1 h par defaut) | Sans purge, la table `jeton` grossit indefiniment. La tache est idempotente et ne touche que les jetons dont `expire_le` est passe |
+| 2026-11-22 | Authentification portee par la chaine Spring Security (`spring-boot-starter-security`), refus par defaut, liste blanche explicite dans `RoutesPubliques` | Remplace le filtre servlet et l'intercepteur de roles ecrits a la main : meme logique de jetons opaques, mais un seul point de branchement. Cette ligne annule la mention "pas de Spring Security complet" du 2026-11-19 |
+| 2026-11-22 | Compromis accepte : l'inscription repond "Cet email est deja utilise" (400) | Le message est necessaire pour un parcours d'inscription utilisable, mais il permet de savoir si un email possede un compte. L'inscription reste le seul endroit ou l'existence d'un compte est devoilee : la connexion repond un message unique et fait le meme travail de hachage dans les deux cas |
+| 2026-11-22 | Compromis accepte : 5 echecs de connexion bloquent le compte 15 minutes, ce qui permet de bloquer le compte d'autrui | Protection contre la force brute sans stockage partage. Le blocage est court (15 minutes) et la limitation par adresse IP reste prevue en phase 5 pour reduire cet abus |
+| 2026-11-22 | Deconnexion = revocation du seul jeton courant ; changement de mot de passe = revocation de tous les jetons de l'utilisateur | Une deconnexion ne doit pas fermer les autres appareils. Un changement de mot de passe doit au contraire invalider toutes les sessions : c'est le seul moyen de reprendre la main sur un compte compromis |
+| 2026-11-22 | Premier ADMIN cree au demarrage uniquement depuis `BAHI27_ADMIN_EMAIL` et `BAHI27_ADMIN_MOT_DE_PASSE` ; aucune valeur par defaut dans le depot | Un compte administrateur code en dur serait un secret public. Sans variables, aucun ADMIN n'est cree et le compte Spring Security par defaut est desactive |
+| 2026-11-22 | Swagger UI et `/v3/api-docs` ouverts seulement avec le profil `dev` (`bahi27.securite.documentation-publique`) | La documentation de l'API ne doit pas etre exposee en production ; le test des routes protegees verifie que ces chemins repondent 401 hors developpement |
