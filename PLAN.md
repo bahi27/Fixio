@@ -91,6 +91,7 @@ validé sur un clone propre.
 - [x] Consulter et modifier son profil
 - [x] Gérer ses adresses (une seule adresse par défaut)
 - [x] Désactiver son compte
+- [x] Nettoyage planifié des jetons expirés
 - [x] Contrôle d'accès : chaque endpoint indique quel rôle y a droit
 - [x] Tests : cas normaux et cas d'erreur (email déjà pris, mot de passe faible, accès refusé)
 - [x] Swagger : chaque endpoint documenté (résumé et codes de retour)
@@ -205,3 +206,4 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-11-20 | Seuil JaCoCo releve a 80 % des lignes et 70 % des branches, applique par module | Mesure du 2026-11-20 : domain 94,6 % / 92,2 %, security 85,7 %, application 100 % / 94,7 %, persistence 100 %, web 95,0 % / 95,0 %. Le seuil a ete verifie en ajoutant puis en retirant une classe non testee : le build est passe au rouge sur `application` et sur `persistence` |
 | 2026-11-20 | Limitation des essais de connexion laissee en phase 5 pour la partie par adresse IP | Le verrouillage par compte est deja en place ; il manque le compteur par IP (necessite un stockage partage, donc un choix d'infrastructure) |
 | 2026-11-20 | Duree de vie reelle du jeton : 24 heures (`ConnexionService.DUREE_JETON_HEURES`), sans jeton de rafraichissement | Precision de la ligne du 2026-11-19 qui annoncait 7 jours : le code applique 24 h. L'utilisateur se reconnecte a l'expiration ; un rafraichissement pourra etre ajoute si le besoin apparait |
+| 2026-11-20 | Nettoyage des jetons expires par tache planifiee (`@Scheduled`, delai configurable `bahi27.jetons.nettoyage-delai-ms`, 1 h par defaut) | Sans purge, la table `jeton` grossit indefiniment. La tache est idempotente et ne touche que les jetons dont `expire_le` est passe |
