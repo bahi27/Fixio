@@ -18,8 +18,7 @@ public final class RoutesPubliques {
           "/api/auth/inscription",
           "/api/auth/connexion",
           "/actuator/health",
-          "/actuator/health/**",
-          "/actuator/info");
+          "/actuator/health/**");
 
   // Documentation interactive : jamais ouverte en production.
   private static final List<String> DOCUMENTATION =
