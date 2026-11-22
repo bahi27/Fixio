@@ -99,6 +99,37 @@ class JetonRepositoryJpaTest {
     assertThat(relu.estValide(maintenant)).isFalse();
   }
 
+  @Test
+  void supprimerParEmpreinteEffaceUnSeulJeton() {
+    Long utilisateurId = creerUtilisateur("lea@example.com").getId();
+    repository.sauvegarder(unJeton(utilisateurId, "empreinte-a-effacer"));
+    repository.sauvegarder(unJeton(utilisateurId, "empreinte-a-garder"));
+
+    repository.supprimerParEmpreinte("empreinte-a-effacer");
+
+    assertThat(repository.trouverParEmpreinte("empreinte-a-effacer")).isEmpty();
+    assertThat(repository.trouverParEmpreinte("empreinte-a-garder")).isPresent();
+  }
+
+  @Test
+  void supprimerExpiresNeTouchePasAuxJetonsValides() {
+    Instant maintenant = Instant.now();
+    Long utilisateurId = creerUtilisateur("noe@example.com").getId();
+    repository.sauvegarder(
+        new Jeton(
+            utilisateurId,
+            "empreinte-perimee",
+            maintenant.minusSeconds(7200),
+            maintenant.minusSeconds(60)));
+    repository.sauvegarder(
+        new Jeton(utilisateurId, "empreinte-valide", maintenant, maintenant.plusSeconds(3600)));
+
+    repository.supprimerExpires(maintenant);
+
+    assertThat(repository.trouverParEmpreinte("empreinte-perimee")).isEmpty();
+    assertThat(repository.trouverParEmpreinte("empreinte-valide")).isPresent();
+  }
+
   private Jeton unJeton(Long utilisateurId, String empreinte) {
     Instant creation = Instant.parse("2026-03-01T08:00:00.000001Z");
     return new Jeton(utilisateurId, empreinte, creation, creation.plusSeconds(3600));

@@ -2,6 +2,7 @@ package fr.bahi27.persistence.user;
 
 import fr.bahi27.domain.user.Jeton;
 import fr.bahi27.domain.user.JetonRepository;
+import java.time.Instant;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,5 +31,17 @@ public class JetonRepositoryJpa implements JetonRepository {
   @Transactional
   public void supprimerTousPourUtilisateur(Long utilisateurId) {
     springData.deleteByUtilisateurId(utilisateurId);
+  }
+
+  @Override
+  @Transactional
+  public void supprimerParEmpreinte(String empreinte) {
+    springData.deleteByEmpreinte(empreinte);
+  }
+
+  @Override
+  @Transactional
+  public void supprimerExpires(Instant maintenant) {
+    springData.deleteByExpireLeBefore(maintenant);
   }
 }
