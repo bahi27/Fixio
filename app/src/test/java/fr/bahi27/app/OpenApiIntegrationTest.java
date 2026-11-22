@@ -15,6 +15,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+/** En developpement (profil dev, celui de ./run.sh) la documentation est ouverte sans jeton. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("dev")
 @Testcontainers
@@ -27,14 +28,7 @@ class OpenApiIntegrationTest {
 
   @Test
   void openApiDocsAccessible() throws Exception {
-    HttpClient client = HttpClient.newHttpClient();
-    HttpRequest request =
-        HttpRequest.newBuilder()
-            .uri(URI.create("http://localhost:" + port + "/v3/api-docs"))
-            .GET()
-            .build();
-
-    HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+    HttpResponse<String> response = obtenir("/v3/api-docs");
 
     assertThat(response.statusCode()).isEqualTo(200);
     assertThat(response.body()).contains("\"openapi\":\"3.");
@@ -44,29 +38,39 @@ class OpenApiIntegrationTest {
 
   @Test
   void swaggerUiAccessible() throws Exception {
-    HttpClient client = HttpClient.newHttpClient();
-    HttpRequest request =
-        HttpRequest.newBuilder()
-            .uri(URI.create("http://localhost:" + port + "/swagger-ui/index.html"))
-            .GET()
-            .build();
+    HttpResponse<String> response = obtenir("/swagger-ui/index.html");
 
-    HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+    assertThat(response.statusCode()).isEqualTo(200);
+    assertThat(response.body()).contains("swagger-ui");
+  }
+
+  /** L'adresse indiquee dans le README doit s'ouvrir sans jeton, redirection suivie. */
+  @Test
+  void swaggerUiHtmlS_ouvre_sans_jeton() throws Exception {
+    HttpResponse<String> response = obtenir("/swagger-ui.html");
 
     assertThat(response.statusCode()).isEqualTo(200);
     assertThat(response.body()).contains("swagger-ui");
   }
 
   @Test
-  void chaqueEndpointEstDocumenteAvecUnResumeEtSesCodes() throws Exception {
-    HttpRequest request =
-        HttpRequest.newBuilder()
-            .uri(URI.create("http://localhost:" + port + "/v3/api-docs"))
-            .GET()
-            .build();
+  void toutes_les_ressources_chargees_par_la_page_sont_publiques() throws Exception {
+    assertThat(obtenir("/v3/api-docs/swagger-config").statusCode()).isEqualTo(200);
+    assertThat(obtenir("/swagger-ui/swagger-initializer.js").statusCode()).isEqualTo(200);
+    assertThat(obtenir("/swagger-ui/swagger-ui.css").statusCode()).isEqualTo(200);
+  }
 
-    HttpResponse<String> response =
-        HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+  @Test
+  void la_documentation_explique_le_bouton_authorize_et_le_format_du_jeton() throws Exception {
+    String corps = obtenir("/v3/api-docs").body();
+
+    assertThat(corps).contains("\"securitySchemes\"").contains("\"scheme\":\"bearer\"");
+    assertThat(corps).contains("Authorize").contains("Authorization: Bearer");
+  }
+
+  @Test
+  void chaqueEndpointEstDocumenteAvecUnResumeEtSesCodes() throws Exception {
+    HttpResponse<String> response = obtenir("/v3/api-docs");
 
     assertThat(response.statusCode()).isEqualTo(200);
     assertThat(response.body())
@@ -83,5 +87,14 @@ class OpenApiIntegrationTest {
         .contains("Email ou mot de passe incorrect")
         .contains("Jeton absent ou invalide")
         .contains("Adresse supprimee");
+  }
+
+  private HttpResponse<String> obtenir(String chemin) throws Exception {
+    HttpRequest requete =
+        HttpRequest.newBuilder().uri(URI.create("http://localhost:" + port + chemin)).GET().build();
+    return HttpClient.newBuilder()
+        .followRedirects(HttpClient.Redirect.NORMAL)
+        .build()
+        .send(requete, HttpResponse.BodyHandlers.ofString());
   }
 }

@@ -20,8 +20,8 @@ docker compose up -d --wait
 echo "Construction du projet (sans les tests)..."
 mvn -q -DskipTests install
 
-echo "Lancement de l'application..."
+echo "Lancement de l'application (profil dev : Swagger ouvert)..."
 echo "  API      : http://localhost:8080"
 echo "  Swagger  : http://localhost:8080/swagger-ui.html"
 echo "  Sante    : http://localhost:8080/actuator/health"
-mvn -pl app spring-boot:run
+mvn -pl app spring-boot:run -Dspring-boot.run.profiles=dev

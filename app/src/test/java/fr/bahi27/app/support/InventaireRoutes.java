@@ -13,6 +13,7 @@ import org.springframework.web.servlet.mvc.method.RequestMappingInfoHandlerMappi
  * Inventaire des routes reellement enregistrees par l'application (controllers et actuator).
  *
  * <p>Outil de test : il permet de verifier le refus par defaut sans maintenir une liste a la main.
+ * Le drapeau de documentation est lu dans la configuration active, comme en production.
  */
 public final class InventaireRoutes {
 
@@ -20,10 +21,11 @@ public final class InventaireRoutes {
 
   /** Couples (methode HTTP, chemin) des routes protegees, hors liste blanche. */
   public static List<Route> protegees(ApplicationContext contexte) {
+    boolean documentationPublique = documentationPublique(contexte);
     List<Route> routes = new ArrayList<>();
     for (RequestMappingInfo info : mappings(contexte)) {
       for (String motif : info.getPatternValues()) {
-        if (RoutesPubliques.estPublique(motif, false)) {
+        if (RoutesPubliques.estPublique(motif, documentationPublique)) {
           continue;
         }
         String chemin = concretiser(motif);
@@ -47,6 +49,13 @@ public final class InventaireRoutes {
       }
     }
     return chemins;
+  }
+
+  /** Meme valeur que celle utilisee pour construire la chaine de securite. */
+  public static boolean documentationPublique(ApplicationContext contexte) {
+    return contexte
+        .getEnvironment()
+        .getProperty("bahi27.securite.documentation-publique", Boolean.class, false);
   }
 
   private static List<RequestMappingInfo> mappings(ApplicationContext contexte) {
