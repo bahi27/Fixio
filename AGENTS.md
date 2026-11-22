@@ -101,8 +101,28 @@ années et pouvoir monter à plusieurs millions d'utilisateurs.
 
 - Valide toutes les entrées utilisateur.
 - Requêtes SQL paramétrées uniquement (via JPA / Spring Data).
-- Mots de passe hachés (BCrypt ou Argon2), jamais en clair.
+- Mots de passe hachés (BCrypt, coût 12), jamais en clair, jamais journalisés.
 - Ne jamais afficher d'erreur technique à l'utilisateur.
+- Authentification portée par Spring Security : refus par défaut, toute route est
+  protégée sauf la liste blanche explicite de `RoutesPubliques` (inscription,
+  connexion, `/actuator/health`, documentation en développement seulement).
+  Ajouter une route sans la protéger doit faire échouer les tests.
+- `domain` n'importe jamais Spring Security ni aucune classe de framework :
+  le domaine reste du Java pur.
+- Jetons opaques de 32 octets : seule l'empreinte SHA-256 est stockée, durée de
+  vie 24 heures, révocation en base (déconnexion, changement de mot de passe,
+  désactivation du compte).
+- Connexion : même message et même travail de hachage que l'email existe ou non.
+- Aucun compte par défaut : le premier ADMIN vient uniquement des variables
+  d'environnement, et son mot de passe suit la même politique. Un mot de passe
+  ou un secret ne doit jamais avoir de valeur par défaut dans le dépôt
+  (uniquement les noms de variables dans `.env.example`).
+- Les journaux ne contiennent ni jeton, ni mot de passe, ni email complet.
+- HTTPS obligatoire en production : les jetons ne circulent jamais en clair.
+- Swagger est réservé au développement (profil `dev`), jamais en production.
+- Les tests de sécurité couvrent, pour chaque route protégée : sans jeton (401),
+  mauvais rôle (403), données d'autrui, jeton expiré, jeton révoqué, compte
+  désactivé avec un jeton encore valide.
 
 # Tests
 
