@@ -1,7 +1,9 @@
 package fr.bahi27.app.configuration;
 
+import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -9,9 +11,30 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class OpenApiConfiguration {
 
+  private static final String NOM_JETON = "jeton";
+
+  private static final String DESCRIPTION_API =
+      "Authentification : appeler POST /api/auth/connexion, copier le champ \"jeton\" de la reponse"
+          + " puis cliquer sur Authorize et coller ce jeton."
+          + " En-tete envoye : Authorization: Bearer <jeton>."
+          + " Le jeton est opaque (pas un JWT), valable 24 h ; la deconnexion le revoque.";
+
+  private static final String DESCRIPTION_JETON =
+      "Jeton opaque renvoye par POST /api/auth/connexion (32 octets en Base64 URL, valable 24 h)."
+          + " Coller uniquement le jeton : Swagger ajoute le prefixe \"Bearer \".";
+
   @Bean
   public OpenAPI bahi27OpenApi(
       @Value("${info.app.title}") String title, @Value("${info.app.version}") String version) {
-    return new OpenAPI().info(new Info().title(title).version(version));
+    return new OpenAPI()
+        .info(new Info().title(title).version(version).description(DESCRIPTION_API))
+        .components(
+            new Components()
+                .addSecuritySchemes(
+                    NOM_JETON,
+                    new SecurityScheme()
+                        .type(SecurityScheme.Type.HTTP)
+                        .scheme("bearer")
+                        .description(DESCRIPTION_JETON)));
   }
 }

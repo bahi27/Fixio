@@ -1,0 +1,10 @@
+# Production : Swagger et /v3/api-docs sont totalement desactives (404), en plus d'etre
+# hors de la liste blanche (donc refuses sans jeton).
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+bahi27:
+  securite:
+    documentation-publique: false
