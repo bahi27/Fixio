@@ -9,6 +9,8 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
@@ -26,6 +28,7 @@ class JournauxSansDonneesSensiblesTest {
 
   private static final String EMAIL = "secret.journal@exemple.fr";
   private static final String MOT_DE_PASSE = "motdepasse-solide";
+  private static final Pattern JETON = Pattern.compile("\"jeton\":\"([^\"]+)\"");
 
   @Container @ServiceConnection
   static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17");
@@ -33,7 +36,7 @@ class JournauxSansDonneesSensiblesTest {
   @LocalServerPort private int port;
 
   @Test
-  void ne_journalise_ni_mot_de_passe_ni_email_complet() throws Exception {
+  void ne_journalise_ni_mot_de_passe_ni_email_complet_ni_jeton() throws Exception {
     poster(
         """
         {"email":"%s","motDePasse":"%s","nom":"Dupont","prenom":"Jean",
@@ -42,19 +45,22 @@ class JournauxSansDonneesSensiblesTest {
             .formatted(EMAIL, MOT_DE_PASSE),
         "/api/auth/inscription");
 
-    String journaux = capturerJournauxPendantLaConnexion();
+    Captures captures = capturerJournauxPendantLaConnexion();
 
-    assertThat(journaux).isNotEmpty();
-    assertThat(journaux).doesNotContain(MOT_DE_PASSE);
-    assertThat(journaux).doesNotContain("mauvais-mot-de-passe");
-    assertThat(journaux).doesNotContain(EMAIL);
+    assertThat(captures.journaux()).isNotEmpty();
+    assertThat(captures.journaux()).doesNotContain(MOT_DE_PASSE);
+    assertThat(captures.journaux()).doesNotContain("mauvais-mot-de-passe");
+    assertThat(captures.journaux()).doesNotContain(EMAIL);
+    assertThat(captures.jeton()).isNotBlank();
+    assertThat(captures.journaux()).doesNotContain(captures.jeton());
   }
 
-  private String capturerJournauxPendantLaConnexion() throws Exception {
+  private Captures capturerJournauxPendantLaConnexion() throws Exception {
     Logger racine = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
     ListAppender<ILoggingEvent> capture = new ListAppender<>();
     capture.start();
     racine.addAppender(capture);
+    String reponseConnexion;
     try {
       poster(
           """
@@ -62,28 +68,40 @@ class JournauxSansDonneesSensiblesTest {
           """
               .formatted(EMAIL),
           "/api/auth/connexion");
-      poster(
-          """
-          {"email":"%s","motDePasse":"%s"}
-          """
-              .formatted(EMAIL, MOT_DE_PASSE),
-          "/api/auth/connexion");
+      reponseConnexion =
+          poster(
+              """
+              {"email":"%s","motDePasse":"%s"}
+              """
+                  .formatted(EMAIL, MOT_DE_PASSE),
+              "/api/auth/connexion");
     } finally {
       racine.detachAppender(capture);
     }
-    return capture.list.stream()
-        .map(ILoggingEvent::getFormattedMessage)
-        .collect(Collectors.joining("\n"));
+    String journaux =
+        capture.list.stream()
+            .map(ILoggingEvent::getFormattedMessage)
+            .collect(Collectors.joining("\n"));
+    return new Captures(journaux, extraireJeton(reponseConnexion));
   }
 
-  private void poster(String corps, String chemin) throws Exception {
+  private static String extraireJeton(String reponse) {
+    Matcher trouve = JETON.matcher(reponse);
+    assertThat(trouve.find()).as("la connexion doit renvoyer un jeton").isTrue();
+    return trouve.group(1);
+  }
+
+  private String poster(String corps, String chemin) throws Exception {
     HttpRequest requete =
         HttpRequest.newBuilder(URI.create("http://localhost:" + port + chemin))
             .header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(corps))
             .build();
-    HttpResponse<Void> response =
-        HttpClient.newHttpClient().send(requete, HttpResponse.BodyHandlers.discarding());
+    HttpResponse<String> response =
+        HttpClient.newHttpClient().send(requete, HttpResponse.BodyHandlers.ofString());
     assertThat(response.statusCode()).isLessThan(500);
+    return response.body();
   }
+
+  private record Captures(String journaux, String jeton) {}
 }
