@@ -19,35 +19,39 @@ class ProfilArtisanTest {
   @Test
   void refuseUnProfilSansUtilisateur() {
     assertThrows(
-        RegleMetierException.class, () -> new ProfilArtisan(null, SIRET_VALIDE, "Plombier"));
+        RegleMetierException.class,
+        () -> new ProfilArtisan(null, SIRET_VALIDE, "Lyon", "Plombier"));
   }
 
   @Test
   void refuseUnSiretNul() {
-    assertThrows(RegleMetierException.class, () -> new ProfilArtisan(1L, null, "Plombier"));
+    assertThrows(RegleMetierException.class, () -> new ProfilArtisan(1L, null, "Lyon", "Plombier"));
   }
 
   @Test
   void refuseUnSiretTropCourt() {
     assertThrows(
-        RegleMetierException.class, () -> new ProfilArtisan(1L, "7328293200007", "Plombier"));
+        RegleMetierException.class,
+        () -> new ProfilArtisan(1L, "7328293200007", "Lyon", "Plombier"));
   }
 
   @Test
   void refuseUnSiretAvecDesLettres() {
     assertThrows(
-        RegleMetierException.class, () -> new ProfilArtisan(1L, "7328293200007A", "Plombier"));
+        RegleMetierException.class,
+        () -> new ProfilArtisan(1L, "7328293200007A", "Lyon", "Plombier"));
   }
 
   @Test
   void refuseUnSiretDontLaCleLuhnEstInvalide() {
     assertThrows(
-        RegleMetierException.class, () -> new ProfilArtisan(1L, "73282932000075", "Plombier"));
+        RegleMetierException.class,
+        () -> new ProfilArtisan(1L, "73282932000075", "Lyon", "Plombier"));
   }
 
   @Test
   void accepteUnSiretValideEtLeNettoie() {
-    ProfilArtisan profil = new ProfilArtisan(1L, " " + SIRET_VALIDE + " ", " Plombier ");
+    ProfilArtisan profil = new ProfilArtisan(1L, " " + SIRET_VALIDE + " ", " Lyon ", " Plombier ");
 
     assertEquals(SIRET_VALIDE, profil.getNumeroSiret());
     assertEquals("Plombier", profil.getDescription());
@@ -225,6 +229,7 @@ class ProfilArtisanTest {
                 1L,
                 1L,
                 SIRET_VALIDE,
+                "Lyon",
                 null,
                 true,
                 null,
@@ -246,6 +251,7 @@ class ProfilArtisanTest {
             5L,
             1L,
             SIRET_VALIDE,
+            "Lyon",
             "Plombier",
             false,
             StatutVerification.VERIFIE,
@@ -276,7 +282,7 @@ class ProfilArtisanTest {
   }
 
   private static ProfilArtisan creerProfil() {
-    return new ProfilArtisan(1L, SIRET_VALIDE, "Plombier");
+    return new ProfilArtisan(1L, SIRET_VALIDE, "Lyon", "Plombier");
   }
 
   private static ProfilArtisan reconstituer(double noteMoyenne, int nombreAvis) {
@@ -284,6 +290,7 @@ class ProfilArtisanTest {
         1L,
         1L,
         SIRET_VALIDE,
+        "Lyon",
         null,
         true,
         StatutVerification.EN_ATTENTE,

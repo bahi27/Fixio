@@ -1,17 +1,24 @@
 package fr.bahi27.domain.catalog;
 
 import fr.bahi27.domain.common.RegleMetierException;
+import java.text.Normalizer;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class ProfilArtisan {
 
   private static final int LONGUEUR_SIRET = 14;
 
+  /** Une ville francaise tient largement dans 100 caracteres. */
+  public static final int LONGUEUR_MAX_VILLE = 100;
+
   private final Long id;
   private final Long utilisateurId;
   private String numeroSiret;
+  private String villeIntervention;
+  private String villeNormalisee;
   private String description;
   private boolean disponible;
   private StatutVerification statutVerification;
@@ -21,11 +28,13 @@ public class ProfilArtisan {
   private Instant modifieLe;
   private final List<ArtisanSpecialite> specialites = new ArrayList<>();
 
-  public ProfilArtisan(Long utilisateurId, String numeroSiret, String description) {
+  public ProfilArtisan(
+      Long utilisateurId, String numeroSiret, String villeIntervention, String description) {
     this(
         null,
         utilisateurId,
         numeroSiret,
+        villeIntervention,
         description,
         true,
         StatutVerification.EN_ATTENTE,
@@ -41,6 +50,7 @@ public class ProfilArtisan {
       Long id,
       Long utilisateurId,
       String numeroSiret,
+      String villeIntervention,
       String description,
       boolean disponible,
       StatutVerification statutVerification,
@@ -64,6 +74,8 @@ public class ProfilArtisan {
     this.id = id;
     this.utilisateurId = utilisateurId;
     this.numeroSiret = validerSiret(numeroSiret);
+    this.villeIntervention = exigerVille(villeIntervention);
+    this.villeNormalisee = normaliserVille(villeIntervention);
     this.description = normaliserDescription(description);
     this.disponible = disponible;
     this.statutVerification = statutVerification;
@@ -88,6 +100,13 @@ public class ProfilArtisan {
 
   public void modifierDescription(String nouvelleDescription) {
     this.description = normaliserDescription(nouvelleDescription);
+    modifieLe = Instant.now();
+  }
+
+  /** La ville saisie est conservee pour l'affichage, la version normalisee sert a la recherche. */
+  public void changerVilleIntervention(String nouvelleVilleIntervention) {
+    this.villeIntervention = exigerVille(nouvelleVilleIntervention);
+    this.villeNormalisee = normaliserVille(nouvelleVilleIntervention);
     modifieLe = Instant.now();
   }
 
@@ -141,6 +160,29 @@ public class ProfilArtisan {
     }
     specialites.remove(specialite);
     modifieLe = Instant.now();
+  }
+
+  /**
+   * Normalise une ville pour la recherche : minuscules, sans accents, espaces nettoyes.
+   *
+   * <p>La ville saisie reste intacte pour l'affichage ; seule cette forme est indexee.
+   */
+  public static String normaliserVille(String ville) {
+    String sansAccents =
+        Normalizer.normalize(exigerVille(ville), Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+    return sansAccents.toLowerCase(Locale.ROOT);
+  }
+
+  private static String exigerVille(String ville) {
+    if (ville == null || ville.isBlank()) {
+      throw new RegleMetierException("La ville d'intervention est obligatoire");
+    }
+    String villeNettoyee = ville.trim().replaceAll("\\s+", " ");
+    if (villeNettoyee.length() > LONGUEUR_MAX_VILLE) {
+      throw new RegleMetierException(
+          "La ville d'intervention ne peut pas depasser " + LONGUEUR_MAX_VILLE + " caracteres");
+    }
+    return villeNettoyee;
   }
 
   /** SIRET : exactement 14 chiffres et cle de Luhn valide. */
@@ -199,6 +241,15 @@ public class ProfilArtisan {
 
   public String getNumeroSiret() {
     return numeroSiret;
+  }
+
+  public String getVilleIntervention() {
+    return villeIntervention;
+  }
+
+  /** Forme normalisee utilisee pour la recherche et l'index ; jamais exposee telle quelle. */
+  public String getVilleNormalisee() {
+    return villeNormalisee;
   }
 
   public String getDescription() {
