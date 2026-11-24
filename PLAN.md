@@ -104,6 +104,8 @@ validé sur un clone propre.
 
 ## Phase 2 : module `catalog`
 
+- [x] Domaine : catégories, spécialités, profil artisan (SIRET contrôlé par la clé de Luhn,
+      transitions de vérification, ville d'intervention normalisée) avec leurs règles testées
 - [ ] Migration : catégories, spécialités, profil artisan, spécialités de l'artisan
 - [ ] Lister catégories et spécialités (lecture publique, paginée)
 - [ ] Créer et modifier catégories et spécialités (ADMIN uniquement)
@@ -165,7 +167,7 @@ validé sur un clone propre.
 
 Dans cet ordre probable : `review`, `messaging`, `notification`, `payment`
 (avec interface `PaymentGateway`), `dispute`, conformité RGPD (export et
-suppression des données).
+suppression des données), zones d'intervention multiples (table dédiée).
 
 ## Journal des décisions
 
@@ -223,3 +225,6 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-11-22 | `/actuator/info` retire de la liste blanche : seul `/actuator/health` reste public | Actuator expose `health` et `info` ; l'info n'a aucune raison d'etre lisible sans jeton. `RoutesPubliquesTest` verrouille la liste exacte, donc l'elargir oblige a modifier un test et a le justifier |
 | 2026-11-22 | `run.sh` et `run.bat` lancent l'application avec le profil `dev` ; le profil `prod` desactive completement springdoc | Sans profil, `documentation-publique` restait a `false` et Swagger repondait 401 : la documentation etait inutilisable en local. En production, springdoc est desactive (401/404) en plus d'etre hors liste blanche |
 | 2026-11-22 | Swagger declare un schema `jeton` de type `http`/`bearer` et explique le format du jeton dans la description de l'API | Le bouton Authorize doit accepter le jeton colle tel quel ; Swagger ajoute lui-meme l'en-tete `Authorization: Bearer <jeton>` |
+| 2026-11-24 | La ville d'intervention vit sur `ProfilArtisan` (`villeIntervention` pour l'affichage, `villeNormalisee` en minuscules sans accents pour la recherche), avec un index composite `(statut_verification, ville_normalisee)` | Permet une recherche paginee en SQL, sans jointure entre les domaines `catalog` et `user`. La ville d'intervention est une donnee publique choisie par l'artisan, distincte de son adresse postale : la duplication est assumee |
+| 2026-11-24 | Une seule ville d'intervention par profil au MVP | Un artisan multi-villes demanderait une table dediee et une recherche par jointure ; le besoin reste a confirmer (voir « Apres le MVP ») |
+| 2026-11-24 | Tarif horaire strictement positif, annees d'experience superieures ou egales a 0 | Un debutant doit pouvoir decrire son profil ; un tarif nul ou negatif n'a pas de sens |
