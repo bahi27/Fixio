@@ -111,7 +111,7 @@ validé sur un clone propre.
 - [x] Créer et modifier catégories et spécialités (ADMIN uniquement)
 - [x] Création du profil artisan (SIRET unique, statut EN_ATTENTE)
 - [x] L'artisan gère ses spécialités, tarif indicatif et années d'expérience
-- [ ] Vérification d'un artisan par un ADMIN (VERIFIE ou REFUSE)
+- [x] Vérification d'un artisan par un ADMIN (VERIFIE ou REFUSE)
 - [ ] Recherche d'artisans par spécialité et ville (paginée, avec index)
 - [x] Données de départ : quelques catégories et spécialités via migration
 

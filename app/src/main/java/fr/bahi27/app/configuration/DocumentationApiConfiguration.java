@@ -222,6 +222,22 @@ public class DocumentationApiConfiguration {
     };
   }
 
+  @Bean
+  public OpenApiCustomizer documentationAdminDesArtisans() {
+    return openApi -> {
+      documenter(
+          openApi,
+          "/api/admin/artisans/{profilId}/verification",
+          PathItem::getPut,
+          "Verifier un artisan, VERIFIE ou REFUSE (role ADMIN)",
+          Map.of(
+              "200", "Statut de verification mis a jour",
+              "400", "Profil introuvable, statut cible invalide ou transition interdite",
+              "401", "Jeton absent ou invalide",
+              "403", "Role ADMIN requis"));
+    };
+  }
+
   private void documenter(
       OpenAPI openApi,
       String chemin,
