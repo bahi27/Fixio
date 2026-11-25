@@ -106,7 +106,7 @@ validé sur un clone propre.
 
 - [x] Domaine : catégories, spécialités, profil artisan (SIRET contrôlé par la clé de Luhn,
       transitions de vérification, ville d'intervention normalisée) avec leurs règles testées
-- [ ] Migration : catégories, spécialités, profil artisan, spécialités de l'artisan
+- [x] Migration : catégories, spécialités, profil artisan, spécialités de l'artisan
 - [ ] Lister catégories et spécialités (lecture publique, paginée)
 - [ ] Créer et modifier catégories et spécialités (ADMIN uniquement)
 - [ ] Création du profil artisan (SIRET unique, statut EN_ATTENTE)

@@ -35,7 +35,7 @@ class MigrationFlywayTest {
             String.class);
 
     assertThat(tables).isEqualTo(1);
-    assertThat(versionsAppliquees).containsExactly("1", "2", "3");
+    assertThat(versionsAppliquees).containsExactly("1", "2", "3", "4");
   }
 
   @Test
