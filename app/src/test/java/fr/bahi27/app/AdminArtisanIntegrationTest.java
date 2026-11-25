@@ -28,7 +28,7 @@ class AdminArtisanIntegrationTest {
 
   private static final String MOT_DE_PASSE = "motdepasse-solide";
   private static final Pattern JETON = Pattern.compile("\"jeton\":\"([^\"]+)\"");
-  private static final Pattern PROFIL_ID = Pattern.compile("\\{\"id\":(\\d+),\"numeroSiret\"");
+  private static final Pattern PROFIL_ID = Pattern.compile("\\{\"id\":(\\d+)");
 
   @Container @ServiceConnection
   static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17");
@@ -148,7 +148,7 @@ class AdminArtisanIntegrationTest {
             "POST",
             "/api/artisans/moi/profil",
             """
-            {"numeroSiret":"%s","villeIntervention":"Marseille","description":"Artisan disponible"}
+            {"nomAffichage":"Plomberie Durand","numeroSiret":"%s","villeIntervention":"Marseille","description":"Artisan disponible"}
             """
                 .formatted(SiretsDeTest.unique()),
             jeton);

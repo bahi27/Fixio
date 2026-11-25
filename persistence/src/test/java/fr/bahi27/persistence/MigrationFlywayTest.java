@@ -35,7 +35,19 @@ class MigrationFlywayTest {
             String.class);
 
     assertThat(tables).isEqualTo(1);
-    assertThat(versionsAppliquees).containsExactly("1", "2", "3", "4", "5");
+    assertThat(versionsAppliquees).containsExactly("1", "2", "3", "4", "5", "6");
+  }
+
+  @Test
+  void laColonneNomAffichageEstObligatoireSurLeProfilArtisan() {
+    // Une base existante ne doit jamais contenir un profil sans nom public.
+    String nullable =
+        jdbcTemplate.queryForObject(
+            "SELECT is_nullable FROM information_schema.columns"
+                + " WHERE table_name = 'profil_artisan' AND column_name = 'nom_affichage'",
+            String.class);
+
+    assertThat(nullable).isEqualTo("NO");
   }
 
   @Test

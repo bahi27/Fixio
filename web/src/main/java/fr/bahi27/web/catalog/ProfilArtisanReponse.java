@@ -12,6 +12,7 @@ import java.util.List;
  */
 public record ProfilArtisanReponse(
     Long id,
+    String nomAffichage,
     String numeroSiret,
     String villeIntervention,
     String description,
@@ -26,6 +27,7 @@ public record ProfilArtisanReponse(
   public static ProfilArtisanReponse depuis(ProfilArtisan profil) {
     return new ProfilArtisanReponse(
         profil.getId(),
+        profil.getNomAffichage(),
         profil.getNumeroSiret(),
         profil.getVilleIntervention(),
         profil.getDescription(),

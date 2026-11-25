@@ -12,8 +12,12 @@ public class ProfilArtisan {
   /** Une ville francaise tient largement dans 100 caracteres. */
   public static final int LONGUEUR_MAX_VILLE = 100;
 
+  public static final int LONGUEUR_MIN_NOM_AFFICHAGE = 2;
+  public static final int LONGUEUR_MAX_NOM_AFFICHAGE = 80;
+
   private final Long id;
   private final Long utilisateurId;
+  private String nomAffichage;
   private String numeroSiret;
   private String villeIntervention;
   private String villeNormalisee;
@@ -27,10 +31,15 @@ public class ProfilArtisan {
   private final List<ArtisanSpecialite> specialites = new ArrayList<>();
 
   public ProfilArtisan(
-      Long utilisateurId, String numeroSiret, String villeIntervention, String description) {
+      Long utilisateurId,
+      String nomAffichage,
+      String numeroSiret,
+      String villeIntervention,
+      String description) {
     this(
         null,
         utilisateurId,
+        nomAffichage,
         numeroSiret,
         villeIntervention,
         description,
@@ -47,6 +56,7 @@ public class ProfilArtisan {
   public ProfilArtisan(
       Long id,
       Long utilisateurId,
+      String nomAffichage,
       String numeroSiret,
       String villeIntervention,
       String description,
@@ -71,6 +81,7 @@ public class ProfilArtisan {
     }
     this.id = id;
     this.utilisateurId = utilisateurId;
+    this.nomAffichage = exigerNomAffichage(nomAffichage);
     this.numeroSiret = NumeroSiret.valider(numeroSiret);
     this.villeIntervention = exigerVille(villeIntervention);
     this.villeNormalisee = normaliserVille(villeIntervention);
@@ -93,6 +104,12 @@ public class ProfilArtisan {
     if (statutVerification == StatutVerification.VERIFIE) {
       statutVerification = StatutVerification.EN_ATTENTE;
     }
+    modifieLe = Instant.now();
+  }
+
+  /** Le nom d'affichage est public : il ne doit jamais contenir de coordonnees. */
+  public void changerNomAffichage(String nouveauNomAffichage) {
+    this.nomAffichage = exigerNomAffichage(nouveauNomAffichage);
     modifieLe = Instant.now();
   }
 
@@ -171,6 +188,24 @@ public class ProfilArtisan {
     return sansAccents.toLowerCase(Locale.ROOT);
   }
 
+  private static String exigerNomAffichage(String nomAffichage) {
+    if (nomAffichage == null || nomAffichage.isBlank()) {
+      throw new RegleMetierException("Le nom d'affichage est obligatoire");
+    }
+    String nomNettoye = nomAffichage.trim().replaceAll("\\s+", " ");
+    if (nomNettoye.length() < LONGUEUR_MIN_NOM_AFFICHAGE) {
+      throw new RegleMetierException(
+          "Le nom d'affichage doit contenir au moins "
+              + LONGUEUR_MIN_NOM_AFFICHAGE
+              + " caracteres");
+    }
+    if (nomNettoye.length() > LONGUEUR_MAX_NOM_AFFICHAGE) {
+      throw new RegleMetierException(
+          "Le nom d'affichage ne peut pas depasser " + LONGUEUR_MAX_NOM_AFFICHAGE + " caracteres");
+    }
+    return nomNettoye;
+  }
+
   private static String exigerVille(String ville) {
     if (ville == null || ville.isBlank()) {
       throw new RegleMetierException("La ville d'intervention est obligatoire");
@@ -205,6 +240,10 @@ public class ProfilArtisan {
 
   public Long getUtilisateurId() {
     return utilisateurId;
+  }
+
+  public String getNomAffichage() {
+    return nomAffichage;
   }
 
   public String getNumeroSiret() {

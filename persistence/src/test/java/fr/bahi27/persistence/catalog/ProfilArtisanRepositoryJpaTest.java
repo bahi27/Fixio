@@ -65,6 +65,7 @@ class ProfilArtisanRepositoryJpaTest {
         new ProfilArtisan(
             null,
             utilisateurId,
+            "Plomberie Durand",
             "73282932000074",
             "Saint-Étienne",
             "Plombier",
@@ -80,6 +81,7 @@ class ProfilArtisanRepositoryJpaTest {
     ProfilArtisan relu = repository.trouverParId(enregistre.getId()).orElseThrow();
 
     assertThat(relu.getUtilisateurId()).isEqualTo(utilisateurId);
+    assertThat(relu.getNomAffichage()).isEqualTo("Plomberie Durand");
     assertThat(relu.getNumeroSiret()).isEqualTo("73282932000074");
     assertThat(relu.getVilleIntervention()).isEqualTo("Saint-Étienne");
     assertThat(relu.getVilleNormalisee()).isEqualTo("saint-etienne");
@@ -213,6 +215,6 @@ class ProfilArtisanRepositoryJpaTest {
   }
 
   private ProfilArtisan unProfil(Long utilisateurId, String siret) {
-    return new ProfilArtisan(utilisateurId, siret, "Lyon", "Artisan");
+    return new ProfilArtisan(utilisateurId, "Plomberie Durand", siret, "Lyon", "Artisan");
   }
 }

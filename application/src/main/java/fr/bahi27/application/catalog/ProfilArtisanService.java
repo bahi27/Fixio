@@ -30,7 +30,11 @@ public class ProfilArtisanService {
     verifierSiretDisponible(siret, null);
     ProfilArtisan profil =
         new ProfilArtisan(
-            utilisateurId, siret, commande.villeIntervention(), commande.description());
+            utilisateurId,
+            commande.nomAffichage(),
+            siret,
+            commande.villeIntervention(),
+            commande.description());
     return profilRepository.sauvegarder(profil);
   }
 
@@ -42,6 +46,7 @@ public class ProfilArtisanService {
 
   public ProfilArtisan modifier(Long utilisateurId, ModificationProfilCommand commande) {
     ProfilArtisan profil = consulter(utilisateurId);
+    profil.changerNomAffichage(commande.nomAffichage());
     profil.changerVilleIntervention(commande.villeIntervention());
     profil.modifierDescription(commande.description());
     profil.definirDisponibilite(commande.disponible());

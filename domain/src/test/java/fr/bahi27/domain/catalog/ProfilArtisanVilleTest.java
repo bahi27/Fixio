@@ -13,25 +13,29 @@ class ProfilArtisanVilleTest {
   @Test
   void refuseUneVilleNulle() {
     assertThrows(
-        RegleMetierException.class, () -> new ProfilArtisan(1L, SIRET_VALIDE, null, "Plombier"));
+        RegleMetierException.class,
+        () -> new ProfilArtisan(1L, "Plomberie Durand", SIRET_VALIDE, null, "Plombier"));
   }
 
   @Test
   void refuseUneVilleVide() {
     assertThrows(
-        RegleMetierException.class, () -> new ProfilArtisan(1L, SIRET_VALIDE, "   ", "Plombier"));
+        RegleMetierException.class,
+        () -> new ProfilArtisan(1L, "Plomberie Durand", SIRET_VALIDE, "   ", "Plombier"));
   }
 
   @Test
   void nettoieLesEspacesDeLaVilleSaisie() {
-    ProfilArtisan profil = new ProfilArtisan(1L, SIRET_VALIDE, "  Saint   Etienne ", "Plombier");
+    ProfilArtisan profil =
+        new ProfilArtisan(1L, "Plomberie Durand", SIRET_VALIDE, "  Saint   Etienne ", "Plombier");
 
     assertEquals("Saint Etienne", profil.getVilleIntervention());
   }
 
   @Test
   void normaliseLaVillePourLaRecherche() {
-    ProfilArtisan profil = new ProfilArtisan(1L, SIRET_VALIDE, "  Saint-Étienne ", "Plombier");
+    ProfilArtisan profil =
+        new ProfilArtisan(1L, "Plomberie Durand", SIRET_VALIDE, "  Saint-Étienne ", "Plombier");
 
     assertEquals("Saint-Étienne", profil.getVilleIntervention());
     assertEquals("saint-etienne", profil.getVilleNormalisee());
@@ -55,21 +59,23 @@ class ProfilArtisanVilleTest {
 
     assertThrows(
         RegleMetierException.class,
-        () -> new ProfilArtisan(1L, SIRET_VALIDE, villeTropLongue, "Plombier"));
+        () -> new ProfilArtisan(1L, "Plomberie Durand", SIRET_VALIDE, villeTropLongue, "Plombier"));
   }
 
   @Test
   void accepteUneVilleDeLaLongueurMaximale() {
     String villeMaximale = "a".repeat(ProfilArtisan.LONGUEUR_MAX_VILLE);
 
-    ProfilArtisan profil = new ProfilArtisan(1L, SIRET_VALIDE, villeMaximale, "Plombier");
+    ProfilArtisan profil =
+        new ProfilArtisan(1L, "Plomberie Durand", SIRET_VALIDE, villeMaximale, "Plombier");
 
     assertEquals(villeMaximale, profil.getVilleIntervention());
   }
 
   @Test
   void changerDeVilleMetAJourLaFormeNormalisee() {
-    ProfilArtisan profil = new ProfilArtisan(1L, SIRET_VALIDE, "Lyon", "Plombier");
+    ProfilArtisan profil =
+        new ProfilArtisan(1L, "Plomberie Durand", SIRET_VALIDE, "Lyon", "Plombier");
 
     profil.changerVilleIntervention("  Aix-en-Provence ");
 
@@ -79,7 +85,8 @@ class ProfilArtisanVilleTest {
 
   @Test
   void changerDeVilleRefuseUneVilleVideEtGardeLAncienne() {
-    ProfilArtisan profil = new ProfilArtisan(1L, SIRET_VALIDE, "Lyon", "Plombier");
+    ProfilArtisan profil =
+        new ProfilArtisan(1L, "Plomberie Durand", SIRET_VALIDE, "Lyon", "Plombier");
 
     assertThrows(RegleMetierException.class, () -> profil.changerVilleIntervention("  "));
 

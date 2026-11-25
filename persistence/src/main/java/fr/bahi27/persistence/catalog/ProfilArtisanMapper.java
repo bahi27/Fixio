@@ -14,6 +14,7 @@ final class ProfilArtisanMapper {
     return new ProfilArtisan(
         entity.getId(),
         entity.getUtilisateurId(),
+        entity.getNomAffichage(),
         entity.getNumeroSiret(),
         entity.getVilleIntervention(),
         entity.getDescription(),
@@ -30,6 +31,7 @@ final class ProfilArtisanMapper {
     return new ProfilArtisanEntity(
         profil.getId(),
         profil.getUtilisateurId(),
+        profil.getNomAffichage(),
         profil.getNumeroSiret(),
         profil.getVilleIntervention(),
         profil.getVilleNormalisee(),

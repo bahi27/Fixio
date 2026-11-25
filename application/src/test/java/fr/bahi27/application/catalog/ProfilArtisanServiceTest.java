@@ -42,6 +42,7 @@ class ProfilArtisanServiceTest {
 
     assertEquals(StatutVerification.EN_ATTENTE, profil.getStatutVerification());
     assertEquals(UTILISATEUR, profil.getUtilisateurId());
+    assertEquals("Plomberie Durand", profil.getNomAffichage());
     assertEquals("marseille", profil.getVilleNormalisee());
     assertEquals(1, profilRepository.tous().size());
   }
@@ -101,12 +102,40 @@ class ProfilArtisanServiceTest {
 
     ProfilArtisan profil =
         service.modifier(
-            UTILISATEUR, new ModificationProfilCommand("Aix-en-Provence", "Plombier", false));
+            UTILISATEUR,
+            new ModificationProfilCommand(
+                "Plomberie Durand", "Aix-en-Provence", "Plombier", false));
 
     assertEquals("Aix-en-Provence", profil.getVilleIntervention());
     assertEquals("aix-en-provence", profil.getVilleNormalisee());
     assertEquals("Plombier", profil.getDescription());
     assertFalse(profil.estDisponible());
+  }
+
+  @Test
+  void modifie_son_nom_d_affichage() {
+    service.creer(UTILISATEUR, commande(SIRET, "Marseille"));
+
+    ProfilArtisan profil =
+        service.modifier(
+            UTILISATEUR,
+            new ModificationProfilCommand("  Electricite   Martin ", "Marseille", null, true));
+
+    assertEquals("Electricite Martin", profil.getNomAffichage());
+  }
+
+  @Test
+  void refuse_un_nom_d_affichage_vide_a_la_modification() {
+    service.creer(UTILISATEUR, commande(SIRET, "Marseille"));
+
+    RegleMetierException erreur =
+        assertThrows(
+            RegleMetierException.class,
+            () ->
+                service.modifier(
+                    UTILISATEUR, new ModificationProfilCommand("  ", "Marseille", null, true)));
+
+    assertEquals("Le nom d'affichage est obligatoire", erreur.getMessage());
   }
 
   @Test
@@ -247,7 +276,7 @@ class ProfilArtisanServiceTest {
   }
 
   private static CreationProfilCommand commande(String siret, String ville) {
-    return new CreationProfilCommand(siret, ville, "Artisan disponible");
+    return new CreationProfilCommand("Plomberie Durand", siret, ville, "Artisan disponible");
   }
 
   private static SpecialiteArtisanCommand specialite(
