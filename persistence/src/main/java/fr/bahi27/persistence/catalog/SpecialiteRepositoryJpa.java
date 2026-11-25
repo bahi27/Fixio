@@ -44,6 +44,11 @@ public class SpecialiteRepositoryJpa implements SpecialiteRepository {
   }
 
   @Override
+  public Optional<Specialite> trouverParCategorieEtNom(Long categorieId, String nom) {
+    return springData.findByCategorieIdAndNom(categorieId, nom).map(SpecialiteMapper::versDomaine);
+  }
+
+  @Override
   public Specialite sauvegarder(Specialite specialite) {
     SpecialiteEntity enregistree = springData.save(SpecialiteMapper.versEntite(specialite));
     return SpecialiteMapper.versDomaine(enregistree);

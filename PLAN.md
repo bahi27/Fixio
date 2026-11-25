@@ -108,7 +108,7 @@ validé sur un clone propre.
       transitions de vérification, ville d'intervention normalisée) avec leurs règles testées
 - [x] Migration : catégories, spécialités, profil artisan, spécialités de l'artisan
 - [x] Lister catégories et spécialités (lecture publique, paginée)
-- [ ] Créer et modifier catégories et spécialités (ADMIN uniquement)
+- [x] Créer et modifier catégories et spécialités (ADMIN uniquement)
 - [ ] Création du profil artisan (SIRET unique, statut EN_ATTENTE)
 - [ ] L'artisan gère ses spécialités, tarif indicatif et années d'expérience
 - [ ] Vérification d'un artisan par un ADMIN (VERIFIE ou REFUSE)

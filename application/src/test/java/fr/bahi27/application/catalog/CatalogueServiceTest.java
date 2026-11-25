@@ -1,11 +1,13 @@
 package fr.bahi27.application.catalog;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import fr.bahi27.domain.catalog.CategorieMetier;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
+import fr.bahi27.domain.common.RegleMetierException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -66,5 +68,117 @@ class CatalogueServiceTest {
 
     assertEquals(0, page.total());
     assertEquals(0, page.elements().size());
+  }
+
+  @Test
+  void cree_une_categorie() {
+    CategorieMetier creee = catalogueService.creerCategorie("Serrurerie", "Ouverture de porte");
+
+    assertEquals("Serrurerie", creee.getNom());
+    assertEquals(3, categorieRepository.toutes().size());
+  }
+
+  @Test
+  void refuse_une_categorie_qui_porte_deja_ce_nom() {
+    RegleMetierException erreur =
+        assertThrows(
+            RegleMetierException.class,
+            () -> catalogueService.creerCategorie(" Plomberie ", "Doublon"));
+
+    assertEquals("Une categorie porte deja ce nom", erreur.getMessage());
+  }
+
+  @Test
+  void modifie_une_categorie() {
+    CategorieMetier modifiee =
+        catalogueService.modifierCategorie(1L, "Plomberie et chauffage", "Nouveau libelle");
+
+    assertEquals("Plomberie et chauffage", modifiee.getNom());
+    assertEquals("Nouveau libelle", modifiee.getDescription());
+  }
+
+  @Test
+  void modifier_une_categorie_en_gardant_son_nom_est_permis() {
+    CategorieMetier modifiee = catalogueService.modifierCategorie(1L, "Plomberie", "Precision");
+
+    assertEquals("Plomberie", modifiee.getNom());
+    assertEquals("Precision", modifiee.getDescription());
+  }
+
+  @Test
+  void refuse_de_renommer_une_categorie_avec_le_nom_d_une_autre() {
+    assertThrows(
+        RegleMetierException.class,
+        () -> catalogueService.modifierCategorie(2L, "Plomberie", null));
+  }
+
+  @Test
+  void refuse_de_modifier_une_categorie_inexistante() {
+    RegleMetierException erreur =
+        assertThrows(
+            RegleMetierException.class,
+            () -> catalogueService.modifierCategorie(99L, "Inconnue", null));
+
+    assertEquals("Categorie introuvable", erreur.getMessage());
+  }
+
+  @Test
+  void cree_une_specialite_dans_une_categorie_existante() {
+    Specialite creee = catalogueService.creerSpecialite(2L, "Depannage electrique", "Urgence");
+
+    assertEquals(2L, creee.getCategorieId());
+    assertEquals(4, specialiteRepository.toutes().size());
+  }
+
+  @Test
+  void refuse_une_specialite_dans_une_categorie_inexistante() {
+    RegleMetierException erreur =
+        assertThrows(
+            RegleMetierException.class,
+            () -> catalogueService.creerSpecialite(99L, "Inconnue", null));
+
+    assertEquals("Categorie introuvable", erreur.getMessage());
+  }
+
+  @Test
+  void refuse_une_specialite_deja_presente_dans_la_categorie() {
+    RegleMetierException erreur =
+        assertThrows(
+            RegleMetierException.class,
+            () -> catalogueService.creerSpecialite(1L, "Fuite d'eau", null));
+
+    assertEquals("Cette specialite existe deja dans cette categorie", erreur.getMessage());
+  }
+
+  @Test
+  void le_meme_nom_de_specialite_reste_possible_dans_une_autre_categorie() {
+    Specialite creee = catalogueService.creerSpecialite(2L, "Fuite d'eau", null);
+
+    assertEquals("Fuite d'eau", creee.getNom());
+  }
+
+  @Test
+  void modifie_une_specialite() {
+    Specialite modifiee = catalogueService.modifierSpecialite(1L, "Fuite", "Fuite simple");
+
+    assertEquals("Fuite", modifiee.getNom());
+    assertEquals("Fuite simple", modifiee.getDescription());
+  }
+
+  @Test
+  void refuse_de_renommer_une_specialite_comme_une_autre_de_sa_categorie() {
+    assertThrows(
+        RegleMetierException.class,
+        () -> catalogueService.modifierSpecialite(1L, "Debouchage", null));
+  }
+
+  @Test
+  void refuse_de_modifier_une_specialite_inexistante() {
+    RegleMetierException erreur =
+        assertThrows(
+            RegleMetierException.class,
+            () -> catalogueService.modifierSpecialite(99L, "Inconnue", null));
+
+    assertEquals("Specialite introuvable", erreur.getMessage());
   }
 }

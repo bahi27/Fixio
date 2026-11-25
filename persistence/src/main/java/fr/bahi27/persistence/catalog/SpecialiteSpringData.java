@@ -9,5 +9,7 @@ interface SpecialiteSpringData extends JpaRepository<SpecialiteEntity, Long> {
 
   Optional<SpecialiteEntity> findByNom(String nom);
 
+  Optional<SpecialiteEntity> findByCategorieIdAndNom(Long categorieId, String nom);
+
   Page<SpecialiteEntity> findByCategorieId(Long categorieId, Pageable pageable);
 }

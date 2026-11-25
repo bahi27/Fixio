@@ -46,6 +46,17 @@ public class FakeSpecialiteRepository implements SpecialiteRepository {
   }
 
   @Override
+  public Optional<Specialite> trouverParCategorieEtNom(Long categorieId, String nom) {
+    if (nom == null) {
+      return Optional.empty();
+    }
+    return specialites.values().stream()
+        .filter(specialite -> specialite.getCategorieId().equals(categorieId))
+        .filter(specialite -> specialite.getNom().equalsIgnoreCase(nom.trim()))
+        .findFirst();
+  }
+
+  @Override
   public Specialite sauvegarder(Specialite specialite) {
     Long id = specialite.getId() == null ? prochainId++ : specialite.getId();
     Specialite enregistree =

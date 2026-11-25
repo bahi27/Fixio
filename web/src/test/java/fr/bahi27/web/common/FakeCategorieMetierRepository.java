@@ -45,4 +45,8 @@ public class FakeCategorieMetierRepository implements CategorieMetierRepository 
     categories.put(id, enregistree);
     return enregistree;
   }
+
+  public int nombre() {
+    return categories.size();
+  }
 }
