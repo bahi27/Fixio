@@ -119,6 +119,52 @@ public class DocumentationApiConfiguration {
     };
   }
 
+  @Bean
+  public OpenApiCustomizer documentationAdminDuCatalogue() {
+    return openApi -> {
+      documenter(
+          openApi,
+          "/api/admin/categories",
+          PathItem::getPost,
+          "Creer une categorie (role ADMIN)",
+          Map.of(
+              "201", "Categorie creee",
+              "400", "Donnees invalides ou nom deja utilise",
+              "401", "Jeton absent ou invalide",
+              "403", "Role ADMIN requis"));
+      documenter(
+          openApi,
+          "/api/admin/categories/{categorieId}",
+          PathItem::getPut,
+          "Modifier une categorie (role ADMIN)",
+          Map.of(
+              "200", "Categorie modifiee",
+              "400", "Donnees invalides, categorie introuvable ou nom deja utilise",
+              "401", "Jeton absent ou invalide",
+              "403", "Role ADMIN requis"));
+      documenter(
+          openApi,
+          "/api/admin/specialites",
+          PathItem::getPost,
+          "Creer une specialite (role ADMIN)",
+          Map.of(
+              "201", "Specialite creee",
+              "400", "Donnees invalides, categorie introuvable ou nom deja utilise",
+              "401", "Jeton absent ou invalide",
+              "403", "Role ADMIN requis"));
+      documenter(
+          openApi,
+          "/api/admin/specialites/{specialiteId}",
+          PathItem::getPut,
+          "Modifier une specialite (role ADMIN)",
+          Map.of(
+              "200", "Specialite modifiee",
+              "400", "Donnees invalides, specialite introuvable ou nom deja utilise",
+              "401", "Jeton absent ou invalide",
+              "403", "Role ADMIN requis"));
+    };
+  }
+
   private void documenter(
       OpenAPI openApi,
       String chemin,

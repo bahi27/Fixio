@@ -14,5 +14,7 @@ public interface SpecialiteRepository {
 
   Optional<Specialite> trouverParNom(String nom);
 
+  Optional<Specialite> trouverParCategorieEtNom(Long categorieId, String nom);
+
   Specialite sauvegarder(Specialite specialite);
 }

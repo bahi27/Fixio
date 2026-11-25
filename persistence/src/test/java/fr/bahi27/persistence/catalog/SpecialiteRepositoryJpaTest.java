@@ -100,6 +100,18 @@ class SpecialiteRepositoryJpaTest {
   }
 
   @Test
+  void trouverParCategorieEtNomNeConfondPasDeuxCategories() {
+    repository.sauvegarder(uneSpecialite(plomberieId, "Depannage"));
+    repository.sauvegarder(uneSpecialite(electriciteId, "Depannage"));
+
+    assertThat(repository.trouverParCategorieEtNom(plomberieId, "Depannage"))
+        .get()
+        .extracting(Specialite::getCategorieId)
+        .isEqualTo(plomberieId);
+    assertThat(repository.trouverParCategorieEtNom(plomberieId, "Inexistante")).isEmpty();
+  }
+
+  @Test
   void trouverParCategorieEstPagine() {
     repository.sauvegarder(uneSpecialite(plomberieId, "Chauffage"));
     repository.sauvegarder(uneSpecialite(plomberieId, "Sanitaire"));
