@@ -114,6 +114,9 @@ validé sur un clone propre.
 - [x] Vérification d'un artisan par un ADMIN (VERIFIE ou REFUSE)
 - [x] Recherche d'artisans par spécialité et ville (paginée, avec index)
 - [x] Données de départ : quelques catégories et spécialités via migration
+- [x] Seuils JaCoCo vérifiés module par module (80 % des lignes, 70 % des branches)
+- [x] Lancement réel avec `./run.sh` : Swagger en profil `dev` et scénario complet
+      (inscription artisan, création du profil, vérification par ADMIN, recherche)
 
 ## Phase 3 : module `request`
 
@@ -231,3 +234,5 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-11-25 | `ProfilArtisan` porte un `nomAffichage` (obligatoire, 2 a 80 caracteres) et la migration `V6` ajoute la colonne avec sa contrainte | La recherche publique doit afficher un nom, et le profil ne portait que la description. Le nom commercial est public par nature, contrairement a l'email et a l'identite du compte `user`. Decision validee avant codage ; les deux diagrammes sont mis a jour |
 | 2026-11-25 | La recherche renvoie un DTO dedie (`ArtisanPublicReponse`) : nom d'affichage, description, ville, note moyenne, specialites avec tarif indicatif et annees d'experience | Le SIRET, l'email, le telephone et l'adresse postale ne doivent jamais sortir dans une reponse publique. Un test de reflection verrouille la liste des champs, un test d'integration verifie l'absence du SIRET et de l'email dans le corps |
 | 2026-11-25 | Tri de la recherche : note moyenne decroissante puis identifiant croissant | Les mieux notes d'abord ; l'identifiant garantit une pagination stable quand plusieurs artisans ont la meme note |
+| 2026-11-25 | `run.sh` construit avec `clean` et `-Djacoco.skip=true` | Le controle de couverture echoue quand aucun test ne tourne (0 % de couverture), et un `target/classes` produit par le compilateur de l'IDE etait reutilise par un build incremental au point de casser la compilation de `web`. Les seuils restent verifies par `mvn clean verify` |
+| 2026-11-25 | Fin de la phase 2 verifiee en conditions reelles | `./run.sh` : `/actuator/health` = 200, Swagger UI = 200, `/v3/api-docs` = 200. Scenario complet en HTTP : inscription artisan 201, creation du profil 201 (statut EN_ATTENTE), verification par l'ADMIN 200 (VERIFIE), recherche par specialite et ville 200 avec DTO public sans SIRET ni email, recherche sans jeton 401, verification lancee par un ARTISAN 403, transition VERIFIE vers REFUSE refusee 400, taille de page au-dela du maximum refusee 400 |
