@@ -36,6 +36,13 @@ public class FakeSpecialiteRepository implements SpecialiteRepository {
   }
 
   @Override
+  public List<Specialite> trouverParIds(List<Long> ids) {
+    return specialites.values().stream()
+        .filter(specialite -> ids.contains(specialite.getId()))
+        .toList();
+  }
+
+  @Override
   public Optional<Specialite> trouverParNom(String nom) {
     return specialites.values().stream()
         .filter(specialite -> specialite.getNom().equals(nom))

@@ -1,13 +1,19 @@
 package fr.bahi27.application.catalog;
 
+import fr.bahi27.domain.catalog.ArtisanSpecialite;
 import fr.bahi27.domain.catalog.NumeroSiret;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ProfilArtisanRepository;
+import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.catalog.SpecialiteRepository;
 import fr.bahi27.domain.catalog.StatutVerification;
+import fr.bahi27.domain.common.PageRequete;
+import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RegleMetierException;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /** Cycle de vie du profil artisan : creation, mise a jour, specialites et verification. */
@@ -90,6 +96,58 @@ public class ProfilArtisanService {
       profil.refuser();
     }
     return profilRepository.sauvegarder(profil);
+  }
+
+  /** Recherche publique des artisans verifies par specialite et ville, toujours paginee. */
+  public PageResultat<ArtisanTrouve> rechercherArtisans(
+      Long specialiteId, String ville, PageRequete page) {
+    if (specialiteId == null) {
+      throw new RegleMetierException("La specialite recherchee est obligatoire");
+    }
+    String villeNormalisee = ProfilArtisan.normaliserVille(ville);
+    PageResultat<ProfilArtisan> profils =
+        profilRepository.rechercher(specialiteId, villeNormalisee, page);
+    Map<Long, String> nomsSpecialites = nomsDesSpecialites(profils.elements());
+    List<ArtisanTrouve> trouves =
+        profils.elements().stream()
+            .map(profil -> versArtisanTrouve(profil, nomsSpecialites))
+            .toList();
+    return new PageResultat<>(trouves, profils.total());
+  }
+
+  private Map<Long, String> nomsDesSpecialites(List<ProfilArtisan> profils) {
+    List<Long> ids =
+        profils.stream()
+            .flatMap(profil -> profil.getSpecialites().stream())
+            .map(ArtisanSpecialite::getSpecialiteId)
+            .distinct()
+            .toList();
+    Map<Long, String> noms = new HashMap<>();
+    for (Specialite specialite : specialiteRepository.trouverParIds(ids)) {
+      noms.put(specialite.getId(), specialite.getNom());
+    }
+    return noms;
+  }
+
+  private static ArtisanTrouve versArtisanTrouve(ProfilArtisan profil, Map<Long, String> noms) {
+    List<ArtisanTrouve.SpecialiteTrouvee> specialites =
+        profil.getSpecialites().stream()
+            .map(
+                specialite ->
+                    new ArtisanTrouve.SpecialiteTrouvee(
+                        specialite.getSpecialiteId(),
+                        noms.get(specialite.getSpecialiteId()),
+                        specialite.getTarifHoraireIndicatifCentimes(),
+                        specialite.getAnneesExperience()))
+            .toList();
+    return new ArtisanTrouve(
+        profil.getId(),
+        profil.getNomAffichage(),
+        profil.getVilleIntervention(),
+        profil.getDescription(),
+        profil.getNoteMoyenne(),
+        profil.getNombreAvis(),
+        specialites);
   }
 
   private void appliquerSpecialite(ProfilArtisan profil, SpecialiteArtisanCommand commande) {
