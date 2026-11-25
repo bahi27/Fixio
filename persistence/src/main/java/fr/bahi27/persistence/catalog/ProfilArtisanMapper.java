@@ -1,0 +1,44 @@
+package fr.bahi27.persistence.catalog;
+
+import fr.bahi27.domain.catalog.ProfilArtisan;
+import fr.bahi27.domain.catalog.StatutVerification;
+import java.util.List;
+
+/** Conversion ecrite a la main entre l'entite JPA et l'objet du domaine. */
+final class ProfilArtisanMapper {
+
+  private ProfilArtisanMapper() {}
+
+  static ProfilArtisan versDomaine(
+      ProfilArtisanEntity entity, List<ArtisanSpecialiteEntity> specialites) {
+    return new ProfilArtisan(
+        entity.getId(),
+        entity.getUtilisateurId(),
+        entity.getNumeroSiret(),
+        entity.getVilleIntervention(),
+        entity.getDescription(),
+        entity.isDisponible(),
+        StatutVerification.valueOf(entity.getStatutVerification()),
+        entity.getNoteMoyenne(),
+        entity.getNombreAvis(),
+        entity.getCreeLe(),
+        entity.getModifieLe(),
+        specialites.stream().map(ArtisanSpecialiteMapper::versDomaine).toList());
+  }
+
+  static ProfilArtisanEntity versEntite(ProfilArtisan profil) {
+    return new ProfilArtisanEntity(
+        profil.getId(),
+        profil.getUtilisateurId(),
+        profil.getNumeroSiret(),
+        profil.getVilleIntervention(),
+        profil.getVilleNormalisee(),
+        profil.getDescription(),
+        profil.estDisponible(),
+        profil.getStatutVerification().name(),
+        profil.getNoteMoyenne(),
+        profil.getNombreAvis(),
+        profil.getCreeLe(),
+        profil.getModifieLe());
+  }
+}
