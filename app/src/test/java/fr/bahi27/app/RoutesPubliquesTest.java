@@ -10,13 +10,16 @@ import org.junit.jupiter.api.Test;
 class RoutesPubliquesTest {
 
   @Test
-  void hors_developpement_seules_l_inscription_la_connexion_et_la_sante_sont_publiques() {
+  void
+      hors_developpement_seuls_le_catalogue_l_inscription_la_connexion_et_la_sante_sont_publiques() {
     assertThat(RoutesPubliques.motifs(false))
         .containsExactly(
             "/api/auth/inscription",
             "/api/auth/connexion",
             "/actuator/health",
-            "/actuator/health/**");
+            "/actuator/health/**",
+            "/api/categories",
+            "/api/specialites");
   }
 
   @Test
@@ -27,6 +30,8 @@ class RoutesPubliquesTest {
             "/api/auth/connexion",
             "/actuator/health",
             "/actuator/health/**",
+            "/api/categories",
+            "/api/specialites",
             "/v3/api-docs/**",
             "/swagger-ui.html",
             "/swagger-ui/**");
@@ -47,5 +52,11 @@ class RoutesPubliquesTest {
     assertThat(RoutesPubliques.estPublique("/api/auth/connexion", false)).isTrue();
     assertThat(RoutesPubliques.estPublique("/actuator/health", false)).isTrue();
     assertThat(RoutesPubliques.estPublique("/v3/api-docs", true)).isTrue();
+  }
+
+  @Test
+  void le_catalogue_est_public_dans_tous_les_cas() {
+    assertThat(RoutesPubliques.estPublique("/api/categories", false)).isTrue();
+    assertThat(RoutesPubliques.estPublique("/api/specialites", false)).isTrue();
   }
 }

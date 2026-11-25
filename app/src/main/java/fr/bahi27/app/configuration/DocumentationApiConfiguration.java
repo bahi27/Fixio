@@ -97,6 +97,28 @@ public class DocumentationApiConfiguration {
     };
   }
 
+  @Bean
+  public OpenApiCustomizer documentationDuCatalogue() {
+    return openApi -> {
+      documenter(
+          openApi,
+          "/api/categories",
+          PathItem::getGet,
+          "Lister les categories de metier (public, pagine)",
+          Map.of(
+              "200", "Page de categories",
+              "400", "Pagination invalide (taille maximale 50)"));
+      documenter(
+          openApi,
+          "/api/specialites",
+          PathItem::getGet,
+          "Lister les specialites, filtrables par categorie (public, pagine)",
+          Map.of(
+              "200", "Page de specialites",
+              "400", "Pagination invalide (taille maximale 50)"));
+    };
+  }
+
   private void documenter(
       OpenAPI openApi,
       String chemin,
