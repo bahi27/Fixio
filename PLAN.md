@@ -113,7 +113,7 @@ validé sur un clone propre.
 - [ ] L'artisan gère ses spécialités, tarif indicatif et années d'expérience
 - [ ] Vérification d'un artisan par un ADMIN (VERIFIE ou REFUSE)
 - [ ] Recherche d'artisans par spécialité et ville (paginée, avec index)
-- [ ] Données de départ : quelques catégories et spécialités via migration
+- [x] Données de départ : quelques catégories et spécialités via migration
 
 ## Phase 3 : module `request`
 

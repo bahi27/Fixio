@@ -35,7 +35,24 @@ class MigrationFlywayTest {
             String.class);
 
     assertThat(tables).isEqualTo(1);
-    assertThat(versionsAppliquees).containsExactly("1", "2", "3", "4");
+    assertThat(versionsAppliquees).containsExactly("1", "2", "3", "4", "5");
+  }
+
+  @Test
+  void lesCategoriesEtSpecialitesDeDepartSontPresentes() {
+    Integer categories =
+        jdbcTemplate.queryForObject("SELECT count(*) FROM categorie_metier", Integer.class);
+    Integer specialites =
+        jdbcTemplate.queryForObject("SELECT count(*) FROM specialite", Integer.class);
+    String categorieDeLaFuite =
+        jdbcTemplate.queryForObject(
+            "SELECT c.nom FROM specialite s JOIN categorie_metier c ON c.id = s.categorie_id"
+                + " WHERE s.nom = 'Fuite d''eau'",
+            String.class);
+
+    assertThat(categories).isEqualTo(6);
+    assertThat(specialites).isEqualTo(17);
+    assertThat(categorieDeLaFuite).isEqualTo("Plomberie");
   }
 
   @Test
