@@ -109,8 +109,8 @@ validé sur un clone propre.
 - [x] Migration : catégories, spécialités, profil artisan, spécialités de l'artisan
 - [x] Lister catégories et spécialités (lecture publique, paginée)
 - [x] Créer et modifier catégories et spécialités (ADMIN uniquement)
-- [ ] Création du profil artisan (SIRET unique, statut EN_ATTENTE)
-- [ ] L'artisan gère ses spécialités, tarif indicatif et années d'expérience
+- [x] Création du profil artisan (SIRET unique, statut EN_ATTENTE)
+- [x] L'artisan gère ses spécialités, tarif indicatif et années d'expérience
 - [ ] Vérification d'un artisan par un ADMIN (VERIFIE ou REFUSE)
 - [ ] Recherche d'artisans par spécialité et ville (paginée, avec index)
 - [x] Données de départ : quelques catégories et spécialités via migration
