@@ -1,5 +1,6 @@
 package fr.bahi27.application.catalog;
 
+import fr.bahi27.domain.catalog.NumeroSiret;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ProfilArtisanRepository;
 import fr.bahi27.domain.catalog.SpecialiteRepository;
@@ -25,7 +26,7 @@ public class ProfilArtisanService {
     if (profilRepository.trouverParUtilisateur(utilisateurId).isPresent()) {
       throw new RegleMetierException("Cet utilisateur a deja un profil artisan");
     }
-    String siret = ProfilArtisan.validerSiret(commande.numeroSiret());
+    String siret = NumeroSiret.valider(commande.numeroSiret());
     verifierSiretDisponible(siret, null);
     ProfilArtisan profil =
         new ProfilArtisan(
@@ -50,7 +51,7 @@ public class ProfilArtisanService {
   /** Un profil verifie qui change de SIRET repasse en attente de verification. */
   public ProfilArtisan changerSiret(Long utilisateurId, String numeroSiret) {
     ProfilArtisan profil = consulter(utilisateurId);
-    String siret = ProfilArtisan.validerSiret(numeroSiret);
+    String siret = NumeroSiret.valider(numeroSiret);
     verifierSiretDisponible(siret, profil.getId());
     profil.changerSiret(siret);
     return profilRepository.sauvegarder(profil);
