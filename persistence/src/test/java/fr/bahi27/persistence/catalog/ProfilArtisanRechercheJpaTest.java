@@ -126,14 +126,16 @@ class ProfilArtisanRechercheJpaTest {
   }
 
   private Long creerProfilVerifie(String siret, String ville, Long specialiteId) {
-    ProfilArtisan profil = new ProfilArtisan(creerUtilisateur(), siret, ville, "Artisan");
+    ProfilArtisan profil =
+        new ProfilArtisan(creerUtilisateur(), "Plomberie Durand", siret, ville, "Artisan");
     profil.ajouterSpecialite(specialiteId, 4500L, 5);
     profil.verifier();
     return repository.sauvegarder(profil).getId();
   }
 
   private void creerProfilEnAttente(String siret, String ville, Long specialiteId) {
-    ProfilArtisan profil = new ProfilArtisan(creerUtilisateur(), siret, ville, "Artisan");
+    ProfilArtisan profil =
+        new ProfilArtisan(creerUtilisateur(), "Plomberie Durand", siret, ville, "Artisan");
     profil.ajouterSpecialite(specialiteId, 4500L, 5);
     repository.sauvegarder(profil);
   }

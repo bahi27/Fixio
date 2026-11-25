@@ -65,6 +65,7 @@ public class FakeProfilArtisanRepository implements ProfilArtisanRepository {
     return new ProfilArtisan(
         id,
         profil.getUtilisateurId(),
+        profil.getNomAffichage(),
         profil.getNumeroSiret(),
         profil.getVilleIntervention(),
         profil.getDescription(),

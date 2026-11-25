@@ -9,6 +9,7 @@ import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.persistence.PersistenceTestConfiguration;
 import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -122,6 +123,18 @@ class SpecialiteRepositoryJpaTest {
 
     assertThat(secondePage.total()).isEqualTo(3);
     assertThat(secondePage.elements()).extracting(Specialite::getNom).containsExactly("Tuyauterie");
+  }
+
+  @Test
+  void trouverParIdsRenvoieLesSpecialitesDemandeesEtRienPourUneListeVide() {
+    Specialite chauffage = repository.sauvegarder(uneSpecialite(plomberieId, "Chauffage"));
+    Specialite sanitaire = repository.sauvegarder(uneSpecialite(plomberieId, "Sanitaire"));
+    repository.sauvegarder(uneSpecialite(electriciteId, "Tableau"));
+
+    assertThat(repository.trouverParIds(List.of(chauffage.getId(), sanitaire.getId())))
+        .extracting(Specialite::getNom)
+        .containsExactlyInAnyOrder("Chauffage", "Sanitaire");
+    assertThat(repository.trouverParIds(List.of())).isEmpty();
   }
 
   private CategorieMetier uneCategorie(String nom) {

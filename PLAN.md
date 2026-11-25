@@ -112,7 +112,7 @@ validé sur un clone propre.
 - [x] Création du profil artisan (SIRET unique, statut EN_ATTENTE)
 - [x] L'artisan gère ses spécialités, tarif indicatif et années d'expérience
 - [x] Vérification d'un artisan par un ADMIN (VERIFIE ou REFUSE)
-- [ ] Recherche d'artisans par spécialité et ville (paginée, avec index)
+- [x] Recherche d'artisans par spécialité et ville (paginée, avec index)
 - [x] Données de départ : quelques catégories et spécialités via migration
 
 ## Phase 3 : module `request`
@@ -228,3 +228,6 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-11-24 | La ville d'intervention vit sur `ProfilArtisan` (`villeIntervention` pour l'affichage, `villeNormalisee` en minuscules sans accents pour la recherche), avec un index composite `(statut_verification, ville_normalisee)` | Permet une recherche paginee en SQL, sans jointure entre les domaines `catalog` et `user`. La ville d'intervention est une donnee publique choisie par l'artisan, distincte de son adresse postale : la duplication est assumee |
 | 2026-11-24 | Une seule ville d'intervention par profil au MVP | Un artisan multi-villes demanderait une table dediee et une recherche par jointure ; le besoin reste a confirmer (voir « Apres le MVP ») |
 | 2026-11-24 | Tarif horaire strictement positif, annees d'experience superieures ou egales a 0 | Un debutant doit pouvoir decrire son profil ; un tarif nul ou negatif n'a pas de sens |
+| 2026-11-25 | `ProfilArtisan` porte un `nomAffichage` (obligatoire, 2 a 80 caracteres) et la migration `V6` ajoute la colonne avec sa contrainte | La recherche publique doit afficher un nom, et le profil ne portait que la description. Le nom commercial est public par nature, contrairement a l'email et a l'identite du compte `user`. Decision validee avant codage ; les deux diagrammes sont mis a jour |
+| 2026-11-25 | La recherche renvoie un DTO dedie (`ArtisanPublicReponse`) : nom d'affichage, description, ville, note moyenne, specialites avec tarif indicatif et annees d'experience | Le SIRET, l'email, le telephone et l'adresse postale ne doivent jamais sortir dans une reponse publique. Un test de reflection verrouille la liste des champs, un test d'integration verifie l'absence du SIRET et de l'email dans le corps |
+| 2026-11-25 | Tri de la recherche : note moyenne decroissante puis identifiant croissant | Les mieux notes d'abord ; l'identifiant garantit une pagination stable quand plusieurs artisans ont la meme note |

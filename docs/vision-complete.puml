@@ -101,6 +101,7 @@ package "catalog (MVP)" {
             - description : String
         }
         class ProfilArtisan {
+            - nomAffichage : String
             - numeroSiret : String <<unique>>
             - villeIntervention : String
             - villeNormalisee : String <<index avec statutVerification>>

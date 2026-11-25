@@ -49,6 +49,7 @@ class ProfilArtisanControllerTest {
     ProfilArtisanReponse creee = controller.creer(requete, creation(SIRET, "Marseille"));
 
     assertEquals(StatutVerification.EN_ATTENTE, creee.statutVerification());
+    assertEquals("Plomberie Durand", creee.nomAffichage());
     assertEquals(SIRET, controller.consulter(requete).numeroSiret());
   }
 
@@ -66,7 +67,8 @@ class ProfilArtisanControllerTest {
 
     ProfilArtisanReponse modifiee =
         controller.modifier(
-            requete, new ModificationProfilArtisanRequete("Lyon", "Plombier", false));
+            requete,
+            new ModificationProfilArtisanRequete("Plomberie Durand", "Lyon", "Plombier", false));
 
     assertEquals("Lyon", modifiee.villeIntervention());
     assertEquals("Plombier", modifiee.description());
@@ -125,6 +127,6 @@ class ProfilArtisanControllerTest {
   }
 
   private static CreationProfilArtisanRequete creation(String siret, String ville) {
-    return new CreationProfilArtisanRequete(siret, ville, "Artisan disponible");
+    return new CreationProfilArtisanRequete("Plomberie Durand", siret, ville, "Artisan disponible");
   }
 }

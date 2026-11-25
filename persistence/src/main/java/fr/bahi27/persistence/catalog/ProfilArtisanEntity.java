@@ -19,6 +19,9 @@ public class ProfilArtisanEntity {
   @Column(name = "utilisateur_id", nullable = false)
   private Long utilisateurId;
 
+  @Column(name = "nom_affichage", nullable = false)
+  private String nomAffichage;
+
   @Column(name = "numero_siret", nullable = false)
   private String numeroSiret;
 
@@ -55,6 +58,7 @@ public class ProfilArtisanEntity {
   public ProfilArtisanEntity(
       Long id,
       Long utilisateurId,
+      String nomAffichage,
       String numeroSiret,
       String villeIntervention,
       String villeNormalisee,
@@ -67,6 +71,7 @@ public class ProfilArtisanEntity {
       Instant modifieLe) {
     this.id = id;
     this.utilisateurId = utilisateurId;
+    this.nomAffichage = nomAffichage;
     this.numeroSiret = numeroSiret;
     this.villeIntervention = villeIntervention;
     this.villeNormalisee = villeNormalisee;
@@ -85,6 +90,10 @@ public class ProfilArtisanEntity {
 
   public Long getUtilisateurId() {
     return utilisateurId;
+  }
+
+  public String getNomAffichage() {
+    return nomAffichage;
   }
 
   public String getNumeroSiret() {

@@ -27,7 +27,11 @@ class AdminArtisanControllerTest {
         new ProfilArtisanService(new FakeProfilArtisanRepository(), new FakeSpecialiteRepository());
     controller = new AdminArtisanController(service);
     profilId =
-        service.creer(UTILISATEUR, new CreationProfilCommand(SIRET, "Marseille", null)).getId();
+        service
+            .creer(
+                UTILISATEUR,
+                new CreationProfilCommand("Plomberie Durand", SIRET, "Marseille", null))
+            .getId();
   }
 
   @Test

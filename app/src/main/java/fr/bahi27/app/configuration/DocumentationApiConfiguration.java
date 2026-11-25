@@ -192,7 +192,8 @@ public class DocumentationApiConfiguration {
           openApi,
           "/api/artisans/moi/profil",
           PathItem::getPut,
-          "Modifier ville, description et disponibilite de son profil (role ARTISAN)",
+          "Modifier nom d'affichage, ville, description et disponibilite de son profil (role"
+              + " ARTISAN)",
           Map.of(
               "200", "Profil modifie",
               "400", "Donnees invalides",
@@ -235,6 +236,23 @@ public class DocumentationApiConfiguration {
               "400", "Profil introuvable, statut cible invalide ou transition interdite",
               "401", "Jeton absent ou invalide",
               "403", "Role ADMIN requis"));
+    };
+  }
+
+  @Bean
+  public OpenApiCustomizer documentationDeLaRechercheDesArtisans() {
+    return openApi -> {
+      documenter(
+          openApi,
+          "/api/artisans",
+          PathItem::getGet,
+          "Rechercher des artisans verifies par specialite et ville (connecte, pagine)",
+          Map.of(
+              "200",
+                  "Page d'artisans publics : nom d'affichage, description, specialites,"
+                      + " tarif indicatif, ville et note moyenne",
+              "400", "Parametre manquant, ville vide ou pagination invalide (taille maximale 50)",
+              "401", "Jeton absent ou invalide"));
     };
   }
 

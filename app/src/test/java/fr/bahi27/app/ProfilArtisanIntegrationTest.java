@@ -125,7 +125,7 @@ class ProfilArtisanIntegrationTest {
             "PUT",
             "/api/artisans/moi/profil",
             """
-            {"villeIntervention":"Lyon","description":"Plombier chauffagiste","disponible":false}
+            {"nomAffichage":"Plomberie Durand","villeIntervention":"Lyon","description":"Plombier chauffagiste","disponible":false}
             """,
             jeton);
 
@@ -196,7 +196,7 @@ class ProfilArtisanIntegrationTest {
 
   private static String corps(String siret, String ville) {
     return """
-        {"numeroSiret":"%s","villeIntervention":"%s","description":"Artisan disponible"}
+        {"nomAffichage":"Plomberie Durand","numeroSiret":"%s","villeIntervention":"%s","description":"Artisan disponible"}
         """
         .formatted(siret, ville);
   }

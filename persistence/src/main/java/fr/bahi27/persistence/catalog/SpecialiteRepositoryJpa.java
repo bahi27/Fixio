@@ -4,6 +4,7 @@ import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.catalog.SpecialiteRepository;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
@@ -36,6 +37,14 @@ public class SpecialiteRepositoryJpa implements SpecialiteRepository {
   @Override
   public Optional<Specialite> trouverParId(Long id) {
     return springData.findById(id).map(SpecialiteMapper::versDomaine);
+  }
+
+  @Override
+  public List<Specialite> trouverParIds(List<Long> ids) {
+    if (ids.isEmpty()) {
+      return List.of();
+    }
+    return springData.findAllById(ids).stream().map(SpecialiteMapper::versDomaine).toList();
   }
 
   @Override
