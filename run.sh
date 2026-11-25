@@ -17,8 +17,8 @@ set +a
 echo "Demarrage de la base PostgreSQL..."
 docker compose up -d --wait
 
-echo "Construction du projet (sans les tests)..."
-mvn -q -DskipTests install
+echo "Construction du projet (sans les tests ni la couverture)..."
+mvn -q -DskipTests -Djacoco.skip=true clean install
 
 echo "Lancement de l'application (profil dev : Swagger ouvert)..."
 echo "  API      : http://localhost:8080"
