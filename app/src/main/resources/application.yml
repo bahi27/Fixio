@@ -1,4 +1,7 @@
 spring:
+  # Aucun compte Spring par defaut : l'authentification passe uniquement par notre filtre a jeton.
+  autoconfigure:
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
   datasource:
     url: jdbc:postgresql://${DATABASE_HOST:localhost}:${DATABASE_PORT:5432}/${DATABASE_NAME:bahi27}
     username: ${DATABASE_USERNAME:bahi27}
@@ -23,6 +26,14 @@ springdoc:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
+bahi27:
+  securite:
+    # Swagger et /v3/api-docs sont ouverts uniquement hors production.
+    documentation-publique: false
+    # Aucune valeur par defaut : sans ces variables, aucun ADMIN n'est cree.
+    admin-initial:
+      email: ${BAHI27_ADMIN_EMAIL:}
+      mot-de-passe: ${BAHI27_ADMIN_MOT_DE_PASSE:}
 logging:
   pattern:
     console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} [%thread] %-5level %logger{40} - %msg%n"

@@ -81,15 +81,26 @@ validé sur un clone propre.
 
 ## Phase 1 : module `user`
 
-- [ ] Migration : tables `utilisateur` et `adresse`
-- [ ] Inscription (email unique, mot de passe haché, rôle CLIENT ou ARTISAN)
-- [ ] Connexion avec jeton (proposer l'approche avant de coder, application stateless)
-- [ ] Un utilisateur ne peut jamais s'attribuer le rôle ADMIN lui-même
-- [ ] Consulter et modifier son profil
-- [ ] Gérer ses adresses (une seule adresse par défaut)
-- [ ] Désactiver son compte
-- [ ] Contrôle d'accès : chaque endpoint indique quel rôle y a droit
-- [ ] Tests : cas normaux et cas d'erreur (email déjà pris, mot de passe faible, accès refusé)
+- [x] Migration : tables `utilisateur` et `adresse` (V2, email unique, index, clés étrangères)
+- [x] Inscription (email unique, mot de passe haché, rôle CLIENT ou ARTISAN)
+- [x] Connexion avec jeton (proposer l'approche avant de coder, application stateless)
+- [x] Connexion : même message et même travail de hachage, que l'email existe ou non
+- [x] Sécurité portée par Spring Security : refus par défaut, liste blanche explicite, jeton opaque
+- [x] Un utilisateur ne peut jamais s'attribuer le rôle ADMIN lui-même
+- [x] Premier compte ADMIN créé au démarrage depuis les variables d'environnement (aucun ADMIN si absentes)
+- [x] Consulter et modifier son profil
+- [x] Gérer ses adresses (une seule adresse par défaut)
+- [x] Désactiver son compte
+- [x] Déconnexion : le jeton courant est révoqué, les autres sessions restent ouvertes
+- [x] Changement de mot de passe (ancien mot de passe exigé, tous les jetons révoqués)
+- [x] Nettoyage planifié des jetons expirés
+- [x] Contrôle d'accès : chaque endpoint indique quel rôle y a droit
+- [x] Tests : cas normaux et cas d'erreur (email déjà pris, mot de passe faible, accès refusé)
+- [x] Journaux sans donnée sensible : ni jeton, ni mot de passe, ni email complet
+- [x] Tests de sécurité sur toutes les routes protégées : sans jeton (401), mauvais rôle (403),
+      jeton d'un autre utilisateur, jeton expiré, jeton révoqué, compte désactivé
+- [x] Swagger : chaque endpoint documenté (résumé et codes de retour)
+- [x] Seuil JaCoCo relevé à 80 % des lignes et 70 % des branches, par module
 
 ## Phase 2 : module `catalog`
 
@@ -137,7 +148,13 @@ validé sur un clone propre.
 - [ ] Test de bout en bout : inscription -> demande -> offre -> acceptation -> mission terminée
 - [ ] Nettoyage : code mort, doublons, dépendances inutiles
 - [ ] Documentation à jour : README, OpenAPI, ce plan
-- [ ] Désactiver Swagger UI et l'exposition de l'API docs (`/v3/api-docs`) en production
+- [x] Swagger UI et `/v3/api-docs` inaccessibles hors développement (ouverts seulement avec le
+      profil `dev` : `bahi27.securite.documentation-publique`)
+- [ ] HTTPS obligatoire en production : les jetons ne doivent jamais circuler en clair
+- [ ] En-têtes de sécurité (HSTS, `X-Content-Type-Options`, `Content-Security-Policy`) et CORS
+- [ ] Rotation des jetons si le besoin apparaît (aujourd'hui : un seul jeton opaque de 24 h)
+- [ ] Limiter les essais de connexion par adresse IP (le verrouillage par compte existe
+      déjà : 5 échecs, 15 minutes)
 - [x] Rendre le port PostgreSQL configurable dans `.env` (déjà en place : `DATABASE_PORT`
       lu par `docker-compose.yml` et `application.yml`, exemples dans `.env.example`)
 - [ ] Déploiement de test (Docker) sur un petit serveur
@@ -179,3 +196,30 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-11-19 | Healthcheck `pg_isready` sur PostgreSQL et `docker compose up -d --wait` dans les scripts | La base est vraiment prete avant le demarrage de l'application, sans boucle sleep fragile |
 | 2026-11-19 | `container_name` retire de docker-compose | Un nom fixe empechait deux clones (ou deux dossiers) de demarrer en meme temps ; Docker genere desormais un nom unique par projet |
 | 2026-11-19 | `run.sh` valide sur un clone propre (base arretee au prealable) | `git clone`, `./run.sh` puis `/actuator/health` = 200, Swagger UI = 200, OpenAPI titre `bahi27 API` version `0.0.1-SNAPSHOT` |
+| 2026-11-19 | Domaine `user` : regles metier dans les entites (email normalise en minuscules, une seule adresse par defaut, compte non actif ne peut pas se connecter) | Les regles vivent dans `domain`, les services se contenteront d'orchestrer |
+| 2026-11-19 | Pagination maison `PageRequete` / `PageResultat` dans `domain.common` | Evite toute dependance Spring Data dans le domaine et garde des noms metier |
+| 2026-11-19 | `domain.common` exclu de la regle ArchUnit "domaines isoles" | C'est le noyau partage (exception, pagination), pas un domaine metier |
+| 2026-11-19 | Migration `V2__utilisateur_et_adresse.sql` (email unique, index, cles etrangeres) | Le schema suit `docs/partie-1.puml` ; toute evolution passe ensuite par une migration |
+| 2026-11-19 | Auto-configuration Flyway rendue explicite (`org.springframework.boot:spring-boot-flyway`) | En Spring Boot 4 l'auto-configuration Flyway est dans un module separe ; sans lui les migrations n'etaient jamais appliquees |
+| 2026-11-19 | `@EntityScan` + `@EnableJpaRepositories` dans `app` (packages `fr.bahi27.persistence.user`) | Les entites et repositories vivent hors du package scanne par defaut (`fr.bahi27.app`) et n'etaient donc pas cables |
+| 2026-11-19 | Jetons opaques : valeur aleatoire de 32 octets remise au client, seule son empreinte SHA-256 est stockee (table `jeton`) | Un vol de base ne permet pas de rejouer un jeton ; la revocation se fait en base (desactivation du compte, futur endpoint de deconnexion) |
+| 2026-11-19 | Mots de passe haches avec BCrypt (cout 12) via `spring-security-crypto` isole dans le module `security` | Pas de Spring Security complet (pas de filtre magique) : seule la primitive de hachage est utilisee, et `domain` reste pur |
+| 2026-11-19 | Verrouillage du compte : 5 echecs consecutifs => 15 minutes de blocage (compteur remis a zero apres un succes) | Ralentit les attaques par force brute sans infrastructure supplementaire |
+| 2026-11-19 | Filtre `AuthentificationFilter` sur `/api/*` (sauf `/api/auth/`) : repond 401 au format d'erreur unique | Un seul point de controle ; les controllers lisent l'utilisateur depose dans la requete |
+| 2026-11-19 | Jackson 3 (`tools.jackson.databind.ObjectMapper`) pour serialiser l'erreur 401 | Spring Boot 4.1 fournit Jackson 3 ; `com.fasterxml` n'est plus sur le classpath |
+| 2026-11-19 | Adresses d'un utilisateur renvoyees en liste simple, sans pagination | La liste est bornee par utilisateur (adresse postale), pas par le nombre d'utilisateurs : aucune croissance illimitee a proteger |
+| 2026-11-20 | La desactivation d'un compte supprime tous ses jetons dans la meme operation | Un compte desactive ne doit plus pouvoir agir avec un jeton deja emis |
+| 2026-11-20 | `Utilisateur.normaliserEmail` exposee en public static | L'unicite de l'email doit etre verifiee sur la valeur normalisee, avant toute mutation de l'entite |
+| 2026-11-20 | Seuil JaCoCo releve a 80 % des lignes et 70 % des branches, applique par module | Mesure du 2026-11-20 : domain 94,6 % / 92,2 %, security 85,7 %, application 100 % / 94,7 %, persistence 100 %, web 95,0 % / 95,0 %. Le seuil a ete verifie en ajoutant puis en retirant une classe non testee : le build est passe au rouge sur `application` et sur `persistence` |
+| 2026-11-20 | Limitation des essais de connexion laissee en phase 5 pour la partie par adresse IP | Le verrouillage par compte est deja en place ; il manque le compteur par IP (necessite un stockage partage, donc un choix d'infrastructure) |
+| 2026-11-20 | Duree de vie reelle du jeton : 24 heures (`ConnexionService.DUREE_JETON_HEURES`), sans jeton de rafraichissement | Precision de la ligne du 2026-11-19 qui annoncait 7 jours : le code applique 24 h. L'utilisateur se reconnecte a l'expiration ; un rafraichissement pourra etre ajoute si le besoin apparait |
+| 2026-11-20 | Nettoyage des jetons expires par tache planifiee (`@Scheduled`, delai configurable `bahi27.jetons.nettoyage-delai-ms`, 1 h par defaut) | Sans purge, la table `jeton` grossit indefiniment. La tache est idempotente et ne touche que les jetons dont `expire_le` est passe |
+| 2026-11-22 | Authentification portee par la chaine Spring Security (`spring-boot-starter-security`), refus par defaut, liste blanche explicite dans `RoutesPubliques` | Remplace le filtre servlet et l'intercepteur de roles ecrits a la main : meme logique de jetons opaques, mais un seul point de branchement. Cette ligne annule la mention "pas de Spring Security complet" du 2026-11-19 |
+| 2026-11-22 | Compromis accepte : l'inscription repond "Cet email est deja utilise" (400) | Le message est necessaire pour un parcours d'inscription utilisable, mais il permet de savoir si un email possede un compte. L'inscription reste le seul endroit ou l'existence d'un compte est devoilee : la connexion repond un message unique et fait le meme travail de hachage dans les deux cas |
+| 2026-11-22 | Compromis accepte : 5 echecs de connexion bloquent le compte 15 minutes, ce qui permet de bloquer le compte d'autrui | Protection contre la force brute sans stockage partage. Le blocage est court (15 minutes) et la limitation par adresse IP reste prevue en phase 5 pour reduire cet abus |
+| 2026-11-22 | Deconnexion = revocation du seul jeton courant ; changement de mot de passe = revocation de tous les jetons de l'utilisateur | Une deconnexion ne doit pas fermer les autres appareils. Un changement de mot de passe doit au contraire invalider toutes les sessions : c'est le seul moyen de reprendre la main sur un compte compromis |
+| 2026-11-22 | Premier ADMIN cree au demarrage uniquement depuis `BAHI27_ADMIN_EMAIL` et `BAHI27_ADMIN_MOT_DE_PASSE` ; aucune valeur par defaut dans le depot | Un compte administrateur code en dur serait un secret public. Sans variables, aucun ADMIN n'est cree et le compte Spring Security par defaut est desactive |
+| 2026-11-22 | Swagger UI et `/v3/api-docs` ouverts seulement avec le profil `dev` (`bahi27.securite.documentation-publique`) | La documentation de l'API ne doit pas etre exposee en production ; le test des routes protegees verifie que ces chemins repondent 401 hors developpement |
+| 2026-11-22 | `/actuator/info` retire de la liste blanche : seul `/actuator/health` reste public | Actuator expose `health` et `info` ; l'info n'a aucune raison d'etre lisible sans jeton. `RoutesPubliquesTest` verrouille la liste exacte, donc l'elargir oblige a modifier un test et a le justifier |
+| 2026-11-22 | `run.sh` et `run.bat` lancent l'application avec le profil `dev` ; le profil `prod` desactive completement springdoc | Sans profil, `documentation-publique` restait a `false` et Swagger repondait 401 : la documentation etait inutilisable en local. En production, springdoc est desactive (401/404) en plus d'etre hors liste blanche |
+| 2026-11-22 | Swagger declare un schema `jeton` de type `http`/`bearer` et explique le format du jeton dans la description de l'API | Le bouton Authorize doit accepter le jeton colle tel quel ; Swagger ajoute lui-meme l'en-tete `Authorization: Bearer <jeton>` |

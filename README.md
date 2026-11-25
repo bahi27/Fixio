@@ -33,17 +33,36 @@ Une fois démarré :
 | Adresse | Contenu |
 | --- | --- |
 | http://localhost:8080/actuator/health | état de l'application (`{"status":"UP"}`) |
-| http://localhost:8080/swagger-ui.html | interface Swagger UI |
+| http://localhost:8080/swagger-ui.html | interface Swagger UI (profil `dev`, sans jeton) |
 | http://localhost:8080/v3/api-docs | description OpenAPI (titre `bahi27 API`, version du projet) |
 
 Pour arrêter l'application : `Ctrl+C`. Pour arrêter la base :
 `docker compose down` (les données restent dans le volume `pgdata`).
 
+## Documentation interactive (Swagger UI)
+
+L'adresse à ouvrir est **http://localhost:8080/swagger-ui.html**.
+`./run.sh` et `run.bat` lancent l'application avec le profil `dev`, dans lequel
+Swagger et `/v3/api-docs` (ainsi que toutes les ressources chargées par la page)
+sont accessibles **sans jeton**. Hors `dev`, ces routes ne sont pas publiques et
+le profil `prod` désactive complètement springdoc (réponse 401 ou 404).
+
+Pour appeler une route protégée depuis Swagger :
+
+1. exécuter `POST /api/auth/connexion` avec un email et un mot de passe ;
+2. copier la valeur du champ `jeton` de la réponse ;
+3. cliquer sur le bouton **Authorize**, coller **le jeton seul** (sans `Bearer`)
+   et valider.
+
+Swagger ajoute lui-même l'en-tête `Authorization: Bearer <jeton>`. Le jeton est
+opaque (32 octets en Base64 URL, ce n'est pas un JWT) et vaut 24 heures ; la
+déconnexion (`POST /api/auth/deconnexion`) le révoque.
+
 ## Commandes utiles
 
 ```bash
 mvn clean verify                        # build complet + tous les tests + formatage
-mvn -pl app spring-boot:run             # lancer l'application (base déjà démarrée)
+mvn -pl app spring-boot:run -Dspring-boot.run.profiles=dev   # lancer l'application (Swagger ouvert)
 mvn -DskipTests install                 # construire sans les tests
 docker compose up -d --wait             # démarrer PostgreSQL et attendre qu'il soit prêt
 docker compose down                     # arrêter PostgreSQL

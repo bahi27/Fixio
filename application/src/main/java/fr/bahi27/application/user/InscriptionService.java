@@ -1,0 +1,41 @@
+package fr.bahi27.application.user;
+
+import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.user.PasswordHasher;
+import fr.bahi27.domain.user.RegleMotDePasse;
+import fr.bahi27.domain.user.Role;
+import fr.bahi27.domain.user.Utilisateur;
+import fr.bahi27.domain.user.UtilisateurRepository;
+
+/** Cree un compte client ou artisan ; le role ADMIN n'est jamais accessible ici. */
+public class InscriptionService {
+
+  private final UtilisateurRepository utilisateurRepository;
+  private final PasswordHasher passwordHasher;
+
+  public InscriptionService(
+      UtilisateurRepository utilisateurRepository, PasswordHasher passwordHasher) {
+    this.utilisateurRepository = utilisateurRepository;
+    this.passwordHasher = passwordHasher;
+  }
+
+  public Utilisateur inscrire(InscriptionCommand commande) {
+    if (commande.role() != Role.CLIENT && commande.role() != Role.ARTISAN) {
+      throw new RegleMetierException(
+          "Seuls les roles CLIENT et ARTISAN sont accessibles a l'inscription");
+    }
+    RegleMotDePasse.valider(commande.motDePasse());
+    Utilisateur utilisateur =
+        new Utilisateur(
+            commande.email(),
+            passwordHasher.hacher(commande.motDePasse()),
+            commande.nom(),
+            commande.prenom(),
+            commande.telephone(),
+            commande.role());
+    if (utilisateurRepository.trouverParEmail(utilisateur.getEmail()).isPresent()) {
+      throw new RegleMetierException("Cet email est deja utilise");
+    }
+    return utilisateurRepository.sauvegarder(utilisateur);
+  }
+}

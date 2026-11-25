@@ -29,6 +29,7 @@
 
     <modules>
         <module>domain</module>
+        <module>security</module>
         <module>application</module>
         <module>persistence</module>
         <module>web</module>
@@ -45,6 +46,11 @@
             <dependency>
                 <groupId>fr.bahi27</groupId>
                 <artifactId>application</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>fr.bahi27</groupId>
+                <artifactId>security</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -121,12 +127,12 @@
                                         <limit>
                                             <counter>LINE</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.70</minimum>
+                                            <minimum>0.80</minimum>
                                         </limit>
                                         <limit>
                                             <counter>BRANCH</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.60</minimum>
+                                            <minimum>0.70</minimum>
                                         </limit>
                                     </limits>
                                 </rule>
