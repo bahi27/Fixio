@@ -104,14 +104,19 @@ validé sur un clone propre.
 
 ## Phase 2 : module `catalog`
 
-- [ ] Migration : catégories, spécialités, profil artisan, spécialités de l'artisan
-- [ ] Lister catégories et spécialités (lecture publique, paginée)
-- [ ] Créer et modifier catégories et spécialités (ADMIN uniquement)
-- [ ] Création du profil artisan (SIRET unique, statut EN_ATTENTE)
-- [ ] L'artisan gère ses spécialités, tarif indicatif et années d'expérience
-- [ ] Vérification d'un artisan par un ADMIN (VERIFIE ou REFUSE)
-- [ ] Recherche d'artisans par spécialité et ville (paginée, avec index)
-- [ ] Données de départ : quelques catégories et spécialités via migration
+- [x] Domaine : catégories, spécialités, profil artisan (SIRET contrôlé par la clé de Luhn,
+      transitions de vérification, ville d'intervention normalisée) avec leurs règles testées
+- [x] Migration : catégories, spécialités, profil artisan, spécialités de l'artisan
+- [x] Lister catégories et spécialités (lecture publique, paginée)
+- [x] Créer et modifier catégories et spécialités (ADMIN uniquement)
+- [x] Création du profil artisan (SIRET unique, statut EN_ATTENTE)
+- [x] L'artisan gère ses spécialités, tarif indicatif et années d'expérience
+- [x] Vérification d'un artisan par un ADMIN (VERIFIE ou REFUSE)
+- [x] Recherche d'artisans par spécialité et ville (paginée, avec index)
+- [x] Données de départ : quelques catégories et spécialités via migration
+- [x] Seuils JaCoCo vérifiés module par module (80 % des lignes, 70 % des branches)
+- [x] Lancement réel avec `./run.sh` : Swagger en profil `dev` et scénario complet
+      (inscription artisan, création du profil, vérification par ADMIN, recherche)
 
 ## Phase 3 : module `request`
 
@@ -165,7 +170,7 @@ validé sur un clone propre.
 
 Dans cet ordre probable : `review`, `messaging`, `notification`, `payment`
 (avec interface `PaymentGateway`), `dispute`, conformité RGPD (export et
-suppression des données).
+suppression des données), zones d'intervention multiples (table dédiée).
 
 ## Journal des décisions
 
@@ -223,3 +228,12 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-11-22 | `/actuator/info` retire de la liste blanche : seul `/actuator/health` reste public | Actuator expose `health` et `info` ; l'info n'a aucune raison d'etre lisible sans jeton. `RoutesPubliquesTest` verrouille la liste exacte, donc l'elargir oblige a modifier un test et a le justifier |
 | 2026-11-22 | `run.sh` et `run.bat` lancent l'application avec le profil `dev` ; le profil `prod` desactive completement springdoc | Sans profil, `documentation-publique` restait a `false` et Swagger repondait 401 : la documentation etait inutilisable en local. En production, springdoc est desactive (401/404) en plus d'etre hors liste blanche |
 | 2026-11-22 | Swagger declare un schema `jeton` de type `http`/`bearer` et explique le format du jeton dans la description de l'API | Le bouton Authorize doit accepter le jeton colle tel quel ; Swagger ajoute lui-meme l'en-tete `Authorization: Bearer <jeton>` |
+| 2026-11-24 | La ville d'intervention vit sur `ProfilArtisan` (`villeIntervention` pour l'affichage, `villeNormalisee` en minuscules sans accents pour la recherche), avec un index composite `(statut_verification, ville_normalisee)` | Permet une recherche paginee en SQL, sans jointure entre les domaines `catalog` et `user`. La ville d'intervention est une donnee publique choisie par l'artisan, distincte de son adresse postale : la duplication est assumee |
+| 2026-11-24 | Une seule ville d'intervention par profil au MVP | Un artisan multi-villes demanderait une table dediee et une recherche par jointure ; le besoin reste a confirmer (voir « Apres le MVP ») |
+| 2026-11-24 | Tarif horaire strictement positif, annees d'experience superieures ou egales a 0 | Un debutant doit pouvoir decrire son profil ; un tarif nul ou negatif n'a pas de sens |
+| 2026-11-25 | `ProfilArtisan` porte un `nomAffichage` (obligatoire, 2 a 80 caracteres) et la migration `V6` ajoute la colonne avec sa contrainte | La recherche publique doit afficher un nom, et le profil ne portait que la description. Le nom commercial est public par nature, contrairement a l'email et a l'identite du compte `user`. Decision validee avant codage ; les deux diagrammes sont mis a jour |
+| 2026-11-25 | La recherche renvoie un DTO dedie (`ArtisanPublicReponse`) : nom d'affichage, description, ville, note moyenne, specialites avec tarif indicatif et annees d'experience | Le SIRET, l'email, le telephone et l'adresse postale ne doivent jamais sortir dans une reponse publique. Un test de reflection verrouille la liste des champs, un test d'integration verifie l'absence du SIRET et de l'email dans le corps |
+| 2026-11-25 | Tri de la recherche : note moyenne decroissante puis identifiant croissant | Les mieux notes d'abord ; l'identifiant garantit une pagination stable quand plusieurs artisans ont la meme note |
+| 2026-11-25 | `run.sh` construit avec `clean` et `-Djacoco.skip=true` | Le controle de couverture echoue quand aucun test ne tourne (0 % de couverture), et un `target/classes` produit par le compilateur de l'IDE etait reutilise par un build incremental au point de casser la compilation de `web`. Les seuils restent verifies par `mvn clean verify` |
+| 2026-11-25 | `main` recoit la phase 1 et le tag `phase-1-terminee` est corrige | `main` etait reste sur la fin de la phase 0. Fusion `phase-1` dans `main` en `--no-ff` (arbre resultant identique a `phase-1`, build vert), tag `phase-1-terminee` deplace de `a40faea` a `335bc5b` (vraie fin de la phase 1). La phase 2 reste sur `phase-2`, `main` n'est pas fusionne avec elle |
+| 2026-11-25 | Fin de la phase 2 verifiee en conditions reelles | `./run.sh` : `/actuator/health` = 200, Swagger UI = 200, `/v3/api-docs` = 200. Scenario complet en HTTP : inscription artisan 201, creation du profil 201 (statut EN_ATTENTE), verification par l'ADMIN 200 (VERIFIE), recherche par specialite et ville 200 avec DTO public sans SIRET ni email, recherche sans jeton 401, verification lancee par un ARTISAN 403, transition VERIFIE vers REFUSE refusee 400, taille de page au-dela du maximum refusee 400 |

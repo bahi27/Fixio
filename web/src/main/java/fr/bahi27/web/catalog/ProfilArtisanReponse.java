@@ -1,0 +1,54 @@
+package fr.bahi27.web.catalog;
+
+import fr.bahi27.domain.catalog.ArtisanSpecialite;
+import fr.bahi27.domain.catalog.ProfilArtisan;
+import fr.bahi27.domain.catalog.StatutVerification;
+import java.time.Instant;
+import java.util.List;
+
+/**
+ * Vue complete du profil artisan pour son proprietaire : elle contient le SIRET, donc elle n'est
+ * jamais renvoyee par la recherche ni par une liste publique.
+ */
+public record ProfilArtisanReponse(
+    Long id,
+    String nomAffichage,
+    String numeroSiret,
+    String villeIntervention,
+    String description,
+    boolean disponible,
+    StatutVerification statutVerification,
+    double noteMoyenne,
+    int nombreAvis,
+    List<SpecialiteArtisanReponse> specialites,
+    Instant creeLe,
+    Instant modifieLe) {
+
+  public static ProfilArtisanReponse depuis(ProfilArtisan profil) {
+    return new ProfilArtisanReponse(
+        profil.getId(),
+        profil.getNomAffichage(),
+        profil.getNumeroSiret(),
+        profil.getVilleIntervention(),
+        profil.getDescription(),
+        profil.estDisponible(),
+        profil.getStatutVerification(),
+        profil.getNoteMoyenne(),
+        profil.getNombreAvis(),
+        profil.getSpecialites().stream().map(SpecialiteArtisanReponse::depuis).toList(),
+        profil.getCreeLe(),
+        profil.getModifieLe());
+  }
+
+  /** Specialite proposee par l'artisan, avec son tarif indicatif en centimes. */
+  public record SpecialiteArtisanReponse(
+      Long specialiteId, Long tarifHoraireIndicatifCentimes, int anneesExperience) {
+
+    public static SpecialiteArtisanReponse depuis(ArtisanSpecialite specialite) {
+      return new SpecialiteArtisanReponse(
+          specialite.getSpecialiteId(),
+          specialite.getTarifHoraireIndicatifCentimes(),
+          specialite.getAnneesExperience());
+    }
+  }
+}

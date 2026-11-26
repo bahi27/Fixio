@@ -1,0 +1,71 @@
+package fr.bahi27.web.catalog;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import fr.bahi27.application.catalog.CreationProfilCommand;
+import fr.bahi27.application.catalog.ProfilArtisanService;
+import fr.bahi27.domain.catalog.StatutVerification;
+import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.web.common.FakeProfilArtisanRepository;
+import fr.bahi27.web.common.FakeSpecialiteRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class AdminArtisanControllerTest {
+
+  private static final Long UTILISATEUR = 1L;
+  private static final String SIRET = "10000000000008";
+
+  private ProfilArtisanService service;
+  private AdminArtisanController controller;
+  private Long profilId;
+
+  @BeforeEach
+  void preparer() {
+    service =
+        new ProfilArtisanService(new FakeProfilArtisanRepository(), new FakeSpecialiteRepository());
+    controller = new AdminArtisanController(service);
+    profilId =
+        service
+            .creer(
+                UTILISATEUR,
+                new CreationProfilCommand("Plomberie Durand", SIRET, "Marseille", null))
+            .getId();
+  }
+
+  @Test
+  void verifie_un_profil_en_attente() {
+    ProfilArtisanReponse reponse =
+        controller.verifier(profilId, new VerificationArtisanRequete(StatutVerification.VERIFIE));
+
+    assertEquals(StatutVerification.VERIFIE, reponse.statutVerification());
+  }
+
+  @Test
+  void refuse_un_profil_en_attente() {
+    ProfilArtisanReponse reponse =
+        controller.verifier(profilId, new VerificationArtisanRequete(StatutVerification.REFUSE));
+
+    assertEquals(StatutVerification.REFUSE, reponse.statutVerification());
+  }
+
+  @Test
+  void refuse_une_seconde_verification() {
+    controller.verifier(profilId, new VerificationArtisanRequete(StatutVerification.VERIFIE));
+
+    assertThrows(
+        RegleMetierException.class,
+        () ->
+            controller.verifier(
+                profilId, new VerificationArtisanRequete(StatutVerification.REFUSE)));
+  }
+
+  @Test
+  void refuse_un_profil_inexistant() {
+    assertThrows(
+        RegleMetierException.class,
+        () ->
+            controller.verifier(999L, new VerificationArtisanRequete(StatutVerification.VERIFIE)));
+  }
+}

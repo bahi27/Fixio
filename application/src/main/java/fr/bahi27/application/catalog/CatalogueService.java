@@ -1,0 +1,98 @@
+package fr.bahi27.application.catalog;
+
+import fr.bahi27.domain.catalog.CategorieMetier;
+import fr.bahi27.domain.catalog.CategorieMetierRepository;
+import fr.bahi27.domain.catalog.Specialite;
+import fr.bahi27.domain.catalog.SpecialiteRepository;
+import fr.bahi27.domain.common.PageRequete;
+import fr.bahi27.domain.common.PageResultat;
+import fr.bahi27.domain.common.RegleMetierException;
+
+/** Lecture du catalogue : categories et specialites consultables par tous. */
+public class CatalogueService {
+
+  private final CategorieMetierRepository categorieRepository;
+  private final SpecialiteRepository specialiteRepository;
+
+  public CatalogueService(
+      CategorieMetierRepository categorieRepository, SpecialiteRepository specialiteRepository) {
+    this.categorieRepository = categorieRepository;
+    this.specialiteRepository = specialiteRepository;
+  }
+
+  public PageResultat<CategorieMetier> listerCategories(PageRequete page) {
+    return categorieRepository.trouverTous(page);
+  }
+
+  /** Sans categorie demandee, toutes les specialites sont listees. */
+  public PageResultat<Specialite> listerSpecialites(Long categorieId, PageRequete page) {
+    if (categorieId == null) {
+      return specialiteRepository.trouverTous(page);
+    }
+    return specialiteRepository.trouverParCategorie(categorieId, page);
+  }
+
+  public CategorieMetier creerCategorie(String nom, String description) {
+    CategorieMetier categorie = new CategorieMetier(nom, description);
+    verifierNomDeCategorieDisponible(categorie.getNom(), null);
+    return categorieRepository.sauvegarder(categorie);
+  }
+
+  public CategorieMetier modifierCategorie(Long id, String nom, String description) {
+    CategorieMetier categorie = trouverCategorie(id);
+    CategorieMetier candidate = new CategorieMetier(nom, description);
+    verifierNomDeCategorieDisponible(candidate.getNom(), id);
+    categorie.modifier(nom, description);
+    return categorieRepository.sauvegarder(categorie);
+  }
+
+  public Specialite creerSpecialite(Long categorieId, String nom, String description) {
+    trouverCategorie(categorieId);
+    Specialite specialite = new Specialite(categorieId, nom, description);
+    verifierNomDeSpecialiteDisponible(categorieId, specialite.getNom(), null);
+    return specialiteRepository.sauvegarder(specialite);
+  }
+
+  public Specialite modifierSpecialite(Long id, String nom, String description) {
+    Specialite specialite = trouverSpecialite(id);
+    Specialite candidate = new Specialite(specialite.getCategorieId(), nom, description);
+    verifierNomDeSpecialiteDisponible(specialite.getCategorieId(), candidate.getNom(), id);
+    specialite.modifier(nom, description);
+    return specialiteRepository.sauvegarder(specialite);
+  }
+
+  private CategorieMetier trouverCategorie(Long id) {
+    return categorieRepository
+        .trouverParId(id)
+        .orElseThrow(() -> new RegleMetierException("Categorie introuvable"));
+  }
+
+  private Specialite trouverSpecialite(Long id) {
+    return specialiteRepository
+        .trouverParId(id)
+        .orElseThrow(() -> new RegleMetierException("Specialite introuvable"));
+  }
+
+  /** Un meme nom de categorie ne doit pas exister deux fois. */
+  private void verifierNomDeCategorieDisponible(String nom, Long categorieAutorisee) {
+    categorieRepository
+        .trouverParNom(nom)
+        .filter(categorie -> !categorie.getId().equals(categorieAutorisee))
+        .ifPresent(
+            categorie -> {
+              throw new RegleMetierException("Une categorie porte deja ce nom");
+            });
+  }
+
+  /** Le nom d'une specialite est unique a l'interieur de sa categorie. */
+  private void verifierNomDeSpecialiteDisponible(
+      Long categorieId, String nom, Long specialiteAutorisee) {
+    specialiteRepository
+        .trouverParCategorieEtNom(categorieId, nom)
+        .filter(specialite -> !specialite.getId().equals(specialiteAutorisee))
+        .ifPresent(
+            specialite -> {
+              throw new RegleMetierException("Cette specialite existe deja dans cette categorie");
+            });
+  }
+}

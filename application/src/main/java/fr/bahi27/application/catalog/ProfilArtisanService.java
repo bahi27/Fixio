@@ -1,0 +1,208 @@
+package fr.bahi27.application.catalog;
+
+import fr.bahi27.domain.catalog.ArtisanSpecialite;
+import fr.bahi27.domain.catalog.NumeroSiret;
+import fr.bahi27.domain.catalog.ProfilArtisan;
+import fr.bahi27.domain.catalog.ProfilArtisanRepository;
+import fr.bahi27.domain.catalog.Specialite;
+import fr.bahi27.domain.catalog.SpecialiteRepository;
+import fr.bahi27.domain.catalog.StatutVerification;
+import fr.bahi27.domain.common.PageRequete;
+import fr.bahi27.domain.common.PageResultat;
+import fr.bahi27.domain.common.RegleMetierException;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/** Cycle de vie du profil artisan : creation, mise a jour, specialites et verification. */
+public class ProfilArtisanService {
+
+  private final ProfilArtisanRepository profilRepository;
+  private final SpecialiteRepository specialiteRepository;
+
+  public ProfilArtisanService(
+      ProfilArtisanRepository profilRepository, SpecialiteRepository specialiteRepository) {
+    this.profilRepository = profilRepository;
+    this.specialiteRepository = specialiteRepository;
+  }
+
+  public ProfilArtisan creer(Long utilisateurId, CreationProfilCommand commande) {
+    if (profilRepository.trouverParUtilisateur(utilisateurId).isPresent()) {
+      throw new RegleMetierException("Cet utilisateur a deja un profil artisan");
+    }
+    String siret = NumeroSiret.valider(commande.numeroSiret());
+    verifierSiretDisponible(siret, null);
+    ProfilArtisan profil =
+        new ProfilArtisan(
+            utilisateurId,
+            commande.nomAffichage(),
+            siret,
+            commande.villeIntervention(),
+            commande.description());
+    return profilRepository.sauvegarder(profil);
+  }
+
+  public ProfilArtisan consulter(Long utilisateurId) {
+    return profilRepository
+        .trouverParUtilisateur(utilisateurId)
+        .orElseThrow(() -> new RegleMetierException("Profil artisan introuvable"));
+  }
+
+  public ProfilArtisan modifier(Long utilisateurId, ModificationProfilCommand commande) {
+    ProfilArtisan profil = consulter(utilisateurId);
+    profil.changerNomAffichage(commande.nomAffichage());
+    profil.changerVilleIntervention(commande.villeIntervention());
+    profil.modifierDescription(commande.description());
+    profil.definirDisponibilite(commande.disponible());
+    return profilRepository.sauvegarder(profil);
+  }
+
+  /** Un profil verifie qui change de SIRET repasse en attente de verification. */
+  public ProfilArtisan changerSiret(Long utilisateurId, String numeroSiret) {
+    ProfilArtisan profil = consulter(utilisateurId);
+    String siret = NumeroSiret.valider(numeroSiret);
+    verifierSiretDisponible(siret, profil.getId());
+    profil.changerSiret(siret);
+    return profilRepository.sauvegarder(profil);
+  }
+
+  /** Remplace la liste des specialites du profil par celle fournie. */
+  public ProfilArtisan definirSpecialites(
+      Long utilisateurId, List<SpecialiteArtisanCommand> commandes) {
+    ProfilArtisan profil = consulter(utilisateurId);
+    verifierAbsenceDeDoublon(commandes);
+    commandes.forEach(commande -> verifierSpecialiteExiste(commande.specialiteId()));
+    retirerSpecialitesAbsentes(profil, commandes);
+    for (SpecialiteArtisanCommand commande : commandes) {
+      appliquerSpecialite(profil, commande);
+    }
+    return profilRepository.sauvegarder(profil);
+  }
+
+  /** ADMIN : seul un profil en attente peut devenir verifie ou refuse. */
+  public ProfilArtisan verifier(Long profilId, StatutVerification statutCible) {
+    ProfilArtisan profil =
+        profilRepository
+            .trouverParId(profilId)
+            .orElseThrow(() -> new RegleMetierException("Profil artisan introuvable"));
+    if (statutCible == null || statutCible == StatutVerification.EN_ATTENTE) {
+      throw new RegleMetierException("Le statut cible doit etre VERIFIE ou REFUSE");
+    }
+    if (statutCible == StatutVerification.VERIFIE) {
+      profil.verifier();
+    } else {
+      profil.refuser();
+    }
+    return profilRepository.sauvegarder(profil);
+  }
+
+  /** Recherche publique des artisans verifies par specialite et ville, toujours paginee. */
+  public PageResultat<ArtisanTrouve> rechercherArtisans(
+      Long specialiteId, String ville, PageRequete page) {
+    if (specialiteId == null) {
+      throw new RegleMetierException("La specialite recherchee est obligatoire");
+    }
+    String villeNormalisee = ProfilArtisan.normaliserVille(ville);
+    PageResultat<ProfilArtisan> profils =
+        profilRepository.rechercher(specialiteId, villeNormalisee, page);
+    Map<Long, String> nomsSpecialites = nomsDesSpecialites(profils.elements());
+    List<ArtisanTrouve> trouves =
+        profils.elements().stream()
+            .map(profil -> versArtisanTrouve(profil, nomsSpecialites))
+            .toList();
+    return new PageResultat<>(trouves, profils.total());
+  }
+
+  private Map<Long, String> nomsDesSpecialites(List<ProfilArtisan> profils) {
+    List<Long> ids =
+        profils.stream()
+            .flatMap(profil -> profil.getSpecialites().stream())
+            .map(ArtisanSpecialite::getSpecialiteId)
+            .distinct()
+            .toList();
+    Map<Long, String> noms = new HashMap<>();
+    for (Specialite specialite : specialiteRepository.trouverParIds(ids)) {
+      noms.put(specialite.getId(), specialite.getNom());
+    }
+    return noms;
+  }
+
+  private static ArtisanTrouve versArtisanTrouve(ProfilArtisan profil, Map<Long, String> noms) {
+    List<ArtisanTrouve.SpecialiteTrouvee> specialites =
+        profil.getSpecialites().stream()
+            .map(
+                specialite ->
+                    new ArtisanTrouve.SpecialiteTrouvee(
+                        specialite.getSpecialiteId(),
+                        noms.get(specialite.getSpecialiteId()),
+                        specialite.getTarifHoraireIndicatifCentimes(),
+                        specialite.getAnneesExperience()))
+            .toList();
+    return new ArtisanTrouve(
+        profil.getId(),
+        profil.getNomAffichage(),
+        profil.getVilleIntervention(),
+        profil.getDescription(),
+        profil.getNoteMoyenne(),
+        profil.getNombreAvis(),
+        specialites);
+  }
+
+  private void appliquerSpecialite(ProfilArtisan profil, SpecialiteArtisanCommand commande) {
+    if (profilPossede(profil, commande.specialiteId())) {
+      profil.modifierSpecialite(
+          commande.specialiteId(),
+          commande.tarifHoraireIndicatifCentimes(),
+          commande.anneesExperience());
+    } else {
+      profil.ajouterSpecialite(
+          commande.specialiteId(),
+          commande.tarifHoraireIndicatifCentimes(),
+          commande.anneesExperience());
+    }
+  }
+
+  private void retirerSpecialitesAbsentes(
+      ProfilArtisan profil, List<SpecialiteArtisanCommand> commandes) {
+    for (var existante : profil.getSpecialites()) {
+      boolean conservee =
+          commandes.stream()
+              .anyMatch(commande -> commande.specialiteId().equals(existante.getSpecialiteId()));
+      if (!conservee) {
+        profil.retirerSpecialite(existante.getSpecialiteId());
+      }
+    }
+  }
+
+  private static boolean profilPossede(ProfilArtisan profil, Long specialiteId) {
+    return profil.getSpecialites().stream()
+        .anyMatch(specialite -> specialite.getSpecialiteId().equals(specialiteId));
+  }
+
+  private static void verifierAbsenceDeDoublon(List<SpecialiteArtisanCommand> commandes) {
+    Set<Long> vus = new HashSet<>();
+    for (SpecialiteArtisanCommand commande : commandes) {
+      if (!vus.add(commande.specialiteId())) {
+        throw new RegleMetierException("Une specialite est presente deux fois dans la liste");
+      }
+    }
+  }
+
+  private void verifierSpecialiteExiste(Long specialiteId) {
+    specialiteRepository
+        .trouverParId(specialiteId)
+        .orElseThrow(() -> new RegleMetierException("Specialite introuvable"));
+  }
+
+  private void verifierSiretDisponible(String siret, Long profilAutorise) {
+    profilRepository
+        .trouverParSiret(siret)
+        .filter(profil -> !profil.getId().equals(profilAutorise))
+        .ifPresent(
+            profil -> {
+              throw new RegleMetierException("Ce numero SIRET est deja utilise");
+            });
+  }
+}
