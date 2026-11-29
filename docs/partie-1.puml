@@ -234,8 +234,8 @@ note right of Offre
 end note
 
 note right of StatutDemande
-ATTRIBUEE = une offre a ete acceptee, la mission existe.
-L'avancement du travail est suivi dans Mission.
+ATTRIBUEE = une offre a été acceptée.
+La mission est créée à partir de la phase 4.
 end note
 
 ' ========== MISSION ==========
