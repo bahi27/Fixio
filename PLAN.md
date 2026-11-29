@@ -120,19 +120,44 @@ validé sur un clone propre.
 
 ## Phase 3 : module `request`
 
-- [ ] Migration : demandes, pièces jointes, offres (contraintes d'unicité incluses)
-- [ ] Client : créer une demande en BROUILLON, la modifier, la publier, l'annuler
-- [ ] Interface `FileStorage` avec une implémentation disque local (premier cas
-      réel où une interface est justifiée), puis envoi de pièces jointes
-      (types et taille limités)
-- [ ] Artisan : lister les demandes publiées correspondant à ses spécialités (paginé)
-- [ ] Artisan vérifié : proposer, modifier, retirer une offre
-- [ ] Une seule offre par artisan et par demande
-- [ ] Client : consulter les offres reçues
-- [ ] Client : accepter une offre (les autres passent à REFUSEE, la demande
-      passe à ATTRIBUEE, le tout dans une seule transaction)
-- [ ] Expiration des offres (tâche planifiée)
-- [ ] Tests des règles : offre expirée, double acceptation, accès à la demande d'un autre client
+Spécification détaillée : `docs/phase-3.md` (règles, rôles, visibilité).
+
+Étape A : métier
+- [ ] 1. `domain` : Demande, PieceJointe, Offre, NiveauUrgence, StatutDemande, StatutOffre,
+      interfaces DemandeRepository, OffreRepository, PieceJointeRepository, FileStorage,
+      règles dans les classes et tests unitaires de chaque règle
+
+Étape B : décisions de conception (arrêt obligatoire)
+- [ ] 2. Adresse de la demande, unicité de l'offre ACCEPTEE en concurrence, point d'extension
+      pour la mission (phase 4), demandes vues par l'artisan via `catalog` : validées par
+      le propriétaire
+
+Étape C
+- [ ] 3. `persistence` : migrations, entités JPA, mappers, Repository, un test
+      Testcontainers par repository (aller-retour, unicité, contraintes, pagination)
+- [ ] 4. Module `storage` : FileStorage sur disque local (chemin interdit, nom hostile,
+      fichier absent)
+- [ ] 5. Client : créer une demande en BROUILLON, la modifier, la publier, l'annuler,
+      lister les siennes (paginé), voir le détail d'une des siennes
+- [ ] 6. Pièces jointes : ajouter, lister, télécharger, supprimer (JPEG, PNG, WebP
+      vérifiés par leur contenu, 5 Mo, 5 fichiers par demande)
+- [ ] 7. Point d'étape (arrêt obligatoire)
+
+Étape D
+- [ ] 8. Artisan VERIFIE : demandes PUBLIEE de ses spécialités (paginé, sans donnée
+      personnelle du client)
+- [ ] 9. Artisan : proposer, modifier, retirer une offre ; voir ses offres
+- [ ] 10. Client : consulter les offres reçues (champs publics de l'artisan)
+- [ ] 11. Client : accepter une offre (une transaction, les autres REFUSEE, demande
+      ATTRIBUEE, test de concurrence) ; annuler une demande PUBLIEE (offres EN_ATTENTE
+      vers REFUSEE)
+- [ ] 12. Expiration des offres par tâche planifiée
+
+Étape E : fin de phase
+- [ ] 13. Seuils JaCoCo par module (80 % des lignes, 70 % des branches)
+- [ ] 14. PLAN.md, Journal des décisions, AGENTS.md et README à jour ; ajouts en phase 5
+- [ ] 15. Lancement réel avec `./run.sh` et scénario complet (client, deux artisans,
+      demande avec photo, deux offres, acceptation, non-fuite)
 
 ## Phase 4 : module `mission`
 
