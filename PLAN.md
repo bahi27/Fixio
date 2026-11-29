@@ -123,7 +123,7 @@ validé sur un clone propre.
 Spécification détaillée : `docs/phase-3.md` (règles, rôles, visibilité).
 
 Étape A : métier
-- [ ] 1. `domain` : Demande, PieceJointe, Offre, NiveauUrgence, StatutDemande, StatutOffre,
+- [x] 1. `domain` : Demande, PieceJointe, Offre, NiveauUrgence, StatutDemande, StatutOffre,
       interfaces DemandeRepository, OffreRepository, PieceJointeRepository, FileStorage,
       règles dans les classes et tests unitaires de chaque règle
 
