@@ -20,17 +20,15 @@ public class LocalFileStorage implements FileStorage {
 
   public LocalFileStorage(Path dossier) {
     this.dossier = dossier.toAbsolutePath().normalize();
-    try {
-      Files.createDirectories(this.dossier);
-    } catch (IOException erreur) {
-      throw new UncheckedIOException("Dossier de stockage inutilisable", erreur);
-    }
   }
 
   @Override
   public void sauvegarder(String cle, InputStream contenu, String typeMime) {
+    Path destination = chemin(cle);
     try {
-      Files.copy(contenu, chemin(cle));
+      // Cree au premier envoi : un demarrage sans aucun fichier ne touche pas au disque.
+      Files.createDirectories(dossier);
+      Files.copy(contenu, destination);
     } catch (IOException erreur) {
       throw new UncheckedIOException("Ecriture du fichier impossible", erreur);
     }

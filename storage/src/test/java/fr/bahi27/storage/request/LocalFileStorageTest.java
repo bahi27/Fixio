@@ -39,10 +39,13 @@ class LocalFileStorageTest {
   }
 
   @Test
-  void leDossierEstCreeSIlNExistePas() {
+  void leDossierEstCreeAuPremierEnvoiSeulement() {
     Path sousDossier = dossierTemporaire.resolve("a/b");
+    LocalFileStorage stockage = new LocalFileStorage(sousDossier);
 
-    new LocalFileStorage(sousDossier);
+    assertFalse(Files.exists(sousDossier));
+    stockage.sauvegarder(
+        UUID.randomUUID().toString(), new ByteArrayInputStream(CONTENU), "image/png");
 
     assertTrue(Files.isDirectory(sousDossier));
   }
@@ -111,6 +114,12 @@ class LocalFileStorageTest {
   void unDossierInutilisableEstSignale() throws IOException {
     Path fichier = Files.writeString(dossierTemporaire.resolve("fichier"), "x");
 
-    assertThrows(UncheckedIOException.class, () -> new LocalFileStorage(fichier.resolve("sous")));
+    LocalFileStorage stockage = new LocalFileStorage(fichier.resolve("sous"));
+
+    assertThrows(
+        UncheckedIOException.class,
+        () ->
+            stockage.sauvegarder(
+                UUID.randomUUID().toString(), new ByteArrayInputStream(CONTENU), "image/png"));
   }
 }
