@@ -177,4 +177,31 @@ public class DocumentationRequestConfiguration {
               "404", "Piece jointe introuvable ou artisan non autorise"));
     };
   }
+
+  @Bean
+  public OpenApiCustomizer documentationDesDemandesArtisan() {
+    return openApi -> {
+      documenter(
+          openApi,
+          "/api/artisans/moi/demandes",
+          PathItem::getGet,
+          "Lister les demandes publiees de ses specialites, sans donnee du client (role ARTISAN,"
+              + " verifie, pagine)",
+          Map.of(
+              "200", "Page de demandes : titre, budget, urgence, date, ville et code postal",
+              "400", "Pagination invalide (taille maximale 50)",
+              "401", JETON,
+              "403", "Role ARTISAN et profil verifie requis"));
+      documenter(
+          openApi,
+          "/api/artisans/moi/demandes/{demandeId}",
+          PathItem::getGet,
+          "Consulter une demande accessible et ses photos (role ARTISAN)",
+          Map.of(
+              "200", "Demande sans donnee personnelle du client, et ses pieces jointes",
+              "401", JETON,
+              "403", "Role ARTISAN requis",
+              "404", "Demande introuvable ou hors de portee de l'artisan"));
+    };
+  }
 }
