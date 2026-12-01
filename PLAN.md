@@ -139,9 +139,10 @@ Spécification détaillée : `docs/phase-3.md` (règles, rôles, visibilité).
       fichier absent)
 - [x] 5. Client : créer une demande en BROUILLON, la modifier, la publier, l'annuler,
       lister les siennes (paginé), voir le détail d'une des siennes
-- [ ] 6. Pièces jointes : ajouter, lister, télécharger, supprimer (JPEG, PNG, WebP
+- [x] 6. Pièces jointes : ajouter, lister, télécharger, supprimer (JPEG, PNG, WebP
       vérifiés par leur contenu, 5 Mo, 5 fichiers par demande)
-- [ ] 7. Point d'étape (arrêt obligatoire)
+- [x] 7. Point d'étape (arrêt obligatoire) : rapport fait le 2026-12-01, reprendre à la tâche 8
+      après le « continue » du propriétaire
 
 Étape D
 - [ ] 8. Artisan VERIFIE : demandes PUBLIEE de ses spécialités (paginé, sans donnée

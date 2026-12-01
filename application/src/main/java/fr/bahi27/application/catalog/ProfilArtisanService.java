@@ -10,6 +10,7 @@ import fr.bahi27.domain.catalog.StatutVerification;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RegleMetierException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -42,6 +43,22 @@ public class ProfilArtisanService {
             commande.villeIntervention(),
             commande.description());
     return profilRepository.sauvegarder(profil);
+  }
+
+  /** Utilise par les demandes et les offres : un artisan sans profil n'est habilite a rien. */
+  public HabilitationArtisan consulterHabilitation(Long utilisateurId) {
+    return profilRepository
+        .trouverParUtilisateur(utilisateurId)
+        .map(ProfilArtisanService::versHabilitation)
+        .orElse(HabilitationArtisan.sansProfil());
+  }
+
+  private static HabilitationArtisan versHabilitation(ProfilArtisan profil) {
+    List<Long> specialiteIds = new ArrayList<>();
+    for (ArtisanSpecialite specialite : profil.getSpecialites()) {
+      specialiteIds.add(specialite.getSpecialiteId());
+    }
+    return new HabilitationArtisan(profil.getId(), profil.estVerifie(), specialiteIds);
   }
 
   public ProfilArtisan consulter(Long utilisateurId) {

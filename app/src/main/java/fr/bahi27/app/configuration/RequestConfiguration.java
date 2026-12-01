@@ -1,11 +1,15 @@
 package fr.bahi27.app.configuration;
 
 import fr.bahi27.application.catalog.CatalogueService;
+import fr.bahi27.application.catalog.ProfilArtisanService;
 import fr.bahi27.application.request.DemandeService;
+import fr.bahi27.application.request.PieceJointeService;
 import fr.bahi27.application.user.AdresseService;
 import fr.bahi27.domain.common.Transaction;
 import fr.bahi27.domain.request.DemandeRepository;
+import fr.bahi27.domain.request.FileStorage;
 import fr.bahi27.domain.request.OffreRepository;
+import fr.bahi27.domain.request.PieceJointeRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -22,5 +26,24 @@ public class RequestConfiguration {
       Transaction transaction) {
     return new DemandeService(
         demandeRepository, offreRepository, adresseService, catalogueService, transaction);
+  }
+
+  @Bean
+  public PieceJointeService pieceJointeService(
+      DemandeService demandeService,
+      DemandeRepository demandeRepository,
+      OffreRepository offreRepository,
+      PieceJointeRepository pieceJointeRepository,
+      FileStorage fileStorage,
+      ProfilArtisanService profilArtisanService,
+      Transaction transaction) {
+    return new PieceJointeService(
+        demandeService,
+        demandeRepository,
+        offreRepository,
+        pieceJointeRepository,
+        fileStorage,
+        profilArtisanService,
+        transaction);
   }
 }

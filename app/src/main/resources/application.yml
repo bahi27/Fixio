@@ -6,6 +6,11 @@ spring:
     url: jdbc:postgresql://${DATABASE_HOST:localhost}:${DATABASE_PORT:5432}/${DATABASE_NAME:bahi27}
     username: ${DATABASE_USERNAME:bahi27}
     password: ${DATABASE_PASSWORD:bahi27}
+  # Une image par envoi, 5 Mo au plus (meme limite que PieceJointe.TAILLE_MAX_OCTETS).
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
   jpa:
     hibernate:
       ddl-auto: validate

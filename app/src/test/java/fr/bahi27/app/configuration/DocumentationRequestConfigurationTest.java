@@ -35,6 +35,26 @@ class DocumentationRequestConfigurationTest {
         openApi.getPaths().get(DEMANDES).getPost().getSummary());
   }
 
+  @Test
+  void documenteLesPiecesJointesAvecLeRoleEtLesCodes() {
+    String pieces = DEMANDE + "/pieces-jointes";
+    String artisan = "/api/artisans/moi/demandes/{demandeId}/pieces-jointes/{pieceId}/contenu";
+    Paths paths = new Paths();
+    paths.addPathItem(pieces, new PathItem().get(operation()).post(operation()));
+    paths.addPathItem(pieces + "/{pieceId}/contenu", new PathItem().get(operation()));
+    paths.addPathItem(pieces + "/{pieceId}", new PathItem().delete(operation()));
+    paths.addPathItem(artisan, new PathItem().get(operation()));
+    OpenAPI openApi = new OpenAPI().paths(paths);
+
+    new DocumentationRequestConfiguration().documentationDesPiecesJointes().customise(openApi);
+
+    verifier(openApi, pieces, PathItem::getPost, "201", "400", "401", "403", "404", "413");
+    verifier(openApi, pieces, PathItem::getGet, "200", "401", "403", "404");
+    verifier(openApi, pieces + "/{pieceId}/contenu", PathItem::getGet, "200", "403", "404");
+    verifier(openApi, pieces + "/{pieceId}", PathItem::getDelete, "204", "400", "403", "404");
+    verifier(openApi, artisan, PathItem::getGet, "200", "401", "403", "404");
+  }
+
   private static void verifier(
       OpenAPI openApi, String chemin, Function<PathItem, Operation> methode, String... codes) {
     Operation operation = methode.apply(openApi.getPaths().get(chemin));
