@@ -16,7 +16,7 @@ public class Demande {
   private final Long id;
   private final Long clientId;
   private Long specialiteId;
-  private Long adresseId;
+  private LieuDemande lieu;
   private String titre;
   private String description;
   private Long budgetMinCentimes;
@@ -31,7 +31,7 @@ public class Demande {
   public Demande(
       Long clientId,
       Long specialiteId,
-      Long adresseId,
+      LieuDemande lieu,
       String titre,
       String description,
       Long budgetMinCentimes,
@@ -43,7 +43,7 @@ public class Demande {
         null,
         clientId,
         specialiteId,
-        adresseId,
+        lieu,
         titre,
         description,
         budgetMinCentimes,
@@ -61,7 +61,7 @@ public class Demande {
       Long id,
       Long clientId,
       Long specialiteId,
-      Long adresseId,
+      LieuDemande lieu,
       String titre,
       String description,
       Long budgetMinCentimes,
@@ -83,7 +83,7 @@ public class Demande {
     this.creeLe = creeLe;
     appliquerContenu(
         specialiteId,
-        adresseId,
+        lieu,
         titre,
         description,
         budgetMinCentimes,
@@ -96,7 +96,7 @@ public class Demande {
   /** Seul un brouillon est modifiable : une demande publiee a deja pu recevoir des offres. */
   public void modifier(
       Long specialiteId,
-      Long adresseId,
+      LieuDemande lieu,
       String titre,
       String description,
       Long budgetMinCentimes,
@@ -108,7 +108,7 @@ public class Demande {
     exigerDateFuture(dateInterventionSouhaitee, maintenant);
     appliquerContenu(
         specialiteId,
-        adresseId,
+        lieu,
         titre,
         description,
         budgetMinCentimes,
@@ -165,7 +165,7 @@ public class Demande {
 
   private void appliquerContenu(
       Long specialiteId,
-      Long adresseId,
+      LieuDemande lieu,
       String titre,
       String description,
       Long budgetMinCentimes,
@@ -173,7 +173,7 @@ public class Demande {
       NiveauUrgence urgence,
       Instant dateInterventionSouhaitee) {
     this.specialiteId = exigerPresent(specialiteId, "La specialite est obligatoire");
-    this.adresseId = exigerPresent(adresseId, "L'adresse d'intervention est obligatoire");
+    this.lieu = exigerPresent(lieu, "Le lieu d'intervention est obligatoire");
     this.titre = exigerTexte(titre, LONGUEUR_MAX_TITRE, "Le titre");
     this.description = exigerTexte(description, LONGUEUR_MAX_DESCRIPTION, "La description");
     verifierBudget(budgetMinCentimes, budgetMaxCentimes);
@@ -246,7 +246,16 @@ public class Demande {
   }
 
   public Long getAdresseId() {
-    return adresseId;
+    return lieu.adresseId();
+  }
+
+  /** Copie faite a la creation : l'artisan voit la ville sans jamais lire l'adresse complete. */
+  public String getVille() {
+    return lieu.ville();
+  }
+
+  public String getCodePostal() {
+    return lieu.codePostal();
   }
 
   public String getTitre() {

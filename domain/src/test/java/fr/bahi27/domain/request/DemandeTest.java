@@ -14,6 +14,8 @@ class DemandeTest {
 
   private static final Instant MAINTENANT = Instant.parse("2026-06-01T10:00:00Z");
   private static final Instant DANS_UNE_SEMAINE = MAINTENANT.plus(Duration.ofDays(7));
+  private static final LieuDemande LIEU = new LieuDemande(8L, "75011", "Paris");
+  private static final LieuDemande AUTRE_LIEU = new LieuDemande(4L, " 69001 ", " Lyon ");
 
   @Test
   void uneNouvelleDemandeEstEnBrouillonEtNettoyee() {
@@ -59,30 +61,30 @@ class DemandeTest {
 
     assertThrows(
         RegleMetierException.class,
-        () -> nouvelle(1L, 2L, "Titre", description, NiveauUrgence.NORMALE, DANS_UNE_SEMAINE));
+        () -> nouvelle(1L, LIEU, "Titre", description, NiveauUrgence.NORMALE, DANS_UNE_SEMAINE));
   }
 
   @Test
   void lesChampsObligatoiresSontExiges() {
     assertThrows(
         RegleMetierException.class,
-        () -> nouvelle(null, 2L, "Titre", "Desc", NiveauUrgence.NORMALE, DANS_UNE_SEMAINE));
+        () -> nouvelle(null, LIEU, "Titre", "Desc", NiveauUrgence.NORMALE, DANS_UNE_SEMAINE));
     assertThrows(
         RegleMetierException.class,
         () -> nouvelle(1L, null, "Titre", "Desc", NiveauUrgence.NORMALE, DANS_UNE_SEMAINE));
     assertThrows(
         RegleMetierException.class,
-        () -> nouvelle(1L, 2L, "Titre", "Desc", null, DANS_UNE_SEMAINE));
+        () -> nouvelle(1L, LIEU, "Titre", "Desc", null, DANS_UNE_SEMAINE));
     assertThrows(
         RegleMetierException.class,
-        () -> nouvelle(1L, 2L, "Titre", "Desc", NiveauUrgence.NORMALE, null));
+        () -> nouvelle(1L, LIEU, "Titre", "Desc", NiveauUrgence.NORMALE, null));
   }
 
   @Test
   void uneDateSouhaiteePasseeEstRefusee() {
     assertThrows(
         RegleMetierException.class,
-        () -> nouvelle(1L, 2L, "Titre", "Desc", NiveauUrgence.NORMALE, MAINTENANT));
+        () -> nouvelle(1L, LIEU, "Titre", "Desc", NiveauUrgence.NORMALE, MAINTENANT));
   }
 
   @Test
@@ -91,11 +93,21 @@ class DemandeTest {
     Instant plusTard = MAINTENANT.plusSeconds(60);
 
     demande.modifier(
-        3L, 4L, "Nouveau", "Autre", 5L, 6L, NiveauUrgence.URGENTE, DANS_UNE_SEMAINE, plusTard);
+        3L,
+        AUTRE_LIEU,
+        "Nouveau",
+        "Autre",
+        5L,
+        6L,
+        NiveauUrgence.URGENTE,
+        DANS_UNE_SEMAINE,
+        plusTard);
 
     assertEquals("Nouveau", demande.getTitre());
     assertEquals(3L, demande.getSpecialiteId());
     assertEquals(4L, demande.getAdresseId());
+    assertEquals("Lyon", demande.getVille());
+    assertEquals("69001", demande.getCodePostal());
     assertEquals(NiveauUrgence.URGENTE, demande.getUrgence());
     assertEquals(plusTard, demande.getModifieLe());
   }
@@ -108,7 +120,15 @@ class DemandeTest {
         RegleMetierException.class,
         () ->
             demande.modifier(
-                3L, 4L, "Titre", "Desc", 5L, 6L, NiveauUrgence.NORMALE, MAINTENANT, MAINTENANT));
+                3L,
+                AUTRE_LIEU,
+                "Titre",
+                "Desc",
+                5L,
+                6L,
+                NiveauUrgence.NORMALE,
+                MAINTENANT,
+                MAINTENANT));
   }
 
   @Test
@@ -120,7 +140,15 @@ class DemandeTest {
         RegleMetierException.class,
         () ->
             demande.modifier(
-                3L, 4L, "T", "D", 5L, 6L, NiveauUrgence.NORMALE, DANS_UNE_SEMAINE, MAINTENANT));
+                3L,
+                AUTRE_LIEU,
+                "T",
+                "D",
+                5L,
+                6L,
+                NiveauUrgence.NORMALE,
+                DANS_UNE_SEMAINE,
+                MAINTENANT));
   }
 
   @Test
@@ -232,7 +260,7 @@ class DemandeTest {
             new Demande(
                 null,
                 7L,
-                8L,
+                LIEU,
                 "Titre",
                 "Desc",
                 1L,
@@ -246,7 +274,7 @@ class DemandeTest {
     return new Demande(
         42L,
         7L,
-        8L,
+        LIEU,
         titre,
         "Description",
         budgetMin,
@@ -258,13 +286,13 @@ class DemandeTest {
 
   private Demande nouvelle(
       Long specialiteId,
-      Long adresseId,
+      LieuDemande lieu,
       String titre,
       String description,
       NiveauUrgence urgence,
       Instant date) {
     return new Demande(
-        42L, specialiteId, adresseId, titre, description, 1L, 2L, urgence, date, MAINTENANT);
+        42L, specialiteId, lieu, titre, description, 1L, 2L, urgence, date, MAINTENANT);
   }
 
   private Demande reconstituee(StatutDemande statut) {
@@ -272,7 +300,7 @@ class DemandeTest {
         1L,
         42L,
         7L,
-        8L,
+        LIEU,
         "Titre",
         "Description",
         1L,
