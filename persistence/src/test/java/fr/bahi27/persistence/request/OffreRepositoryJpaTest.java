@@ -1,0 +1,169 @@
+package fr.bahi27.persistence.request;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import fr.bahi27.domain.common.ConflitDeConcurrenceException;
+import fr.bahi27.domain.request.Demande;
+import fr.bahi27.domain.request.LieuDemande;
+import fr.bahi27.domain.request.NiveauUrgence;
+import fr.bahi27.domain.request.Offre;
+import fr.bahi27.domain.request.StatutOffre;
+import fr.bahi27.persistence.PersistenceTestConfiguration;
+import fr.bahi27.persistence.common.TransactionSpring;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+@SpringBootTest(classes = PersistenceTestConfiguration.class)
+@Testcontainers
+class OffreRepositoryJpaTest {
+
+  @Container @ServiceConnection
+  static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17");
+
+  private static final Instant MAINTENANT = Instant.now().truncatedTo(ChronoUnit.MICROS);
+  private static final Instant DANS_UNE_SEMAINE = MAINTENANT.plus(7, ChronoUnit.DAYS);
+
+  @Autowired private OffreRepositoryJpa repository;
+  @Autowired private DemandeRepositoryJpa demandeRepository;
+  @Autowired private TransactionSpring transaction;
+  @Autowired private PlatformTransactionManager gestionnaireTransactions;
+  @Autowired private JdbcTemplate jdbcTemplate;
+
+  private DonneesDeTest donnees;
+  private Long demandeId;
+  private Long artisanId;
+
+  @BeforeEach
+  void preparer() {
+    donnees = new DonneesDeTest(jdbcTemplate);
+    donnees.viderLesTables();
+    demandeId = creerDemande();
+    artisanId = donnees.creerProfilArtisan();
+  }
+
+  @Test
+  void sauvegarderPuisRelireDonneLaMemeOffre() {
+    Offre enregistree = repository.sauvegarder(offre(demandeId, artisanId));
+
+    Offre relue = repository.trouverParId(enregistree.getId()).orElseThrow();
+
+    assertThat(relue.getDemandeId()).isEqualTo(demandeId);
+    assertThat(relue.getArtisanId()).isEqualTo(artisanId);
+    assertThat(relue.getPrixProposeCentimes()).isEqualTo(45_000L);
+    assertThat(relue.getDescription()).isEqualTo("Remplacement du siphon");
+    assertThat(relue.getDureeEstimeeHeures()).isEqualTo(2.5);
+    assertThat(relue.getDateExpiration()).isEqualTo(DANS_UNE_SEMAINE);
+    assertThat(relue.getStatut()).isEqualTo(StatutOffre.EN_ATTENTE);
+    assertThat(relue.getCreeLe()).isEqualTo(MAINTENANT);
+  }
+
+  @Test
+  void lesOffresDUneDemandeSontToutesRenduesDansLOrdreDeCreation() {
+    Long autreArtisan = donnees.creerProfilArtisan();
+    Long premiere = repository.sauvegarder(offre(demandeId, artisanId)).getId();
+    Long seconde = repository.sauvegarder(offre(demandeId, autreArtisan)).getId();
+    repository.sauvegarder(offre(creerDemande(), artisanId));
+
+    assertThat(repository.trouverParDemande(demandeId))
+        .extracting(Offre::getId)
+        .containsExactly(premiere, seconde);
+  }
+
+  @Test
+  void unArtisanNePeutPasFaireDeuxOffresSurLaMemeDemande() {
+    repository.sauvegarder(offre(demandeId, artisanId));
+
+    assertThatThrownBy(() -> repository.sauvegarder(offre(demandeId, artisanId)))
+        .isInstanceOf(DataIntegrityViolationException.class);
+  }
+
+  @Test
+  void uneOffreRetireeBloqueToujoursUneNouvelleOffre() {
+    Offre retiree = repository.sauvegarder(offre(demandeId, artisanId));
+    retiree.retirer(MAINTENANT);
+    repository.sauvegarder(retiree);
+
+    assertThatThrownBy(() -> repository.sauvegarder(offre(demandeId, artisanId)))
+        .isInstanceOf(DataIntegrityViolationException.class);
+  }
+
+  @Test
+  void unPrixHorsBornesEstRefuseParLaBase() {
+    Long id = repository.sauvegarder(offre(demandeId, artisanId)).getId();
+
+    assertThatThrownBy(
+            () ->
+                jdbcTemplate.update(
+                    "UPDATE offre SET prix_propose_centimes = 10000001 WHERE id = ?", id))
+        .isInstanceOf(DataIntegrityViolationException.class);
+  }
+
+  @Test
+  void unArtisanInexistantEstRefuseParLaBase() {
+    assertThatThrownBy(() -> repository.sauvegarder(offre(demandeId, -1L)))
+        .isInstanceOf(DataIntegrityViolationException.class);
+  }
+
+  /** L'expiration passe pendant qu'une acceptation est en cours : l'acceptation echoue. */
+  @Test
+  void accepterUneOffreExpireeEntreTempsEchoueEnConflit() {
+    Long id = repository.sauvegarder(offre(demandeId, artisanId)).getId();
+    TransactionTemplate autreTransaction = new TransactionTemplate(gestionnaireTransactions);
+    autreTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+
+    assertThatThrownBy(
+            () ->
+                transaction.executer(
+                    () -> {
+                      Offre lueParLeClient = repository.trouverParId(id).orElseThrow();
+                      autreTransaction.executeWithoutResult(
+                          statut -> {
+                            Offre lueParLaTache = repository.trouverParId(id).orElseThrow();
+                            lueParLaTache.expirer(DANS_UNE_SEMAINE);
+                            repository.sauvegarder(lueParLaTache);
+                          });
+                      lueParLeClient.accepter(MAINTENANT);
+                      return repository.sauvegarder(lueParLeClient);
+                    }))
+        .isInstanceOf(ConflitDeConcurrenceException.class);
+
+    assertThat(repository.trouverParId(id).orElseThrow().getStatut())
+        .isEqualTo(StatutOffre.EXPIREE);
+  }
+
+  private Long creerDemande() {
+    Long clientId = donnees.creerUtilisateur("CLIENT");
+    Demande demande =
+        new Demande(
+            clientId,
+            donnees.specialites().getFirst(),
+            new LieuDemande(1L, "75011", "Paris"),
+            "Titre",
+            "Description",
+            1_000L,
+            2_000L,
+            NiveauUrgence.NORMALE,
+            DANS_UNE_SEMAINE,
+            MAINTENANT);
+    return demandeRepository.sauvegarder(demande).getId();
+  }
+
+  private static Offre offre(Long demandeId, Long artisanId) {
+    return new Offre(
+        demandeId, artisanId, 45_000L, "Remplacement du siphon", 2.5, DANS_UNE_SEMAINE, MAINTENANT);
+  }
+}
