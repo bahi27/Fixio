@@ -133,7 +133,7 @@ Spécification détaillée : `docs/phase-3.md` (règles, rôles, visibilité).
       le propriétaire
 
 Étape C
-- [ ] 3. `persistence` : migrations, entités JPA, mappers, Repository, un test
+- [x] 3. `persistence` : migrations, entités JPA, mappers, Repository, un test
       Testcontainers par repository (aller-retour, unicité, contraintes, pagination)
 - [ ] 4. Module `storage` : FileStorage sur disque local (chemin interdit, nom hostile,
       fichier absent)
