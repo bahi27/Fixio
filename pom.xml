@@ -30,6 +30,7 @@
     <modules>
         <module>domain</module>
         <module>security</module>
+        <module>storage</module>
         <module>application</module>
         <module>persistence</module>
         <module>web</module>
@@ -61,6 +62,11 @@
             <dependency>
                 <groupId>fr.bahi27</groupId>
                 <artifactId>web</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>fr.bahi27</groupId>
+                <artifactId>storage</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>
