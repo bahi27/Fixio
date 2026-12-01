@@ -1,0 +1,80 @@
+package fr.bahi27.persistence.request;
+
+import fr.bahi27.domain.common.ConflitDeConcurrenceException;
+import fr.bahi27.domain.common.PageRequete;
+import fr.bahi27.domain.common.PageResultat;
+import fr.bahi27.domain.request.Demande;
+import fr.bahi27.domain.request.DemandeRepository;
+import fr.bahi27.domain.request.StatutDemande;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+@Repository
+public class DemandeRepositoryJpa implements DemandeRepository {
+
+  /** Les plus recentes d'abord ; l'identifiant departage pour une pagination stable. */
+  private static final Sort TRI = Sort.by(Sort.Order.desc("creeLe"), Sort.Order.desc("id"));
+
+  private final DemandeSpringData springData;
+
+  public DemandeRepositoryJpa(DemandeSpringData springData) {
+    this.springData = springData;
+  }
+
+  @Override
+  public Optional<Demande> trouverParId(Long id) {
+    return springData.findById(id).map(DemandeMapper::versDomaine);
+  }
+
+  @Override
+  public PageResultat<Demande> trouverPubliees(List<Long> specialiteIds, PageRequete page) {
+    if (specialiteIds.isEmpty()) {
+      return new PageResultat<>(List.of(), 0);
+    }
+    return versPageResultat(
+        springData.findByStatutAndSpecialiteIdIn(
+            StatutDemande.PUBLIEE.name(), specialiteIds, versPageable(page)));
+  }
+
+  @Override
+  public PageResultat<Demande> trouverParClient(Long clientId, PageRequete page) {
+    return versPageResultat(springData.findByClientId(clientId, versPageable(page)));
+  }
+
+  /**
+   * Une demande existante est relue puis mise a jour : dans la transaction du cas d'usage, c'est
+   * l'entite chargee au debut, avec sa version d'origine, qui est enregistree.
+   */
+  @Override
+  @Transactional
+  public Demande sauvegarder(Demande demande) {
+    DemandeEntity aEnregistrer = DemandeMapper.versEntite(demande);
+    if (demande.getId() != null) {
+      DemandeEntity existante = springData.findById(demande.getId()).orElseThrow();
+      existante.copierDepuis(aEnregistrer);
+      aEnregistrer = existante;
+    }
+    try {
+      return DemandeMapper.versDomaine(springData.saveAndFlush(aEnregistrer));
+    } catch (OptimisticLockingFailureException conflit) {
+      throw new ConflitDeConcurrenceException(
+          "La demande a ete modifiee par une autre operation, veuillez reessayer");
+    }
+  }
+
+  private static PageRequest versPageable(PageRequete page) {
+    return PageRequest.of(page.numero(), page.taille(), TRI);
+  }
+
+  private static PageResultat<Demande> versPageResultat(Page<DemandeEntity> page) {
+    return new PageResultat<>(
+        page.getContent().stream().map(DemandeMapper::versDomaine).toList(),
+        page.getTotalElements());
+  }
+}
