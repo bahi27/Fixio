@@ -61,6 +61,11 @@ public class CatalogueService {
     return specialiteRepository.sauvegarder(specialite);
   }
 
+  /** Utilise par les autres modules (demandes) qui ne referencent une specialite que par son id. */
+  public void verifierSpecialiteExiste(Long specialiteId) {
+    trouverSpecialite(specialiteId);
+  }
+
   private CategorieMetier trouverCategorie(Long id) {
     return categorieRepository
         .trouverParId(id)
