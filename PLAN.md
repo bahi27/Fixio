@@ -145,7 +145,7 @@ Spécification détaillée : `docs/phase-3.md` (règles, rôles, visibilité).
       après le « continue » du propriétaire
 
 Étape D
-- [ ] 8. Artisan VERIFIE : demandes PUBLIEE de ses spécialités (paginé, sans donnée
+- [x] 8. Artisan VERIFIE : demandes PUBLIEE de ses spécialités (paginé, sans donnée
       personnelle du client)
   - [x] Habilitation de l'artisan lue dans `catalog` (`consulterHabilitation`) et règle
         `AccesArtisan` (faites en avance, tâche 6)
