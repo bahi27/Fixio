@@ -69,6 +69,51 @@ public final class ComptesDeTest {
     return premierId(reponse.body());
   }
 
+  /**
+   * Inscrit un artisan avec un profil sur une specialite. S'il doit etre verifie, un ADMIN le
+   * verifie par l'API. Rend son jeton.
+   */
+  public String creerArtisan(String email, Long specialiteId, boolean verifie) throws Exception {
+    String jeton = inscrireEtConnecter(email, "ARTISAN");
+    HttpResponse<String> profil =
+        requetes.envoyer(
+            "POST",
+            "/api/artisans/moi/profil",
+            """
+            {"nomAffichage":"Artisan Test","numeroSiret":"%s","villeIntervention":"Lyon",
+             "description":null}
+            """
+                .formatted(SiretsDeTest.unique()),
+            jeton);
+    assertThat(profil.statusCode()).isEqualTo(201);
+    HttpResponse<String> specialites =
+        requetes.envoyer(
+            "PUT",
+            "/api/artisans/moi/profil/specialites",
+            """
+            {"specialites":[{"specialiteId":%d,"tarifHoraireIndicatifCentimes":4500,
+             "anneesExperience":3}]}
+            """
+                .formatted(specialiteId),
+            jeton);
+    assertThat(specialites.statusCode()).isEqualTo(200);
+    if (verifie) {
+      verifierParUnAdministrateur(premierId(profil.body()));
+    }
+    return jeton;
+  }
+
+  private void verifierParUnAdministrateur(Long profilId) throws Exception {
+    String admin = connecterAdministrateur("admin" + System.nanoTime() + "@exemple.fr");
+    HttpResponse<String> verification =
+        requetes.envoyer(
+            "PUT",
+            "/api/admin/artisans/" + profilId + "/verification",
+            "{\"statut\":\"VERIFIE\"}",
+            admin);
+    assertThat(verification.statusCode()).isEqualTo(200);
+  }
+
   /** Specialites inserees par la migration de depart, dans l'ordre de leur identifiant. */
   public Long specialite(int rang) throws Exception {
     HttpResponse<String> reponse =

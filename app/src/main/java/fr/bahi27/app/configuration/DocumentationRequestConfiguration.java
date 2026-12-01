@@ -18,6 +18,8 @@ public class DocumentationRequestConfiguration {
   private static final String JETON = "Jeton absent ou invalide";
   private static final String ROLE_CLIENT = "Role CLIENT requis";
   private static final String INTROUVABLE = "Demande introuvable (ou d'un autre client)";
+  private static final String PIECES = DEMANDE + "/pieces-jointes";
+  private static final String PIECE_INTROUVABLE = "Piece jointe introuvable (ou d'un autre client)";
 
   @Bean
   public OpenApiCustomizer documentationDesDemandesClient() {
@@ -113,5 +115,66 @@ public class DocumentationRequestConfiguration {
             INTROUVABLE,
             "409",
             "Demande modifiee en meme temps par une autre operation"));
+  }
+
+  @Bean
+  public OpenApiCustomizer documentationDesPiecesJointes() {
+    return openApi -> {
+      documenter(
+          openApi,
+          PIECES,
+          PathItem::getPost,
+          "Joindre une image JPEG, PNG ou WebP a une demande en brouillon (role CLIENT)",
+          Map.of(
+              "201",
+              "Piece jointe enregistree ; le type est lu dans le contenu",
+              "400",
+              "Contenu qui n'est pas une image acceptee, 5 fichiers deja joints ou brouillon requis",
+              "401",
+              JETON,
+              "403",
+              ROLE_CLIENT,
+              "404",
+              INTROUVABLE,
+              "413",
+              "Fichier de plus de 5 Mo"));
+      documenter(
+          openApi,
+          PIECES,
+          PathItem::getGet,
+          "Lister les pieces jointes d'une demande, 5 au plus (role CLIENT)",
+          Map.of("200", "Pieces jointes", "401", JETON, "403", ROLE_CLIENT, "404", INTROUVABLE));
+      documenter(
+          openApi,
+          PIECES + "/{pieceId}/contenu",
+          PathItem::getGet,
+          "Telecharger une piece jointe de sa demande (role CLIENT)",
+          Map.of(
+              "200", "Contenu en piece jointe, avec nosniff",
+              "401", JETON,
+              "403", ROLE_CLIENT,
+              "404", PIECE_INTROUVABLE));
+      documenter(
+          openApi,
+          PIECES + "/{pieceId}",
+          PathItem::getDelete,
+          "Supprimer une piece jointe d'une demande en brouillon (role CLIENT)",
+          Map.of(
+              "204", "Piece jointe supprimee",
+              "400", "Demande qui n'est plus en brouillon",
+              "401", JETON,
+              "403", ROLE_CLIENT,
+              "404", PIECE_INTROUVABLE));
+      documenter(
+          openApi,
+          "/api/artisans/moi/demandes/{demandeId}/pieces-jointes/{pieceId}/contenu",
+          PathItem::getGet,
+          "Telecharger une piece jointe d'une demande accessible a l'artisan (role ARTISAN)",
+          Map.of(
+              "200", "Contenu en piece jointe, avec nosniff",
+              "401", JETON,
+              "403", "Role ARTISAN requis",
+              "404", "Piece jointe introuvable ou artisan non autorise"));
+    };
   }
 }

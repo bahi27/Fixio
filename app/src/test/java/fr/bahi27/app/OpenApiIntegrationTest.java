@@ -118,7 +118,13 @@ class OpenApiIntegrationTest {
         .contains("Publier une demande en brouillon (role CLIENT)")
         .contains("Annuler une demande en brouillon ou publiee (role CLIENT)")
         .contains("Role CLIENT requis")
-        .contains("Demande introuvable (ou d'un autre client)");
+        .contains("Demande introuvable (ou d'un autre client)")
+        .contains("Joindre une image JPEG, PNG ou WebP a une demande en brouillon (role CLIENT)")
+        .contains("Lister les pieces jointes d'une demande, 5 au plus (role CLIENT)")
+        .contains("Telecharger une piece jointe de sa demande (role CLIENT)")
+        .contains("Supprimer une piece jointe d'une demande en brouillon (role CLIENT)")
+        .contains(
+            "Telecharger une piece jointe d'une demande accessible a l'artisan (role ARTISAN)");
   }
 
   private HttpResponse<String> obtenir(String chemin) throws Exception {
