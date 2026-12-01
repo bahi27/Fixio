@@ -7,8 +7,8 @@ import java.time.Instant;
 /** Proposition d'un artisan sur une demande. Seule une offre EN_ATTENTE peut encore changer. */
 public class Offre {
 
-  /** Un million d'euros : au-dela, la saisie est forcement une erreur pour un travail d'artisan. */
-  public static final long PRIX_MAX_CENTIMES = 100_000_000L;
+  /** Cent mille euros : au-dela, la saisie est forcement une erreur pour un travail d'artisan. */
+  public static final long PRIX_MAX_CENTIMES = 10_000_000L;
 
   public static final int LONGUEUR_MAX_DESCRIPTION = 2000;
   public static final Duration VALIDITE_MAX = Duration.ofDays(30);

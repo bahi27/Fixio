@@ -39,3 +39,11 @@
 - Tests de non-fuite sur le contenu brut des réponses.
 - Pagination : défaut 20, maximum 50 (au-delà : 400). Aucune route publique
   nouvelle sans mon accord. Migrations : ne modifie jamais une migration appliquée.
+## Ports autorisés (interfaces dans `domain`)
+- Une interface Repository par entité métier.
+- PasswordHasher et JetonService (module `security`), FileStorage (module `storage`).
+- Transaction : enveloppe un cas d'usage entier (lectures comprises) ; une
+  transaction imbriquée rejoint la première. Implémentée dans `persistence`.
+- Les exceptions techniques (Spring, JPA) sont traduites dans l'adaptateur en
+  exceptions du domaine (ex : ConflitDeConcurrenceException, 409 côté web).
+- Toute autre interface demande mon accord.
