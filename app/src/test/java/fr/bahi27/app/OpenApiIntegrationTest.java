@@ -106,6 +106,21 @@ class OpenApiIntegrationTest {
         .contains("Adresse supprimee");
   }
 
+  @Test
+  void chaqueEndpointDesDemandesDuClientEstDocumenteAvecSonRole() throws Exception {
+    HttpResponse<String> response = obtenir("/v3/api-docs");
+
+    assertThat(response.body())
+        .contains("Creer une demande en brouillon (role CLIENT)")
+        .contains("Lister ses demandes, les plus recentes d'abord (role CLIENT, pagine)")
+        .contains("Consulter une de ses demandes (role CLIENT)")
+        .contains("Modifier une demande en brouillon (role CLIENT)")
+        .contains("Publier une demande en brouillon (role CLIENT)")
+        .contains("Annuler une demande en brouillon ou publiee (role CLIENT)")
+        .contains("Role CLIENT requis")
+        .contains("Demande introuvable (ou d'un autre client)");
+  }
+
   private HttpResponse<String> obtenir(String chemin) throws Exception {
     HttpRequest requete =
         HttpRequest.newBuilder().uri(URI.create("http://localhost:" + port + chemin)).GET().build();

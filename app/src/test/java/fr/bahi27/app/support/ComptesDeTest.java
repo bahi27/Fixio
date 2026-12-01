@@ -1,0 +1,105 @@
+package fr.bahi27.app.support;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import fr.bahi27.domain.user.PasswordHasher;
+import fr.bahi27.domain.user.Role;
+import fr.bahi27.domain.user.Utilisateur;
+import fr.bahi27.domain.user.UtilisateurRepository;
+import java.net.http.HttpResponse;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** Cree des comptes de chaque role par l'API (ou en base pour l'ADMIN) et rend leur jeton. */
+public final class ComptesDeTest {
+
+  public static final String MOT_DE_PASSE = "motdepasse-solide";
+
+  private static final Pattern JETON = Pattern.compile("\"jeton\":\"([^\"]+)\"");
+  private static final Pattern PREMIER_ID = Pattern.compile("\"id\":(\\d+)");
+
+  private final RequetesHttp requetes;
+  private final UtilisateurRepository utilisateurRepository;
+  private final PasswordHasher passwordHasher;
+
+  public ComptesDeTest(
+      RequetesHttp requetes,
+      UtilisateurRepository utilisateurRepository,
+      PasswordHasher passwordHasher) {
+    this.requetes = requetes;
+    this.utilisateurRepository = utilisateurRepository;
+    this.passwordHasher = passwordHasher;
+  }
+
+  public String inscrireEtConnecter(String email, String role) throws Exception {
+    HttpResponse<String> creation =
+        requetes.envoyer(
+            "POST",
+            "/api/auth/inscription",
+            """
+            {"email":"%s","motDePasse":"%s","nom":"Dupont","prenom":"Jean",
+             "telephone":"0611223344","role":"%s"}
+            """
+                .formatted(email, MOT_DE_PASSE, role),
+            null);
+    assertThat(creation.statusCode()).isEqualTo(201);
+    return connecter(email);
+  }
+
+  public String connecterAdministrateur(String email) throws Exception {
+    utilisateurRepository.sauvegarder(
+        new Utilisateur(
+            email, passwordHasher.hacher(MOT_DE_PASSE), "Admin", "Super", null, Role.ADMIN));
+    return connecter(email);
+  }
+
+  /** Ajoute une adresse au compte et rend son identifiant. */
+  public Long ajouterAdresse(String jeton, String rue, String codePostal, String ville)
+      throws Exception {
+    HttpResponse<String> reponse =
+        requetes.envoyer(
+            "POST",
+            "/api/utilisateurs/moi/adresses",
+            """
+            {"rue":"%s","codePostal":"%s","ville":"%s","pays":"France","parDefaut":true}
+            """
+                .formatted(rue, codePostal, ville),
+            jeton);
+    assertThat(reponse.statusCode()).isEqualTo(201);
+    return premierId(reponse.body());
+  }
+
+  /** Specialites inserees par la migration de depart, dans l'ordre de leur identifiant. */
+  public Long specialite(int rang) throws Exception {
+    HttpResponse<String> reponse =
+        requetes.envoyer("GET", "/api/specialites?taille=50", null, null);
+    assertThat(reponse.statusCode()).isEqualTo(200);
+    Matcher matcher = PREMIER_ID.matcher(reponse.body());
+    for (int i = 0; i <= rang; i++) {
+      assertThat(matcher.find()).isTrue();
+    }
+    return Long.valueOf(matcher.group(1));
+  }
+
+  public static Long premierId(String corps) {
+    Matcher matcher = PREMIER_ID.matcher(corps);
+    assertThat(matcher.find()).as("identifiant dans " + corps).isTrue();
+    return Long.valueOf(matcher.group(1));
+  }
+
+  private String connecter(String email) throws Exception {
+    HttpResponse<String> connexion =
+        requetes.envoyer(
+            "POST",
+            "/api/auth/connexion",
+            """
+            {"email":"%s","motDePasse":"%s"}
+            """
+                .formatted(email, MOT_DE_PASSE),
+            null);
+    assertThat(connexion.statusCode()).isEqualTo(200);
+    Matcher matcher = JETON.matcher(connexion.body());
+    assertThat(matcher.find()).isTrue();
+    return matcher.group(1);
+  }
+}
