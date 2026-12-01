@@ -147,11 +147,16 @@ Spécification détaillée : `docs/phase-3.md` (règles, rôles, visibilité).
 Étape D
 - [ ] 8. Artisan VERIFIE : demandes PUBLIEE de ses spécialités (paginé, sans donnée
       personnelle du client)
+  - [x] Habilitation de l'artisan lue dans `catalog` (`consulterHabilitation`) et règle
+        `AccesArtisan` (faites en avance, tâche 6)
 - [ ] 9. Artisan : proposer, modifier, retirer une offre ; voir ses offres
 - [ ] 10. Client : consulter les offres reçues (champs publics de l'artisan)
 - [ ] 11. Client : accepter une offre (une transaction, les autres REFUSEE, demande
       ATTRIBUEE, test de concurrence) ; annuler une demande PUBLIEE (offres EN_ATTENTE
       vers REFUSEE)
+  - [x] Annulation d'une demande PUBLIEE avec refus des offres EN_ATTENTE (faite en avance,
+        tâche 5 ; testée avec de faux repositories, le test HTTP avec de vraies offres reste à faire)
+  - [x] Verrouillage optimiste et test déterministe du conflit (fait en avance, tâche 3)
 - [ ] 12. Expiration des offres par tâche planifiée
 
 Étape E : fin de phase
@@ -193,6 +198,10 @@ Spécification détaillée : `docs/phase-3.md` (règles, rôles, visibilité).
 - [x] Rendre le port PostgreSQL configurable dans `.env` (déjà en place : `DATABASE_PORT`
       lu par `docker-compose.yml` et `application.yml`, exemples dans `.env.example`)
 - [ ] Déploiement de test (Docker) sur un petit serveur
+- [ ] Dossier de stockage des pièces jointes : aucune valeur par défaut en production (échec
+      au démarrage si `BAHI27_STOCKAGE_DOSSIER` manque) et volume persistant
+- [ ] Limite de 5 pièces jointes garantie même sous envois simultanés sur une même demande
+- [ ] Mesurer l'index de recherche des demandes (`statut, specialite_id, cree_le`) sur un gros volume
 
 **Validation attendue :** le parcours complet fonctionne et je peux le démontrer.
 

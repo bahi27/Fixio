@@ -17,8 +17,13 @@
   Format : <préfixe>(<domaine>): <description en français>
   (feat, fix, test, refactor, docs, chore).
 - La case de PLAN.md est cochée dans le commit qui termine la tâche.
-- Jamais de push, rebase, squash, reset --hard. Jamais de commit sur main ni de
-  tag : c'est le propriétaire qui fusionne et tague.
+- Jamais de push, ni de git commit --amend, reset, rebase ou squash : une erreur
+  se corrige par un nouveau commit. Jamais de commit sur main ni de tag : c'est le
+  propriétaire qui fusionne et tague.
+
+## Code
+- Une fonction fait 20 lignes maximum. Exceptions, et rien d'autre : la
+  documentation Swagger et les constructeurs d'entités.
 
 ## Honnêteté et écarts
 - Ne t'écarte jamais d'une consigne sans demander AVANT. Un arrêt exigé = tu
