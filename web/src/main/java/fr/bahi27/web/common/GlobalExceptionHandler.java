@@ -1,6 +1,8 @@
 package fr.bahi27.web.common;
 
+import fr.bahi27.domain.common.ConflitDeConcurrenceException;
 import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.common.RessourceIntrouvableException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import org.slf4j.Logger;
@@ -30,6 +32,22 @@ public class GlobalExceptionHandler {
             ex.getMessage(),
             request.getRequestURI());
     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+  }
+
+  /** Absente ou appartenant a autrui : la reponse est la meme, sans detail. */
+  @ExceptionHandler(RessourceIntrouvableException.class)
+  public ResponseEntity<ErrorResponse> handleRessourceIntrouvable(
+      RessourceIntrouvableException ex, HttpServletRequest request) {
+    log.warn("Ressource introuvable sur {}: {}", request.getRequestURI(), ex.getMessage());
+    return reponse(HttpStatus.NOT_FOUND, ex.getMessage(), request);
+  }
+
+  /** Une autre requete a modifie la donnee entre-temps : l'utilisateur peut reessayer. */
+  @ExceptionHandler(ConflitDeConcurrenceException.class)
+  public ResponseEntity<ErrorResponse> handleConflit(
+      ConflitDeConcurrenceException ex, HttpServletRequest request) {
+    log.warn("Conflit de concurrence sur {}: {}", request.getRequestURI(), ex.getMessage());
+    return reponse(HttpStatus.CONFLICT, ex.getMessage(), request);
   }
 
   @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
@@ -102,5 +120,13 @@ public class GlobalExceptionHandler {
     String message =
         fieldError.getDefaultMessage() != null ? fieldError.getDefaultMessage() : "Valeur invalide";
     return new ErrorResponse.ValidationError(fieldError.getField(), message);
+  }
+
+  private static ResponseEntity<ErrorResponse> reponse(
+      HttpStatus statut, String message, HttpServletRequest request) {
+    ErrorResponse error =
+        ErrorResponse.of(
+            statut.value(), statut.getReasonPhrase(), message, request.getRequestURI());
+    return ResponseEntity.status(statut).body(error);
   }
 }
