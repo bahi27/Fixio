@@ -27,6 +27,9 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
 bahi27:
+  stockage:
+    # Dossier des pieces jointes, jamais servi directement (telechargement par l'API seulement).
+    dossier: ${BAHI27_STOCKAGE_DOSSIER:donnees/pieces-jointes}
   securite:
     # Swagger et /v3/api-docs sont ouverts uniquement hors production.
     documentation-publique: false

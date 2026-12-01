@@ -135,7 +135,7 @@ Spécification détaillée : `docs/phase-3.md` (règles, rôles, visibilité).
 Étape C
 - [x] 3. `persistence` : migrations, entités JPA, mappers, Repository, un test
       Testcontainers par repository (aller-retour, unicité, contraintes, pagination)
-- [ ] 4. Module `storage` : FileStorage sur disque local (chemin interdit, nom hostile,
+- [x] 4. Module `storage` : FileStorage sur disque local (chemin interdit, nom hostile,
       fichier absent)
 - [ ] 5. Client : créer une demande en BROUILLON, la modifier, la publier, l'annuler,
       lister les siennes (paginé), voir le détail d'une des siennes
