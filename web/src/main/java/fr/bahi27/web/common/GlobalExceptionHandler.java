@@ -11,10 +11,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -48,6 +52,28 @@ public class GlobalExceptionHandler {
       ConflitDeConcurrenceException ex, HttpServletRequest request) {
     log.warn("Conflit de concurrence sur {}: {}", request.getRequestURI(), ex.getMessage());
     return reponse(HttpStatus.CONFLICT, ex.getMessage(), request);
+  }
+
+  /** Limite de multipart atteinte avant meme d'arriver au controle metier. */
+  @ExceptionHandler(MaxUploadSizeExceededException.class)
+  public ResponseEntity<ErrorResponse> handleFichierTropGros(
+      MaxUploadSizeExceededException ex, HttpServletRequest request) {
+    log.warn("Fichier trop volumineux sur {}", request.getRequestURI());
+    return reponse(HttpStatus.CONTENT_TOO_LARGE, "Le fichier ne peut pas depasser 5 Mo", request);
+  }
+
+  @ExceptionHandler({MissingServletRequestPartException.class, MultipartException.class})
+  public ResponseEntity<ErrorResponse> handleEnvoiInvalide(
+      Exception ex, HttpServletRequest request) {
+    log.warn("Envoi de fichier invalide sur {}", request.getRequestURI());
+    return reponse(
+        HttpStatus.BAD_REQUEST, "Le fichier doit etre envoye dans le champ 'fichier'", request);
+  }
+
+  @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+  public ResponseEntity<ErrorResponse> handleTypeNonSupporte(
+      HttpMediaTypeNotSupportedException ex, HttpServletRequest request) {
+    return reponse(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Type de contenu non supporte", request);
   }
 
   @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
