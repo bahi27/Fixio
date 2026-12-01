@@ -256,7 +256,8 @@ public class DocumentationApiConfiguration {
     };
   }
 
-  private void documenter(
+  /** Partage avec les autres classes de documentation du package. */
+  static void documenter(
       OpenAPI openApi,
       String chemin,
       Function<PathItem, Operation> methode,

@@ -30,6 +30,16 @@ class CatalogueServiceTest {
   }
 
   @Test
+  void une_specialite_existante_est_acceptee_et_une_inconnue_refusee() {
+    catalogueService.verifierSpecialiteExiste(1L);
+
+    RegleMetierException erreur =
+        assertThrows(
+            RegleMetierException.class, () -> catalogueService.verifierSpecialiteExiste(999L));
+    assertEquals("Specialite introuvable", erreur.getMessage());
+  }
+
+  @Test
   void liste_les_categories_par_page() {
     PageResultat<CategorieMetier> page = catalogueService.listerCategories(new PageRequete(0, 1));
 

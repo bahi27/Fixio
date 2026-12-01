@@ -46,6 +46,8 @@ public class SecurityConfiguration {
                     .permitAll()
                     .requestMatchers("/api/utilisateurs/moi", "/api/utilisateurs/moi/**")
                     .hasAnyRole("CLIENT", "ARTISAN")
+                    .requestMatchers("/api/clients/moi", "/api/clients/moi/**")
+                    .hasRole("CLIENT")
                     .requestMatchers("/api/artisans/moi", "/api/artisans/moi/**")
                     .hasRole("ARTISAN")
                     .requestMatchers("/api/admin/**")

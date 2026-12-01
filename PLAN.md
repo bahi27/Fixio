@@ -137,7 +137,7 @@ Spécification détaillée : `docs/phase-3.md` (règles, rôles, visibilité).
       Testcontainers par repository (aller-retour, unicité, contraintes, pagination)
 - [x] 4. Module `storage` : FileStorage sur disque local (chemin interdit, nom hostile,
       fichier absent)
-- [ ] 5. Client : créer une demande en BROUILLON, la modifier, la publier, l'annuler,
+- [x] 5. Client : créer une demande en BROUILLON, la modifier, la publier, l'annuler,
       lister les siennes (paginé), voir le détail d'une des siennes
 - [ ] 6. Pièces jointes : ajouter, lister, télécharger, supprimer (JPEG, PNG, WebP
       vérifiés par leur contenu, 5 Mo, 5 fichiers par demande)

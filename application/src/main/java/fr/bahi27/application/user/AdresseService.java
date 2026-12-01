@@ -1,6 +1,7 @@
 package fr.bahi27.application.user;
 
 import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.user.Adresse;
 import fr.bahi27.domain.user.AdresseRepository;
 import java.util.List;
@@ -57,6 +58,19 @@ public class AdresseService {
           "Choisissez d'abord une autre adresse par defaut avant de supprimer celle-ci");
     }
     adresseRepository.supprimer(cible.getId());
+  }
+
+  /**
+   * Ville et code postal d'une adresse du client. Adresse absente ou appartenant a un autre
+   * utilisateur : meme reponse, pour ne pas reveler qu'elle existe.
+   */
+  public LieuIntervention trouverLieuIntervention(Long clientId, Long adresseId) {
+    for (Adresse adresse : adresseRepository.trouverParUtilisateur(clientId)) {
+      if (adresse.getId().equals(adresseId)) {
+        return new LieuIntervention(adresse.getId(), adresse.getCodePostal(), adresse.getVille());
+      }
+    }
+    throw new RessourceIntrouvableException("Adresse introuvable");
   }
 
   private void retirerLeDefautDesAutres(List<Adresse> adresses) {

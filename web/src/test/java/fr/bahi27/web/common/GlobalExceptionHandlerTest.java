@@ -2,7 +2,9 @@ package fr.bahi27.web.common;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import fr.bahi27.domain.common.ConflitDeConcurrenceException;
 import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.common.RessourceIntrouvableException;
 import java.lang.reflect.Method;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.MethodParameter;
@@ -31,6 +33,27 @@ class GlobalExceptionHandlerTest {
     assertThat(reponse.getBody()).isNotNull();
     assertThat(reponse.getBody().message()).isEqualTo("Regle violee");
     assertThat(reponse.getBody().path()).isEqualTo("/test");
+  }
+
+  @Test
+  void ressourceIntrouvableDonneUn404AvecLeMessage() {
+    ResponseEntity<ErrorResponse> reponse =
+        handler.handleRessourceIntrouvable(
+            new RessourceIntrouvableException("Demande introuvable"), requete);
+
+    assertThat(reponse.getStatusCode().value()).isEqualTo(404);
+    assertThat(reponse.getBody().message()).isEqualTo("Demande introuvable");
+    assertThat(reponse.getBody().path()).isEqualTo("/test");
+  }
+
+  @Test
+  void conflitDeConcurrenceDonneUn409() {
+    ResponseEntity<ErrorResponse> reponse =
+        handler.handleConflit(new ConflitDeConcurrenceException("Reessayez"), requete);
+
+    assertThat(reponse.getStatusCode().value()).isEqualTo(409);
+    assertThat(reponse.getBody().error()).isEqualTo("Conflict");
+    assertThat(reponse.getBody().message()).isEqualTo("Reessayez");
   }
 
   @Test
