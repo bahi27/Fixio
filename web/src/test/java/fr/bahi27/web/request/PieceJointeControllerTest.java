@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import fr.bahi27.application.catalog.CatalogueService;
 import fr.bahi27.application.catalog.ProfilArtisanService;
+import fr.bahi27.application.request.DemandeArtisanService;
 import fr.bahi27.application.request.DemandeCommand;
 import fr.bahi27.application.request.DemandeService;
 import fr.bahi27.application.request.PieceJointeService;
@@ -62,11 +63,12 @@ class PieceJointeControllerTest {
     PieceJointeService service =
         new PieceJointeService(
             demandeService,
-            demandes,
-            offres,
+            new DemandeArtisanService(
+                demandes,
+                offres,
+                new ProfilArtisanService(new FakeProfilArtisanRepository(), specialites)),
             new FakePieceJointeRepository(),
             new FakeFileStorage(),
-            new ProfilArtisanService(new FakeProfilArtisanRepository(), specialites),
             transaction);
     clientController = new PieceJointeClientController(service);
     artisanController = new PieceJointeArtisanController(service);

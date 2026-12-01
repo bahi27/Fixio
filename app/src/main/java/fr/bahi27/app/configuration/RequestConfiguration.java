@@ -2,6 +2,7 @@ package fr.bahi27.app.configuration;
 
 import fr.bahi27.application.catalog.CatalogueService;
 import fr.bahi27.application.catalog.ProfilArtisanService;
+import fr.bahi27.application.request.DemandeArtisanService;
 import fr.bahi27.application.request.DemandeService;
 import fr.bahi27.application.request.PieceJointeService;
 import fr.bahi27.application.user.AdresseService;
@@ -29,21 +30,21 @@ public class RequestConfiguration {
   }
 
   @Bean
-  public PieceJointeService pieceJointeService(
-      DemandeService demandeService,
+  public DemandeArtisanService demandeArtisanService(
       DemandeRepository demandeRepository,
       OffreRepository offreRepository,
+      ProfilArtisanService profilArtisanService) {
+    return new DemandeArtisanService(demandeRepository, offreRepository, profilArtisanService);
+  }
+
+  @Bean
+  public PieceJointeService pieceJointeService(
+      DemandeService demandeService,
+      DemandeArtisanService demandeArtisanService,
       PieceJointeRepository pieceJointeRepository,
       FileStorage fileStorage,
-      ProfilArtisanService profilArtisanService,
       Transaction transaction) {
     return new PieceJointeService(
-        demandeService,
-        demandeRepository,
-        offreRepository,
-        pieceJointeRepository,
-        fileStorage,
-        profilArtisanService,
-        transaction);
+        demandeService, demandeArtisanService, pieceJointeRepository, fileStorage, transaction);
   }
 }

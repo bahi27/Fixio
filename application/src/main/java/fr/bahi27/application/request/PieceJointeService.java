@@ -1,19 +1,12 @@
 package fr.bahi27.application.request;
 
-import fr.bahi27.application.catalog.HabilitationArtisan;
-import fr.bahi27.application.catalog.ProfilArtisanService;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.common.Transaction;
-import fr.bahi27.domain.request.AccesArtisan;
 import fr.bahi27.domain.request.Demande;
-import fr.bahi27.domain.request.DemandeRepository;
 import fr.bahi27.domain.request.FileStorage;
 import fr.bahi27.domain.request.FormatImage;
-import fr.bahi27.domain.request.Offre;
-import fr.bahi27.domain.request.OffreRepository;
 import fr.bahi27.domain.request.PieceJointe;
 import fr.bahi27.domain.request.PieceJointeRepository;
-import fr.bahi27.domain.request.StatutOffre;
 import java.io.ByteArrayInputStream;
 import java.time.Instant;
 import java.util.Arrays;
@@ -23,27 +16,21 @@ import java.util.List;
 public class PieceJointeService {
 
   private final DemandeService demandeService;
-  private final DemandeRepository demandeRepository;
-  private final OffreRepository offreRepository;
+  private final DemandeArtisanService demandeArtisanService;
   private final PieceJointeRepository pieceJointeRepository;
   private final FileStorage fileStorage;
-  private final ProfilArtisanService profilArtisanService;
   private final Transaction transaction;
 
   public PieceJointeService(
       DemandeService demandeService,
-      DemandeRepository demandeRepository,
-      OffreRepository offreRepository,
+      DemandeArtisanService demandeArtisanService,
       PieceJointeRepository pieceJointeRepository,
       FileStorage fileStorage,
-      ProfilArtisanService profilArtisanService,
       Transaction transaction) {
     this.demandeService = demandeService;
-    this.demandeRepository = demandeRepository;
-    this.offreRepository = offreRepository;
+    this.demandeArtisanService = demandeArtisanService;
     this.pieceJointeRepository = pieceJointeRepository;
     this.fileStorage = fileStorage;
-    this.profilArtisanService = profilArtisanService;
     this.transaction = transaction;
   }
 
@@ -80,11 +67,18 @@ public class PieceJointeService {
   /** Un artisan non autorise recoit la meme reponse que pour une piece qui n'existe pas. */
   public FichierTelecharge telechargerPourArtisan(
       Long artisanUtilisateurId, Long demandeId, Long pieceId) {
-    Demande demande = demandeRepository.trouverParId(demandeId).orElseThrow(this::introuvable);
-    if (!accesArtisan(artisanUtilisateurId, demandeId).peutConsulter(demande)) {
+    try {
+      demandeArtisanService.consulter(artisanUtilisateurId, demandeId);
+    } catch (RessourceIntrouvableException demandeHorsDePortee) {
       throw introuvable();
     }
     return fichier(trouverPiece(demandeId, pieceId));
+  }
+
+  /** Metadonnees des pieces d'une demande que l'artisan a le droit de voir. */
+  public List<PieceJointe> listerPourArtisan(Long artisanUtilisateurId, Long demandeId) {
+    demandeArtisanService.consulter(artisanUtilisateurId, demandeId);
+    return pieceJointeRepository.trouverParDemande(demandeId);
   }
 
   public void supprimer(Long clientId, Long demandeId, Long pieceId) {
@@ -97,27 +91,6 @@ public class PieceJointeService {
           fileStorage.supprimer(piece.getCleStockage());
           return null;
         });
-  }
-
-  private AccesArtisan accesArtisan(Long artisanUtilisateurId, Long demandeId) {
-    HabilitationArtisan habilitation =
-        profilArtisanService.consulterHabilitation(artisanUtilisateurId);
-    return new AccesArtisan(
-        habilitation.verifie(),
-        habilitation.specialiteIds(),
-        aEteRetenu(habilitation.profilId(), demandeId));
-  }
-
-  private boolean aEteRetenu(Long profilId, Long demandeId) {
-    if (profilId == null) {
-      return false;
-    }
-    for (Offre offre : offreRepository.trouverParDemande(demandeId)) {
-      if (offre.getStatut() == StatutOffre.ACCEPTEE && offre.getArtisanId().equals(profilId)) {
-        return true;
-      }
-    }
-    return false;
   }
 
   private PieceJointe trouverPiece(Long demandeId, Long pieceId) {
