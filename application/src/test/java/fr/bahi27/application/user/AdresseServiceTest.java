@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.user.Adresse;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -101,6 +102,31 @@ class AdresseServiceTest {
     adresseService.supprimer(UTILISATEUR, seule.getId());
 
     assertTrue(adresseService.lister(UTILISATEUR).isEmpty());
+  }
+
+  @Test
+  void le_lieu_d_intervention_ne_contient_que_la_ville_et_le_code_postal() {
+    Adresse adresse = adresseService.ajouter(UTILISATEUR, commande("1 rue A", false));
+
+    LieuIntervention lieu = adresseService.trouverLieuIntervention(UTILISATEUR, adresse.getId());
+
+    assertEquals(new LieuIntervention(adresse.getId(), "75001", "Paris"), lieu);
+  }
+
+  @Test
+  void le_lieu_d_une_adresse_d_autrui_ou_absente_est_introuvable_sans_distinction() {
+    Adresse adresseAutrui = adresseService.ajouter(AUTRE_UTILISATEUR, commande("2 rue B", true));
+
+    RessourceIntrouvableException autrui =
+        assertThrows(
+            RessourceIntrouvableException.class,
+            () -> adresseService.trouverLieuIntervention(UTILISATEUR, adresseAutrui.getId()));
+    RessourceIntrouvableException absente =
+        assertThrows(
+            RessourceIntrouvableException.class,
+            () -> adresseService.trouverLieuIntervention(UTILISATEUR, 999L));
+
+    assertEquals(absente.getMessage(), autrui.getMessage());
   }
 
   private AdresseCommand commande(String rue, boolean parDefaut) {
