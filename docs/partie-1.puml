@@ -46,6 +46,7 @@ package "user" {
             - ville : String
             - pays : String
             - parDefaut : boolean
+            - supprimeeLe : Instant
         }
         enum Role {
             CLIENT
@@ -155,6 +156,8 @@ package "request" {
             - statut : StatutDemande
             + publier() : void
             + annuler() : void
+            + terminer() : void
+            + annulerAttribution() : void
             + peutRecevoirOffre() : boolean
         }
         class PieceJointe {
@@ -237,7 +240,8 @@ end note
 
 note right of StatutDemande
 ATTRIBUEE = une offre a été acceptée.
-La mission est créée à partir de la phase 4.
+La mission est créée dans la même transaction.
+TERMINEE ou ANNULEE ensuite, avec la mission.
 end note
 
 ' ========== MISSION ==========
@@ -248,6 +252,10 @@ package "mission" {
             - dateDebut : Instant
             - dateFin : Instant
             - prixFinalCentimes : Long
+            - rue : String
+            - codePostal : String
+            - ville : String
+            - pays : String
             - statut : StatutMission
             + planifier(date : Instant) : void
             + demarrer() : void
@@ -278,6 +286,8 @@ Client et artisan se deduisent de l'offre.
 PLANIFIEE -> EN_COURS -> TERMINEE
 PLANIFIEE ou EN_COURS -> ANNULEE
 Toute autre transition est refusee.
+Adresse complete copiee a la creation.
+Demarrer exige une date planifiee.
 end note
 
 ' ========== LIENS LOGIQUES ENTRE MODULES (par id) ==========

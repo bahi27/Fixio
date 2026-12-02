@@ -40,6 +40,10 @@ public class AdresseEntity {
   @Column(name = "modifie_le", nullable = false)
   private Instant modifieLe;
 
+  /** Null tant que le proprietaire n'a pas supprime l'adresse. */
+  @Column(name = "supprimee_le")
+  private Instant supprimeeLe;
+
   protected AdresseEntity() {
     // requis par JPA
   }
@@ -53,7 +57,8 @@ public class AdresseEntity {
       String pays,
       boolean parDefaut,
       Instant creeLe,
-      Instant modifieLe) {
+      Instant modifieLe,
+      Instant supprimeeLe) {
     this.id = id;
     this.utilisateurId = utilisateurId;
     this.rue = rue;
@@ -63,6 +68,7 @@ public class AdresseEntity {
     this.parDefaut = parDefaut;
     this.creeLe = creeLe;
     this.modifieLe = modifieLe;
+    this.supprimeeLe = supprimeeLe;
   }
 
   public Long getId() {
@@ -99,5 +105,9 @@ public class AdresseEntity {
 
   public Instant getModifieLe() {
     return modifieLe;
+  }
+
+  public Instant getSupprimeeLe() {
+    return supprimeeLe;
   }
 }

@@ -173,7 +173,7 @@ pas de paiement, pas d'avis). `mission` dépend de `request`, jamais l'inverse.
 - [x] 1. `domain` : Mission, StatutMission, MissionRepository (PageRequete, PageResultat),
       transitions PLANIFIEE -> EN_COURS -> TERMINEE, PLANIFIEE ou EN_COURS -> ANNULEE ;
       tests de chaque transition autorisée et interdite
-- [ ] 2. Étape B (arrêt) : qui fait quoi, effet d'une annulation, adresse supprimée
+- [x] 2. Étape B (arrêt) : qui fait quoi, effet d'une annulation, adresse supprimée
       (copie dans la mission), coordonnées révélées, changement de service de la route
       d'acceptation
 - [ ] 3. `persistence` : migration, entité, mapper, repository ; tests aller-retour,
@@ -317,3 +317,8 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-12-02 | Test de concurrence : deux acceptations simultanees ; la perdante a recu 409 (conflit de version sur la demande) lors de l'execution du 2026-12-02 | Exactement une offre ACCEPTEE en base, l'autre REFUSEE, la demande ATTRIBUEE |
 | 2026-12-02 | Fin de la phase 3 verifiee en conditions reelles | `./run.sh` (profil `dev`) : health, Swagger UI et `/v3/api-docs` = 200. Scenario HTTP : client, demande en BROUILLON, photo PNG (201, `image/png`), publication, deux artisans crees et verifies par un ADMIN (cree au demarrage depuis des variables temporaires), demande visible des artisans sans nom, email, telephone ni rue du client, telechargement de la photo (200, `nosniff`, `attachment`), deux offres, offres recues sans SIRET, email, telephone ni nom legal, acceptation 200 (offre ACCEPTEE, l'autre REFUSEE, demande ATTRIBUEE), seconde acceptation 400, artisan non retenu 404, sans jeton 401 : 28 controles, 0 echec |
 | 2026-12-02 | Uniformisation des introuvables de `user` et `catalog` (branche `fix/introuvable-404`) : identifiant dans l'adresse ou ressource liee a l'utilisateur connecte = 404 ; reference invalide dans le corps (categorieId, specialiteId) = 400 | Meme regle que `request`. Exception validee a l'etape B : l'adresse d'intervention citee dans le corps d'une demande reste 404 (`AdresseService.trouverLieuIntervention`), pour ne pas distinguer une adresse absente d'une adresse d'autrui |
+| 2026-12-02 | Etape B de la phase 4 validee : l'artisan planifie, demarre (date planifiee exigee, sans attendre cette date) et termine ; le client annule en PLANIFIEE, l'artisan en PLANIFIEE ou EN_COURS ; aucune action sur une mission n'exige le statut VERIFIE | Un artisan qui perd sa verification en cours de route ne doit pas bloquer le client |
+| 2026-12-02 | Annuler une mission passe la demande a ANNULEE, sans reouverture ni motif ; l'offre reste ACCEPTEE. `Demande.terminer` et `Demande.annulerAttribution` partent d'ATTRIBUEE et sont separees de `annuler` | L'annulation d'une demande par le client reste refusee apres attribution : elle passe par la mission |
+| 2026-12-02 | Suppression douce des adresses (`supprimee_le`), et adresse complete copiee dans la mission a sa creation | Une adresse supprimee entre la publication et l'acceptation ne bloque pas l'acceptation |
+| 2026-12-02 | Coordonnees pendant PLANIFIEE et EN_COURS seulement : prenom, telephone et adresse du client pour l'artisan ; nom d'affichage et telephone de l'artisan pour le client. Le telephone est lu a l'affichage, jamais copie | Sans messagerie, ils doivent pouvoir se joindre ; jamais l'email, le SIRET ni le nom legal |
+| 2026-12-02 | La route d'acceptation garde son URL mais passe dans `web.mission` | `request` ne doit jamais dependre de `mission` |

@@ -123,7 +123,7 @@ class DemandeServiceTest {
   @Test
   void publier_refuse_si_l_adresse_a_ete_supprimee() {
     Long id = demandeService.creer(CLIENT, commande(specialiteId, adresseId)).getId();
-    adresseRepository.supprimer(adresseId);
+    adresseRepository.trouverParId(adresseId).orElseThrow().supprimer(Instant.now());
 
     assertThrows(RessourceIntrouvableException.class, () -> demandeService.publier(CLIENT, id));
     assertEquals(StatutDemande.BROUILLON, demandeService.consulterSienne(CLIENT, id).getStatut());

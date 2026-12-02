@@ -91,4 +91,28 @@ class AdresseTest {
     assertEquals(creeLe, adresse.getCreeLe());
     assertEquals(modifieLe, adresse.getModifieLe());
   }
+
+  @Test
+  void supprimerGardeLeContenuEtRetireLeDefaut() {
+    Instant suppression = Instant.parse("2026-02-01T10:00:00Z");
+    Adresse adresse = new Adresse(1L, "12 rue des Lilas", "75011", "Paris", "France", true);
+    assertFalse(adresse.estSupprimee());
+
+    adresse.supprimer(suppression);
+
+    assertTrue(adresse.estSupprimee());
+    assertFalse(adresse.estParDefaut());
+    assertEquals(suppression, adresse.getSupprimeeLe());
+    assertEquals(suppression, adresse.getModifieLe());
+    assertEquals("12 rue des Lilas", adresse.getRue());
+    assertThrows(RegleMetierException.class, () -> adresse.supprimer(suppression));
+  }
+
+  @Test
+  void appartientSeulementASonProprietaire() {
+    Adresse adresse = new Adresse(1L, "12 rue des Lilas", "75011", "Paris", "France", true);
+
+    assertTrue(adresse.appartientA(1L));
+    assertFalse(adresse.appartientA(2L));
+  }
 }

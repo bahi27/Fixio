@@ -1,12 +1,15 @@
 package fr.bahi27.domain.user;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface AdresseRepository {
 
+  /** Adresses visibles par leur proprietaire : jamais celles qu'il a supprimees. */
   List<Adresse> trouverParUtilisateur(Long utilisateurId);
 
-  Adresse sauvegarder(Adresse adresse);
+  /** Rend aussi une adresse supprimee : a l'appelant de verifier le proprietaire et l'usage. */
+  Optional<Adresse> trouverParId(Long id);
 
-  void supprimer(Long id);
+  Adresse sauvegarder(Adresse adresse);
 }

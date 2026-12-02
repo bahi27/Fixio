@@ -85,13 +85,18 @@ class AdresseRepositoryJpaTest {
   }
 
   @Test
-  void supprimerRetireLAdresse() {
+  void uneAdresseSupprimeeSortDeLaListeMaisResteLisibleParSonIdentifiant() {
     Long utilisateurId = creerUtilisateur();
     Adresse enregistree = repository.sauvegarder(uneAdresse(utilisateurId, false));
 
-    repository.supprimer(enregistree.getId());
+    Instant suppression = Instant.parse("2026-04-01T09:00:00.123456Z");
+    enregistree.supprimer(suppression);
+    repository.sauvegarder(enregistree);
 
     assertThat(repository.trouverParUtilisateur(utilisateurId)).isEmpty();
+    Adresse relue = repository.trouverParId(enregistree.getId()).orElseThrow();
+    assertThat(relue.getSupprimeeLe()).isEqualTo(suppression);
+    assertThat(relue.getRue()).isEqualTo("3 avenue du Port");
   }
 
   @Test
