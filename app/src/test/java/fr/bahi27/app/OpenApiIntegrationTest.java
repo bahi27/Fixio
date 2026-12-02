@@ -131,7 +131,8 @@ class OpenApiIntegrationTest {
             "Proposer une offre sur une demande publiee de sa specialite (role ARTISAN, verifie)")
         .contains("Lister ses offres, les plus recentes d'abord (role ARTISAN, pagine)")
         .contains("Modifier son offre tant qu'elle est EN_ATTENTE (role ARTISAN, verifie)")
-        .contains("Retirer son offre ; elle ne pourra pas etre refaite (role ARTISAN)");
+        .contains("Retirer son offre ; elle ne pourra pas etre refaite (role ARTISAN)")
+        .contains("Lister les offres recues sur sa demande, artisan en champs publics");
   }
 
   private HttpResponse<String> obtenir(String chemin) throws Exception {
