@@ -1,0 +1,27 @@
+package fr.bahi27.persistence.mission;
+
+import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+interface MissionSpringData extends JpaRepository<MissionEntity, Long> {
+
+  Optional<MissionEntity> findByOffreId(Long offreId);
+
+  /** Le client se deduit de la demande, l'artisan de l'offre : la mission ne les recopie pas. */
+  @Query(
+      """
+      select m from MissionEntity m
+      where m.offreId in (
+          select o.id from OffreEntity o, DemandeEntity d
+          where d.id = o.demandeId and d.clientId = :utilisateurId)
+        or m.offreId in (
+          select o.id from OffreEntity o, ProfilArtisanEntity p
+          where p.id = o.artisanId and p.utilisateurId = :utilisateurId)
+      """)
+  Page<MissionEntity> trouverParUtilisateur(
+      @Param("utilisateurId") Long utilisateurId, Pageable page);
+}

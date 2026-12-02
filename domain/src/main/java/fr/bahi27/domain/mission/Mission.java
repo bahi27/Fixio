@@ -12,6 +12,7 @@ public class Mission {
   private final Long id;
   private final Long offreId;
   private final Long prixFinalCentimes;
+  private final AdresseIntervention adresse;
   private Instant datePlanifiee;
   private Instant dateDebut;
   private Instant dateFin;
@@ -20,11 +21,13 @@ public class Mission {
   private Instant modifieLe;
 
   /** Nouvelle mission, creee PLANIFIEE et sans date tant que l'intervention n'est pas fixee. */
-  public Mission(Long offreId, Long prixFinalCentimes, Instant maintenant) {
+  public Mission(
+      Long offreId, Long prixFinalCentimes, AdresseIntervention adresse, Instant maintenant) {
     this(
         null,
         offreId,
         prixFinalCentimes,
+        adresse,
         null,
         null,
         null,
@@ -38,6 +41,7 @@ public class Mission {
       Long id,
       Long offreId,
       Long prixFinalCentimes,
+      AdresseIntervention adresse,
       Instant datePlanifiee,
       Instant dateDebut,
       Instant dateFin,
@@ -50,12 +54,16 @@ public class Mission {
     if (prixFinalCentimes == null || prixFinalCentimes <= 0) {
       throw new RegleMetierException("Le prix final doit etre strictement positif");
     }
+    if (adresse == null) {
+      throw new RegleMetierException("L'adresse d'intervention est obligatoire");
+    }
     if (statut == null) {
       throw new RegleMetierException("Le statut de la mission est obligatoire");
     }
     this.id = id;
     this.offreId = offreId;
     this.prixFinalCentimes = prixFinalCentimes;
+    this.adresse = adresse;
     this.datePlanifiee = datePlanifiee;
     this.dateDebut = dateDebut;
     this.dateFin = dateFin;
@@ -74,8 +82,12 @@ public class Mission {
     modifieLe = maintenant;
   }
 
+  /** Une date doit avoir ete fixee, mais l'artisan peut commencer avant elle. */
   public void demarrer(Instant maintenant) {
     exigerStatut(StatutMission.PLANIFIEE, "Seule une mission planifiee peut demarrer");
+    if (datePlanifiee == null) {
+      throw new RegleMetierException("Fixez d'abord la date d'intervention");
+    }
     dateDebut = maintenant;
     changerStatut(StatutMission.EN_COURS, maintenant);
   }
@@ -119,6 +131,10 @@ public class Mission {
 
   public Long getPrixFinalCentimes() {
     return prixFinalCentimes;
+  }
+
+  public AdresseIntervention getAdresse() {
+    return adresse;
   }
 
   public Instant getDatePlanifiee() {

@@ -19,6 +19,9 @@ class MissionTest {
   private static final Instant PLUS_TARD = MAINTENANT.plus(Duration.ofHours(2));
   private static final Instant DEMAIN = MAINTENANT.plus(Duration.ofDays(1));
 
+  private static final AdresseIntervention ADRESSE =
+      new AdresseIntervention("12 rue des Lilas", "75011", "Paris", "France");
+
   private static final Map<String, Consumer<Mission>> ACTIONS =
       Map.of(
           "planifier", mission -> mission.planifier(DEMAIN.plus(Duration.ofDays(1)), PLUS_TARD),
@@ -28,11 +31,12 @@ class MissionTest {
 
   @Test
   void uneNouvelleMissionEstPlanifieeSansDate() {
-    Mission mission = new Mission(7L, 50_000L, MAINTENANT);
+    Mission mission = new Mission(7L, 50_000L, ADRESSE, MAINTENANT);
 
     assertEquals(StatutMission.PLANIFIEE, mission.getStatut());
     assertEquals(7L, mission.getOffreId());
     assertEquals(50_000L, mission.getPrixFinalCentimes());
+    assertEquals(ADRESSE, mission.getAdresse());
     assertNull(mission.getDatePlanifiee());
     assertNull(mission.getDateDebut());
     assertNull(mission.getDateFin());
@@ -43,18 +47,18 @@ class MissionTest {
 
   @Test
   void laMissionExigeUneOffreUnPrixPositifEtUnStatut() {
-    assertThrows(RegleMetierException.class, () -> new Mission(null, 1L, MAINTENANT));
-    assertThrows(RegleMetierException.class, () -> new Mission(1L, null, MAINTENANT));
-    assertThrows(RegleMetierException.class, () -> new Mission(1L, 0L, MAINTENANT));
-    assertThrows(RegleMetierException.class, () -> new Mission(1L, -5L, MAINTENANT));
+    assertThrows(RegleMetierException.class, () -> new Mission(null, 1L, ADRESSE, MAINTENANT));
+    assertThrows(RegleMetierException.class, () -> new Mission(1L, null, ADRESSE, MAINTENANT));
+    assertThrows(RegleMetierException.class, () -> new Mission(1L, 0L, ADRESSE, MAINTENANT));
+    assertThrows(RegleMetierException.class, () -> new Mission(1L, -5L, ADRESSE, MAINTENANT));
     assertThrows(
         RegleMetierException.class,
-        () -> new Mission(1L, 1L, 1L, null, null, null, null, MAINTENANT, MAINTENANT));
+        () -> new Mission(1L, 1L, 1L, ADRESSE, null, null, null, null, MAINTENANT, MAINTENANT));
   }
 
   @Test
   void planifierFixePuisDeplaceLaDateDansLeFutur() {
-    Mission mission = new Mission(1L, 100L, MAINTENANT);
+    Mission mission = new Mission(1L, 100L, ADRESSE, MAINTENANT);
 
     mission.planifier(DEMAIN, MAINTENANT);
     assertEquals(DEMAIN, mission.getDatePlanifiee());
@@ -68,7 +72,7 @@ class MissionTest {
 
   @Test
   void planifierRefuseUneDateAbsentePasseeOuImmediate() {
-    Mission mission = new Mission(1L, 100L, MAINTENANT);
+    Mission mission = new Mission(1L, 100L, ADRESSE, MAINTENANT);
 
     assertThrows(RegleMetierException.class, () -> mission.planifier(null, MAINTENANT));
     assertThrows(RegleMetierException.class, () -> mission.planifier(MAINTENANT, MAINTENANT));
@@ -88,6 +92,28 @@ class MissionTest {
     assertEquals(PLUS_TARD, mission.getDateDebut());
     assertEquals(PLUS_TARD, mission.getModifieLe());
     assertTrue(mission.estActive());
+  }
+
+  @Test
+  void demarrerExigeUneDatePlanifieeMaisPasDeLAttendre() {
+    Mission mission = new Mission(1L, 100L, ADRESSE, MAINTENANT);
+
+    assertThrows(RegleMetierException.class, () -> mission.demarrer(PLUS_TARD));
+    assertEquals(StatutMission.PLANIFIEE, mission.getStatut());
+    assertNull(mission.getDateDebut());
+
+    mission.planifier(DEMAIN, MAINTENANT);
+    mission.demarrer(PLUS_TARD);
+    assertEquals(StatutMission.EN_COURS, mission.getStatut());
+  }
+
+  @Test
+  void lAdresseEstObligatoireEtComplete() {
+    assertThrows(RegleMetierException.class, () -> new Mission(1L, 100L, null, MAINTENANT));
+    assertThrows(RegleMetierException.class, () -> new AdresseIntervention(" ", "1", "V", "P"));
+    assertThrows(RegleMetierException.class, () -> new AdresseIntervention("R", null, "V", "P"));
+    assertThrows(RegleMetierException.class, () -> new AdresseIntervention("R", "1", "", "P"));
+    assertThrows(RegleMetierException.class, () -> new AdresseIntervention("R", "1", "V", null));
   }
 
   @Test
@@ -155,6 +181,6 @@ class MissionTest {
   }
 
   private static Mission missionEn(StatutMission statut) {
-    return new Mission(1L, 2L, 100L, DEMAIN, null, null, statut, MAINTENANT, MAINTENANT);
+    return new Mission(1L, 2L, 100L, ADRESSE, DEMAIN, null, null, statut, MAINTENANT, MAINTENANT);
   }
 }
