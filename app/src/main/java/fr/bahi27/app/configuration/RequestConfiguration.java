@@ -61,8 +61,11 @@ public class RequestConfiguration {
   @Bean
   public OffreClientService offreClientService(
       DemandeService demandeService,
+      DemandeRepository demandeRepository,
       OffreRepository offreRepository,
-      ProfilArtisanService profilArtisanService) {
-    return new OffreClientService(demandeService, offreRepository, profilArtisanService);
+      ProfilArtisanService profilArtisanService,
+      Transaction transaction) {
+    return new OffreClientService(
+        demandeService, demandeRepository, offreRepository, profilArtisanService, transaction);
   }
 }

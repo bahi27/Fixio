@@ -8,6 +8,7 @@ import fr.bahi27.web.common.UtilisateurCourant;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -34,6 +35,13 @@ public class OffreClientController {
         offreClientService.listerRecues(clientId(requete), demandeId, pageRequete),
         pageRequete,
         OffreRecueReponse::depuis);
+  }
+
+  @PostMapping("/{offreId}/acceptation")
+  public AcceptationReponse accepter(
+      HttpServletRequest requete, @PathVariable Long demandeId, @PathVariable Long offreId) {
+    return AcceptationReponse.depuis(
+        offreClientService.accepter(clientId(requete), demandeId, offreId));
   }
 
   private Long clientId(HttpServletRequest requete) {
