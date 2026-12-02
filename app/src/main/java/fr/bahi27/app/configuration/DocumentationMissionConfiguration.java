@@ -104,4 +104,58 @@ public class DocumentationMissionConfiguration {
               "409", CONFLIT));
     };
   }
+
+  @Bean
+  public OpenApiCustomizer documentationDeLaConsultationDesMissions() {
+    return openApi -> {
+      documenter(
+          openApi,
+          MISSIONS_CLIENT,
+          PathItem::getGet,
+          "Lister ses missions, les plus recentes d'abord (role CLIENT, pagine)",
+          Map.of(
+              "200",
+              "Page de missions, sans rue ni coordonnees",
+              "400",
+              "Pagination invalide (taille maximale 50)",
+              "401",
+              JETON,
+              "403",
+              ROLE_CLIENT));
+      documenter(
+          openApi,
+          MISSIONS_CLIENT + "/{missionId}",
+          PathItem::getGet,
+          "Consulter une de ses missions ; coordonnees si PLANIFIEE ou EN_COURS (role CLIENT)",
+          Map.of(
+              "200", "Mission, adresse, nom d'affichage et telephone de l'artisan",
+              "401", JETON,
+              "403", ROLE_CLIENT,
+              "404", MISSION_INTROUVABLE));
+      documenter(
+          openApi,
+          MISSIONS_ARTISAN,
+          PathItem::getGet,
+          "Lister ses missions, les plus recentes d'abord (role ARTISAN, pagine)",
+          Map.of(
+              "200",
+              "Page de missions, sans rue ni coordonnees",
+              "400",
+              "Pagination invalide (taille maximale 50)",
+              "401",
+              JETON,
+              "403",
+              ROLE_ARTISAN));
+      documenter(
+          openApi,
+          MISSIONS_ARTISAN + "/{missionId}",
+          PathItem::getGet,
+          "Consulter une de ses missions ; coordonnees si PLANIFIEE ou EN_COURS (role ARTISAN)",
+          Map.of(
+              "200", "Mission, adresse, prenom et telephone du client",
+              "401", JETON,
+              "403", ROLE_ARTISAN,
+              "404", MISSION_INTROUVABLE));
+    };
+  }
 }

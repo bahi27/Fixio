@@ -25,6 +25,12 @@ public class ProfilService {
         .orElseThrow(() -> new RessourceIntrouvableException("Utilisateur introuvable"));
   }
 
+  /** Lu a chaque affichage : un changement de numero est vu tout de suite. */
+  public ContactUtilisateur consulterContact(Long utilisateurId) {
+    Utilisateur utilisateur = consulter(utilisateurId);
+    return new ContactUtilisateur(utilisateur.getPrenom(), utilisateur.getTelephone());
+  }
+
   public Utilisateur modifier(Long utilisateurId, ModificationProfilCommand commande) {
     Utilisateur utilisateur = consulter(utilisateurId);
     String emailNormalise = Utilisateur.normaliserEmail(commande.email());

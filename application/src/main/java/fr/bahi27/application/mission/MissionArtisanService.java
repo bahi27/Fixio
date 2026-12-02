@@ -3,6 +3,10 @@ package fr.bahi27.application.mission;
 import fr.bahi27.application.catalog.ProfilArtisanService;
 import fr.bahi27.application.request.Attribution;
 import fr.bahi27.application.request.AttributionService;
+import fr.bahi27.application.user.ContactUtilisateur;
+import fr.bahi27.application.user.ProfilService;
+import fr.bahi27.domain.common.PageRequete;
+import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.common.Transaction;
 import fr.bahi27.domain.mission.Mission;
@@ -18,17 +22,40 @@ public class MissionArtisanService {
   private final MissionRepository missionRepository;
   private final AttributionService attributionService;
   private final ProfilArtisanService profilArtisanService;
+  private final ProfilService profilService;
   private final Transaction transaction;
 
   public MissionArtisanService(
       MissionRepository missionRepository,
       AttributionService attributionService,
       ProfilArtisanService profilArtisanService,
+      ProfilService profilService,
       Transaction transaction) {
     this.missionRepository = missionRepository;
     this.attributionService = attributionService;
     this.profilArtisanService = profilArtisanService;
+    this.profilService = profilService;
     this.transaction = transaction;
+  }
+
+  public PageResultat<Mission> listerSiennes(Long utilisateurId, PageRequete page) {
+    return missionRepository.trouverParUtilisateur(utilisateurId, page);
+  }
+
+  /** Les coordonnees du client ne sont lues que tant que la mission peut encore evoluer. */
+  public MissionPourArtisan consulterSienne(Long utilisateurId, Long missionId) {
+    MissionAttribuee sienne = trouverSienne(utilisateurId, missionId);
+    Attribution attribution = sienne.attribution();
+    ContactUtilisateur contact =
+        sienne.mission().estActive()
+            ? profilService.consulterContact(attribution.clientId())
+            : new ContactUtilisateur(null, null);
+    return new MissionPourArtisan(
+        sienne.mission(),
+        attribution.demandeId(),
+        attribution.titreDemande(),
+        contact.prenom(),
+        contact.telephone());
   }
 
   public Mission planifier(Long utilisateurId, Long missionId, Instant date) {

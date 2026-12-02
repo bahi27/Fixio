@@ -183,7 +183,7 @@ pas de paiement, pas d'avis). `mission` dépend de `request`, jamais l'inverse.
       mission sous acceptations simultanées
 - [x] 5. Endpoints planifier, démarrer, terminer, annuler ; la demande passe TERMINEE à la
       fin de la mission
-- [ ] 6. Consulter ses missions (client et artisan, paginé 20/50) et le détail d'une des
+- [x] 6. Consulter ses missions (client et artisan, paginé 20/50) et le détail d'une des
       siennes avec les coordonnées validées
 - [ ] 7. ArchUnit : `request` ne dépend jamais de `mission`
 - [ ] 8. JaCoCo 80 % lignes / 70 % branches par module, exclusions listées et justifiées
