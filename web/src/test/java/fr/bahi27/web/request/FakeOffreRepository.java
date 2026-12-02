@@ -43,6 +43,12 @@ public class FakeOffreRepository implements OffreRepository {
     return Optional.empty();
   }
 
+  @Override
+  public PageResultat<Offre> trouverParDemande(Long demandeId, PageRequete page) {
+    List<Offre> trouvees = new ArrayList<>(trouverParDemande(demandeId));
+    return paginer(trouvees.reversed(), page);
+  }
+
   /** Les plus recentes d'abord : ordre inverse d'insertion. */
   @Override
   public PageResultat<Offre> trouverParArtisan(Long artisanId, PageRequete page) {

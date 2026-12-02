@@ -132,6 +132,18 @@ class OffreRepositoryJpaTest {
   }
 
   @Test
+  void lesOffresRecuesSurUneDemandeSontPaginees() {
+    repository.sauvegarder(offre(demandeId, artisanId));
+    Long seconde = repository.sauvegarder(offre(demandeId, donnees.creerProfilArtisan())).getId();
+    repository.sauvegarder(offre(creerDemande(), artisanId));
+
+    PageResultat<Offre> page = repository.trouverParDemande(demandeId, new PageRequete(0, 1));
+
+    assertThat(page.total()).isEqualTo(2);
+    assertThat(page.elements()).extracting(Offre::getId).containsExactly(seconde);
+  }
+
+  @Test
   void unPrixHorsBornesEstRefuseParLaBase() {
     Long id = repository.sauvegarder(offre(demandeId, artisanId)).getId();
 
