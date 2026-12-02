@@ -124,7 +124,9 @@ class OpenApiIntegrationTest {
         .contains("Telecharger une piece jointe de sa demande (role CLIENT)")
         .contains("Supprimer une piece jointe d'une demande en brouillon (role CLIENT)")
         .contains(
-            "Telecharger une piece jointe d'une demande accessible a l'artisan (role ARTISAN)");
+            "Telecharger une piece jointe d'une demande accessible a l'artisan (role ARTISAN)")
+        .contains("Consulter une demande accessible et ses photos (role ARTISAN)")
+        .contains("Role ARTISAN et profil verifie requis");
   }
 
   private HttpResponse<String> obtenir(String chemin) throws Exception {

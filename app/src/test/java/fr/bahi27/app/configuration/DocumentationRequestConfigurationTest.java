@@ -55,6 +55,20 @@ class DocumentationRequestConfigurationTest {
     verifier(openApi, artisan, PathItem::getGet, "200", "401", "403", "404");
   }
 
+  @Test
+  void documenteLesDemandesVuesParLArtisan() {
+    String demandes = "/api/artisans/moi/demandes";
+    Paths paths = new Paths();
+    paths.addPathItem(demandes, new PathItem().get(operation()));
+    paths.addPathItem(demandes + "/{demandeId}", new PathItem().get(operation()));
+    OpenAPI openApi = new OpenAPI().paths(paths);
+
+    new DocumentationRequestConfiguration().documentationDesDemandesArtisan().customise(openApi);
+
+    verifier(openApi, demandes, PathItem::getGet, "200", "400", "401", "403");
+    verifier(openApi, demandes + "/{demandeId}", PathItem::getGet, "200", "401", "403", "404");
+  }
+
   private static void verifier(
       OpenAPI openApi, String chemin, Function<PathItem, Operation> methode, String... codes) {
     Operation operation = methode.apply(openApi.getPaths().get(chemin));

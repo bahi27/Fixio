@@ -32,15 +32,21 @@ public final class ComptesDeTest {
   }
 
   public String inscrireEtConnecter(String email, String role) throws Exception {
+    return inscrireEtConnecter(email, role, "Dupont", "Jean", "0611223344");
+  }
+
+  /** Identite choisie : utile pour verifier qu'elle n'apparait jamais dans une reponse. */
+  public String inscrireEtConnecter(
+      String email, String role, String nom, String prenom, String telephone) throws Exception {
     HttpResponse<String> creation =
         requetes.envoyer(
             "POST",
             "/api/auth/inscription",
             """
-            {"email":"%s","motDePasse":"%s","nom":"Dupont","prenom":"Jean",
-             "telephone":"0611223344","role":"%s"}
+            {"email":"%s","motDePasse":"%s","nom":"%s","prenom":"%s",
+             "telephone":"%s","role":"%s"}
             """
-                .formatted(email, MOT_DE_PASSE, role),
+                .formatted(email, MOT_DE_PASSE, nom, prenom, telephone, role),
             null);
     assertThat(creation.statusCode()).isEqualTo(201);
     return connecter(email);

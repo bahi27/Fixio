@@ -71,11 +71,9 @@ class PieceJointeServiceTest {
     service =
         new PieceJointeService(
             demandeService,
-            demandeRepository,
-            offreRepository,
+            new DemandeArtisanService(demandeRepository, offreRepository, profilArtisanService),
             pieceRepository,
             stockage,
-            profilArtisanService,
             transaction);
     Long adresseId =
         adresseService
@@ -204,6 +202,7 @@ class PieceJointeServiceTest {
     FichierTelecharge fichier = service.telechargerPourArtisan(ARTISAN, demandeId, pieceId);
 
     assertArrayEquals(PNG, fichier.contenu().readAllBytes());
+    assertEquals(1, service.listerPourArtisan(ARTISAN, demandeId).size());
   }
 
   @Test

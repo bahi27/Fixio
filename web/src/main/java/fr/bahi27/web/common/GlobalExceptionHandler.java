@@ -1,5 +1,6 @@
 package fr.bahi27.web.common;
 
+import fr.bahi27.domain.common.AccesInterditException;
 import fr.bahi27.domain.common.ConflitDeConcurrenceException;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
@@ -44,6 +45,13 @@ public class GlobalExceptionHandler {
       RessourceIntrouvableException ex, HttpServletRequest request) {
     log.warn("Ressource introuvable sur {}: {}", request.getRequestURI(), ex.getMessage());
     return reponse(HttpStatus.NOT_FOUND, ex.getMessage(), request);
+  }
+
+  @ExceptionHandler(AccesInterditException.class)
+  public ResponseEntity<ErrorResponse> handleAccesInterdit(
+      AccesInterditException ex, HttpServletRequest request) {
+    log.warn("Acces interdit sur {}: {}", request.getRequestURI(), ex.getMessage());
+    return reponse(HttpStatus.FORBIDDEN, ex.getMessage(), request);
   }
 
   /** Une autre requete a modifie la donnee entre-temps : l'utilisateur peut reessayer. */

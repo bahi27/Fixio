@@ -2,6 +2,7 @@ package fr.bahi27.web.common;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import fr.bahi27.domain.common.AccesInterditException;
 import fr.bahi27.domain.common.ConflitDeConcurrenceException;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
@@ -47,6 +48,15 @@ class GlobalExceptionHandlerTest {
     assertThat(reponse.getStatusCode().value()).isEqualTo(404);
     assertThat(reponse.getBody().message()).isEqualTo("Demande introuvable");
     assertThat(reponse.getBody().path()).isEqualTo("/test");
+  }
+
+  @Test
+  void accesInterditDonneUn403() {
+    ResponseEntity<ErrorResponse> reponse =
+        handler.handleAccesInterdit(new AccesInterditException("Profil non verifie"), requete);
+
+    assertThat(reponse.getStatusCode().value()).isEqualTo(403);
+    assertThat(reponse.getBody().message()).isEqualTo("Profil non verifie");
   }
 
   @Test
