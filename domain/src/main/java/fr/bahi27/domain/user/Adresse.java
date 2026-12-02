@@ -14,6 +14,7 @@ public class Adresse {
   private final Instant creeLe;
   private boolean parDefaut;
   private Instant modifieLe;
+  private Instant supprimeeLe;
 
   public Adresse(
       Long utilisateurId,
@@ -26,7 +27,7 @@ public class Adresse {
         null, utilisateurId, rue, codePostal, ville, pays, parDefaut, Instant.now(), Instant.now());
   }
 
-  /** Reconstitue une adresse deja enregistree, identifiants et dates compris. */
+  /** Reconstitue une adresse enregistree et non supprimee. */
   public Adresse(
       Long id,
       Long utilisateurId,
@@ -37,6 +38,21 @@ public class Adresse {
       boolean parDefaut,
       Instant creeLe,
       Instant modifieLe) {
+    this(id, utilisateurId, rue, codePostal, ville, pays, parDefaut, creeLe, modifieLe, null);
+  }
+
+  /** Reconstitue une adresse deja enregistree, supprimee ou non. */
+  public Adresse(
+      Long id,
+      Long utilisateurId,
+      String rue,
+      String codePostal,
+      String ville,
+      String pays,
+      boolean parDefaut,
+      Instant creeLe,
+      Instant modifieLe,
+      Instant supprimeeLe) {
     if (utilisateurId == null) {
       throw new RegleMetierException("L'adresse doit etre rattachee a un utilisateur");
     }
@@ -49,6 +65,7 @@ public class Adresse {
     this.parDefaut = parDefaut;
     this.creeLe = creeLe;
     this.modifieLe = modifieLe;
+    this.supprimeeLe = supprimeeLe;
   }
 
   /** Une adresse par defaut remplace la precedente, elle est pilotee par l'utilisateur. */
@@ -60,6 +77,27 @@ public class Adresse {
   public void retirerParDefaut() {
     this.parDefaut = false;
     this.modifieLe = Instant.now();
+  }
+
+  /**
+   * Suppression douce : l'adresse disparait pour son proprietaire mais reste lisible par une
+   * acceptation en cours, qui en copie le contenu dans la mission.
+   */
+  public void supprimer(Instant maintenant) {
+    if (estSupprimee()) {
+      throw new RegleMetierException("Cette adresse est deja supprimee");
+    }
+    this.parDefaut = false;
+    this.supprimeeLe = maintenant;
+    this.modifieLe = maintenant;
+  }
+
+  public boolean estSupprimee() {
+    return supprimeeLe != null;
+  }
+
+  public boolean appartientA(Long autreUtilisateurId) {
+    return utilisateurId.equals(autreUtilisateurId);
   }
 
   private static String exigerTexte(String valeur, String messageErreur) {
@@ -103,5 +141,9 @@ public class Adresse {
 
   public Instant getModifieLe() {
     return modifieLe;
+  }
+
+  public Instant getSupprimeeLe() {
+    return supprimeeLe;
   }
 }

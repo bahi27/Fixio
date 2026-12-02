@@ -129,6 +129,43 @@ class AdresseServiceTest {
     assertEquals(absente.getMessage(), autrui.getMessage());
   }
 
+  @Test
+  void une_adresse_supprimee_est_introuvable_pour_tout_nouvel_usage() {
+    Long id = adresseService.ajouter(UTILISATEUR, commande("1 rue A", false)).getId();
+    adresseService.supprimer(UTILISATEUR, id);
+
+    assertThrows(
+        RessourceIntrouvableException.class, () -> adresseService.supprimer(UTILISATEUR, id));
+    assertThrows(
+        RessourceIntrouvableException.class,
+        () -> adresseService.definirParDefaut(UTILISATEUR, id));
+    assertThrows(
+        RessourceIntrouvableException.class,
+        () -> adresseService.trouverLieuIntervention(UTILISATEUR, id));
+  }
+
+  @Test
+  void l_adresse_complete_reste_lisible_apres_sa_suppression() {
+    Long id = adresseService.ajouter(UTILISATEUR, commande("1 rue A", false)).getId();
+    adresseService.supprimer(UTILISATEUR, id);
+
+    assertEquals(
+        new AdresseComplete("1 rue A", "75001", "Paris", "France"),
+        adresseService.trouverAdresseComplete(UTILISATEUR, id));
+  }
+
+  @Test
+  void l_adresse_complete_d_autrui_ou_absente_est_introuvable() {
+    Long id = adresseService.ajouter(AUTRE_UTILISATEUR, commande("2 rue B", true)).getId();
+
+    assertThrows(
+        RessourceIntrouvableException.class,
+        () -> adresseService.trouverAdresseComplete(UTILISATEUR, id));
+    assertThrows(
+        RessourceIntrouvableException.class,
+        () -> adresseService.trouverAdresseComplete(UTILISATEUR, 999L));
+  }
+
   private AdresseCommand commande(String rue, boolean parDefaut) {
     return new AdresseCommand(rue, "75001", "Paris", "France", parDefaut);
   }

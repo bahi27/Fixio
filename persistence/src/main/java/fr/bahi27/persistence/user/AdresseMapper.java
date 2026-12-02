@@ -17,7 +17,8 @@ final class AdresseMapper {
         entity.getPays(),
         entity.isParDefaut(),
         entity.getCreeLe(),
-        entity.getModifieLe());
+        entity.getModifieLe(),
+        entity.getSupprimeeLe());
   }
 
   static AdresseEntity versEntite(Adresse adresse) {
@@ -30,6 +31,7 @@ final class AdresseMapper {
         adresse.getPays(),
         adresse.estParDefaut(),
         adresse.getCreeLe(),
-        adresse.getModifieLe());
+        adresse.getModifieLe(),
+        adresse.getSupprimeeLe());
   }
 }
