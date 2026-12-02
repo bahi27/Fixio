@@ -6,6 +6,8 @@ import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.request.Offre;
 import fr.bahi27.domain.request.OffreRepository;
+import fr.bahi27.domain.request.StatutOffre;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.hibernate.exception.ConstraintViolationException;
@@ -59,6 +61,17 @@ public class OffreRepositoryJpa implements OffreRepository {
   @Override
   public PageResultat<Offre> trouverParArtisan(Long artisanId, PageRequete page) {
     return versPageResultat(springData.findByArtisanId(artisanId, versPageable(page)));
+  }
+
+  @Override
+  public List<Offre> trouverEnAttenteExpirees(Instant maintenant, int limite) {
+    PageRequest premiers = PageRequest.of(0, limite, Sort.by("dateExpiration", "id"));
+    return springData
+        .findByStatutAndDateExpirationLessThanEqual(
+            StatutOffre.EN_ATTENTE.name(), maintenant, premiers)
+        .stream()
+        .map(OffreMapper::versDomaine)
+        .toList();
   }
 
   private static PageRequest versPageable(PageRequete page) {

@@ -2,6 +2,7 @@ package fr.bahi27.domain.request;
 
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,6 +20,9 @@ public interface OffreRepository {
 
   /** Offres d'un artisan, les plus recentes d'abord. */
   PageResultat<Offre> trouverParArtisan(Long artisanId, PageRequete page);
+
+  /** Offres encore EN_ATTENTE dont la date d'expiration est passee, les plus anciennes d'abord. */
+  List<Offre> trouverEnAttenteExpirees(Instant maintenant, int limite);
 
   /**
    * Sauvegarde ; une seconde offre du meme artisan sur la meme demande leve une

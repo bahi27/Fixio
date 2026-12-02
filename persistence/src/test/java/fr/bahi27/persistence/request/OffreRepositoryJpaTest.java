@@ -14,6 +14,7 @@ import fr.bahi27.domain.request.Offre;
 import fr.bahi27.domain.request.StatutOffre;
 import fr.bahi27.persistence.PersistenceTestConfiguration;
 import fr.bahi27.persistence.common.TransactionSpring;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import org.junit.jupiter.api.BeforeEach;
@@ -141,6 +142,34 @@ class OffreRepositoryJpaTest {
 
     assertThat(page.total()).isEqualTo(2);
     assertThat(page.elements()).extracting(Offre::getId).containsExactly(seconde);
+  }
+
+  @Test
+  void seulesLesOffresEnAttenteExpireesSontTrouveesDansLaLimite() {
+    Long expiree = repository.sauvegarder(offre(demandeId, artisanId)).getId();
+    Long expireePlusRecente =
+        repository.sauvegarder(offre(demandeId, donnees.creerProfilArtisan())).getId();
+    Offre retiree = repository.sauvegarder(offre(demandeId, donnees.creerProfilArtisan()));
+    retiree.retirer(MAINTENANT);
+    repository.sauvegarder(retiree);
+    repository.sauvegarder(offre(creerDemande(), artisanId));
+    expirerEnBase(expiree, MAINTENANT.minusSeconds(120));
+    expirerEnBase(expireePlusRecente, MAINTENANT.minusSeconds(60));
+    expirerEnBase(retiree.getId(), MAINTENANT.minusSeconds(60));
+
+    assertThat(repository.trouverEnAttenteExpirees(MAINTENANT, 10))
+        .extracting(Offre::getId)
+        .containsExactly(expiree, expireePlusRecente);
+    assertThat(repository.trouverEnAttenteExpirees(MAINTENANT, 1))
+        .extracting(Offre::getId)
+        .containsExactly(expiree);
+  }
+
+  private void expirerEnBase(Long offreId, Instant dateExpiration) {
+    jdbcTemplate.update(
+        "UPDATE offre SET date_expiration = ? WHERE id = ?",
+        Timestamp.from(dateExpiration),
+        offreId);
   }
 
   @Test

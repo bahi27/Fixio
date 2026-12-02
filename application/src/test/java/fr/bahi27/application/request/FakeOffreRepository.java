@@ -5,6 +5,7 @@ import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.request.Offre;
 import fr.bahi27.domain.request.OffreRepository;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -59,6 +60,17 @@ public class FakeOffreRepository implements OffreRepository {
       }
     }
     return paginer(trouvees, page);
+  }
+
+  @Override
+  public List<Offre> trouverEnAttenteExpirees(Instant maintenant, int limite) {
+    List<Offre> trouvees = new ArrayList<>();
+    for (Offre offre : offres.values()) {
+      if (trouvees.size() < limite && offre.estEnAttente() && offre.estExpiree(maintenant)) {
+        trouvees.add(copier(offre));
+      }
+    }
+    return trouvees;
   }
 
   @Override
