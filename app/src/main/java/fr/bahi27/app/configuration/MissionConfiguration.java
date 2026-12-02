@@ -1,6 +1,10 @@
 package fr.bahi27.app.configuration;
 
+import fr.bahi27.application.catalog.ProfilArtisanService;
+import fr.bahi27.application.mission.MissionArtisanService;
+import fr.bahi27.application.mission.MissionClientService;
 import fr.bahi27.application.mission.MissionService;
+import fr.bahi27.application.request.AttributionService;
 import fr.bahi27.application.request.OffreClientService;
 import fr.bahi27.application.user.AdresseService;
 import fr.bahi27.domain.common.Transaction;
@@ -19,5 +23,23 @@ public class MissionConfiguration {
       AdresseService adresseService,
       Transaction transaction) {
     return new MissionService(missionRepository, offreClientService, adresseService, transaction);
+  }
+
+  @Bean
+  public MissionClientService missionClientService(
+      MissionRepository missionRepository,
+      AttributionService attributionService,
+      Transaction transaction) {
+    return new MissionClientService(missionRepository, attributionService, transaction);
+  }
+
+  @Bean
+  public MissionArtisanService missionArtisanService(
+      MissionRepository missionRepository,
+      AttributionService attributionService,
+      ProfilArtisanService profilArtisanService,
+      Transaction transaction) {
+    return new MissionArtisanService(
+        missionRepository, attributionService, profilArtisanService, transaction);
   }
 }

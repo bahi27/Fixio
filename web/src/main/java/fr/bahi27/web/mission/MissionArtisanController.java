@@ -1,0 +1,52 @@
+package fr.bahi27.web.mission;
+
+import fr.bahi27.application.mission.MissionArtisanService;
+import fr.bahi27.web.common.UtilisateurCourant;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/** Missions de l'artisan connecte : role ARTISAN, celles de ses offres acceptees seulement. */
+@RestController
+@RequestMapping("/api/artisans/moi/missions")
+public class MissionArtisanController {
+
+  private final MissionArtisanService missionArtisanService;
+
+  public MissionArtisanController(MissionArtisanService missionArtisanService) {
+    this.missionArtisanService = missionArtisanService;
+  }
+
+  @PutMapping("/{missionId}/planification")
+  public MissionReponse planifier(
+      HttpServletRequest requete,
+      @PathVariable Long missionId,
+      @Valid @RequestBody PlanificationRequete corps) {
+    return MissionReponse.depuis(
+        missionArtisanService.planifier(artisanId(requete), missionId, corps.datePlanifiee()));
+  }
+
+  @PostMapping("/{missionId}/demarrage")
+  public MissionReponse demarrer(HttpServletRequest requete, @PathVariable Long missionId) {
+    return MissionReponse.depuis(missionArtisanService.demarrer(artisanId(requete), missionId));
+  }
+
+  @PostMapping("/{missionId}/fin")
+  public MissionReponse terminer(HttpServletRequest requete, @PathVariable Long missionId) {
+    return MissionReponse.depuis(missionArtisanService.terminer(artisanId(requete), missionId));
+  }
+
+  @PostMapping("/{missionId}/annulation")
+  public MissionReponse annuler(HttpServletRequest requete, @PathVariable Long missionId) {
+    return MissionReponse.depuis(missionArtisanService.annuler(artisanId(requete), missionId));
+  }
+
+  private Long artisanId(HttpServletRequest requete) {
+    return UtilisateurCourant.depuis(requete).getId();
+  }
+}

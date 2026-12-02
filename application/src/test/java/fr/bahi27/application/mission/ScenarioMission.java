@@ -5,6 +5,7 @@ import fr.bahi27.application.catalog.FakeCategorieMetierRepository;
 import fr.bahi27.application.catalog.FakeProfilArtisanRepository;
 import fr.bahi27.application.catalog.FakeSpecialiteRepository;
 import fr.bahi27.application.catalog.ProfilArtisanService;
+import fr.bahi27.application.request.AttributionService;
 import fr.bahi27.application.request.DemandeCommand;
 import fr.bahi27.application.request.DemandeService;
 import fr.bahi27.application.request.FakeDemandeRepository;
@@ -37,6 +38,8 @@ final class ScenarioMission {
   final ProfilArtisanService profilService;
   final DemandeService demandeService;
   final MissionService missionService;
+  final MissionClientService clientService;
+  final MissionArtisanService artisanService;
   final Utilisateur client =
       creerUtilisateur("client@exemple.fr", "Lea", "0600000001", Role.CLIENT);
   final Utilisateur artisan =
@@ -60,6 +63,10 @@ final class ScenarioMission {
     OffreClientService offreClientService =
         new OffreClientService(demandeService, demandes, offres, profilService, transaction);
     missionService = new MissionService(missions, offreClientService, adresseService, transaction);
+    AttributionService attributionService = new AttributionService(demandes, offres);
+    clientService = new MissionClientService(missions, attributionService, transaction);
+    artisanService =
+        new MissionArtisanService(missions, attributionService, profilService, transaction);
     adresseId =
         adresseService
             .ajouter(

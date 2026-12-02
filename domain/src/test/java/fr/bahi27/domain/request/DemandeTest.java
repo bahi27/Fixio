@@ -216,6 +216,25 @@ class DemandeTest {
   }
 
   @Test
+  void seuleUneDemandeAttribueeSeTermineOuPerdSonArtisan() {
+    Demande terminee = reconstituee(StatutDemande.ATTRIBUEE);
+    Demande annulee = reconstituee(StatutDemande.ATTRIBUEE);
+
+    terminee.terminer(MAINTENANT);
+    annulee.annulerAttribution(MAINTENANT);
+
+    assertEquals(StatutDemande.TERMINEE, terminee.getStatut());
+    assertEquals(StatutDemande.ANNULEE, annulee.getStatut());
+    for (StatutDemande statut : StatutDemande.values()) {
+      if (statut != StatutDemande.ATTRIBUEE) {
+        Demande demande = reconstituee(statut);
+        assertThrows(RegleMetierException.class, () -> demande.terminer(MAINTENANT));
+        assertThrows(RegleMetierException.class, () -> demande.annulerAttribution(MAINTENANT));
+      }
+    }
+  }
+
+  @Test
   void uneDemandeTermineeNeChangePlus() {
     Demande terminee = reconstituee(StatutDemande.TERMINEE);
 
