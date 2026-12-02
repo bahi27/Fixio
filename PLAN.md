@@ -176,7 +176,7 @@ pas de paiement, pas d'avis). `mission` dépend de `request`, jamais l'inverse.
 - [x] 2. Étape B (arrêt) : qui fait quoi, effet d'une annulation, adresse supprimée
       (copie dans la mission), coordonnées révélées, changement de service de la route
       d'acceptation
-- [ ] 3. `persistence` : migration, entité, mapper, repository ; tests aller-retour,
+- [x] 3. `persistence` : migration, entité, mapper, repository ; tests aller-retour,
       unicité d'une mission par offre, pagination
 - [ ] 4. Création de la mission dans la même transaction que l'acceptation
       (`MissionService.creerDepuisAcceptation`) ; rollback si elle échoue ; une seule
