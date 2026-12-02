@@ -151,11 +151,11 @@ Spécification détaillée : `docs/phase-3.md` (règles, rôles, visibilité).
         `AccesArtisan` (faites en avance, tâche 6)
 - [x] 9. Artisan : proposer, modifier, retirer une offre ; voir ses offres
 - [x] 10. Client : consulter les offres reçues (champs publics de l'artisan)
-- [ ] 11. Client : accepter une offre (une transaction, les autres REFUSEE, demande
+- [x] 11. Client : accepter une offre (une transaction, les autres REFUSEE, demande
       ATTRIBUEE, test de concurrence) ; annuler une demande PUBLIEE (offres EN_ATTENTE
       vers REFUSEE)
   - [x] Annulation d'une demande PUBLIEE avec refus des offres EN_ATTENTE (faite en avance,
-        tâche 5 ; testée avec de faux repositories, le test HTTP avec de vraies offres reste à faire)
+        tâche 5 ; test HTTP avec de vraies offres ajouté en tâche 11)
   - [x] Verrouillage optimiste et test déterministe du conflit (fait en avance, tâche 3)
 - [ ] 12. Expiration des offres par tâche planifiée
 
