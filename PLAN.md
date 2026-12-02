@@ -161,7 +161,7 @@ Spécification détaillée : `docs/phase-3.md` (règles, rôles, visibilité).
 
 Étape E : fin de phase
 - [x] 13. Seuils JaCoCo par module (80 % des lignes, 70 % des branches)
-- [ ] 14. PLAN.md, Journal des décisions, AGENTS.md et README à jour ; ajouts en phase 5
+- [x] 14. PLAN.md, Journal des décisions, AGENTS.md et README à jour ; ajouts en phase 5
 - [ ] 15. Lancement réel avec `./run.sh` et scénario complet (client, deux artisans,
       demande avec photo, deux offres, acceptation, non-fuite)
 
@@ -202,6 +202,11 @@ Spécification détaillée : `docs/phase-3.md` (règles, rôles, visibilité).
       au démarrage si `BAHI27_STOCKAGE_DOSSIER` manque) et volume persistant
 - [ ] Limite de 5 pièces jointes garantie même sous envois simultanés sur une même demande
 - [ ] Mesurer l'index de recherche des demandes (`statut, specialite_id, cree_le`) sur un gros volume
+- [ ] Quotas de pièces jointes par utilisateur
+- [ ] Analyse antivirus des fichiers envoyés
+- [ ] Nettoyage des fichiers orphelins (fichier écrit puis transaction annulée, suppression interrompue)
+- [ ] Limitation du débit des requêtes (envois de fichiers, offres)
+- [ ] Expiration automatique des demandes dont la date d'intervention souhaitée est passée
 
 **Validation attendue :** le parcours complet fonctionne et je peux le démontrer.
 
@@ -284,3 +289,15 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-12-01 | Verrouillage optimiste (`@Version`) sur `demande` et `offre`, traduit dans `persistence` en `ConflitDeConcurrenceException` (409) | Toute acceptation fait passer la demande de PUBLIEE a ATTRIBUEE : deux acceptations simultanees se heurtent sur la version de la demande. JPA standard, pas propre a PostgreSQL. Meme protection pour accepter/annuler et accepter/expirer |
 | 2026-12-01 | Phase 4 : la mission sera creee par `MissionService.creerDepuisAcceptation`, qui appelle `OffreService.accepter` dans la meme transaction | `request` ne depend jamais de `mission`, aucune interface supplementaire. Les offres ACCEPTEE creees avant la phase 4 n'ont pas de mission : acceptable, aucune donnee de production |
 | 2026-12-01 | Demandes vues par l'artisan : `ProfilArtisanService.consulterHabilitation` renvoie un record (profil, verifie, specialites) ; artisan sans profil ou non verifie = 403 | Le domaine `request` n'utilise jamais les classes de `catalog`, seulement un record de son service d'application |
+| 2026-12-02 | `RessourceIntrouvableException` (404) et `AccesInterditException` (403) dans `domain.common`, traduites par le gestionnaire global ; 409 pour `ConflitDeConcurrenceException` | Ressource d'autrui = 404 sans distinction ; un artisan non verifie a le bon role mais pas le droit de lister (403) |
+| 2026-12-02 | Envoi de fichier : 413 au-dela de 5 Mo (limite multipart Spring), 400 si le champ `fichier` manque, 415 pour un autre type de contenu | Sans ces reponses, ces cas tombaient dans l'erreur generique 500 |
+| 2026-12-02 | Module `storage` : fichiers a plat sous une cle UUID, toute cle non UUID refusee avant le disque, dossier cree au premier envoi ; valeur par defaut `donnees/pieces-jointes` dans `application.yml` | La valeur par defaut evite de forcer la propriete dans chaque test ; en production elle devra disparaitre (phase 5) |
+| 2026-12-02 | Une piece jointe est enregistree en base puis ecrite sur disque dans la meme transaction ; telechargement en `attachment` avec `nosniff` | Un echec d'ecriture annule la ligne ; un fichier orphelin reste possible si la validation echoue apres l'ecriture (nettoyage en phase 5) |
+| 2026-12-02 | Routes : `/api/clients/moi/**` reserve au role CLIENT, `/api/artisans/moi/**` au role ARTISAN | Un seul role par endpoint ; le telechargement d'une photo a donc une route client et une route artisan |
+| 2026-12-02 | Regle d'acces d'un artisan dans le record de domaine `AccesArtisan` ; `DemandeArtisanService` la partage avec les pieces jointes et les offres | Verifie et de la specialite tant que la demande est publiee, puis seulement l'artisan retenu ; `Demande.java` restait sous 300 lignes |
+| 2026-12-02 | Le detail d'une demande vu par l'artisan (`GET /api/artisans/moi/demandes/{id}`) renvoie aussi la description de ses photos | Sans lui, l'artisan ne connait pas les identifiants des photos a telecharger |
+| 2026-12-02 | Unicite d'une offre par artisan et par demande : verifiee par le service, garantie par la contrainte `uk_offre_demande_artisan`, traduite en erreur metier 400 dans `persistence` | Deux envois simultanes du meme artisan ne peuvent pas creer deux offres |
+| 2026-12-02 | Retirer son offre reste possible pour un artisan qui n'est plus verifie ; proposer et modifier exigent le statut VERIFIE | Retirer est un renoncement, sans risque pour le client |
+| 2026-12-02 | Offres recues par le client paginees (20 par defaut, 50 maximum), les plus recentes d'abord ; profils lus en une seule requete (`ProfilArtisanRepository.trouverParIds`) | Pas une requete par offre affichee |
+| 2026-12-02 | Expiration des offres : lot de 500 offres par passage, une transaction par offre, delai `bahi27.offres.expiration-delai-ms` (10 minutes par defaut) | Une offre acceptee ou retiree entre-temps est ignoree sans bloquer les autres |
+| 2026-12-02 | Test de concurrence : deux acceptations simultanees ; la perdante a recu 409 (conflit de version sur la demande) lors de l'execution du 2026-12-02 | Exactement une offre ACCEPTEE en base, l'autre REFUSEE, la demande ATTRIBUEE |

@@ -52,3 +52,15 @@
 - Les exceptions techniques (Spring, JPA) sont traduites dans l'adaptateur en
   exceptions du domaine (ex : ConflitDeConcurrenceException, 409 côté web).
 - Toute autre interface demande mon accord.
+
+## Accès et erreurs
+- Ressource absente ou d'un autre utilisateur : RessourceIntrouvableException
+  (404), même message dans les deux cas. Référence invalide dans le corps d'une
+  requête : RegleMetierException (400). Bon rôle mais condition manquante (profil
+  artisan non vérifié) : AccesInterditException (403). Conflit de version : 409.
+- Un DTO vu par un autre rôle que le propriétaire a un test qui verrouille la liste
+  exacte de ses champs, plus un test de non-fuite sur le contenu brut.
+- Fichiers envoyés : type reconnu par le contenu, jamais par l'extension ; nom
+  d'origine nettoyé pour l'affichage seulement ; téléchargement en pièce jointe
+  avec nosniff.
+- Un cas d'usage qui écrit plusieurs lignes passe par le port Transaction.
