@@ -167,19 +167,29 @@ Spécification détaillée : `docs/phase-3.md` (règles, rôles, visibilité).
 
 ## Phase 4 : module `mission`
 
-- [ ] Migration : table mission
-- [ ] Création automatique de la mission à l'acceptation d'une offre
-- [ ] Planifier, démarrer, terminer, annuler avec les transitions autorisées
-      (voir le diagramme), toute autre transition est refusée
-- [ ] Qui peut faire quoi : l'artisan démarre et termine, le client et l'artisan
-      peuvent annuler selon l'état
-- [ ] La demande passe à TERMINEE quand la mission est terminée
-- [ ] Consulter ses missions (client et artisan, paginé)
-- [ ] Tests des transitions interdites
-- [ ] Décider quoi faire si l'adresse a été supprimée entre la publication et l'acceptation
-      (copie de l'adresse complète à l'acceptation, ou blocage de la suppression)
-- [ ] `MissionService.creerDepuisAcceptation` : une transaction qui appelle
-      `OffreService.accepter` puis crée la mission ; l'endpoint d'acceptation l'appelle
+Hors périmètre : payment, review, messaging, notification, dispute (pas de LITIGE,
+pas de paiement, pas d'avis). `mission` dépend de `request`, jamais l'inverse.
+
+- [ ] 1. `domain` : Mission, StatutMission, MissionRepository (PageRequete, PageResultat),
+      transitions PLANIFIEE -> EN_COURS -> TERMINEE, PLANIFIEE ou EN_COURS -> ANNULEE ;
+      tests de chaque transition autorisée et interdite
+- [ ] 2. Étape B (arrêt) : qui fait quoi, effet d'une annulation, adresse supprimée
+      (copie dans la mission), coordonnées révélées, changement de service de la route
+      d'acceptation
+- [ ] 3. `persistence` : migration, entité, mapper, repository ; tests aller-retour,
+      unicité d'une mission par offre, pagination
+- [ ] 4. Création de la mission dans la même transaction que l'acceptation
+      (`MissionService.creerDepuisAcceptation`) ; rollback si elle échoue ; une seule
+      mission sous acceptations simultanées
+- [ ] 5. Endpoints planifier, démarrer, terminer, annuler ; la demande passe TERMINEE à la
+      fin de la mission
+- [ ] 6. Consulter ses missions (client et artisan, paginé 20/50) et le détail d'une des
+      siennes avec les coordonnées validées
+- [ ] 7. ArchUnit : `request` ne dépend jamais de `mission`
+- [ ] 8. JaCoCo 80 % lignes / 70 % branches par module, exclusions listées et justifiées
+- [ ] 9. PLAN.md, Journal des décisions, AGENTS.md, README à jour
+- [ ] 10. Scénario réel avec ./run.sh : parcours jusqu'à la demande TERMINEE, puis un
+      parcours avec annulation
 
 ## Phase 5 : consolidation du MVP
 
