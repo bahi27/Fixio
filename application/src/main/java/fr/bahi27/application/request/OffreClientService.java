@@ -4,9 +4,13 @@ import fr.bahi27.application.catalog.ArtisanPublic;
 import fr.bahi27.application.catalog.ProfilArtisanService;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
+import fr.bahi27.domain.common.RessourceIntrouvableException;
+import fr.bahi27.domain.common.Transaction;
 import fr.bahi27.domain.request.Demande;
+import fr.bahi27.domain.request.DemandeRepository;
 import fr.bahi27.domain.request.Offre;
 import fr.bahi27.domain.request.OffreRepository;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -16,16 +20,59 @@ import java.util.Map;
 public class OffreClientService {
 
   private final DemandeService demandeService;
+  private final DemandeRepository demandeRepository;
   private final OffreRepository offreRepository;
   private final ProfilArtisanService profilArtisanService;
+  private final Transaction transaction;
 
   public OffreClientService(
       DemandeService demandeService,
+      DemandeRepository demandeRepository,
       OffreRepository offreRepository,
-      ProfilArtisanService profilArtisanService) {
+      ProfilArtisanService profilArtisanService,
+      Transaction transaction) {
     this.demandeService = demandeService;
+    this.demandeRepository = demandeRepository;
     this.offreRepository = offreRepository;
     this.profilArtisanService = profilArtisanService;
+    this.transaction = transaction;
+  }
+
+  /**
+   * Une seule transaction, lectures comprises : l'offre passe ACCEPTEE, la demande ATTRIBUEE et les
+   * autres offres en attente REFUSEE. La demande est enregistree en premier : deux acceptations
+   * simultanees se heurtent sur sa version et la seconde echoue en entier.
+   */
+  public OffreAcceptee accepter(Long clientId, Long demandeId, Long offreId) {
+    return transaction.executer(
+        () -> {
+          Demande demande = demandeService.trouverSienne(clientId, demandeId);
+          Offre offre = trouverOffreDeLaDemande(demandeId, offreId);
+          Instant maintenant = Instant.now();
+          offre.accepter(maintenant);
+          demande.attribuer(maintenant);
+          demandeRepository.sauvegarder(demande);
+          offreRepository.sauvegarder(offre);
+          refuserLesAutres(demandeId, offreId, maintenant);
+          return new OffreAcceptee(
+              offreId, demandeId, clientId, offre.getArtisanId(), offre.getPrixProposeCentimes());
+        });
+  }
+
+  private Offre trouverOffreDeLaDemande(Long demandeId, Long offreId) {
+    return offreRepository
+        .trouverParId(offreId)
+        .filter(offre -> offre.getDemandeId().equals(demandeId))
+        .orElseThrow(() -> new RessourceIntrouvableException("Offre introuvable"));
+  }
+
+  private void refuserLesAutres(Long demandeId, Long offreAccepteeId, Instant maintenant) {
+    for (Offre autre : offreRepository.trouverParDemande(demandeId)) {
+      if (!autre.getId().equals(offreAccepteeId) && autre.estEnAttente()) {
+        autre.refuser(maintenant);
+        offreRepository.sauvegarder(autre);
+      }
+    }
   }
 
   /** Les profils de la page sont lus en une seule fois, pas un par offre. */
