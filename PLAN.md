@@ -170,7 +170,7 @@ Spécification détaillée : `docs/phase-3.md` (règles, rôles, visibilité).
 Hors périmètre : payment, review, messaging, notification, dispute (pas de LITIGE,
 pas de paiement, pas d'avis). `mission` dépend de `request`, jamais l'inverse.
 
-- [ ] 1. `domain` : Mission, StatutMission, MissionRepository (PageRequete, PageResultat),
+- [x] 1. `domain` : Mission, StatutMission, MissionRepository (PageRequete, PageResultat),
       transitions PLANIFIEE -> EN_COURS -> TERMINEE, PLANIFIEE ou EN_COURS -> ANNULEE ;
       tests de chaque transition autorisée et interdite
 - [ ] 2. Étape B (arrêt) : qui fait quoi, effet d'une annulation, adresse supprimée
