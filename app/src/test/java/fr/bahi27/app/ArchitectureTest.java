@@ -66,4 +66,14 @@ class ArchitectureTest {
           .because(
               "un domaine ne depend que du noyau partage common, jamais des classes d'un autre"
                   + " domaine");
+
+  @ArchTest
+  static final ArchRule requestSansMission =
+      noClasses()
+          .that()
+          .resideInAPackage("fr.bahi27.*.request..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAPackage("fr.bahi27.*.mission..")
+          .because("mission depend de request, jamais l'inverse, dans toutes les couches");
 }
