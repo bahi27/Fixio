@@ -1,16 +1,29 @@
 package fr.bahi27.persistence.request;
 
 import fr.bahi27.domain.common.ConflitDeConcurrenceException;
+import fr.bahi27.domain.common.PageRequete;
+import fr.bahi27.domain.common.PageResultat;
+import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.request.Offre;
 import fr.bahi27.domain.request.OffreRepository;
 import java.util.List;
 import java.util.Optional;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class OffreRepositoryJpa implements OffreRepository {
+
+  private static final String UNICITE_DEMANDE_ARTISAN = "uk_offre_demande_artisan";
+
+  /** Les plus recentes d'abord ; l'identifiant departage pour une pagination stable. */
+  private static final Sort TRI = Sort.by(Sort.Order.desc("creeLe"), Sort.Order.desc("id"));
 
   private final OffreSpringData springData;
 
@@ -31,6 +44,22 @@ public class OffreRepositoryJpa implements OffreRepository {
         .toList();
   }
 
+  @Override
+  public Optional<Offre> trouverParDemandeEtArtisan(Long demandeId, Long artisanId) {
+    return springData
+        .findByDemandeIdAndArtisanId(demandeId, artisanId)
+        .map(OffreMapper::versDomaine);
+  }
+
+  @Override
+  public PageResultat<Offre> trouverParArtisan(Long artisanId, PageRequete page) {
+    Page<OffreEntity> resultat =
+        springData.findByArtisanId(artisanId, PageRequest.of(page.numero(), page.taille(), TRI));
+    return new PageResultat<>(
+        resultat.getContent().stream().map(OffreMapper::versDomaine).toList(),
+        resultat.getTotalElements());
+  }
+
   /** Meme principe que pour la demande : l'entite chargee au debut garde sa version d'origine. */
   @Override
   @Transactional
@@ -46,6 +75,24 @@ public class OffreRepositoryJpa implements OffreRepository {
     } catch (OptimisticLockingFailureException conflit) {
       throw new ConflitDeConcurrenceException(
           "L'offre a ete modifiee par une autre operation, veuillez reessayer");
+    } catch (DataIntegrityViolationException violation) {
+      if (violeLaContrainte(violation, UNICITE_DEMANDE_ARTISAN)) {
+        throw new RegleMetierException("Vous avez deja fait une offre sur cette demande");
+      }
+      throw violation;
     }
+  }
+
+  /** Deux offres simultanees du meme artisan : seule la base peut trancher, par sa contrainte. */
+  private static boolean violeLaContrainte(Throwable erreur, String contrainte) {
+    Throwable cause = erreur;
+    while (cause != null) {
+      if (cause instanceof ConstraintViolationException violation
+          && contrainte.equalsIgnoreCase(violation.getConstraintName())) {
+        return true;
+      }
+      cause = cause.getCause();
+    }
+    return false;
   }
 }

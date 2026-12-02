@@ -4,6 +4,7 @@ import fr.bahi27.application.catalog.CatalogueService;
 import fr.bahi27.application.catalog.ProfilArtisanService;
 import fr.bahi27.application.request.DemandeArtisanService;
 import fr.bahi27.application.request.DemandeService;
+import fr.bahi27.application.request.OffreArtisanService;
 import fr.bahi27.application.request.PieceJointeService;
 import fr.bahi27.application.user.AdresseService;
 import fr.bahi27.domain.common.Transaction;
@@ -46,5 +47,13 @@ public class RequestConfiguration {
       Transaction transaction) {
     return new PieceJointeService(
         demandeService, demandeArtisanService, pieceJointeRepository, fileStorage, transaction);
+  }
+
+  @Bean
+  public OffreArtisanService offreArtisanService(
+      DemandeArtisanService demandeArtisanService,
+      OffreRepository offreRepository,
+      Transaction transaction) {
+    return new OffreArtisanService(demandeArtisanService, offreRepository, transaction);
   }
 }

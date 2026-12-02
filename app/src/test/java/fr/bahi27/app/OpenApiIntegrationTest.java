@@ -126,7 +126,12 @@ class OpenApiIntegrationTest {
         .contains(
             "Telecharger une piece jointe d'une demande accessible a l'artisan (role ARTISAN)")
         .contains("Consulter une demande accessible et ses photos (role ARTISAN)")
-        .contains("Role ARTISAN et profil verifie requis");
+        .contains("Role ARTISAN et profil verifie requis")
+        .contains(
+            "Proposer une offre sur une demande publiee de sa specialite (role ARTISAN, verifie)")
+        .contains("Lister ses offres, les plus recentes d'abord (role ARTISAN, pagine)")
+        .contains("Modifier son offre tant qu'elle est EN_ATTENTE (role ARTISAN, verifie)")
+        .contains("Retirer son offre ; elle ne pourra pas etre refaite (role ARTISAN)");
   }
 
   private HttpResponse<String> obtenir(String chemin) throws Exception {

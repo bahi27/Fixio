@@ -4,6 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import fr.bahi27.domain.common.ConflitDeConcurrenceException;
+import fr.bahi27.domain.common.PageRequete;
+import fr.bahi27.domain.common.PageResultat;
+import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.request.Demande;
 import fr.bahi27.domain.request.LieuDemande;
 import fr.bahi27.domain.request.NiveauUrgence;
@@ -88,7 +91,8 @@ class OffreRepositoryJpaTest {
     repository.sauvegarder(offre(demandeId, artisanId));
 
     assertThatThrownBy(() -> repository.sauvegarder(offre(demandeId, artisanId)))
-        .isInstanceOf(DataIntegrityViolationException.class);
+        .isInstanceOf(RegleMetierException.class)
+        .hasMessage("Vous avez deja fait une offre sur cette demande");
   }
 
   @Test
@@ -98,7 +102,33 @@ class OffreRepositoryJpaTest {
     repository.sauvegarder(retiree);
 
     assertThatThrownBy(() -> repository.sauvegarder(offre(demandeId, artisanId)))
-        .isInstanceOf(DataIntegrityViolationException.class);
+        .isInstanceOf(RegleMetierException.class)
+        .hasMessage("Vous avez deja fait une offre sur cette demande");
+  }
+
+  @Test
+  void lOffreDUnArtisanSurUneDemandeEstRetrouvee() {
+    Long id = repository.sauvegarder(offre(demandeId, artisanId)).getId();
+
+    assertThat(repository.trouverParDemandeEtArtisan(demandeId, artisanId))
+        .map(Offre::getId)
+        .contains(id);
+    assertThat(repository.trouverParDemandeEtArtisan(demandeId, artisanId + 1)).isEmpty();
+  }
+
+  @Test
+  void lesOffresDUnArtisanSontPagineesDesPlusRecentesAuxPlusAnciennes() {
+    Long premiere = repository.sauvegarder(offre(demandeId, artisanId)).getId();
+    Long seconde = repository.sauvegarder(offre(creerDemande(), artisanId)).getId();
+    repository.sauvegarder(offre(demandeId, donnees.creerProfilArtisan()));
+
+    PageResultat<Offre> page = repository.trouverParArtisan(artisanId, new PageRequete(0, 1));
+
+    assertThat(page.total()).isEqualTo(2);
+    assertThat(page.elements()).extracting(Offre::getId).containsExactly(seconde);
+    assertThat(repository.trouverParArtisan(artisanId, new PageRequete(1, 1)).elements())
+        .extracting(Offre::getId)
+        .containsExactly(premiere);
   }
 
   @Test
