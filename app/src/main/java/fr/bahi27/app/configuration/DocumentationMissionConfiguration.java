@@ -13,6 +13,12 @@ import org.springframework.context.annotation.Configuration;
 public class DocumentationMissionConfiguration {
 
   private static final String JETON = "Jeton absent ou invalide";
+  private static final String ROLE_CLIENT = "Role CLIENT requis";
+  private static final String ROLE_ARTISAN = "Role ARTISAN requis";
+  private static final String MISSIONS_CLIENT = "/api/clients/moi/missions";
+  private static final String MISSIONS_ARTISAN = "/api/artisans/moi/missions";
+  private static final String MISSION_INTROUVABLE = "Mission introuvable (ou d'un autre)";
+  private static final String CONFLIT = "Mission modifiee en meme temps par une autre operation";
 
   @Bean
   public OpenApiCustomizer documentationDeLAcceptation() {
@@ -28,8 +34,74 @@ public class DocumentationMissionConfiguration {
                     "Offre ACCEPTEE, demande ATTRIBUEE et mission PLANIFIEE, en une seule transaction",
                 "400", "Offre expiree ou plus en attente, ou demande non publiee",
                 "401", JETON,
-                "403", "Role CLIENT requis",
+                "403", ROLE_CLIENT,
                 "404", "Demande ou offre introuvable (ou d'un autre client)",
                 "409", "Une autre acceptation ou annulation est passee en meme temps"));
+  }
+
+  @Bean
+  public OpenApiCustomizer documentationDesActionsSurLesMissions() {
+    return openApi -> {
+      documenter(
+          openApi,
+          MISSIONS_ARTISAN + "/{missionId}/planification",
+          PathItem::getPut,
+          "Fixer ou deplacer la date d'intervention, avant le demarrage (role ARTISAN)",
+          Map.of(
+              "200", "Mission PLANIFIEE avec sa date",
+              "400", "Date absente ou passee, ou mission deja commencee",
+              "401", JETON,
+              "403", ROLE_ARTISAN,
+              "404", MISSION_INTROUVABLE,
+              "409", CONFLIT));
+      documenter(
+          openApi,
+          MISSIONS_ARTISAN + "/{missionId}/demarrage",
+          PathItem::getPost,
+          "Demarrer une mission dont la date est fixee (role ARTISAN)",
+          Map.of(
+              "200", "Mission EN_COURS",
+              "400", "Date pas encore fixee ou mission deja commencee",
+              "401", JETON,
+              "403", ROLE_ARTISAN,
+              "404", MISSION_INTROUVABLE,
+              "409", CONFLIT));
+      documenter(
+          openApi,
+          MISSIONS_ARTISAN + "/{missionId}/fin",
+          PathItem::getPost,
+          "Terminer une mission en cours ; la demande passe TERMINEE (role ARTISAN)",
+          Map.of(
+              "200", "Mission TERMINEE",
+              "400", "Mission qui n'est pas en cours",
+              "401", JETON,
+              "403", ROLE_ARTISAN,
+              "404", MISSION_INTROUVABLE,
+              "409", CONFLIT));
+      documenter(
+          openApi,
+          MISSIONS_ARTISAN + "/{missionId}/annulation",
+          PathItem::getPost,
+          "Annuler une mission planifiee ou en cours ; la demande passe ANNULEE (role ARTISAN)",
+          Map.of(
+              "200", "Mission ANNULEE",
+              "400", "Mission deja terminee ou annulee",
+              "401", JETON,
+              "403", ROLE_ARTISAN,
+              "404", MISSION_INTROUVABLE,
+              "409", CONFLIT));
+      documenter(
+          openApi,
+          MISSIONS_CLIENT + "/{missionId}/annulation",
+          PathItem::getPost,
+          "Annuler une mission pas encore commencee ; la demande passe ANNULEE (role CLIENT)",
+          Map.of(
+              "200", "Mission ANNULEE",
+              "400", "Mission deja commencee, terminee ou annulee",
+              "401", JETON,
+              "403", ROLE_CLIENT,
+              "404", MISSION_INTROUVABLE,
+              "409", CONFLIT));
+    };
   }
 }

@@ -181,7 +181,7 @@ pas de paiement, pas d'avis). `mission` dépend de `request`, jamais l'inverse.
 - [x] 4. Création de la mission dans la même transaction que l'acceptation
       (`MissionService.creerDepuisAcceptation`) ; rollback si elle échoue ; une seule
       mission sous acceptations simultanées
-- [ ] 5. Endpoints planifier, démarrer, terminer, annuler ; la demande passe TERMINEE à la
+- [x] 5. Endpoints planifier, démarrer, terminer, annuler ; la demande passe TERMINEE à la
       fin de la mission
 - [ ] 6. Consulter ses missions (client et artisan, paginé 20/50) et le détail d'une des
       siennes avec les coordonnées validées

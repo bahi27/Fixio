@@ -1,0 +1,31 @@
+package fr.bahi27.web.mission;
+
+import fr.bahi27.domain.mission.Mission;
+import fr.bahi27.domain.mission.StatutMission;
+import java.time.Instant;
+
+/** Resume d'une mission, identique pour ses deux participants : ni rue, ni coordonnees. */
+public record MissionReponse(
+    Long id,
+    Long offreId,
+    StatutMission statut,
+    Long prixFinalCentimes,
+    String ville,
+    Instant datePlanifiee,
+    Instant dateDebut,
+    Instant dateFin,
+    Instant creeLe) {
+
+  public static MissionReponse depuis(Mission mission) {
+    return new MissionReponse(
+        mission.getId(),
+        mission.getOffreId(),
+        mission.getStatut(),
+        mission.getPrixFinalCentimes(),
+        mission.getAdresse().ville(),
+        mission.getDatePlanifiee(),
+        mission.getDateDebut(),
+        mission.getDateFin(),
+        mission.getCreeLe());
+  }
+}
