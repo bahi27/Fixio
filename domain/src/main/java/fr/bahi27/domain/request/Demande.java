@@ -141,6 +141,18 @@ public class Demande {
     changerStatut(StatutDemande.ATTRIBUEE, maintenant);
   }
 
+  /** Appele quand la mission est terminee, dans la meme transaction. */
+  public void terminer(Instant maintenant) {
+    exigerStatut(StatutDemande.ATTRIBUEE, "Seule une demande attribuee peut etre terminee");
+    changerStatut(StatutDemande.TERMINEE, maintenant);
+  }
+
+  /** Reserve a l'annulation de la mission : le client ne peut pas annuler ici directement. */
+  public void annulerAttribution(Instant maintenant) {
+    exigerStatut(StatutDemande.ATTRIBUEE, "Seule une demande attribuee peut perdre son artisan");
+    changerStatut(StatutDemande.ANNULEE, maintenant);
+  }
+
   public boolean peutRecevoirOffre() {
     return statut == StatutDemande.PUBLIEE;
   }

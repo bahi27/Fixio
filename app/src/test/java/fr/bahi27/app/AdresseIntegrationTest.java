@@ -85,6 +85,17 @@ class AdresseIntegrationTest {
   }
 
   @Test
+  void une_adresse_supprimee_est_introuvable_ensuite() throws Exception {
+    String jeton = inscrireEtConnecter("adresse.deux.fois@exemple.fr");
+    String chemin =
+        "/api/utilisateurs/moi/adresses/" + creerAdresse(jeton, "4 rue Haute", "33000", "Bordeaux");
+    assertThat(envoyer("DELETE", chemin, null, jeton).statusCode()).isEqualTo(204);
+
+    assertThat(envoyer("DELETE", chemin, null, jeton).statusCode()).isEqualTo(404);
+    assertThat(envoyer("PUT", chemin + "/defaut", null, jeton).statusCode()).isEqualTo(404);
+  }
+
+  @Test
   void refuse_une_adresse_invalide() throws Exception {
     String jeton = inscrireEtConnecter("adresse.invalide@exemple.fr");
 

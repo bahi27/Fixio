@@ -60,6 +60,10 @@
   artisan non vérifié) : AccesInterditException (403). Conflit de version : 409.
   Seule exception validée : l'adresse d'intervention citée dans le corps d'une
   demande reste 404 (absente et d'autrui indiscernables).
+- Coordonnées (téléphone, prénom, adresse complète) : seulement dans le détail
+  d'une mission PLANIFIEE ou EN_COURS, pour ses deux participants. Jamais dans une
+  liste, jamais l'email, le SIRET ni le nom légal.
+- `mission` dépend de `request` par ses services, jamais l'inverse (ArchUnit).
 - Un DTO vu par un autre rôle que le propriétaire a un test qui verrouille la liste
   exacte de ses champs, plus un test de non-fuite sur le contenu brut.
 - Fichiers envoyés : type reconnu par le contenu, jamais par l'extension ; nom

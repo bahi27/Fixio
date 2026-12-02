@@ -55,7 +55,12 @@ public class OffreClientService {
           offreRepository.sauvegarder(offre);
           refuserLesAutres(demandeId, offreId, maintenant);
           return new OffreAcceptee(
-              offreId, demandeId, clientId, offre.getArtisanId(), offre.getPrixProposeCentimes());
+              offreId,
+              demandeId,
+              clientId,
+              demande.getAdresseId(),
+              offre.getArtisanId(),
+              offre.getPrixProposeCentimes());
         });
   }
 

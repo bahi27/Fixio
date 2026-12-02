@@ -167,19 +167,29 @@ Spécification détaillée : `docs/phase-3.md` (règles, rôles, visibilité).
 
 ## Phase 4 : module `mission`
 
-- [ ] Migration : table mission
-- [ ] Création automatique de la mission à l'acceptation d'une offre
-- [ ] Planifier, démarrer, terminer, annuler avec les transitions autorisées
-      (voir le diagramme), toute autre transition est refusée
-- [ ] Qui peut faire quoi : l'artisan démarre et termine, le client et l'artisan
-      peuvent annuler selon l'état
-- [ ] La demande passe à TERMINEE quand la mission est terminée
-- [ ] Consulter ses missions (client et artisan, paginé)
-- [ ] Tests des transitions interdites
-- [ ] Décider quoi faire si l'adresse a été supprimée entre la publication et l'acceptation
-      (copie de l'adresse complète à l'acceptation, ou blocage de la suppression)
-- [ ] `MissionService.creerDepuisAcceptation` : une transaction qui appelle
-      `OffreService.accepter` puis crée la mission ; l'endpoint d'acceptation l'appelle
+Hors périmètre : payment, review, messaging, notification, dispute (pas de LITIGE,
+pas de paiement, pas d'avis). `mission` dépend de `request`, jamais l'inverse.
+
+- [x] 1. `domain` : Mission, StatutMission, MissionRepository (PageRequete, PageResultat),
+      transitions PLANIFIEE -> EN_COURS -> TERMINEE, PLANIFIEE ou EN_COURS -> ANNULEE ;
+      tests de chaque transition autorisée et interdite
+- [x] 2. Étape B (arrêt) : qui fait quoi, effet d'une annulation, adresse supprimée
+      (copie dans la mission), coordonnées révélées, changement de service de la route
+      d'acceptation
+- [x] 3. `persistence` : migration, entité, mapper, repository ; tests aller-retour,
+      unicité d'une mission par offre, pagination
+- [x] 4. Création de la mission dans la même transaction que l'acceptation
+      (`MissionService.creerDepuisAcceptation`) ; rollback si elle échoue ; une seule
+      mission sous acceptations simultanées
+- [x] 5. Endpoints planifier, démarrer, terminer, annuler ; la demande passe TERMINEE à la
+      fin de la mission
+- [x] 6. Consulter ses missions (client et artisan, paginé 20/50) et le détail d'une des
+      siennes avec les coordonnées validées
+- [x] 7. ArchUnit : `request` ne dépend jamais de `mission`
+- [x] 8. JaCoCo 80 % lignes / 70 % branches par module, exclusions listées et justifiées
+- [x] 9. PLAN.md, Journal des décisions, AGENTS.md, README à jour
+- [x] 10. Scénario réel avec ./run.sh : parcours jusqu'à la demande TERMINEE, puis un
+      parcours avec annulation
 
 ## Phase 5 : consolidation du MVP
 
@@ -207,6 +217,10 @@ Spécification détaillée : `docs/phase-3.md` (règles, rôles, visibilité).
 - [ ] Nettoyage des fichiers orphelins (fichier écrit puis transaction annulée, suppression interrompue)
 - [ ] Limitation du débit des requêtes (envois de fichiers, offres)
 - [ ] Expiration automatique des demandes dont la date d'intervention souhaitée est passée
+- [ ] Arrêt propre de la JVM de test : supprimer le message « Surefire is going to kill self
+      fork JVM » (un thread non démon survit à la fin des tests)
+- [ ] Tâche d'expiration des offres avec plusieurs instances de l'application (un seul
+      passage à la fois, ou verrou partagé)
 
 **Validation attendue :** le parcours complet fonctionne et je peux le démontrer.
 
@@ -303,3 +317,13 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-12-02 | Test de concurrence : deux acceptations simultanees ; la perdante a recu 409 (conflit de version sur la demande) lors de l'execution du 2026-12-02 | Exactement une offre ACCEPTEE en base, l'autre REFUSEE, la demande ATTRIBUEE |
 | 2026-12-02 | Fin de la phase 3 verifiee en conditions reelles | `./run.sh` (profil `dev`) : health, Swagger UI et `/v3/api-docs` = 200. Scenario HTTP : client, demande en BROUILLON, photo PNG (201, `image/png`), publication, deux artisans crees et verifies par un ADMIN (cree au demarrage depuis des variables temporaires), demande visible des artisans sans nom, email, telephone ni rue du client, telechargement de la photo (200, `nosniff`, `attachment`), deux offres, offres recues sans SIRET, email, telephone ni nom legal, acceptation 200 (offre ACCEPTEE, l'autre REFUSEE, demande ATTRIBUEE), seconde acceptation 400, artisan non retenu 404, sans jeton 401 : 28 controles, 0 echec |
 | 2026-12-02 | Uniformisation des introuvables de `user` et `catalog` (branche `fix/introuvable-404`) : identifiant dans l'adresse ou ressource liee a l'utilisateur connecte = 404 ; reference invalide dans le corps (categorieId, specialiteId) = 400 | Meme regle que `request`. Exception validee a l'etape B : l'adresse d'intervention citee dans le corps d'une demande reste 404 (`AdresseService.trouverLieuIntervention`), pour ne pas distinguer une adresse absente d'une adresse d'autrui |
+| 2026-12-02 | Etape B de la phase 4 validee : l'artisan planifie, demarre (date planifiee exigee, sans attendre cette date) et termine ; le client annule en PLANIFIEE, l'artisan en PLANIFIEE ou EN_COURS ; aucune action sur une mission n'exige le statut VERIFIE | Un artisan qui perd sa verification en cours de route ne doit pas bloquer le client |
+| 2026-12-02 | Annuler une mission passe la demande a ANNULEE, sans reouverture ni motif ; l'offre reste ACCEPTEE. `Demande.terminer` et `Demande.annulerAttribution` partent d'ATTRIBUEE et sont separees de `annuler` | L'annulation d'une demande par le client reste refusee apres attribution : elle passe par la mission |
+| 2026-12-02 | Suppression douce des adresses (`supprimee_le`), et adresse complete copiee dans la mission a sa creation | Une adresse supprimee entre la publication et l'acceptation ne bloque pas l'acceptation |
+| 2026-12-02 | Coordonnees pendant PLANIFIEE et EN_COURS seulement : prenom, telephone et adresse du client pour l'artisan ; nom d'affichage et telephone de l'artisan pour le client. Le telephone est lu a l'affichage, jamais copie | Sans messagerie, ils doivent pouvoir se joindre ; jamais l'email, le SIRET ni le nom legal |
+| 2026-12-02 | La route d'acceptation garde son URL mais passe dans `web.mission` | `request` ne doit jamais dependre de `mission` |
+| 2026-12-02 | Les listes de missions ne contiennent que les champs de la mission (ville, prix, dates, statut) ; titre de la demande et coordonnees sont dans le detail | Aucune coordonnee en liste et aucune requete supplementaire par ligne |
+| 2026-12-02 | `MissionRepository.trouverParUtilisateur` deduit le client de la demande et l'artisan de l'offre par sous-requetes standard | Pas de colonne client ni artisan en double dans `mission` |
+| 2026-12-02 | `AttributionService` (module `request`) est la seule porte de `mission` vers une demande ; il rend le record `Attribution` | Echanges par identifiants et records, jamais par entites |
+| 2026-12-02 | Le test du format de log accepte `Z` ou `+hh:mm` | La CI GitHub tourne en UTC et echouait sur toutes les branches |
+| 2026-12-02 | Fin de la phase 4 verifiee en conditions reelles | `./run.sh` puis deux parcours HTTP : mission terminee (47 controles) et mission annulee par le client (40 controles), adresse supprimee avant l'acceptation dans les deux cas, statuts et non-fuite controles a chaque etape : 0 echec |

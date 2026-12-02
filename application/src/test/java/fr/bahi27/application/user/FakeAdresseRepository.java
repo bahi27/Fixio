@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /** Faux depot en memoire, sans Mockito. */
 public class FakeAdresseRepository implements AdresseRepository {
@@ -17,7 +18,7 @@ public class FakeAdresseRepository implements AdresseRepository {
   public List<Adresse> trouverParUtilisateur(Long utilisateurId) {
     List<Adresse> resultat = new ArrayList<>();
     for (Adresse adresse : adresses.values()) {
-      if (adresse.getUtilisateurId().equals(utilisateurId)) {
+      if (adresse.getUtilisateurId().equals(utilisateurId) && !adresse.estSupprimee()) {
         resultat.add(adresse);
       }
     }
@@ -37,13 +38,14 @@ public class FakeAdresseRepository implements AdresseRepository {
             adresse.getPays(),
             adresse.estParDefaut(),
             adresse.getCreeLe(),
-            adresse.getModifieLe());
+            adresse.getModifieLe(),
+            adresse.getSupprimeeLe());
     adresses.put(id, enregistree);
     return enregistree;
   }
 
   @Override
-  public void supprimer(Long id) {
-    adresses.remove(id);
+  public Optional<Adresse> trouverParId(Long id) {
+    return Optional.ofNullable(adresses.get(id));
   }
 }

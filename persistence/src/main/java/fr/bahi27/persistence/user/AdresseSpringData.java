@@ -5,5 +5,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 interface AdresseSpringData extends JpaRepository<AdresseEntity, Long> {
 
-  List<AdresseEntity> findByUtilisateurId(Long utilisateurId);
+  List<AdresseEntity> findByUtilisateurIdAndSupprimeeLeIsNull(Long utilisateurId);
 }

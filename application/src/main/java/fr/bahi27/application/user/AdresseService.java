@@ -4,6 +4,7 @@ import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.user.Adresse;
 import fr.bahi27.domain.user.AdresseRepository;
+import java.time.Instant;
 import java.util.List;
 
 /** Gestion des adresses de l'utilisateur connecte ; une seule adresse par defaut. */
@@ -57,7 +58,8 @@ public class AdresseService {
       throw new RegleMetierException(
           "Choisissez d'abord une autre adresse par defaut avant de supprimer celle-ci");
     }
-    adresseRepository.supprimer(cible.getId());
+    cible.supprimer(Instant.now());
+    adresseRepository.sauvegarder(cible);
   }
 
   /**
@@ -71,6 +73,24 @@ public class AdresseService {
       }
     }
     throw new RessourceIntrouvableException("Adresse introuvable");
+  }
+
+  /**
+   * Adresse entiere, meme supprimee depuis la publication : reservee a la creation d'une mission.
+   * Absente ou d'un autre utilisateur : meme reponse.
+   */
+  public AdresseComplete trouverAdresseComplete(Long clientId, Long adresseId) {
+    return adresseRepository
+        .trouverParId(adresseId)
+        .filter(adresse -> adresse.appartientA(clientId))
+        .map(
+            adresse ->
+                new AdresseComplete(
+                    adresse.getRue(),
+                    adresse.getCodePostal(),
+                    adresse.getVille(),
+                    adresse.getPays()))
+        .orElseThrow(() -> new RessourceIntrouvableException("Adresse introuvable"));
   }
 
   private void retirerLeDefautDesAutres(List<Adresse> adresses) {
