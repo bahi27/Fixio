@@ -1,0 +1,17 @@
+package fr.bahi27.domain.mission;
+
+import fr.bahi27.domain.common.PageRequete;
+import fr.bahi27.domain.common.PageResultat;
+import java.util.Optional;
+
+public interface MissionRepository {
+
+  Optional<Mission> trouverParId(Long id);
+
+  Optional<Mission> trouverParOffre(Long offreId);
+
+  /** Missions dont l'utilisateur est le client de la demande ou l'artisan de l'offre acceptee. */
+  PageResultat<Mission> trouverParUtilisateur(Long utilisateurId, PageRequete page);
+
+  Mission sauvegarder(Mission mission);
+}
