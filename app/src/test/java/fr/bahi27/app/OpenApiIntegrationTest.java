@@ -134,7 +134,7 @@ class OpenApiIntegrationTest {
         .contains("Retirer son offre ; elle ne pourra pas etre refaite (role ARTISAN)")
         .contains("Lister les offres recues sur sa demande, artisan en champs publics")
         .contains(
-            "Accepter une offre : les autres sont refusees, la demande est attribuee (role CLIENT)");
+            "Accepter une offre : les autres sont refusees, la demande est attribuee et la mission creee");
   }
 
   private HttpResponse<String> obtenir(String chemin) throws Exception {

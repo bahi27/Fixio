@@ -95,21 +95,4 @@ public class DocumentationOffreConfiguration {
                 "403", "Role CLIENT requis",
                 "404", "Demande introuvable (ou d'un autre client)"));
   }
-
-  @Bean
-  public OpenApiCustomizer documentationDeLAcceptation() {
-    return openApi ->
-        documenter(
-            openApi,
-            "/api/clients/moi/demandes/{demandeId}/offres/{offreId}/acceptation",
-            PathItem::getPost,
-            "Accepter une offre : les autres sont refusees, la demande est attribuee (role CLIENT)",
-            Map.of(
-                "200", "Offre ACCEPTEE et demande ATTRIBUEE, dans une seule transaction",
-                "400", "Offre expiree ou plus en attente, ou demande non publiee",
-                "401", JETON,
-                "403", "Role CLIENT requis",
-                "404", "Demande ou offre introuvable (ou d'un autre client)",
-                "409", "Une autre acceptation ou annulation est passee en meme temps"));
-  }
 }
