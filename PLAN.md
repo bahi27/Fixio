@@ -162,7 +162,7 @@ Spécification détaillée : `docs/phase-3.md` (règles, rôles, visibilité).
 Étape E : fin de phase
 - [x] 13. Seuils JaCoCo par module (80 % des lignes, 70 % des branches)
 - [x] 14. PLAN.md, Journal des décisions, AGENTS.md et README à jour ; ajouts en phase 5
-- [ ] 15. Lancement réel avec `./run.sh` et scénario complet (client, deux artisans,
+- [x] 15. Lancement réel avec `./run.sh` et scénario complet (client, deux artisans,
       demande avec photo, deux offres, acceptation, non-fuite)
 
 ## Phase 4 : module `mission`
@@ -301,3 +301,4 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-12-02 | Offres recues par le client paginees (20 par defaut, 50 maximum), les plus recentes d'abord ; profils lus en une seule requete (`ProfilArtisanRepository.trouverParIds`) | Pas une requete par offre affichee |
 | 2026-12-02 | Expiration des offres : lot de 500 offres par passage, une transaction par offre, delai `bahi27.offres.expiration-delai-ms` (10 minutes par defaut) | Une offre acceptee ou retiree entre-temps est ignoree sans bloquer les autres |
 | 2026-12-02 | Test de concurrence : deux acceptations simultanees ; la perdante a recu 409 (conflit de version sur la demande) lors de l'execution du 2026-12-02 | Exactement une offre ACCEPTEE en base, l'autre REFUSEE, la demande ATTRIBUEE |
+| 2026-12-02 | Fin de la phase 3 verifiee en conditions reelles | `./run.sh` (profil `dev`) : health, Swagger UI et `/v3/api-docs` = 200. Scenario HTTP : client, demande en BROUILLON, photo PNG (201, `image/png`), publication, deux artisans crees et verifies par un ADMIN (cree au demarrage depuis des variables temporaires), demande visible des artisans sans nom, email, telephone ni rue du client, telechargement de la photo (200, `nosniff`, `attachment`), deux offres, offres recues sans SIRET, email, telephone ni nom legal, acceptation 200 (offre ACCEPTEE, l'autre REFUSEE, demande ATTRIBUEE), seconde acceptation 400, artisan non retenu 404, sans jeton 401 : 28 controles, 0 echec |
