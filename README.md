@@ -4,9 +4,10 @@ Plateforme de mise en relation entre clients et artisans : un client publie une
 demande, les artisans proposent des offres, le client en accepte une et une
 mission est créée.
 
-Le projet est pour l'instant à l'état de fondations : le socle technique
-démarre, se teste et se déploie, mais aucun module métier n'est encore
-implémenté.
+Modules en place : `user` (comptes, adresses, jetons), `catalog` (catégories,
+spécialités, profils artisans vérifiés) et `request` (demandes, photos jointes,
+offres, acceptation). La création des missions arrive en phase 4 : une offre
+acceptée attribue la demande mais ne crée pas encore de mission.
 
 ## Prérequis
 
@@ -83,6 +84,7 @@ valeurs par défaut dans `app/src/main/resources/application.yml` :
 | `DATABASE_NAME` | `bahi27` | nom de la base |
 | `DATABASE_USERNAME` | `bahi27` | utilisateur |
 | `DATABASE_PASSWORD` | `bahi27` | mot de passe |
+| `BAHI27_STOCKAGE_DOSSIER` | `donnees/pieces-jointes` | dossier des photos jointes aux demandes (jamais servi directement ; ignoré par Git) |
 
 `docker-compose.yml` lit le fichier `.env` (créé à partir de `.env.example`).
 Aucun secret n'est stocké dans le dépôt : `.env` est ignoré par Git.
@@ -97,8 +99,10 @@ Projet Maven multi-modules, architecture hexagonale, packages
 | `domain` | règles métier, **aucune dépendance de production** (ni Spring, ni JPA) ; JUnit uniquement en scope `test` |
 | `application` | orchestration des cas d'usage |
 | `persistence` | base de données, migrations Flyway, adaptateurs |
+| `security` | hachage BCrypt des mots de passe et jetons opaques |
+| `storage` | stockage des fichiers sur disque local, sous une clé UUID |
 | `web` | API HTTP, gestion d'erreurs commune |
-| `app` | point d'entrée Spring Boot, configuration, tests d'intégration |
+| `app` | point d'entrée Spring Boot, configuration, tâches planifiées, tests d'intégration |
 
 Les frontières sont vérifiées automatiquement par un test ArchUnit
 (`app/src/test/java/fr/bahi27/app/ArchitectureTest.java`) : le build échoue si
@@ -106,14 +110,30 @@ Les frontières sont vérifiées automatiquement par un test ArchUnit
 touche les adaptateurs, ou si un domaine dépend d'un autre domaine.
 
 La couverture est mesurée par JaCoCo ; `mvn verify` échoue si un module de
-production descend sous **70 % des lignes** ou **60 % des branches**. Le
+production descend sous **80 % des lignes** ou **70 % des branches**. Le
 rapport global est écrit dans `app/target/site/jacoco-aggregate/index.html`.
 
 ## Git
 
-Chaque tâche validée donne lieu à un commit unique en français, préfixé d'un
-type : `feat:`, `fix:`, `build:`, `chore:`, `test:` ou `docs:`. Aucun commit
-ne doit laisser le build rouge.
+Les règles Git sont dans `AGENTS.md` : une branche par tâche, plusieurs petits
+commits en français au format `<préfixe>(<domaine>): <description>`, fusion en
+`--no-ff`, jamais de réécriture d'historique. Aucun commit ne laisse le build rouge.
+
+## Parcours d'une demande (module `request`)
+
+| Rôle | Route | Effet |
+| --- | --- | --- |
+| CLIENT | `POST /api/clients/moi/demandes` | crée une demande en BROUILLON (ville et code postal copiés de son adresse) |
+| CLIENT | `POST /api/clients/moi/demandes/{id}/pieces-jointes` | joint une image JPEG, PNG ou WebP (contenu vérifié, 5 Mo, 5 fichiers) |
+| CLIENT | `POST /api/clients/moi/demandes/{id}/publication` | publie la demande |
+| ARTISAN vérifié | `GET /api/artisans/moi/demandes` | liste les demandes publiées de ses spécialités, sans donnée du client |
+| ARTISAN vérifié | `POST /api/artisans/moi/demandes/{id}/offres` | propose une offre (une seule par demande) |
+| CLIENT | `GET /api/clients/moi/demandes/{id}/offres` | lit les offres reçues (champs publics de l'artisan) |
+| CLIENT | `POST /api/clients/moi/demandes/{id}/offres/{offreId}/acceptation` | accepte une offre : les autres sont refusées, la demande est attribuée |
+
+Une ressource d'un autre utilisateur répond 404, un mauvais rôle 403. Les
+offres en attente expirent automatiquement (tâche planifiée, délai
+`bahi27.offres.expiration-delai-ms`, 10 minutes par défaut).
 
 ## Erreurs et logs
 
