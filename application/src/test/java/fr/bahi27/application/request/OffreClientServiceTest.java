@@ -15,9 +15,12 @@ import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
+import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.request.NiveauUrgence;
 import fr.bahi27.domain.request.Offre;
+import fr.bahi27.domain.request.StatutDemande;
+import fr.bahi27.domain.request.StatutOffre;
 import java.time.Duration;
 import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +32,9 @@ class OffreClientServiceTest {
   private static final Long AUTRE_CLIENT = 2L;
 
   private FakeOffreRepository offreRepository;
+  private FakeDemandeRepository demandeRepository;
+  private TransactionDirecte transaction;
+  private DemandeService demandeService;
   private FakeProfilArtisanRepository profilRepository;
   private OffreClientService service;
   private Long specialiteId;
@@ -41,18 +47,22 @@ class OffreClientServiceTest {
     FakeSpecialiteRepository specialites = new FakeSpecialiteRepository();
     specialiteId = specialites.sauvegarder(new Specialite(1L, "Fuite", null)).getId();
     AdresseService adresseService = new AdresseService(new FakeAdresseRepository());
-    DemandeService demandeService =
+    demandeRepository = new FakeDemandeRepository();
+    transaction = new TransactionDirecte();
+    demandeService =
         new DemandeService(
-            new FakeDemandeRepository(),
+            demandeRepository,
             offreRepository,
             adresseService,
             new CatalogueService(new FakeCategorieMetierRepository(), specialites),
-            new TransactionDirecte());
+            transaction);
     service =
         new OffreClientService(
             demandeService,
+            demandeRepository,
             offreRepository,
-            new ProfilArtisanService(profilRepository, specialites));
+            new ProfilArtisanService(profilRepository, specialites),
+            transaction);
     Long adresseId =
         adresseService
             .ajouter(CLIENT, new AdresseCommand("1 rue A", "69001", "Lyon", "France", true))
@@ -121,5 +131,119 @@ class OffreClientServiceTest {
         2.0,
         Instant.now().plus(Duration.ofDays(5)),
         Instant.now());
+  }
+
+  @Test
+  void accepter_attribue_la_demande_et_refuse_les_autres_offres_en_attente() {
+    demandeService.publier(CLIENT, demandeId);
+    Long retenue =
+        offreRepository
+            .sauvegarder(offre(creerArtisan(30L, "10000000000008", "Artisan A"), 1L))
+            .getId();
+    Long autre =
+        offreRepository
+            .sauvegarder(offre(creerArtisan(31L, "10000000000016", "Artisan B"), 2L))
+            .getId();
+
+    int transactionsAvant = transaction.nombreAppels();
+
+    OffreAcceptee acceptee = service.accepter(CLIENT, demandeId, retenue);
+
+    assertEquals(retenue, acceptee.offreId());
+    assertEquals(CLIENT, acceptee.clientId());
+    assertEquals(1L, acceptee.prixCentimes());
+    assertEquals(StatutOffre.ACCEPTEE, statut(retenue));
+    assertEquals(StatutOffre.REFUSEE, statut(autre));
+    assertEquals(
+        StatutDemande.ATTRIBUEE, demandeService.consulterSienne(CLIENT, demandeId).getStatut());
+    assertEquals(transactionsAvant + 1, transaction.nombreAppels());
+  }
+
+  @Test
+  void une_seconde_acceptation_est_refusee() {
+    demandeService.publier(CLIENT, demandeId);
+    Long premiere =
+        offreRepository
+            .sauvegarder(offre(creerArtisan(30L, "10000000000008", "Artisan A"), 1L))
+            .getId();
+    Long seconde =
+        offreRepository
+            .sauvegarder(offre(creerArtisan(31L, "10000000000016", "Artisan B"), 2L))
+            .getId();
+    service.accepter(CLIENT, demandeId, premiere);
+
+    assertThrows(RegleMetierException.class, () -> service.accepter(CLIENT, demandeId, seconde));
+    assertThrows(RegleMetierException.class, () -> service.accepter(CLIENT, demandeId, premiere));
+  }
+
+  @Test
+  void une_offre_expiree_ne_s_accepte_pas_et_rien_ne_change() {
+    demandeService.publier(CLIENT, demandeId);
+    Instant passe = Instant.now().minus(Duration.ofDays(10));
+    Long expiree =
+        offreRepository
+            .sauvegarder(
+                new Offre(
+                    null,
+                    demandeId,
+                    creerArtisan(30L, "10000000000008", "Artisan A"),
+                    1L,
+                    null,
+                    1.0,
+                    Instant.now().minusSeconds(1),
+                    StatutOffre.EN_ATTENTE,
+                    passe,
+                    passe))
+            .getId();
+
+    assertThrows(RegleMetierException.class, () -> service.accepter(CLIENT, demandeId, expiree));
+    assertEquals(StatutOffre.EN_ATTENTE, statut(expiree));
+    assertEquals(
+        StatutDemande.PUBLIEE, demandeService.consulterSienne(CLIENT, demandeId).getStatut());
+  }
+
+  @Test
+  void accepter_sur_un_brouillon_est_refuse() {
+    Long offreId =
+        offreRepository
+            .sauvegarder(offre(creerArtisan(30L, "10000000000008", "Artisan A"), 1L))
+            .getId();
+
+    assertThrows(RegleMetierException.class, () -> service.accepter(CLIENT, demandeId, offreId));
+  }
+
+  @Test
+  void l_offre_d_une_autre_demande_ou_la_demande_d_autrui_sont_introuvables() {
+    demandeService.publier(CLIENT, demandeId);
+    Long offreId =
+        offreRepository
+            .sauvegarder(offre(creerArtisan(30L, "10000000000008", "Artisan A"), 1L))
+            .getId();
+    Offre ailleurs = offre(31L, 1L);
+    Long autreDemande =
+        offreRepository
+            .sauvegarder(
+                new Offre(
+                    demandeId + 100,
+                    31L,
+                    1L,
+                    null,
+                    1.0,
+                    ailleurs.getDateExpiration(),
+                    Instant.now()))
+            .getId();
+
+    assertThrows(
+        RessourceIntrouvableException.class,
+        () -> service.accepter(CLIENT, demandeId, autreDemande));
+    assertThrows(
+        RessourceIntrouvableException.class,
+        () -> service.accepter(AUTRE_CLIENT, demandeId, offreId));
+    assertThrows(
+        RessourceIntrouvableException.class, () -> service.accepter(CLIENT, demandeId, 999L));
+  }
+
+  private StatutOffre statut(Long offreId) {
+    return offreRepository.trouverParId(offreId).orElseThrow().getStatut();
   }
 }
