@@ -53,6 +53,30 @@ public class ProfilArtisanService {
         .orElse(HabilitationArtisan.sansProfil());
   }
 
+  /** Profils publics des artisans d'une page d'offres, avec leur tarif pour la specialite. */
+  public List<ArtisanPublic> consulterArtisansPublics(List<Long> profilIds, Long specialiteId) {
+    List<ArtisanPublic> artisans = new ArrayList<>();
+    for (ProfilArtisan profil : profilRepository.trouverParIds(profilIds)) {
+      artisans.add(
+          new ArtisanPublic(
+              profil.getId(),
+              profil.getNomAffichage(),
+              profil.getNoteMoyenne(),
+              tarifPour(profil, specialiteId),
+              profil.getVilleIntervention()));
+    }
+    return artisans;
+  }
+
+  private static Long tarifPour(ProfilArtisan profil, Long specialiteId) {
+    for (ArtisanSpecialite specialite : profil.getSpecialites()) {
+      if (specialite.getSpecialiteId().equals(specialiteId)) {
+        return specialite.getTarifHoraireIndicatifCentimes();
+      }
+    }
+    return null;
+  }
+
   private static HabilitationArtisan versHabilitation(ProfilArtisan profil) {
     List<Long> specialiteIds = new ArrayList<>();
     for (ArtisanSpecialite specialite : profil.getSpecialites()) {

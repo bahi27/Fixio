@@ -185,6 +185,22 @@ class ProfilArtisanRepositoryJpaTest {
     assertThat(repository.trouverParUtilisateur(999L)).isEmpty();
   }
 
+  @Test
+  void trouverParIdsRendLesProfilsDemandesAvecLeursSpecialites() {
+    Long specialiteId = creerSpecialite(plomberieId, "Fuite d'eau");
+    ProfilArtisan premier = unProfil(creerUtilisateur(), "10000000000008");
+    premier.ajouterSpecialite(specialiteId, 4500L, 3);
+    Long premierId = repository.sauvegarder(premier).getId();
+    Long secondId = repository.sauvegarder(unProfil(creerUtilisateur(), "10000000000016")).getId();
+
+    List<ProfilArtisan> trouves = repository.trouverParIds(List.of(premierId, 999_999L));
+
+    assertThat(trouves).extracting(ProfilArtisan::getId).containsExactly(premierId);
+    assertThat(trouves.getFirst().getSpecialites()).hasSize(1);
+    assertThat(repository.trouverParIds(List.of(premierId, secondId))).hasSize(2);
+    assertThat(repository.trouverParIds(List.of())).isEmpty();
+  }
+
   private Long creerUtilisateur() {
     Instant dateCreation = Instant.parse("2026-11-24T09:00:00.000001Z");
     Utilisateur utilisateur =

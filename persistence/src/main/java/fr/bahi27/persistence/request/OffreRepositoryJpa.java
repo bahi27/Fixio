@@ -52,12 +52,22 @@ public class OffreRepositoryJpa implements OffreRepository {
   }
 
   @Override
+  public PageResultat<Offre> trouverParDemande(Long demandeId, PageRequete page) {
+    return versPageResultat(springData.findByDemandeId(demandeId, versPageable(page)));
+  }
+
+  @Override
   public PageResultat<Offre> trouverParArtisan(Long artisanId, PageRequete page) {
-    Page<OffreEntity> resultat =
-        springData.findByArtisanId(artisanId, PageRequest.of(page.numero(), page.taille(), TRI));
+    return versPageResultat(springData.findByArtisanId(artisanId, versPageable(page)));
+  }
+
+  private static PageRequest versPageable(PageRequete page) {
+    return PageRequest.of(page.numero(), page.taille(), TRI);
+  }
+
+  private static PageResultat<Offre> versPageResultat(Page<OffreEntity> page) {
     return new PageResultat<>(
-        resultat.getContent().stream().map(OffreMapper::versDomaine).toList(),
-        resultat.getTotalElements());
+        page.getContent().stream().map(OffreMapper::versDomaine).toList(), page.getTotalElements());
   }
 
   /** Meme principe que pour la demande : l'entite chargee au debut garde sa version d'origine. */

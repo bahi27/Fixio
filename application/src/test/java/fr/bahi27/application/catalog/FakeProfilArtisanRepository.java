@@ -50,6 +50,17 @@ public class FakeProfilArtisanRepository implements ProfilArtisanRepository {
   }
 
   @Override
+  public List<ProfilArtisan> trouverParIds(List<Long> ids) {
+    List<ProfilArtisan> trouves = new ArrayList<>();
+    for (Long id : ids) {
+      if (profils.containsKey(id)) {
+        trouves.add(profils.get(id));
+      }
+    }
+    return trouves;
+  }
+
+  @Override
   public ProfilArtisan sauvegarder(ProfilArtisan profil) {
     Long id = profil.getId() == null ? prochainId++ : profil.getId();
     ProfilArtisan enregistre = copierAvecId(profil, id);

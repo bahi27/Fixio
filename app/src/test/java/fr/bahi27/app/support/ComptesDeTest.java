@@ -80,7 +80,14 @@ public final class ComptesDeTest {
    * verifie par l'API. Rend son jeton.
    */
   public String creerArtisan(String email, Long specialiteId, boolean verifie) throws Exception {
-    String jeton = inscrireEtConnecter(email, "ARTISAN");
+    return creerArtisan(email, specialiteId, verifie, "Dupont", "Jean", "0611223344");
+  }
+
+  /** Meme chose avec une identite legale choisie, pour verifier qu'elle ne sort jamais. */
+  public String creerArtisan(
+      String email, Long specialiteId, boolean verifie, String nom, String prenom, String telephone)
+      throws Exception {
+    String jeton = inscrireEtConnecter(email, "ARTISAN", nom, prenom, telephone);
     HttpResponse<String> profil =
         requetes.envoyer(
             "POST",

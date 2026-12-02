@@ -12,6 +12,9 @@ public interface OffreRepository {
   /** Toutes les offres d'une demande, pour les traitements internes (acceptation, annulation). */
   List<Offre> trouverParDemande(Long demandeId);
 
+  /** Offres recues sur une demande, les plus recentes d'abord, pour l'affichage au client. */
+  PageResultat<Offre> trouverParDemande(Long demandeId, PageRequete page);
+
   Optional<Offre> trouverParDemandeEtArtisan(Long demandeId, Long artisanId);
 
   /** Offres d'un artisan, les plus recentes d'abord. */

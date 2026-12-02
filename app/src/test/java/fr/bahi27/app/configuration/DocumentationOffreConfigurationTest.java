@@ -32,6 +32,18 @@ class DocumentationOffreConfigurationTest {
     verifier(openApi, OFFRES + "/{offreId}/retrait", PathItem::getPost, "200", "403", "404");
   }
 
+  @Test
+  void documenteLesOffresRecuesParLeClient() {
+    String chemin = "/api/clients/moi/demandes/{demandeId}/offres";
+    Paths paths = new Paths();
+    paths.addPathItem(chemin, new PathItem().get(operation()));
+    OpenAPI openApi = new OpenAPI().paths(paths);
+
+    new DocumentationOffreConfiguration().documentationDesOffresRecues().customise(openApi);
+
+    verifier(openApi, chemin, PathItem::getGet, "200", "400", "401", "403", "404");
+  }
+
   static void verifier(
       OpenAPI openApi, String chemin, Function<PathItem, Operation> methode, String... codes) {
     Operation operation = methode.apply(openApi.getPaths().get(chemin));

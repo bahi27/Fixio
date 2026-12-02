@@ -150,7 +150,7 @@ Spécification détaillée : `docs/phase-3.md` (règles, rôles, visibilité).
   - [x] Habilitation de l'artisan lue dans `catalog` (`consulterHabilitation`) et règle
         `AccesArtisan` (faites en avance, tâche 6)
 - [x] 9. Artisan : proposer, modifier, retirer une offre ; voir ses offres
-- [ ] 10. Client : consulter les offres reçues (champs publics de l'artisan)
+- [x] 10. Client : consulter les offres reçues (champs publics de l'artisan)
 - [ ] 11. Client : accepter une offre (une transaction, les autres REFUSEE, demande
       ATTRIBUEE, test de concurrence) ; annuler une demande PUBLIEE (offres EN_ATTENTE
       vers REFUSEE)

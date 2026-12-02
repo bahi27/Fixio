@@ -54,4 +54,20 @@ class HabilitationArtisanServiceTest {
     assertTrue(verifie.verifie());
     assertEquals(List.of(1L, 2L), verifie.specialiteIds());
   }
+
+  @Test
+  void les_artisans_publics_portent_le_tarif_de_la_specialite_demandee() {
+    ProfilArtisan profil =
+        new ProfilArtisan(UTILISATEUR, "Plomberie Durand", "10000000000008", "Lyon", null);
+    profil.ajouterSpecialite(1L, 4500L, 3);
+    Long profilId = profilRepository.sauvegarder(profil).getId();
+
+    List<ArtisanPublic> pourFuite = service.consulterArtisansPublics(List.of(profilId), 1L);
+    List<ArtisanPublic> pourAutre = service.consulterArtisansPublics(List.of(profilId, 99L), 2L);
+
+    assertEquals(
+        List.of(new ArtisanPublic(profilId, "Plomberie Durand", 0.0, 4500L, "Lyon")), pourFuite);
+    assertEquals(1, pourAutre.size());
+    assertNull(pourAutre.getFirst().tarifHoraireIndicatifCentimes());
+  }
 }

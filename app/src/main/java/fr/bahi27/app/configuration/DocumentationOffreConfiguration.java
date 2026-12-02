@@ -77,4 +77,22 @@ public class DocumentationOffreConfiguration {
               "Offre modifiee en meme temps par une autre operation"));
     };
   }
+
+  @Bean
+  public OpenApiCustomizer documentationDesOffresRecues() {
+    return openApi ->
+        documenter(
+            openApi,
+            "/api/clients/moi/demandes/{demandeId}/offres",
+            PathItem::getGet,
+            "Lister les offres recues sur sa demande, artisan en champs publics (role CLIENT,"
+                + " pagine)",
+            Map.of(
+                "200",
+                    "Page d'offres : nom d'affichage, note, tarif indicatif et ville de l'artisan",
+                "400", "Pagination invalide (taille maximale 50)",
+                "401", JETON,
+                "403", "Role CLIENT requis",
+                "404", "Demande introuvable (ou d'un autre client)"));
+  }
 }
