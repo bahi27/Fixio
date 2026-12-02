@@ -102,7 +102,7 @@ class AdminCatalogueIntegrationTest {
     HttpResponse<String> modification =
         envoyer("PUT", "/api/admin/categories/999999", "{\"nom\":\"Inexistante\"}", jeton);
 
-    assertThat(modification.statusCode()).isEqualTo(400);
+    assertThat(modification.statusCode()).isEqualTo(404);
     assertThat(modification.body()).contains("Categorie introuvable");
   }
 

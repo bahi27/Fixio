@@ -62,6 +62,18 @@ public class ProfilArtisanRepositoryJpa implements ProfilArtisanRepository {
   }
 
   @Override
+  public List<ProfilArtisan> trouverParIds(List<Long> ids) {
+    List<ProfilArtisanEntity> entites = springData.findAllById(ids);
+    Map<Long, List<ArtisanSpecialiteEntity>> liens = liensDesProfils(entites);
+    return entites.stream()
+        .map(
+            entite ->
+                ProfilArtisanMapper.versDomaine(
+                    entite, liens.getOrDefault(entite.getId(), List.of())))
+        .toList();
+  }
+
+  @Override
   @Transactional
   public ProfilArtisan sauvegarder(ProfilArtisan profil) {
     ProfilArtisanEntity enregistre = springData.save(ProfilArtisanMapper.versEntite(profil));

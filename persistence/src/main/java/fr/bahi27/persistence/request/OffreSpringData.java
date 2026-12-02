@@ -1,0 +1,22 @@
+package fr.bahi27.persistence.request;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+interface OffreSpringData extends JpaRepository<OffreEntity, Long> {
+
+  List<OffreEntity> findByDemandeIdOrderByCreeLeAscIdAsc(Long demandeId);
+
+  Optional<OffreEntity> findByDemandeIdAndArtisanId(Long demandeId, Long artisanId);
+
+  Page<OffreEntity> findByArtisanId(Long artisanId, Pageable page);
+
+  Page<OffreEntity> findByDemandeId(Long demandeId, Pageable page);
+
+  List<OffreEntity> findByStatutAndDateExpirationLessThanEqual(
+      String statut, Instant maintenant, Pageable limite);
+}

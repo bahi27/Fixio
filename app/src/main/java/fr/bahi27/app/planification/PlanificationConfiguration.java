@@ -3,7 +3,7 @@ package fr.bahi27.app.planification;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
-/** Active les taches planifiees (nettoyage des jetons). */
+/** Active les taches planifiees (nettoyage des jetons, expiration des offres). */
 @Configuration
 @EnableScheduling
 public class PlanificationConfiguration {}

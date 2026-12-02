@@ -10,6 +10,8 @@ import fr.bahi27.domain.catalog.StatutVerification;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.common.RessourceIntrouvableException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -44,10 +46,50 @@ public class ProfilArtisanService {
     return profilRepository.sauvegarder(profil);
   }
 
+  /** Utilise par les demandes et les offres : un artisan sans profil n'est habilite a rien. */
+  public HabilitationArtisan consulterHabilitation(Long utilisateurId) {
+    return profilRepository
+        .trouverParUtilisateur(utilisateurId)
+        .map(ProfilArtisanService::versHabilitation)
+        .orElse(HabilitationArtisan.sansProfil());
+  }
+
+  /** Profils publics des artisans d'une page d'offres, avec leur tarif pour la specialite. */
+  public List<ArtisanPublic> consulterArtisansPublics(List<Long> profilIds, Long specialiteId) {
+    List<ArtisanPublic> artisans = new ArrayList<>();
+    for (ProfilArtisan profil : profilRepository.trouverParIds(profilIds)) {
+      artisans.add(
+          new ArtisanPublic(
+              profil.getId(),
+              profil.getNomAffichage(),
+              profil.getNoteMoyenne(),
+              tarifPour(profil, specialiteId),
+              profil.getVilleIntervention()));
+    }
+    return artisans;
+  }
+
+  private static Long tarifPour(ProfilArtisan profil, Long specialiteId) {
+    for (ArtisanSpecialite specialite : profil.getSpecialites()) {
+      if (specialite.getSpecialiteId().equals(specialiteId)) {
+        return specialite.getTarifHoraireIndicatifCentimes();
+      }
+    }
+    return null;
+  }
+
+  private static HabilitationArtisan versHabilitation(ProfilArtisan profil) {
+    List<Long> specialiteIds = new ArrayList<>();
+    for (ArtisanSpecialite specialite : profil.getSpecialites()) {
+      specialiteIds.add(specialite.getSpecialiteId());
+    }
+    return new HabilitationArtisan(profil.getId(), profil.estVerifie(), specialiteIds);
+  }
+
   public ProfilArtisan consulter(Long utilisateurId) {
     return profilRepository
         .trouverParUtilisateur(utilisateurId)
-        .orElseThrow(() -> new RegleMetierException("Profil artisan introuvable"));
+        .orElseThrow(() -> new RessourceIntrouvableException("Profil artisan introuvable"));
   }
 
   public ProfilArtisan modifier(Long utilisateurId, ModificationProfilCommand commande) {
@@ -86,7 +128,7 @@ public class ProfilArtisanService {
     ProfilArtisan profil =
         profilRepository
             .trouverParId(profilId)
-            .orElseThrow(() -> new RegleMetierException("Profil artisan introuvable"));
+            .orElseThrow(() -> new RessourceIntrouvableException("Profil artisan introuvable"));
     if (statutCible == null || statutCible == StatutVerification.EN_ATTENTE) {
       throw new RegleMetierException("Le statut cible doit etre VERIFIE ou REFUSE");
     }

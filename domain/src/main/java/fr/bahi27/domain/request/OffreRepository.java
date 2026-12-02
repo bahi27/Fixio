@@ -1,0 +1,32 @@
+package fr.bahi27.domain.request;
+
+import fr.bahi27.domain.common.PageRequete;
+import fr.bahi27.domain.common.PageResultat;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+
+public interface OffreRepository {
+
+  Optional<Offre> trouverParId(Long id);
+
+  /** Toutes les offres d'une demande, pour les traitements internes (acceptation, annulation). */
+  List<Offre> trouverParDemande(Long demandeId);
+
+  /** Offres recues sur une demande, les plus recentes d'abord, pour l'affichage au client. */
+  PageResultat<Offre> trouverParDemande(Long demandeId, PageRequete page);
+
+  Optional<Offre> trouverParDemandeEtArtisan(Long demandeId, Long artisanId);
+
+  /** Offres d'un artisan, les plus recentes d'abord. */
+  PageResultat<Offre> trouverParArtisan(Long artisanId, PageRequete page);
+
+  /** Offres encore EN_ATTENTE dont la date d'expiration est passee, les plus anciennes d'abord. */
+  List<Offre> trouverEnAttenteExpirees(Instant maintenant, int limite);
+
+  /**
+   * Sauvegarde ; une seconde offre du meme artisan sur la meme demande leve une
+   * RegleMetierException, meme si deux requetes arrivent en meme temps.
+   */
+  Offre sauvegarder(Offre offre);
+}

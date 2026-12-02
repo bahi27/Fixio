@@ -1,6 +1,9 @@
 package fr.bahi27.web.common;
 
+import fr.bahi27.domain.common.AccesInterditException;
+import fr.bahi27.domain.common.ConflitDeConcurrenceException;
 import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.common.RessourceIntrouvableException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import org.slf4j.Logger;
@@ -9,10 +12,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -30,6 +37,51 @@ public class GlobalExceptionHandler {
             ex.getMessage(),
             request.getRequestURI());
     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+  }
+
+  /** Absente ou appartenant a autrui : la reponse est la meme, sans detail. */
+  @ExceptionHandler(RessourceIntrouvableException.class)
+  public ResponseEntity<ErrorResponse> handleRessourceIntrouvable(
+      RessourceIntrouvableException ex, HttpServletRequest request) {
+    log.warn("Ressource introuvable sur {}: {}", request.getRequestURI(), ex.getMessage());
+    return reponse(HttpStatus.NOT_FOUND, ex.getMessage(), request);
+  }
+
+  @ExceptionHandler(AccesInterditException.class)
+  public ResponseEntity<ErrorResponse> handleAccesInterdit(
+      AccesInterditException ex, HttpServletRequest request) {
+    log.warn("Acces interdit sur {}: {}", request.getRequestURI(), ex.getMessage());
+    return reponse(HttpStatus.FORBIDDEN, ex.getMessage(), request);
+  }
+
+  /** Une autre requete a modifie la donnee entre-temps : l'utilisateur peut reessayer. */
+  @ExceptionHandler(ConflitDeConcurrenceException.class)
+  public ResponseEntity<ErrorResponse> handleConflit(
+      ConflitDeConcurrenceException ex, HttpServletRequest request) {
+    log.warn("Conflit de concurrence sur {}: {}", request.getRequestURI(), ex.getMessage());
+    return reponse(HttpStatus.CONFLICT, ex.getMessage(), request);
+  }
+
+  /** Limite de multipart atteinte avant meme d'arriver au controle metier. */
+  @ExceptionHandler(MaxUploadSizeExceededException.class)
+  public ResponseEntity<ErrorResponse> handleFichierTropGros(
+      MaxUploadSizeExceededException ex, HttpServletRequest request) {
+    log.warn("Fichier trop volumineux sur {}", request.getRequestURI());
+    return reponse(HttpStatus.CONTENT_TOO_LARGE, "Le fichier ne peut pas depasser 5 Mo", request);
+  }
+
+  @ExceptionHandler({MissingServletRequestPartException.class, MultipartException.class})
+  public ResponseEntity<ErrorResponse> handleEnvoiInvalide(
+      Exception ex, HttpServletRequest request) {
+    log.warn("Envoi de fichier invalide sur {}", request.getRequestURI());
+    return reponse(
+        HttpStatus.BAD_REQUEST, "Le fichier doit etre envoye dans le champ 'fichier'", request);
+  }
+
+  @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+  public ResponseEntity<ErrorResponse> handleTypeNonSupporte(
+      HttpMediaTypeNotSupportedException ex, HttpServletRequest request) {
+    return reponse(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Type de contenu non supporte", request);
   }
 
   @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
@@ -102,5 +154,13 @@ public class GlobalExceptionHandler {
     String message =
         fieldError.getDefaultMessage() != null ? fieldError.getDefaultMessage() : "Valeur invalide";
     return new ErrorResponse.ValidationError(fieldError.getField(), message);
+  }
+
+  private static ResponseEntity<ErrorResponse> reponse(
+      HttpStatus statut, String message, HttpServletRequest request) {
+    ErrorResponse error =
+        ErrorResponse.of(
+            statut.value(), statut.getReasonPhrase(), message, request.getRequestURI());
+    return ResponseEntity.status(statut).body(error);
   }
 }

@@ -158,6 +158,8 @@ package "request (MVP)" {
             - dateInterventionSouhaitee : Instant
             - budgetMinCentimes : Long
             - budgetMaxCentimes : Long
+            - ville : String
+            - codePostal : String
             - urgence : NiveauUrgence
             - statut : StatutDemande
             + publier() : void

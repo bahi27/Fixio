@@ -120,19 +120,50 @@ validé sur un clone propre.
 
 ## Phase 3 : module `request`
 
-- [ ] Migration : demandes, pièces jointes, offres (contraintes d'unicité incluses)
-- [ ] Client : créer une demande en BROUILLON, la modifier, la publier, l'annuler
-- [ ] Interface `FileStorage` avec une implémentation disque local (premier cas
-      réel où une interface est justifiée), puis envoi de pièces jointes
-      (types et taille limités)
-- [ ] Artisan : lister les demandes publiées correspondant à ses spécialités (paginé)
-- [ ] Artisan vérifié : proposer, modifier, retirer une offre
-- [ ] Une seule offre par artisan et par demande
-- [ ] Client : consulter les offres reçues
-- [ ] Client : accepter une offre (les autres passent à REFUSEE, la demande
-      passe à ATTRIBUEE, le tout dans une seule transaction)
-- [ ] Expiration des offres (tâche planifiée)
-- [ ] Tests des règles : offre expirée, double acceptation, accès à la demande d'un autre client
+Spécification détaillée : `docs/phase-3.md` (règles, rôles, visibilité).
+
+Étape A : métier
+- [x] 1. `domain` : Demande, PieceJointe, Offre, NiveauUrgence, StatutDemande, StatutOffre,
+      interfaces DemandeRepository, OffreRepository, PieceJointeRepository, FileStorage,
+      règles dans les classes et tests unitaires de chaque règle
+
+Étape B : décisions de conception (arrêt obligatoire)
+- [x] 2. Adresse de la demande, unicité de l'offre ACCEPTEE en concurrence, point d'extension
+      pour la mission (phase 4), demandes vues par l'artisan via `catalog` : validées par
+      le propriétaire
+
+Étape C
+- [x] 3. `persistence` : migrations, entités JPA, mappers, Repository, un test
+      Testcontainers par repository (aller-retour, unicité, contraintes, pagination)
+- [x] 4. Module `storage` : FileStorage sur disque local (chemin interdit, nom hostile,
+      fichier absent)
+- [x] 5. Client : créer une demande en BROUILLON, la modifier, la publier, l'annuler,
+      lister les siennes (paginé), voir le détail d'une des siennes
+- [x] 6. Pièces jointes : ajouter, lister, télécharger, supprimer (JPEG, PNG, WebP
+      vérifiés par leur contenu, 5 Mo, 5 fichiers par demande)
+- [x] 7. Point d'étape (arrêt obligatoire) : rapport fait le 2026-12-01, reprendre à la tâche 8
+      après le « continue » du propriétaire
+
+Étape D
+- [x] 8. Artisan VERIFIE : demandes PUBLIEE de ses spécialités (paginé, sans donnée
+      personnelle du client)
+  - [x] Habilitation de l'artisan lue dans `catalog` (`consulterHabilitation`) et règle
+        `AccesArtisan` (faites en avance, tâche 6)
+- [x] 9. Artisan : proposer, modifier, retirer une offre ; voir ses offres
+- [x] 10. Client : consulter les offres reçues (champs publics de l'artisan)
+- [x] 11. Client : accepter une offre (une transaction, les autres REFUSEE, demande
+      ATTRIBUEE, test de concurrence) ; annuler une demande PUBLIEE (offres EN_ATTENTE
+      vers REFUSEE)
+  - [x] Annulation d'une demande PUBLIEE avec refus des offres EN_ATTENTE (faite en avance,
+        tâche 5 ; test HTTP avec de vraies offres ajouté en tâche 11)
+  - [x] Verrouillage optimiste et test déterministe du conflit (fait en avance, tâche 3)
+- [x] 12. Expiration des offres par tâche planifiée
+
+Étape E : fin de phase
+- [x] 13. Seuils JaCoCo par module (80 % des lignes, 70 % des branches)
+- [x] 14. PLAN.md, Journal des décisions, AGENTS.md et README à jour ; ajouts en phase 5
+- [x] 15. Lancement réel avec `./run.sh` et scénario complet (client, deux artisans,
+      demande avec photo, deux offres, acceptation, non-fuite)
 
 ## Phase 4 : module `mission`
 
@@ -145,6 +176,10 @@ validé sur un clone propre.
 - [ ] La demande passe à TERMINEE quand la mission est terminée
 - [ ] Consulter ses missions (client et artisan, paginé)
 - [ ] Tests des transitions interdites
+- [ ] Décider quoi faire si l'adresse a été supprimée entre la publication et l'acceptation
+      (copie de l'adresse complète à l'acceptation, ou blocage de la suppression)
+- [ ] `MissionService.creerDepuisAcceptation` : une transaction qui appelle
+      `OffreService.accepter` puis crée la mission ; l'endpoint d'acceptation l'appelle
 
 ## Phase 5 : consolidation du MVP
 
@@ -163,6 +198,15 @@ validé sur un clone propre.
 - [x] Rendre le port PostgreSQL configurable dans `.env` (déjà en place : `DATABASE_PORT`
       lu par `docker-compose.yml` et `application.yml`, exemples dans `.env.example`)
 - [ ] Déploiement de test (Docker) sur un petit serveur
+- [ ] Dossier de stockage des pièces jointes : aucune valeur par défaut en production (échec
+      au démarrage si `BAHI27_STOCKAGE_DOSSIER` manque) et volume persistant
+- [ ] Limite de 5 pièces jointes garantie même sous envois simultanés sur une même demande
+- [ ] Mesurer l'index de recherche des demandes (`statut, specialite_id, cree_le`) sur un gros volume
+- [ ] Quotas de pièces jointes par utilisateur
+- [ ] Analyse antivirus des fichiers envoyés
+- [ ] Nettoyage des fichiers orphelins (fichier écrit puis transaction annulée, suppression interrompue)
+- [ ] Limitation du débit des requêtes (envois de fichiers, offres)
+- [ ] Expiration automatique des demandes dont la date d'intervention souhaitée est passée
 
 **Validation attendue :** le parcours complet fonctionne et je peux le démontrer.
 
@@ -237,3 +281,25 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-11-25 | `run.sh` construit avec `clean` et `-Djacoco.skip=true` | Le controle de couverture echoue quand aucun test ne tourne (0 % de couverture), et un `target/classes` produit par le compilateur de l'IDE etait reutilise par un build incremental au point de casser la compilation de `web`. Les seuils restent verifies par `mvn clean verify` |
 | 2026-11-25 | `main` recoit la phase 1 et le tag `phase-1-terminee` est corrige | `main` etait reste sur la fin de la phase 0. Fusion `phase-1` dans `main` en `--no-ff` (arbre resultant identique a `phase-1`, build vert), tag `phase-1-terminee` deplace de `a40faea` a `335bc5b` (vraie fin de la phase 1). La phase 2 reste sur `phase-2`, `main` n'est pas fusionne avec elle |
 | 2026-11-25 | Fin de la phase 2 verifiee en conditions reelles | `./run.sh` : `/actuator/health` = 200, Swagger UI = 200, `/v3/api-docs` = 200. Scenario complet en HTTP : inscription artisan 201, creation du profil 201 (statut EN_ATTENTE), verification par l'ADMIN 200 (VERIFIE), recherche par specialite et ville 200 avec DTO public sans SIRET ni email, recherche sans jeton 401, verification lancee par un ARTISAN 403, transition VERIFIE vers REFUSE refusee 400, taille de page au-dela du maximum refusee 400 |
+| 2026-12-01 | Une demande en BROUILLON exige deja tous ses champs (titre, description, specialite, adresse, budget, urgence, date future) | Choix de simplicite : un brouillon incomplet n'est pas possible au MVP. La publication controle a nouveau que la date souhaitee est dans le futur |
+| 2026-12-01 | Longueurs maximales : titre 120, description de demande 5 000, description d'offre 2 000 (facultative) ; prix d'une offre plafonne a 100 000 euros (10 000 000 centimes) | Bornes raisonnables pour un travail d'artisan ; valide par le porteur du projet |
+| 2026-12-01 | `Offre.artisanId` designe le profil artisan (`profil_artisan.id`) | Suit le lien `ProfilArtisan -> Offre` du diagramme |
+| 2026-12-01 | Port `Transaction` (`domain.common`), implemente dans `persistence` avec `TransactionTemplate` | `application` n'a aucune dependance Spring : un cas d'usage qui ecrit plusieurs lignes (acceptation) doit pourtant etre atomique. La transaction enveloppe tout le cas d'usage, lectures comprises ; une transaction imbriquee rejoint la premiere |
+| 2026-12-01 | Ville et code postal copies dans la demande (`LieuDemande`), avec `adresseId` ; `AdresseService.trouverLieuIntervention` repond 404 sans distinguer adresse absente et adresse d'autrui | L'artisan voit ville et code postal sans jamais lire l'adresse complete ; aucune jointure entre domaines. Pas de cle etrangere sur `adresse_id` : la demande garde sa copie si l'adresse est supprimee |
+| 2026-12-01 | Verrouillage optimiste (`@Version`) sur `demande` et `offre`, traduit dans `persistence` en `ConflitDeConcurrenceException` (409) | Toute acceptation fait passer la demande de PUBLIEE a ATTRIBUEE : deux acceptations simultanees se heurtent sur la version de la demande. JPA standard, pas propre a PostgreSQL. Meme protection pour accepter/annuler et accepter/expirer |
+| 2026-12-01 | Phase 4 : la mission sera creee par `MissionService.creerDepuisAcceptation`, qui appelle `OffreService.accepter` dans la meme transaction | `request` ne depend jamais de `mission`, aucune interface supplementaire. Les offres ACCEPTEE creees avant la phase 4 n'ont pas de mission : acceptable, aucune donnee de production |
+| 2026-12-01 | Demandes vues par l'artisan : `ProfilArtisanService.consulterHabilitation` renvoie un record (profil, verifie, specialites) ; artisan sans profil ou non verifie = 403 | Le domaine `request` n'utilise jamais les classes de `catalog`, seulement un record de son service d'application |
+| 2026-12-02 | `RessourceIntrouvableException` (404) et `AccesInterditException` (403) dans `domain.common`, traduites par le gestionnaire global ; 409 pour `ConflitDeConcurrenceException` | Ressource d'autrui = 404 sans distinction ; un artisan non verifie a le bon role mais pas le droit de lister (403) |
+| 2026-12-02 | Envoi de fichier : 413 au-dela de 5 Mo (limite multipart Spring), 400 si le champ `fichier` manque, 415 pour un autre type de contenu | Sans ces reponses, ces cas tombaient dans l'erreur generique 500 |
+| 2026-12-02 | Module `storage` : fichiers a plat sous une cle UUID, toute cle non UUID refusee avant le disque, dossier cree au premier envoi ; valeur par defaut `donnees/pieces-jointes` dans `application.yml` | La valeur par defaut evite de forcer la propriete dans chaque test ; en production elle devra disparaitre (phase 5) |
+| 2026-12-02 | Une piece jointe est enregistree en base puis ecrite sur disque dans la meme transaction ; telechargement en `attachment` avec `nosniff` | Un echec d'ecriture annule la ligne ; un fichier orphelin reste possible si la validation echoue apres l'ecriture (nettoyage en phase 5) |
+| 2026-12-02 | Routes : `/api/clients/moi/**` reserve au role CLIENT, `/api/artisans/moi/**` au role ARTISAN | Un seul role par endpoint ; le telechargement d'une photo a donc une route client et une route artisan |
+| 2026-12-02 | Regle d'acces d'un artisan dans le record de domaine `AccesArtisan` ; `DemandeArtisanService` la partage avec les pieces jointes et les offres | Verifie et de la specialite tant que la demande est publiee, puis seulement l'artisan retenu ; `Demande.java` restait sous 300 lignes |
+| 2026-12-02 | Le detail d'une demande vu par l'artisan (`GET /api/artisans/moi/demandes/{id}`) renvoie aussi la description de ses photos | Sans lui, l'artisan ne connait pas les identifiants des photos a telecharger |
+| 2026-12-02 | Unicite d'une offre par artisan et par demande : verifiee par le service, garantie par la contrainte `uk_offre_demande_artisan`, traduite en erreur metier 400 dans `persistence` | Deux envois simultanes du meme artisan ne peuvent pas creer deux offres |
+| 2026-12-02 | Retirer son offre reste possible pour un artisan qui n'est plus verifie ; proposer et modifier exigent le statut VERIFIE | Retirer est un renoncement, sans risque pour le client |
+| 2026-12-02 | Offres recues par le client paginees (20 par defaut, 50 maximum), les plus recentes d'abord ; profils lus en une seule requete (`ProfilArtisanRepository.trouverParIds`) | Pas une requete par offre affichee |
+| 2026-12-02 | Expiration des offres : lot de 500 offres par passage, une transaction par offre, delai `bahi27.offres.expiration-delai-ms` (10 minutes par defaut) | Une offre acceptee ou retiree entre-temps est ignoree sans bloquer les autres |
+| 2026-12-02 | Test de concurrence : deux acceptations simultanees ; la perdante a recu 409 (conflit de version sur la demande) lors de l'execution du 2026-12-02 | Exactement une offre ACCEPTEE en base, l'autre REFUSEE, la demande ATTRIBUEE |
+| 2026-12-02 | Fin de la phase 3 verifiee en conditions reelles | `./run.sh` (profil `dev`) : health, Swagger UI et `/v3/api-docs` = 200. Scenario HTTP : client, demande en BROUILLON, photo PNG (201, `image/png`), publication, deux artisans crees et verifies par un ADMIN (cree au demarrage depuis des variables temporaires), demande visible des artisans sans nom, email, telephone ni rue du client, telechargement de la photo (200, `nosniff`, `attachment`), deux offres, offres recues sans SIRET, email, telephone ni nom legal, acceptation 200 (offre ACCEPTEE, l'autre REFUSEE, demande ATTRIBUEE), seconde acceptation 400, artisan non retenu 404, sans jeton 401 : 28 controles, 0 echec |
+| 2026-12-02 | Uniformisation des introuvables de `user` et `catalog` (branche `fix/introuvable-404`) : identifiant dans l'adresse ou ressource liee a l'utilisateur connecte = 404 ; reference invalide dans le corps (categorieId, specialiteId) = 400 | Meme regle que `request`. Exception validee a l'etape B : l'adresse d'intervention citee dans le corps d'une demande reste 404 (`AdresseService.trouverLieuIntervention`), pour ne pas distinguer une adresse absente d'une adresse d'autrui |

@@ -1,0 +1,78 @@
+package fr.bahi27.app.configuration;
+
+import fr.bahi27.application.catalog.CatalogueService;
+import fr.bahi27.application.catalog.ProfilArtisanService;
+import fr.bahi27.application.request.DemandeArtisanService;
+import fr.bahi27.application.request.DemandeService;
+import fr.bahi27.application.request.ExpirationOffreService;
+import fr.bahi27.application.request.OffreArtisanService;
+import fr.bahi27.application.request.OffreClientService;
+import fr.bahi27.application.request.PieceJointeService;
+import fr.bahi27.application.user.AdresseService;
+import fr.bahi27.domain.common.Transaction;
+import fr.bahi27.domain.request.DemandeRepository;
+import fr.bahi27.domain.request.FileStorage;
+import fr.bahi27.domain.request.OffreRepository;
+import fr.bahi27.domain.request.PieceJointeRepository;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/** Assemble les services des demandes et des offres avec leurs implementations concretes. */
+@Configuration
+public class RequestConfiguration {
+
+  @Bean
+  public DemandeService demandeService(
+      DemandeRepository demandeRepository,
+      OffreRepository offreRepository,
+      AdresseService adresseService,
+      CatalogueService catalogueService,
+      Transaction transaction) {
+    return new DemandeService(
+        demandeRepository, offreRepository, adresseService, catalogueService, transaction);
+  }
+
+  @Bean
+  public DemandeArtisanService demandeArtisanService(
+      DemandeRepository demandeRepository,
+      OffreRepository offreRepository,
+      ProfilArtisanService profilArtisanService) {
+    return new DemandeArtisanService(demandeRepository, offreRepository, profilArtisanService);
+  }
+
+  @Bean
+  public PieceJointeService pieceJointeService(
+      DemandeService demandeService,
+      DemandeArtisanService demandeArtisanService,
+      PieceJointeRepository pieceJointeRepository,
+      FileStorage fileStorage,
+      Transaction transaction) {
+    return new PieceJointeService(
+        demandeService, demandeArtisanService, pieceJointeRepository, fileStorage, transaction);
+  }
+
+  @Bean
+  public OffreArtisanService offreArtisanService(
+      DemandeArtisanService demandeArtisanService,
+      OffreRepository offreRepository,
+      Transaction transaction) {
+    return new OffreArtisanService(demandeArtisanService, offreRepository, transaction);
+  }
+
+  @Bean
+  public OffreClientService offreClientService(
+      DemandeService demandeService,
+      DemandeRepository demandeRepository,
+      OffreRepository offreRepository,
+      ProfilArtisanService profilArtisanService,
+      Transaction transaction) {
+    return new OffreClientService(
+        demandeService, demandeRepository, offreRepository, profilArtisanService, transaction);
+  }
+
+  @Bean
+  public ExpirationOffreService expirationOffreService(
+      OffreRepository offreRepository, Transaction transaction) {
+    return new ExpirationOffreService(offreRepository, transaction);
+  }
+}

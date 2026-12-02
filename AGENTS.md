@@ -17,8 +17,13 @@
   Format : <préfixe>(<domaine>): <description en français>
   (feat, fix, test, refactor, docs, chore).
 - La case de PLAN.md est cochée dans le commit qui termine la tâche.
-- Jamais de push, rebase, squash, reset --hard. Jamais de commit sur main ni de
-  tag : c'est le propriétaire qui fusionne et tague.
+- Jamais de push, ni de git commit --amend, reset, rebase ou squash : une erreur
+  se corrige par un nouveau commit. Jamais de commit sur main ni de tag : c'est le
+  propriétaire qui fusionne et tague.
+
+## Code
+- Une fonction fait 20 lignes maximum. Exceptions, et rien d'autre : la
+  documentation Swagger et les constructeurs d'entités.
 
 ## Honnêteté et écarts
 - Ne t'écarte jamais d'une consigne sans demander AVANT. Un arrêt exigé = tu
@@ -39,3 +44,25 @@
 - Tests de non-fuite sur le contenu brut des réponses.
 - Pagination : défaut 20, maximum 50 (au-delà : 400). Aucune route publique
   nouvelle sans mon accord. Migrations : ne modifie jamais une migration appliquée.
+## Ports autorisés (interfaces dans `domain`)
+- Une interface Repository par entité métier.
+- PasswordHasher et JetonService (module `security`), FileStorage (module `storage`).
+- Transaction : enveloppe un cas d'usage entier (lectures comprises) ; une
+  transaction imbriquée rejoint la première. Implémentée dans `persistence`.
+- Les exceptions techniques (Spring, JPA) sont traduites dans l'adaptateur en
+  exceptions du domaine (ex : ConflitDeConcurrenceException, 409 côté web).
+- Toute autre interface demande mon accord.
+
+## Accès et erreurs
+- Ressource absente ou d'un autre utilisateur : RessourceIntrouvableException
+  (404), même message dans les deux cas. Référence invalide dans le corps d'une
+  requête : RegleMetierException (400). Bon rôle mais condition manquante (profil
+  artisan non vérifié) : AccesInterditException (403). Conflit de version : 409.
+  Seule exception validée : l'adresse d'intervention citée dans le corps d'une
+  demande reste 404 (absente et d'autrui indiscernables).
+- Un DTO vu par un autre rôle que le propriétaire a un test qui verrouille la liste
+  exacte de ses champs, plus un test de non-fuite sur le contenu brut.
+- Fichiers envoyés : type reconnu par le contenu, jamais par l'extension ; nom
+  d'origine nettoyé pour l'affichage seulement ; téléchargement en pièce jointe
+  avec nosniff.
+- Un cas d'usage qui écrit plusieurs lignes passe par le port Transaction.

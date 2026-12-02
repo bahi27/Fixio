@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Faux depot en memoire, sans Mockito. */
-class FakeAdresseRepository implements AdresseRepository {
+public class FakeAdresseRepository implements AdresseRepository {
 
   private final Map<Long, Adresse> adresses = new LinkedHashMap<>();
   private long prochainId = 1L;

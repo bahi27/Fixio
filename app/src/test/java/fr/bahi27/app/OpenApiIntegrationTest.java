@@ -106,6 +106,37 @@ class OpenApiIntegrationTest {
         .contains("Adresse supprimee");
   }
 
+  @Test
+  void chaqueEndpointDesDemandesDuClientEstDocumenteAvecSonRole() throws Exception {
+    HttpResponse<String> response = obtenir("/v3/api-docs");
+
+    assertThat(response.body())
+        .contains("Creer une demande en brouillon (role CLIENT)")
+        .contains("Lister ses demandes, les plus recentes d'abord (role CLIENT, pagine)")
+        .contains("Consulter une de ses demandes (role CLIENT)")
+        .contains("Modifier une demande en brouillon (role CLIENT)")
+        .contains("Publier une demande en brouillon (role CLIENT)")
+        .contains("Annuler une demande en brouillon ou publiee (role CLIENT)")
+        .contains("Role CLIENT requis")
+        .contains("Demande introuvable (ou d'un autre client)")
+        .contains("Joindre une image JPEG, PNG ou WebP a une demande en brouillon (role CLIENT)")
+        .contains("Lister les pieces jointes d'une demande, 5 au plus (role CLIENT)")
+        .contains("Telecharger une piece jointe de sa demande (role CLIENT)")
+        .contains("Supprimer une piece jointe d'une demande en brouillon (role CLIENT)")
+        .contains(
+            "Telecharger une piece jointe d'une demande accessible a l'artisan (role ARTISAN)")
+        .contains("Consulter une demande accessible et ses photos (role ARTISAN)")
+        .contains("Role ARTISAN et profil verifie requis")
+        .contains(
+            "Proposer une offre sur une demande publiee de sa specialite (role ARTISAN, verifie)")
+        .contains("Lister ses offres, les plus recentes d'abord (role ARTISAN, pagine)")
+        .contains("Modifier son offre tant qu'elle est EN_ATTENTE (role ARTISAN, verifie)")
+        .contains("Retirer son offre ; elle ne pourra pas etre refaite (role ARTISAN)")
+        .contains("Lister les offres recues sur sa demande, artisan en champs publics")
+        .contains(
+            "Accepter une offre : les autres sont refusees, la demande est attribuee (role CLIENT)");
+  }
+
   private HttpResponse<String> obtenir(String chemin) throws Exception {
     HttpRequest requete =
         HttpRequest.newBuilder().uri(URI.create("http://localhost:" + port + chemin)).GET().build();

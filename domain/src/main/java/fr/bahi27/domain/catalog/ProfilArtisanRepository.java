@@ -2,6 +2,7 @@ package fr.bahi27.domain.catalog;
 
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
+import java.util.List;
 import java.util.Optional;
 
 public interface ProfilArtisanRepository {
@@ -14,6 +15,12 @@ public interface ProfilArtisanRepository {
 
   /** Recherche paginee : seuls les profils verifies sont retournes par le service. */
   PageResultat<ProfilArtisan> rechercher(Long specialiteId, String ville, PageRequete page);
+
+  /**
+   * Profils demandes en une seule lecture, dans un ordre quelconque ; les ids inconnus sont
+   * ignores.
+   */
+  List<ProfilArtisan> trouverParIds(List<Long> ids);
 
   ProfilArtisan sauvegarder(ProfilArtisan profil);
 }

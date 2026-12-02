@@ -7,6 +7,7 @@ import fr.bahi27.application.catalog.CreationProfilCommand;
 import fr.bahi27.application.catalog.ProfilArtisanService;
 import fr.bahi27.domain.catalog.StatutVerification;
 import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.web.common.FakeProfilArtisanRepository;
 import fr.bahi27.web.common.FakeSpecialiteRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -64,7 +65,7 @@ class AdminArtisanControllerTest {
   @Test
   void refuse_un_profil_inexistant() {
     assertThrows(
-        RegleMetierException.class,
+        RessourceIntrouvableException.class,
         () ->
             controller.verifier(999L, new VerificationArtisanRequete(StatutVerification.VERIFIE)));
   }

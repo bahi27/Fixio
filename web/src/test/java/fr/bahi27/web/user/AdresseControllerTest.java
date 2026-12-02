@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.bahi27.application.user.AdresseService;
-import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.user.Adresse;
 import fr.bahi27.domain.user.Role;
 import fr.bahi27.domain.user.Utilisateur;
@@ -70,8 +70,10 @@ class AdresseControllerTest {
         adresseRepository.sauvegarder(new Adresse(2L, "9 rue Z", "75002", "Paris", "France", true));
 
     assertThrows(
-        RegleMetierException.class, () -> controller.definirParDefaut(requete, autre.getId()));
-    assertThrows(RegleMetierException.class, () -> controller.supprimer(requete, autre.getId()));
+        RessourceIntrouvableException.class,
+        () -> controller.definirParDefaut(requete, autre.getId()));
+    assertThrows(
+        RessourceIntrouvableException.class, () -> controller.supprimer(requete, autre.getId()));
   }
 
   @Test

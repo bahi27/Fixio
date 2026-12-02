@@ -7,6 +7,7 @@ import fr.bahi27.domain.catalog.SpecialiteRepository;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.common.RessourceIntrouvableException;
 
 /** Lecture du catalogue : categories et specialites consultables par tous. */
 public class CatalogueService {
@@ -46,8 +47,11 @@ public class CatalogueService {
     return categorieRepository.sauvegarder(categorie);
   }
 
+  /** La categorie vient du corps de la requete : une reference invalide est une erreur 400. */
   public Specialite creerSpecialite(Long categorieId, String nom, String description) {
-    trouverCategorie(categorieId);
+    if (categorieRepository.trouverParId(categorieId).isEmpty()) {
+      throw new RegleMetierException("Categorie introuvable");
+    }
     Specialite specialite = new Specialite(categorieId, nom, description);
     verifierNomDeSpecialiteDisponible(categorieId, specialite.getNom(), null);
     return specialiteRepository.sauvegarder(specialite);
@@ -61,16 +65,27 @@ public class CatalogueService {
     return specialiteRepository.sauvegarder(specialite);
   }
 
+  /**
+   * Utilise par les autres modules (demandes) : la specialite vient du corps de la requete, une
+   * reference invalide est une erreur 400.
+   */
+  public void verifierSpecialiteExiste(Long specialiteId) {
+    if (specialiteRepository.trouverParId(specialiteId).isEmpty()) {
+      throw new RegleMetierException("Specialite introuvable");
+    }
+  }
+
+  /** Ressource designee dans l'adresse de la requete : absente, c'est un 404. */
   private CategorieMetier trouverCategorie(Long id) {
     return categorieRepository
         .trouverParId(id)
-        .orElseThrow(() -> new RegleMetierException("Categorie introuvable"));
+        .orElseThrow(() -> new RessourceIntrouvableException("Categorie introuvable"));
   }
 
   private Specialite trouverSpecialite(Long id) {
     return specialiteRepository
         .trouverParId(id)
-        .orElseThrow(() -> new RegleMetierException("Specialite introuvable"));
+        .orElseThrow(() -> new RessourceIntrouvableException("Specialite introuvable"));
   }
 
   /** Un meme nom de categorie ne doit pas exister deux fois. */
