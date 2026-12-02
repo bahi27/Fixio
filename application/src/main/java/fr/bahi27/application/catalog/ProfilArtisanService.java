@@ -10,6 +10,7 @@ import fr.bahi27.domain.catalog.StatutVerification;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.common.RessourceIntrouvableException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -88,7 +89,7 @@ public class ProfilArtisanService {
   public ProfilArtisan consulter(Long utilisateurId) {
     return profilRepository
         .trouverParUtilisateur(utilisateurId)
-        .orElseThrow(() -> new RegleMetierException("Profil artisan introuvable"));
+        .orElseThrow(() -> new RessourceIntrouvableException("Profil artisan introuvable"));
   }
 
   public ProfilArtisan modifier(Long utilisateurId, ModificationProfilCommand commande) {
@@ -127,7 +128,7 @@ public class ProfilArtisanService {
     ProfilArtisan profil =
         profilRepository
             .trouverParId(profilId)
-            .orElseThrow(() -> new RegleMetierException("Profil artisan introuvable"));
+            .orElseThrow(() -> new RessourceIntrouvableException("Profil artisan introuvable"));
     if (statutCible == null || statutCible == StatutVerification.EN_ATTENTE) {
       throw new RegleMetierException("Le statut cible doit etre VERIFIE ou REFUSE");
     }

@@ -1,6 +1,7 @@
 package fr.bahi27.application.user;
 
 import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.user.JetonRepository;
 import fr.bahi27.domain.user.Utilisateur;
 import fr.bahi27.domain.user.UtilisateurRepository;
@@ -21,7 +22,7 @@ public class ProfilService {
   public Utilisateur consulter(Long utilisateurId) {
     return utilisateurRepository
         .trouverParId(utilisateurId)
-        .orElseThrow(() -> new RegleMetierException("Utilisateur introuvable"));
+        .orElseThrow(() -> new RessourceIntrouvableException("Utilisateur introuvable"));
   }
 
   public Utilisateur modifier(Long utilisateurId, ModificationProfilCommand commande) {
