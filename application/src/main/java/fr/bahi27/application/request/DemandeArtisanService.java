@@ -47,9 +47,12 @@ public class DemandeArtisanService {
     return demande;
   }
 
+  HabilitationArtisan habilitation(Long artisanUtilisateurId) {
+    return profilArtisanService.consulterHabilitation(artisanUtilisateurId);
+  }
+
   HabilitationArtisan habilitationVerifiee(Long artisanUtilisateurId) {
-    HabilitationArtisan habilitation =
-        profilArtisanService.consulterHabilitation(artisanUtilisateurId);
+    HabilitationArtisan habilitation = habilitation(artisanUtilisateurId);
     if (!habilitation.verifie()) {
       throw new AccesInterditException("Profil artisan non verifie");
     }
@@ -57,8 +60,7 @@ public class DemandeArtisanService {
   }
 
   AccesArtisan accesArtisan(Long artisanUtilisateurId, Long demandeId) {
-    HabilitationArtisan habilitation =
-        profilArtisanService.consulterHabilitation(artisanUtilisateurId);
+    HabilitationArtisan habilitation = habilitation(artisanUtilisateurId);
     return new AccesArtisan(
         habilitation.verifie(),
         habilitation.specialiteIds(),
