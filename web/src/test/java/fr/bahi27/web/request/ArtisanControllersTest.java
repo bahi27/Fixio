@@ -122,18 +122,13 @@ class ArtisanControllersTest {
   }
 
   @Test
-  void le_client_voit_l_offre_recue_et_l_accepte() {
-    OffreArtisanReponse offre =
-        offreArtisanController.proposer(requeteArtisan, demandeId, corps(1_000L));
+  void le_client_voit_l_offre_recue() {
+    offreArtisanController.proposer(requeteArtisan, demandeId, corps(1_000L));
 
     PageReponse<OffreRecueReponse> recues =
         offreClientController.lister(requeteClient, demandeId, 0, 20);
-    AcceptationReponse acceptation =
-        offreClientController.accepter(requeteClient, demandeId, offre.id());
 
     assertThat(recues.elements().getFirst().artisan().nomAffichage()).isEqualTo("Artisan Test");
-    assertThat(acceptation.statutDemande()).isEqualTo(StatutDemande.ATTRIBUEE);
-    assertThat(acceptation.statutOffre()).isEqualTo(StatutOffre.ACCEPTEE);
   }
 
   private static void creerProfil(

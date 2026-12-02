@@ -178,7 +178,7 @@ pas de paiement, pas d'avis). `mission` dépend de `request`, jamais l'inverse.
       d'acceptation
 - [x] 3. `persistence` : migration, entité, mapper, repository ; tests aller-retour,
       unicité d'une mission par offre, pagination
-- [ ] 4. Création de la mission dans la même transaction que l'acceptation
+- [x] 4. Création de la mission dans la même transaction que l'acceptation
       (`MissionService.creerDepuisAcceptation`) ; rollback si elle échoue ; une seule
       mission sous acceptations simultanées
 - [ ] 5. Endpoints planifier, démarrer, terminer, annuler ; la demande passe TERMINEE à la

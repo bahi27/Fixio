@@ -1,0 +1,127 @@
+package fr.bahi27.web.mission;
+
+import fr.bahi27.application.catalog.CatalogueService;
+import fr.bahi27.application.catalog.ProfilArtisanService;
+import fr.bahi27.application.mission.MissionService;
+import fr.bahi27.application.request.DemandeCommand;
+import fr.bahi27.application.request.DemandeService;
+import fr.bahi27.application.request.OffreClientService;
+import fr.bahi27.application.user.AdresseCommand;
+import fr.bahi27.application.user.AdresseService;
+import fr.bahi27.domain.catalog.ProfilArtisan;
+import fr.bahi27.domain.catalog.Specialite;
+import fr.bahi27.domain.request.NiveauUrgence;
+import fr.bahi27.domain.request.Offre;
+import fr.bahi27.domain.user.Role;
+import fr.bahi27.domain.user.Utilisateur;
+import fr.bahi27.web.common.FakeAdresseRepository;
+import fr.bahi27.web.common.FakeCategorieMetierRepository;
+import fr.bahi27.web.common.FakeProfilArtisanRepository;
+import fr.bahi27.web.common.FakeSpecialiteRepository;
+import fr.bahi27.web.common.FakeUtilisateurRepository;
+import fr.bahi27.web.request.FakeDemandeRepository;
+import fr.bahi27.web.request.FakeOffreRepository;
+import fr.bahi27.web.request.TransactionDirecte;
+import java.time.Duration;
+import java.time.Instant;
+
+/** Une demande publiee, deux artisans et une offre de chacun, avec de faux depots en memoire. */
+final class ScenarioMission {
+
+  final FakeUtilisateurRepository utilisateurs = new FakeUtilisateurRepository();
+  final FakeProfilArtisanRepository profils = new FakeProfilArtisanRepository();
+  final FakeDemandeRepository demandes = new FakeDemandeRepository();
+  final FakeOffreRepository offres = new FakeOffreRepository();
+  final FakeMissionRepository missions = new FakeMissionRepository(this::participe);
+  final TransactionDirecte transaction = new TransactionDirecte();
+  final AdresseService adresseService = new AdresseService(new FakeAdresseRepository());
+  final ProfilArtisanService profilService;
+  final DemandeService demandeService;
+  final MissionService missionService;
+  final Utilisateur client =
+      creerUtilisateur("client@exemple.fr", "Lea", "0600000001", Role.CLIENT);
+  final Utilisateur artisan =
+      creerUtilisateur("artisan@exemple.fr", "Hortense", "0600000002", Role.ARTISAN);
+  final Utilisateur autreArtisan =
+      creerUtilisateur("autre@exemple.fr", "Paul", "0600000003", Role.ARTISAN);
+  final Utilisateur autreClient =
+      creerUtilisateur("intrus@exemple.fr", "Max", "0600000004", Role.CLIENT);
+  final Long adresseId;
+  final Long demandeId;
+  final Long offreId;
+  final Long autreOffreId;
+
+  ScenarioMission() {
+    FakeSpecialiteRepository specialites = new FakeSpecialiteRepository();
+    Long specialiteId = specialites.sauvegarder(new Specialite(1L, "Fuite", null)).getId();
+    CatalogueService catalogue =
+        new CatalogueService(new FakeCategorieMetierRepository(), specialites);
+    profilService = new ProfilArtisanService(profils, specialites);
+    demandeService = new DemandeService(demandes, offres, adresseService, catalogue, transaction);
+    OffreClientService offreClientService =
+        new OffreClientService(demandeService, demandes, offres, profilService, transaction);
+    missionService = new MissionService(missions, offreClientService, adresseService, transaction);
+    adresseId =
+        adresseService
+            .ajouter(
+                client.getId(),
+                new AdresseCommand("12 rue des Lilas", "69001", "Lyon", "France", true))
+            .getId();
+    demandeId = demandeService.creer(client.getId(), commande(specialiteId)).getId();
+    demandeService.publier(client.getId(), demandeId);
+    offreId = proposer(artisan, "Plomberie Durand", "10000000000008", 45_000L);
+    autreOffreId = proposer(autreArtisan, "Plomberie Martin", "10000000000016", 50_000L);
+  }
+
+  /** Accepte l'offre et rend l'identifiant de la mission creee. */
+  Long accepter() {
+    return missionService
+        .creerDepuisAcceptation(client.getId(), demandeId, offreId)
+        .mission()
+        .getId();
+  }
+
+  private boolean participe(Long idOffre, Long utilisateurId) {
+    Offre offre = offres.trouverParId(idOffre).orElseThrow();
+    return demandes.trouverParId(offre.getDemandeId()).orElseThrow().appartientA(utilisateurId)
+        || profils
+            .trouverParId(offre.getArtisanId())
+            .orElseThrow()
+            .getUtilisateurId()
+            .equals(utilisateurId);
+  }
+
+  private Long proposer(Utilisateur auteur, String nom, String siret, Long prix) {
+    Long profilId =
+        profils.sauvegarder(new ProfilArtisan(auteur.getId(), nom, siret, "Lyon", null)).getId();
+    Instant maintenant = Instant.now();
+    return offres
+        .sauvegarder(
+            new Offre(
+                demandeId,
+                profilId,
+                prix,
+                null,
+                2.0,
+                maintenant.plus(Duration.ofDays(5)),
+                maintenant))
+        .getId();
+  }
+
+  private DemandeCommand commande(Long specialiteId) {
+    return new DemandeCommand(
+        specialiteId,
+        adresseId,
+        "Fuite sous evier",
+        "Description",
+        1L,
+        2L,
+        NiveauUrgence.NORMALE,
+        Instant.now().plus(Duration.ofDays(3)));
+  }
+
+  private Utilisateur creerUtilisateur(String email, String prenom, String telephone, Role role) {
+    return utilisateurs.sauvegarder(
+        new Utilisateur(email, "hache", "Legalissime", prenom, telephone, role));
+  }
+}

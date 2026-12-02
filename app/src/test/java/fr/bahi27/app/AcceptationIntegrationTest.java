@@ -72,6 +72,7 @@ class AcceptationIntegrationTest {
     assertThat(acceptation.statusCode()).isEqualTo(200);
     assertThat(acceptation.body())
         .contains("\"statutOffre\":\"ACCEPTEE\"", "\"statutDemande\":\"ATTRIBUEE\"")
+        .contains("\"missionId\":", "\"statutMission\":\"PLANIFIEE\"")
         .doesNotContain("Legalissime", "Hortense", "0644332211", "acc.retenu")
         .doesNotContainIgnoringCase("siret")
         .doesNotContainPattern("\\d{14}");
@@ -148,6 +149,53 @@ class AcceptationIntegrationTest {
     assertThat(List.of(statutOffre(premiere), statutOffre(seconde)))
         .containsExactlyInAnyOrder("ACCEPTEE", "REFUSEE");
     assertThat(statutDemande(demandeId)).isEqualTo("ATTRIBUEE");
+    assertThat(nombreDeMissions(demandeId)).isEqualTo(1);
+  }
+
+  /** Une mission deja presente en base fait echouer la creation apres l'acceptation. */
+  @Test
+  void si_la_mission_ne_peut_pas_etre_creee_rien_n_est_accepte() throws Exception {
+    String client = comptes.inscrireEtConnecter("rb.client@exemple.fr", "CLIENT");
+    Long demandeId = demandes.creerEtPublier(client, specialiteId, "Fuite", "1 rue A");
+    Long offreId =
+        proposer(comptes.creerArtisan("rb.a@exemple.fr", specialiteId, true), demandeId, 1_000);
+    Long autre =
+        proposer(comptes.creerArtisan("rb.b@exemple.fr", specialiteId, true), demandeId, 2_000);
+    jdbcTemplate.update(
+        "INSERT INTO mission (offre_id, prix_final_centimes, rue, code_postal, ville, pays, statut,"
+            + " version, cree_le, modifie_le)"
+            + " VALUES (?, 1, 'r', 'c', 'v', 'p', 'PLANIFIEE', 0, now(), now())",
+        offreId);
+
+    HttpResponse<String> reponse = accepter(client, demandeId, offreId);
+
+    assertThat(reponse.statusCode()).isEqualTo(400);
+    assertThat(reponse.body()).contains("Une mission existe deja pour cette offre");
+    assertThat(statutOffre(offreId)).isEqualTo("EN_ATTENTE");
+    assertThat(statutOffre(autre)).isEqualTo("EN_ATTENTE");
+    assertThat(statutDemande(demandeId)).isEqualTo("PUBLIEE");
+  }
+
+  @Test
+  void une_adresse_supprimee_apres_la_publication_est_copiee_dans_la_mission() throws Exception {
+    String client = comptes.inscrireEtConnecter("adr.client@exemple.fr", "CLIENT");
+    Long demandeId = demandes.creerEtPublier(client, specialiteId, "Fuite", "7 impasse Oubliee");
+    Long offreId =
+        proposer(comptes.creerArtisan("adr.a@exemple.fr", specialiteId, true), demandeId, 1_000);
+    Long adresseId =
+        jdbcTemplate.queryForObject(
+            "SELECT adresse_id FROM demande WHERE id = ?", Long.class, demandeId);
+    assertThat(
+            requetes
+                .envoyer("DELETE", "/api/utilisateurs/moi/adresses/" + adresseId, null, client)
+                .statusCode())
+        .isEqualTo(204);
+
+    assertThat(accepter(client, demandeId, offreId).statusCode()).isEqualTo(200);
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT rue FROM mission WHERE offre_id = ?", String.class, offreId))
+        .isEqualTo("7 impasse Oubliee");
   }
 
   @Test
@@ -227,6 +275,13 @@ class AcceptationIntegrationTest {
             "POST", "/api/artisans/moi/demandes/" + demandeId + "/offres", corps, jetonArtisan);
     assertThat(reponse.statusCode()).isEqualTo(201);
     return ComptesDeTest.premierId(reponse.body());
+  }
+
+  private Integer nombreDeMissions(Long demandeId) {
+    return jdbcTemplate.queryForObject(
+        "SELECT count(*) FROM mission m JOIN offre o ON o.id = m.offre_id WHERE o.demande_id = ?",
+        Integer.class,
+        demandeId);
   }
 
   private String statutOffre(Long offreId) {

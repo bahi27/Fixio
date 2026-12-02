@@ -1,10 +1,16 @@
 package fr.bahi27.application.request;
 
 /**
- * Resultat d'une acceptation. En phase 4, la mission sera creee a partir de ce record, dans la meme
- * transaction que l'acceptation.
+ * Resultat d'une acceptation : la mission est creee a partir de ce record, dans la meme
+ * transaction.
  *
+ * @param adresseId adresse d'intervention choisie par le client
  * @param artisanId identifiant du profil artisan retenu
  */
 public record OffreAcceptee(
-    Long offreId, Long demandeId, Long clientId, Long artisanId, Long prixCentimes) {}
+    Long offreId,
+    Long demandeId,
+    Long clientId,
+    Long adresseId,
+    Long artisanId,
+    Long prixCentimes) {}
