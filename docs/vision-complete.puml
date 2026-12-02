@@ -52,6 +52,7 @@ package "user (MVP)" {
             - latitude : Double
             - longitude : Double
             - parDefaut : boolean
+            - supprimeeLe : Instant
         }
         enum Role {
             CLIENT
@@ -164,6 +165,8 @@ package "request (MVP)" {
             - statut : StatutDemande
             + publier() : void
             + annuler() : void
+            + terminer() : void
+            + annulerAttribution() : void
             + peutRecevoirOffre() : boolean
         }
         class PieceJointe {
@@ -253,6 +256,10 @@ package "mission (MVP)" {
             - dateDebut : Instant
             - dateFin : Instant
             - prixFinalCentimes : Long
+            - rue : String
+            - codePostal : String
+            - ville : String
+            - pays : String
             - statut : StatutMission
             + planifier(date : Instant) : void
             + demarrer() : void
@@ -285,6 +292,8 @@ Client et artisan se deduisent de l'offre.
 PLANIFIEE -> EN_COURS -> TERMINEE
 PLANIFIEE ou EN_COURS -> ANNULEE
 EN_COURS ou TERMINEE -> LITIGE (apres module dispute)
+Adresse complete copiee a la creation.
+Demarrer exige une date planifiee.
 end note
 
 ' ==========================================
