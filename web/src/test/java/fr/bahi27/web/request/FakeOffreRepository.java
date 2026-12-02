@@ -1,5 +1,8 @@
 package fr.bahi27.web.request;
 
+import fr.bahi27.domain.common.PageRequete;
+import fr.bahi27.domain.common.PageResultat;
+import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.request.Offre;
 import fr.bahi27.domain.request.OffreRepository;
 import java.util.ArrayList;
@@ -8,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** Depot en memoire : rend des copies pour que seule la sauvegarde change l'etat enregistre. */
+/** Depot en memoire : rend des copies, et applique l'unicite demande + artisan comme la base. */
 public class FakeOffreRepository implements OffreRepository {
 
   private final Map<Long, Offre> offres = new LinkedHashMap<>();
@@ -31,11 +34,43 @@ public class FakeOffreRepository implements OffreRepository {
   }
 
   @Override
+  public Optional<Offre> trouverParDemandeEtArtisan(Long demandeId, Long artisanId) {
+    for (Offre offre : trouverParDemande(demandeId)) {
+      if (offre.getArtisanId().equals(artisanId)) {
+        return Optional.of(offre);
+      }
+    }
+    return Optional.empty();
+  }
+
+  /** Les plus recentes d'abord : ordre inverse d'insertion. */
+  @Override
+  public PageResultat<Offre> trouverParArtisan(Long artisanId, PageRequete page) {
+    List<Offre> trouvees = new ArrayList<>();
+    for (Offre offre : offres.values()) {
+      if (offre.getArtisanId().equals(artisanId)) {
+        trouvees.addFirst(copier(offre));
+      }
+    }
+    return paginer(trouvees, page);
+  }
+
+  @Override
   public Offre sauvegarder(Offre offre) {
+    if (offre.getId() == null
+        && trouverParDemandeEtArtisan(offre.getDemandeId(), offre.getArtisanId()).isPresent()) {
+      throw new RegleMetierException("Vous avez deja fait une offre sur cette demande");
+    }
     Long id = offre.getId() == null ? prochainId++ : offre.getId();
     Offre enregistree = copier(offre, id);
     offres.put(id, enregistree);
     return copier(enregistree);
+  }
+
+  static PageResultat<Offre> paginer(List<Offre> toutes, PageRequete page) {
+    int debut = Math.min(page.numero() * page.taille(), toutes.size());
+    int fin = Math.min(debut + page.taille(), toutes.size());
+    return new PageResultat<>(toutes.subList(debut, fin), toutes.size());
   }
 
   private static Offre copier(Offre offre) {
