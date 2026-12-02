@@ -83,7 +83,7 @@ public class DocumentationApiConfiguration {
           "Definir une adresse par defaut",
           Map.of(
               "200", "Adresse par defaut mise a jour",
-              "400", "Adresse introuvable ou non autorisee",
+              "404", "Adresse introuvable (ou d'un autre utilisateur)",
               "401", "Jeton absent ou invalide"));
       documenter(
           openApi,
@@ -92,7 +92,8 @@ public class DocumentationApiConfiguration {
           "Supprimer une adresse",
           Map.of(
               "204", "Adresse supprimee",
-              "400", "Adresse introuvable ou non autorisee",
+              "400", "Adresse par defaut a remplacer avant de la supprimer",
+              "404", "Adresse introuvable (ou d'un autre utilisateur)",
               "401", "Jeton absent ou invalide"));
     };
   }
@@ -139,7 +140,8 @@ public class DocumentationApiConfiguration {
           "Modifier une categorie (role ADMIN)",
           Map.of(
               "200", "Categorie modifiee",
-              "400", "Donnees invalides, categorie introuvable ou nom deja utilise",
+              "400", "Donnees invalides ou nom deja utilise",
+              "404", "Categorie introuvable",
               "401", "Jeton absent ou invalide",
               "403", "Role ADMIN requis"));
       documenter(
@@ -159,7 +161,8 @@ public class DocumentationApiConfiguration {
           "Modifier une specialite (role ADMIN)",
           Map.of(
               "200", "Specialite modifiee",
-              "400", "Donnees invalides, specialite introuvable ou nom deja utilise",
+              "400", "Donnees invalides ou nom deja utilise",
+              "404", "Specialite introuvable",
               "401", "Jeton absent ou invalide",
               "403", "Role ADMIN requis"));
     };
@@ -185,7 +188,7 @@ public class DocumentationApiConfiguration {
           "Consulter son propre profil artisan (role ARTISAN)",
           Map.of(
               "200", "Profil complet, SIRET compris",
-              "400", "Aucun profil artisan pour cet utilisateur",
+              "404", "Aucun profil artisan pour cet utilisateur",
               "401", "Jeton absent ou invalide",
               "403", "Role ARTISAN requis"));
       documenter(
@@ -197,6 +200,7 @@ public class DocumentationApiConfiguration {
           Map.of(
               "200", "Profil modifie",
               "400", "Donnees invalides",
+              "404", "Aucun profil artisan pour cet utilisateur",
               "401", "Jeton absent ou invalide",
               "403", "Role ARTISAN requis"));
       documenter(
@@ -207,6 +211,7 @@ public class DocumentationApiConfiguration {
           Map.of(
               "200", "SIRET modifie et statut remis en attente si le profil etait verifie",
               "400", "SIRET invalide ou deja utilise",
+              "404", "Aucun profil artisan pour cet utilisateur",
               "401", "Jeton absent ou invalide",
               "403", "Role ARTISAN requis"));
       documenter(
@@ -218,6 +223,7 @@ public class DocumentationApiConfiguration {
           Map.of(
               "200", "Specialites du profil mises a jour",
               "400", "Specialite introuvable, doublon, tarif nul ou negatif",
+              "404", "Aucun profil artisan pour cet utilisateur",
               "401", "Jeton absent ou invalide",
               "403", "Role ARTISAN requis"));
     };
@@ -233,7 +239,8 @@ public class DocumentationApiConfiguration {
           "Verifier un artisan, VERIFIE ou REFUSE (role ADMIN)",
           Map.of(
               "200", "Statut de verification mis a jour",
-              "400", "Profil introuvable, statut cible invalide ou transition interdite",
+              "400", "Statut cible invalide ou transition interdite",
+              "404", "Profil artisan introuvable",
               "401", "Jeton absent ou invalide",
               "403", "Role ADMIN requis"));
     };
