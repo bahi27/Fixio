@@ -8,6 +8,7 @@ import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.common.RessourceIntrouvableException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -27,6 +28,15 @@ class CatalogueServiceTest {
     specialiteRepository.sauvegarder(new Specialite(1L, "Fuite d'eau", null));
     specialiteRepository.sauvegarder(new Specialite(1L, "Debouchage", null));
     specialiteRepository.sauvegarder(new Specialite(2L, "Tableau electrique", null));
+  }
+
+  @Test
+  void creer_une_specialite_dans_une_categorie_inconnue_est_une_erreur_400() {
+    RegleMetierException erreur =
+        assertThrows(
+            RegleMetierException.class,
+            () -> catalogueService.creerSpecialite(999L, "Nouvelle", null));
+    assertEquals("Categorie introuvable", erreur.getMessage());
   }
 
   @Test
@@ -124,9 +134,9 @@ class CatalogueServiceTest {
 
   @Test
   void refuse_de_modifier_une_categorie_inexistante() {
-    RegleMetierException erreur =
+    RessourceIntrouvableException erreur =
         assertThrows(
-            RegleMetierException.class,
+            RessourceIntrouvableException.class,
             () -> catalogueService.modifierCategorie(99L, "Inconnue", null));
 
     assertEquals("Categorie introuvable", erreur.getMessage());
@@ -184,9 +194,9 @@ class CatalogueServiceTest {
 
   @Test
   void refuse_de_modifier_une_specialite_inexistante() {
-    RegleMetierException erreur =
+    RessourceIntrouvableException erreur =
         assertThrows(
-            RegleMetierException.class,
+            RessourceIntrouvableException.class,
             () -> catalogueService.modifierSpecialite(99L, "Inconnue", null));
 
     assertEquals("Specialite introuvable", erreur.getMessage());

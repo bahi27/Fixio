@@ -113,9 +113,9 @@ class AdresseIntegrationTest {
     HttpResponse<String> suppression =
         envoyer("DELETE", "/api/utilisateurs/moi/adresses/" + adresseDeLAutre, null, monJeton);
 
-    assertThat(changement.statusCode()).isEqualTo(400);
+    assertThat(changement.statusCode()).isEqualTo(404);
     assertThat(changement.body()).contains("Adresse introuvable");
-    assertThat(suppression.statusCode()).isEqualTo(400);
+    assertThat(suppression.statusCode()).isEqualTo(404);
     assertThat(envoyer("GET", "/api/utilisateurs/moi/adresses", null, jetonAutre).body())
         .contains("9 rue privee");
   }

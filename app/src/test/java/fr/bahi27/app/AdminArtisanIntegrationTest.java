@@ -93,7 +93,7 @@ class AdminArtisanIntegrationTest {
 
     HttpResponse<String> verification = verifier(jetonAdmin, 999999L, "VERIFIE");
 
-    assertThat(verification.statusCode()).isEqualTo(400);
+    assertThat(verification.statusCode()).isEqualTo(404);
     assertThat(verification.body()).contains("Profil artisan introuvable");
   }
 

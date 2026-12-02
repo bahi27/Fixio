@@ -62,9 +62,9 @@ class AdresseServiceTest {
   void refuse_une_adresse_qui_appartient_a_un_autre_utilisateur() {
     Adresse sienne = adresseService.ajouter(AUTRE_UTILISATEUR, commande("1 rue A", false));
 
-    RegleMetierException erreur =
+    RessourceIntrouvableException erreur =
         assertThrows(
-            RegleMetierException.class,
+            RessourceIntrouvableException.class,
             () -> adresseService.definirParDefaut(UTILISATEUR, sienne.getId()));
 
     assertEquals("Adresse introuvable", erreur.getMessage());

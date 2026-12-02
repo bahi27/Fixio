@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.user.Jeton;
 import fr.bahi27.domain.user.Role;
 import fr.bahi27.domain.user.StatutUtilisateur;
@@ -37,7 +38,7 @@ class ProfilServiceTest {
 
   @Test
   void refuse_un_utilisateur_inconnu() {
-    assertThrows(RegleMetierException.class, () -> profilService.consulter(999L));
+    assertThrows(RessourceIntrouvableException.class, () -> profilService.consulter(999L));
   }
 
   @Test
@@ -101,6 +102,6 @@ class ProfilServiceTest {
 
   @Test
   void refuse_de_desactiver_un_utilisateur_inconnu() {
-    assertThrows(RegleMetierException.class, () -> profilService.desactiver(999L));
+    assertThrows(RessourceIntrouvableException.class, () -> profilService.desactiver(999L));
   }
 }
