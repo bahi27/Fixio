@@ -217,6 +217,10 @@ pas de paiement, pas d'avis). `mission` dépend de `request`, jamais l'inverse.
 - [ ] Nettoyage des fichiers orphelins (fichier écrit puis transaction annulée, suppression interrompue)
 - [ ] Limitation du débit des requêtes (envois de fichiers, offres)
 - [ ] Expiration automatique des demandes dont la date d'intervention souhaitée est passée
+- [ ] Arrêt propre de la JVM de test : supprimer le message « Surefire is going to kill self
+      fork JVM » (un thread non démon survit à la fin des tests)
+- [ ] Tâche d'expiration des offres avec plusieurs instances de l'application (un seul
+      passage à la fois, ou verrou partagé)
 
 **Validation attendue :** le parcours complet fonctionne et je peux le démontrer.
 
