@@ -5,9 +5,9 @@ demande, les artisans proposent des offres, le client en accepte une et une
 mission est créée.
 
 Modules en place : `user` (comptes, adresses, jetons), `catalog` (catégories,
-spécialités, profils artisans vérifiés) et `request` (demandes, photos jointes,
-offres, acceptation). La création des missions arrive en phase 4 : une offre
-acceptée attribue la demande mais ne crée pas encore de mission.
+spécialités, profils artisans vérifiés), `request` (demandes, photos jointes,
+offres) et `mission` (créée à l'acceptation d'une offre, puis planifiée,
+démarrée, terminée ou annulée).
 
 ## Prérequis
 
@@ -107,7 +107,8 @@ Projet Maven multi-modules, architecture hexagonale, packages
 Les frontières sont vérifiées automatiquement par un test ArchUnit
 (`app/src/test/java/fr/bahi27/app/ArchitectureTest.java`) : le build échoue si
 `domain` importe Spring/JPA, si `web` touche `persistence`, si `application`
-touche les adaptateurs, ou si un domaine dépend d'un autre domaine.
+touche les adaptateurs, si un domaine dépend d'un autre domaine,
+ou si `request` dépend de `mission`.
 
 La couverture est mesurée par JaCoCo ; `mvn verify` échoue si un module de
 production descend sous **80 % des lignes** ou **70 % des branches**. Le
@@ -129,11 +130,28 @@ commits en français au format `<préfixe>(<domaine>): <description>`, fusion en
 | ARTISAN vérifié | `GET /api/artisans/moi/demandes` | liste les demandes publiées de ses spécialités, sans donnée du client |
 | ARTISAN vérifié | `POST /api/artisans/moi/demandes/{id}/offres` | propose une offre (une seule par demande) |
 | CLIENT | `GET /api/clients/moi/demandes/{id}/offres` | lit les offres reçues (champs publics de l'artisan) |
-| CLIENT | `POST /api/clients/moi/demandes/{id}/offres/{offreId}/acceptation` | accepte une offre : les autres sont refusées, la demande est attribuée |
+| CLIENT | `POST /api/clients/moi/demandes/{id}/offres/{offreId}/acceptation` | accepte une offre : les autres sont refusées, la demande est attribuée, la mission est créée |
 
 Une ressource d'un autre utilisateur répond 404, un mauvais rôle 403. Les
 offres en attente expirent automatiquement (tâche planifiée, délai
 `bahi27.offres.expiration-delai-ms`, 10 minutes par défaut).
+
+## Parcours d'une mission (module `mission`)
+
+PLANIFIEE → EN_COURS → TERMINEE ; ANNULEE depuis PLANIFIEE ou EN_COURS.
+
+| Rôle | Route | Effet |
+| --- | --- | --- |
+| CLIENT | `GET /api/clients/moi/missions` et `/{id}` | ses missions (paginées) et le détail de l'une d'elles |
+| CLIENT | `POST /api/clients/moi/missions/{id}/annulation` | annule avant le démarrage ; la demande passe ANNULEE |
+| ARTISAN | `GET /api/artisans/moi/missions` et `/{id}` | ses missions (paginées) et le détail de l'une d'elles |
+| ARTISAN | `PUT /api/artisans/moi/missions/{id}/planification` | fixe ou déplace la date d'intervention |
+| ARTISAN | `POST /api/artisans/moi/missions/{id}/demarrage` | démarre (une date doit être fixée) |
+| ARTISAN | `POST /api/artisans/moi/missions/{id}/fin` | termine ; la demande passe TERMINEE |
+| ARTISAN | `POST /api/artisans/moi/missions/{id}/annulation` | annule, même en cours ; la demande passe ANNULEE |
+
+Le détail montre l'adresse complète et le téléphone de l'autre participant
+seulement tant que la mission est PLANIFIEE ou EN_COURS.
 
 ## Erreurs et logs
 

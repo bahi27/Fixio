@@ -185,10 +185,10 @@ pas de paiement, pas d'avis). `mission` dépend de `request`, jamais l'inverse.
       fin de la mission
 - [x] 6. Consulter ses missions (client et artisan, paginé 20/50) et le détail d'une des
       siennes avec les coordonnées validées
-- [ ] 7. ArchUnit : `request` ne dépend jamais de `mission`
-- [ ] 8. JaCoCo 80 % lignes / 70 % branches par module, exclusions listées et justifiées
-- [ ] 9. PLAN.md, Journal des décisions, AGENTS.md, README à jour
-- [ ] 10. Scénario réel avec ./run.sh : parcours jusqu'à la demande TERMINEE, puis un
+- [x] 7. ArchUnit : `request` ne dépend jamais de `mission`
+- [x] 8. JaCoCo 80 % lignes / 70 % branches par module, exclusions listées et justifiées
+- [x] 9. PLAN.md, Journal des décisions, AGENTS.md, README à jour
+- [x] 10. Scénario réel avec ./run.sh : parcours jusqu'à la demande TERMINEE, puis un
       parcours avec annulation
 
 ## Phase 5 : consolidation du MVP
@@ -322,3 +322,8 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-12-02 | Suppression douce des adresses (`supprimee_le`), et adresse complete copiee dans la mission a sa creation | Une adresse supprimee entre la publication et l'acceptation ne bloque pas l'acceptation |
 | 2026-12-02 | Coordonnees pendant PLANIFIEE et EN_COURS seulement : prenom, telephone et adresse du client pour l'artisan ; nom d'affichage et telephone de l'artisan pour le client. Le telephone est lu a l'affichage, jamais copie | Sans messagerie, ils doivent pouvoir se joindre ; jamais l'email, le SIRET ni le nom legal |
 | 2026-12-02 | La route d'acceptation garde son URL mais passe dans `web.mission` | `request` ne doit jamais dependre de `mission` |
+| 2026-12-02 | Les listes de missions ne contiennent que les champs de la mission (ville, prix, dates, statut) ; titre de la demande et coordonnees sont dans le detail | Aucune coordonnee en liste et aucune requete supplementaire par ligne |
+| 2026-12-02 | `MissionRepository.trouverParUtilisateur` deduit le client de la demande et l'artisan de l'offre par sous-requetes standard | Pas de colonne client ni artisan en double dans `mission` |
+| 2026-12-02 | `AttributionService` (module `request`) est la seule porte de `mission` vers une demande ; il rend le record `Attribution` | Echanges par identifiants et records, jamais par entites |
+| 2026-12-02 | Le test du format de log accepte `Z` ou `+hh:mm` | La CI GitHub tourne en UTC et echouait sur toutes les branches |
+| 2026-12-02 | Fin de la phase 4 verifiee en conditions reelles | `./run.sh` puis deux parcours HTTP : mission terminee (47 controles) et mission annulee par le client (40 controles), adresse supprimee avant l'acceptation dans les deux cas, statuts et non-fuite controles a chaque etape : 0 echec |
