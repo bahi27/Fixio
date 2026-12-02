@@ -15,7 +15,9 @@ import fr.bahi27.application.request.TransactionDirecte;
 import fr.bahi27.application.user.AdresseCommand;
 import fr.bahi27.application.user.AdresseService;
 import fr.bahi27.application.user.FakeAdresseRepository;
+import fr.bahi27.application.user.FakeJetonRepository;
 import fr.bahi27.application.user.FakeUtilisateurRepository;
+import fr.bahi27.application.user.ProfilService;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.request.NiveauUrgence;
@@ -64,9 +66,12 @@ final class ScenarioMission {
         new OffreClientService(demandeService, demandes, offres, profilService, transaction);
     missionService = new MissionService(missions, offreClientService, adresseService, transaction);
     AttributionService attributionService = new AttributionService(demandes, offres);
-    clientService = new MissionClientService(missions, attributionService, transaction);
+    ProfilService comptes = new ProfilService(utilisateurs, new FakeJetonRepository());
+    clientService =
+        new MissionClientService(missions, attributionService, profilService, comptes, transaction);
     artisanService =
-        new MissionArtisanService(missions, attributionService, profilService, transaction);
+        new MissionArtisanService(
+            missions, attributionService, profilService, comptes, transaction);
     adresseId =
         adresseService
             .ajouter(

@@ -54,6 +54,13 @@ public class ProfilArtisanService {
         .orElse(HabilitationArtisan.sansProfil());
   }
 
+  public ArtisanRetenu consulterRetenu(Long profilId) {
+    return profilRepository
+        .trouverParId(profilId)
+        .map(profil -> new ArtisanRetenu(profil.getUtilisateurId(), profil.getNomAffichage()))
+        .orElseThrow(() -> new RessourceIntrouvableException("Profil artisan introuvable"));
+  }
+
   /** Profils publics des artisans d'une page d'offres, avec leur tarif pour la specialite. */
   public List<ArtisanPublic> consulterArtisansPublics(List<Long> profilIds, Long specialiteId) {
     List<ArtisanPublic> artisans = new ArrayList<>();
