@@ -137,6 +137,20 @@ class OpenApiIntegrationTest {
             "Accepter une offre : les autres sont refusees, la demande est attribuee et la mission creee");
   }
 
+  @Test
+  void chaqueEndpointDesMissionsEstDocumenteAvecSonRole() throws Exception {
+    assertThat(obtenir("/v3/api-docs").body())
+        .contains("Lister ses missions, les plus recentes d'abord (role CLIENT, pagine)")
+        .contains("Lister ses missions, les plus recentes d'abord (role ARTISAN, pagine)")
+        .contains("coordonnees si PLANIFIEE ou EN_COURS (role CLIENT)")
+        .contains("coordonnees si PLANIFIEE ou EN_COURS (role ARTISAN)")
+        .contains("Fixer ou deplacer la date d'intervention, avant le demarrage (role ARTISAN)")
+        .contains("Demarrer une mission dont la date est fixee (role ARTISAN)")
+        .contains("Terminer une mission en cours ; la demande passe TERMINEE (role ARTISAN)")
+        .contains("Annuler une mission planifiee ou en cours")
+        .contains("Annuler une mission pas encore commencee");
+  }
+
   private HttpResponse<String> obtenir(String chemin) throws Exception {
     HttpRequest requete =
         HttpRequest.newBuilder().uri(URI.create("http://localhost:" + port + chemin)).GET().build();

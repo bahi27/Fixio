@@ -47,6 +47,26 @@ class DocumentationMissionConfigurationTest {
     verifier(openApi, client, PathItem::getPost, codes);
   }
 
+  @Test
+  void documenteLaConsultation() {
+    Paths paths = new Paths();
+    String[] listes = {"/api/clients/moi/missions", "/api/artisans/moi/missions"};
+    for (String liste : listes) {
+      paths.addPathItem(liste, new PathItem().get(operation()));
+      paths.addPathItem(liste + "/{missionId}", new PathItem().get(operation()));
+    }
+    OpenAPI openApi = new OpenAPI().paths(paths);
+
+    new DocumentationMissionConfiguration()
+        .documentationDeLaConsultationDesMissions()
+        .customise(openApi);
+
+    for (String liste : listes) {
+      verifier(openApi, liste, PathItem::getGet, "200", "400", "401", "403");
+      verifier(openApi, liste + "/{missionId}", PathItem::getGet, "200", "401", "403", "404");
+    }
+  }
+
   private static Operation operation() {
     return new Operation().responses(new ApiResponses());
   }

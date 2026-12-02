@@ -59,6 +59,28 @@ class MissionControllersTest {
         .isEqualTo(StatutMission.ANNULEE);
   }
 
+  @Test
+  void chacun_liste_et_consulte_sa_mission() {
+    MissionClientDetailReponse vueClient = clientController.consulter(requeteClient, missionId);
+    MissionArtisanDetailReponse vueArtisan = artisanController.consulter(requeteArtisan, missionId);
+
+    assertThat(clientController.lister(requeteClient, 0, 20).elements())
+        .containsExactly(vueClient.mission());
+    assertThat(artisanController.lister(requeteArtisan, 0, 20).total()).isEqualTo(1);
+    assertThat(vueClient.artisanNomAffichage()).isEqualTo("Plomberie Durand");
+    assertThat(vueArtisan.clientPrenom()).isEqualTo("Lea");
+    assertThat(vueArtisan.adresse())
+        .isEqualTo(new AdresseMissionReponse("12 rue des Lilas", "69001", "Lyon", "France"));
+  }
+
+  @Test
+  void l_adresse_disparait_quand_la_mission_est_finie() {
+    clientController.annuler(requeteClient, missionId);
+
+    assertThat(clientController.consulter(requeteClient, missionId).adresse()).isNull();
+    assertThat(artisanController.consulter(requeteArtisan, missionId).adresse()).isNull();
+  }
+
   private static MockHttpServletRequest requetePour(Utilisateur utilisateur) {
     MockHttpServletRequest requete = new MockHttpServletRequest();
     requete.setAttribute(UtilisateurCourant.ATTRIBUT_UTILISATEUR, utilisateur);

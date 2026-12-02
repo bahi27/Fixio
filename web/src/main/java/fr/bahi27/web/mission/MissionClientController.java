@@ -1,11 +1,16 @@
 package fr.bahi27.web.mission;
 
 import fr.bahi27.application.mission.MissionClientService;
+import fr.bahi27.domain.common.PageRequete;
+import fr.bahi27.web.common.PageReponse;
+import fr.bahi27.web.common.PaginationRequete;
 import fr.bahi27.web.common.UtilisateurCourant;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Missions du client connecte : role CLIENT, celles de ses demandes seulement. */
@@ -17,6 +22,25 @@ public class MissionClientController {
 
   public MissionClientController(MissionClientService missionClientService) {
     this.missionClientService = missionClientService;
+  }
+
+  @GetMapping
+  public PageReponse<MissionReponse> lister(
+      HttpServletRequest requete,
+      @RequestParam(defaultValue = "0") int page,
+      @RequestParam(defaultValue = "20") int taille) {
+    PageRequete pageRequete = PaginationRequete.versPageRequete(page, taille);
+    return PageReponse.depuis(
+        missionClientService.listerSiennes(clientId(requete), pageRequete),
+        pageRequete,
+        MissionReponse::depuis);
+  }
+
+  @GetMapping("/{missionId}")
+  public MissionClientDetailReponse consulter(
+      HttpServletRequest requete, @PathVariable Long missionId) {
+    return MissionClientDetailReponse.depuis(
+        missionClientService.consulterSienne(clientId(requete), missionId));
   }
 
   @PostMapping("/{missionId}/annulation")
