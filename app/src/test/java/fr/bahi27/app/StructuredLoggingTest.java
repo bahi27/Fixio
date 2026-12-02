@@ -17,13 +17,14 @@ class StructuredLoggingTest {
 
   private final String patternConsole = patternDeLaConfiguration();
 
+  /** En UTC (machines GitHub), le decalage s'ecrit Z ; ailleurs +hh:mm. Les deux sont ISO 8601. */
   @Test
   void formatDeLogContientHorodatageIsoNiveauLoggerEtMessage() {
     String ligne = formater("fr.bahi27.app.StructuredLoggingTest");
 
     assertThat(ligne)
         .matches(
-            "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}[+-]\\d{2}:\\d{2} \\[main\\] INFO"
+            "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}(Z|[+-]\\d{2}:\\d{2}) \\[main\\] INFO"
                 + "\\s+fr\\.bahi27\\.app\\.StructuredLoggingTest - Message de controle\\s*$");
   }
 
