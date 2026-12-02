@@ -86,6 +86,6 @@ public class AdresseService {
     return adresses.stream()
         .filter(adresse -> adresse.getId().equals(adresseId))
         .findFirst()
-        .orElseThrow(() -> new RegleMetierException("Adresse introuvable"));
+        .orElseThrow(() -> new RessourceIntrouvableException("Adresse introuvable"));
   }
 }

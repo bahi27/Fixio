@@ -81,7 +81,7 @@ class DocumentationApiConfigurationTest {
         PathItem::getPut,
         "Definir une adresse par defaut",
         "200",
-        "400",
+        "404",
         "401");
     verifier(
         openApi,
@@ -90,6 +90,7 @@ class DocumentationApiConfigurationTest {
         "Supprimer une adresse",
         "204",
         "400",
+        "404",
         "401");
   }
 

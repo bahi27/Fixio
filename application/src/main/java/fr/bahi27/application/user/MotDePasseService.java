@@ -1,6 +1,7 @@
 package fr.bahi27.application.user;
 
 import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.user.JetonRepository;
 import fr.bahi27.domain.user.PasswordHasher;
 import fr.bahi27.domain.user.RegleMotDePasse;
@@ -29,7 +30,7 @@ public class MotDePasseService {
     Utilisateur utilisateur =
         utilisateurRepository
             .trouverParId(utilisateurId)
-            .orElseThrow(() -> new RegleMetierException("Utilisateur introuvable"));
+            .orElseThrow(() -> new RessourceIntrouvableException("Utilisateur introuvable"));
     if (!passwordHasher.correspond(ancienMotDePasse, utilisateur.getMotDePasseHash())) {
       throw new RegleMetierException(MESSAGE_ANCIEN_INCORRECT);
     }

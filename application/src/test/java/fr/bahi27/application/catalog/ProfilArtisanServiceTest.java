@@ -9,6 +9,7 @@ import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.catalog.StatutVerification;
 import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.common.RessourceIntrouvableException;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -90,8 +91,8 @@ class ProfilArtisanServiceTest {
 
   @Test
   void refuse_de_consulter_un_profil_absent() {
-    RegleMetierException erreur =
-        assertThrows(RegleMetierException.class, () -> service.consulter(UTILISATEUR));
+    RessourceIntrouvableException erreur =
+        assertThrows(RessourceIntrouvableException.class, () -> service.consulter(UTILISATEUR));
 
     assertEquals("Profil artisan introuvable", erreur.getMessage());
   }
@@ -268,9 +269,10 @@ class ProfilArtisanServiceTest {
 
   @Test
   void refuse_de_verifier_un_profil_inexistant() {
-    RegleMetierException erreur =
+    RessourceIntrouvableException erreur =
         assertThrows(
-            RegleMetierException.class, () -> service.verifier(99L, StatutVerification.VERIFIE));
+            RessourceIntrouvableException.class,
+            () -> service.verifier(99L, StatutVerification.VERIFIE));
 
     assertEquals("Profil artisan introuvable", erreur.getMessage());
   }
