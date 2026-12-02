@@ -4,6 +4,7 @@ import fr.bahi27.application.catalog.CatalogueService;
 import fr.bahi27.application.catalog.ProfilArtisanService;
 import fr.bahi27.application.request.DemandeArtisanService;
 import fr.bahi27.application.request.DemandeService;
+import fr.bahi27.application.request.ExpirationOffreService;
 import fr.bahi27.application.request.OffreArtisanService;
 import fr.bahi27.application.request.OffreClientService;
 import fr.bahi27.application.request.PieceJointeService;
@@ -67,5 +68,11 @@ public class RequestConfiguration {
       Transaction transaction) {
     return new OffreClientService(
         demandeService, demandeRepository, offreRepository, profilArtisanService, transaction);
+  }
+
+  @Bean
+  public ExpirationOffreService expirationOffreService(
+      OffreRepository offreRepository, Transaction transaction) {
+    return new ExpirationOffreService(offreRepository, transaction);
   }
 }

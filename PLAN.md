@@ -157,7 +157,7 @@ Spécification détaillée : `docs/phase-3.md` (règles, rôles, visibilité).
   - [x] Annulation d'une demande PUBLIEE avec refus des offres EN_ATTENTE (faite en avance,
         tâche 5 ; test HTTP avec de vraies offres ajouté en tâche 11)
   - [x] Verrouillage optimiste et test déterministe du conflit (fait en avance, tâche 3)
-- [ ] 12. Expiration des offres par tâche planifiée
+- [x] 12. Expiration des offres par tâche planifiée
 
 Étape E : fin de phase
 - [ ] 13. Seuils JaCoCo par module (80 % des lignes, 70 % des branches)
