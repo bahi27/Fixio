@@ -160,7 +160,7 @@ Spécification détaillée : `docs/phase-3.md` (règles, rôles, visibilité).
 - [x] 12. Expiration des offres par tâche planifiée
 
 Étape E : fin de phase
-- [ ] 13. Seuils JaCoCo par module (80 % des lignes, 70 % des branches)
+- [x] 13. Seuils JaCoCo par module (80 % des lignes, 70 % des branches)
 - [ ] 14. PLAN.md, Journal des décisions, AGENTS.md et README à jour ; ajouts en phase 5
 - [ ] 15. Lancement réel avec `./run.sh` et scénario complet (client, deux artisans,
       demande avec photo, deux offres, acceptation, non-fuite)
