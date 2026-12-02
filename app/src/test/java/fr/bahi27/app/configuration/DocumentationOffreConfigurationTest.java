@@ -44,6 +44,18 @@ class DocumentationOffreConfigurationTest {
     verifier(openApi, chemin, PathItem::getGet, "200", "400", "401", "403", "404");
   }
 
+  @Test
+  void documenteLAcceptation() {
+    String chemin = "/api/clients/moi/demandes/{demandeId}/offres/{offreId}/acceptation";
+    Paths paths = new Paths();
+    paths.addPathItem(chemin, new PathItem().post(operation()));
+    OpenAPI openApi = new OpenAPI().paths(paths);
+
+    new DocumentationOffreConfiguration().documentationDeLAcceptation().customise(openApi);
+
+    verifier(openApi, chemin, PathItem::getPost, "200", "400", "401", "403", "404", "409");
+  }
+
   static void verifier(
       OpenAPI openApi, String chemin, Function<PathItem, Operation> methode, String... codes) {
     Operation operation = methode.apply(openApi.getPaths().get(chemin));
