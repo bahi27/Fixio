@@ -42,7 +42,7 @@ class SwaggerDesactiveEnProductionIntegrationTest {
   void aucune_description_openapi_n_est_exposee() throws Exception {
     HttpResponse<String> reponse = obtenir("/v3/api-docs");
 
-    assertThat(reponse.body()).doesNotContain("\"openapi\"").doesNotContain("bahi27 API");
+    assertThat(reponse.body()).doesNotContain("\"openapi\"").doesNotContain("Fixio API");
   }
 
   private HttpResponse<String> obtenir(String chemin) throws Exception {

@@ -8,6 +8,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.actuate.endpoint.web.WebEndpointsSupplier;
 import org.springframework.boot.health.actuate.endpoint.HealthDescriptor;
 import org.springframework.boot.health.actuate.endpoint.HealthEndpoint;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -25,6 +26,8 @@ class HealthEndpointIntegrationTest {
   static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17");
 
   @Autowired private HealthEndpoint healthEndpoint;
+
+  @Autowired private WebEndpointsSupplier endpoints;
 
   @LocalServerPort private int port;
 
@@ -48,6 +51,13 @@ class HealthEndpointIntegrationTest {
     // Non expose par actuator et non liste en route publique : refus par defaut.
     assertThat(environnement.statusCode()).isIn(401, 404);
     assertThat(environnement.body()).doesNotContain("propertySources");
+  }
+
+  @Test
+  void health_est_le_seul_point_d_actuator_expose() {
+    assertThat(endpoints.getEndpoints())
+        .extracting(point -> point.getEndpointId().toString())
+        .containsExactly("health");
   }
 
   private HttpRequest requete(String chemin) {
