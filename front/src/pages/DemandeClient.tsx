@@ -24,17 +24,13 @@ import { Photos } from '../composants/Photos';
 import { Statut } from '../composants/Statut';
 import { useFormulaire } from '../composants/useFormulaire';
 import { formaterDate, formaterPrix } from '../format';
+import { photos } from '../regles';
 import { textes } from '../textes';
 
 const { demandes: t } = textes;
 
 const schemaPhoto = z.object({
-  fichier: z
-    .array(z.instanceof(File))
-    .transform((fichiers) => fichiers[0])
-    .refine((fichier) => fichier !== undefined && fichier.size > 0, {
-      error: textes.erreurs.obligatoire,
-    }),
+  fichier: photos.refine((choisies) => choisies.length > 0, { error: textes.erreurs.obligatoire }),
 });
 
 export function DemandeClient() {
@@ -133,8 +129,8 @@ function SuppressionPhoto({ demandeId, photoId, rang }: Suppression) {
 }
 
 function AjoutPhoto({ demandeId }: { demandeId: number }) {
-  const etat = useFormulaire(schemaPhoto, async ({ fichier }) => {
-    if (fichier) await ajouterPhoto(demandeId, fichier);
+  const etat = useFormulaire(schemaPhoto, async ({ fichier: [photo] }) => {
+    if (photo) await ajouterPhoto(demandeId, photo);
   });
   return (
     <Formulaire etat={etat} envoi={textes.photos.ajouter}>

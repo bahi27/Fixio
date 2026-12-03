@@ -46,6 +46,7 @@ export const textes = {
       'Cette information a changé entre-temps. Vérifiez la nouvelle version affichée, puis réessayez.',
     tropDeRequetes: (attente: string) => `Trop de tentatives. Réessayez dans ${attente}.`,
     fichierTropGros: 'Cette photo dépasse 5 Mo. Choisissez-en une plus légère.',
+    photoTropGrosse: 'Chaque photo doit peser 5 Mo au maximum.',
     introuvable: 'Cet élément n’existe pas ou n’est pas accessible avec votre compte.',
     secondes: (nombre: number) => `${nombre} seconde${nombre > 1 ? 's' : ''}`,
     minutes: (nombre: number) => `${nombre} minute${nombre > 1 ? 's' : ''}`,
