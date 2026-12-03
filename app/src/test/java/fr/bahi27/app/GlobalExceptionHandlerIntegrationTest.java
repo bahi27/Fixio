@@ -2,10 +2,10 @@ package fr.bahi27.app;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import fr.bahi27.app.support.Visiteurs;
 import fr.bahi27.domain.common.RegleMetierException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -105,15 +105,13 @@ class GlobalExceptionHandlerIntegrationTest {
   }
 
   private HttpResponse<String> get(String chemin) throws Exception {
-    HttpRequest request =
-        HttpRequest.newBuilder().uri(URI.create("http://localhost:" + port + chemin)).GET().build();
+    HttpRequest request = Visiteurs.requete(port, chemin).GET().build();
     return envoyer(request);
   }
 
   private HttpResponse<String> post(String chemin, String corps) throws Exception {
     HttpRequest request =
-        HttpRequest.newBuilder()
-            .uri(URI.create("http://localhost:" + port + chemin))
+        Visiteurs.requete(port, chemin)
             .header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(corps))
             .build();

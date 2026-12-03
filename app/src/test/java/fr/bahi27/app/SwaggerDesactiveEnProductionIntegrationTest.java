@@ -2,7 +2,7 @@ package fr.bahi27.app;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.net.URI;
+import fr.bahi27.app.support.Visiteurs;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -46,8 +46,7 @@ class SwaggerDesactiveEnProductionIntegrationTest {
   }
 
   private HttpResponse<String> obtenir(String chemin) throws Exception {
-    HttpRequest requete =
-        HttpRequest.newBuilder().uri(URI.create("http://localhost:" + port + chemin)).GET().build();
+    HttpRequest requete = Visiteurs.requete(port, chemin).GET().build();
     return HttpClient.newBuilder()
         .followRedirects(HttpClient.Redirect.NORMAL)
         .build()

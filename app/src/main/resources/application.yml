@@ -37,6 +37,12 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
 bahi27:
+  # Protection contre les abus : connexion et inscription par adresse IP, le reste par utilisateur
+  # (ou par adresse IP sans jeton). Au-dela : 429 avec Retry-After.
+  limites:
+    connexions-par-minute: 5
+    inscriptions-par-heure: 5
+    requetes-par-minute: 120
   stockage:
     # Dossier des pieces jointes, jamais servi directement (telechargement par l'API seulement).
     dossier: ${BAHI27_STOCKAGE_DOSSIER}

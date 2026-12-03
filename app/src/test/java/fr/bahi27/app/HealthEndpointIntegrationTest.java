@@ -2,7 +2,7 @@ package fr.bahi27.app;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.net.URI;
+import fr.bahi27.app.support.Visiteurs;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -61,9 +61,6 @@ class HealthEndpointIntegrationTest {
   }
 
   private HttpRequest requete(String chemin) {
-    return HttpRequest.newBuilder()
-        .uri(URI.create("http://localhost:" + port + chemin))
-        .GET()
-        .build();
+    return Visiteurs.requete(port, chemin).GET().build();
   }
 }

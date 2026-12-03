@@ -1,7 +1,10 @@
 package fr.bahi27.app.security;
 
+import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
+
 import fr.bahi27.app.configuration.OriginesAutorisees;
 import fr.bahi27.application.user.AuthentificationService;
+import fr.bahi27.domain.common.LimiteurDebit;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -12,7 +15,6 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.config.annotation.web.configurers.ExceptionHandlingConfigurer;
-import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
@@ -28,29 +30,37 @@ import tools.jackson.databind.ObjectMapper;
 @Configuration
 public class SecurityConfiguration {
 
+  private final JetonAuthenticationFilter authentification;
+  private final LimitationDebitFilter limitationDebit;
+  private final ReponsesErreur erreurs;
+
+  public SecurityConfiguration(
+      AuthentificationService authentificationService,
+      LimiteurDebit limiteurDebit,
+      LimitesApi limites,
+      ObjectMapper objectMapper) {
+    this.erreurs = new ReponsesErreur(objectMapper);
+    this.authentification = new JetonAuthenticationFilter(authentificationService);
+    this.limitationDebit = new LimitationDebitFilter(limiteurDebit, limites, erreurs);
+  }
+
   @Bean
   public SecurityFilterChain chaineDeSecurite(
       HttpSecurity http,
-      AuthentificationService authentificationService,
-      ObjectMapper objectMapper,
       CorsConfigurationSource originesCors,
-      @Value("${bahi27.securite.documentation-publique:false}") boolean documentationPublique)
-      throws Exception {
-    ReponsesErreur erreurs = new ReponsesErreur(objectMapper);
-    http.csrf(AbstractHttpConfigurer::disable)
+      @Value("${bahi27.securite.documentation-publique:false}") boolean documentationPublique) {
+    List<String> publiques = RoutesPubliques.motifs(documentationPublique);
+    return http.csrf(AbstractHttpConfigurer::disable)
         .httpBasic(AbstractHttpConfigurer::disable)
         .formLogin(AbstractHttpConfigurer::disable)
         .cors(cors -> cors.configurationSource(originesCors))
         .headers(EntetesSecurite::configurer)
-        .sessionManagement(
-            session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .authorizeHttpRequests(
-            requetes -> autoriser(requetes, RoutesPubliques.motifs(documentationPublique)))
-        .exceptionHandling(gestion -> traduireRefus(gestion, erreurs))
-        .addFilterBefore(
-            new JetonAuthenticationFilter(authentificationService),
-            UsernamePasswordAuthenticationFilter.class);
-    return http.build();
+        .sessionManagement(session -> session.sessionCreationPolicy(STATELESS))
+        .authorizeHttpRequests(requetes -> autoriser(requetes, publiques))
+        .exceptionHandling(this::traduireRefus)
+        .addFilterBefore(authentification, UsernamePasswordAuthenticationFilter.class)
+        .addFilterAfter(limitationDebit, JetonAuthenticationFilter.class)
+        .build();
   }
 
   /**
@@ -58,7 +68,7 @@ public class SecurityConfiguration {
    * n'est partage entre origines : le site et l'API sont servis sous la meme.
    */
   @Bean
-  public CorsConfigurationSource originesCors(
+  public static CorsConfigurationSource originesCors(
       @Value("${bahi27.securite.origines-autorisees}") String origines) {
     CorsConfiguration regles = new CorsConfiguration();
     regles.setAllowedOrigins(OriginesAutorisees.lire(origines));
@@ -90,8 +100,7 @@ public class SecurityConfiguration {
   }
 
   /** 401 et 403 au format d'erreur unique de l'application. */
-  private static void traduireRefus(
-      ExceptionHandlingConfigurer<HttpSecurity> gestion, ReponsesErreur erreurs) {
+  private void traduireRefus(ExceptionHandlingConfigurer<HttpSecurity> gestion) {
     gestion
         .authenticationEntryPoint(
             (requete, reponse, refus) ->
