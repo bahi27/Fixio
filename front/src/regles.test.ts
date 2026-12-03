@@ -28,6 +28,12 @@ describe('règles de saisie', () => {
     ['espace final', regles.nouveauMotDePasse, 'assez long ici ', erreurs.motDePasseEspace],
   ])('refuse : %s', (_, regle, valeur, attendu) => expect(message(regle, valeur)).toBe(attendu));
 
+  it('ignore un champ photo vide et refuse une photo trop lourde', () => {
+    const lourde = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'lourde.jpg');
+    expect(regles.photos.parse([new File([], '')])).toEqual([]);
+    expect(message(regles.photos, [lourde])).toBe(erreurs.photoTropGrosse);
+  });
+
   it('accepte et convertit', () => {
     expect(regles.choix.parse('12')).toBe(12);
     expect(regles.euros.parse('120,50')).toBe(12050);
