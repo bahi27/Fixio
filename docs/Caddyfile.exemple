@@ -1,0 +1,44 @@
+# Exemple de reverse proxy pour Fixio, avec Caddy 2.
+# À adapter : exemple.fr, le chemin du site construit et l'adresse de l'application.
+# Caddy obtient et renouvelle le certificat TLS, et redirige HTTP vers HTTPS.
+
+(entetes) {
+	header {
+		Content-Security-Policy "default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+	}
+}
+
+exemple.fr {
+	encode zstd gzip
+	root * /var/www/fixio
+	header -Server
+
+	# L'API pose elle-même ses en-têtes de sécurité. Rien d'autre du serveur n'est exposé :
+	# ni /actuator, ni Swagger.
+	handle /api/* {
+		request_body {
+			max_size 6MB
+		}
+		reverse_proxy 127.0.0.1:8080
+	}
+
+	# Le nom de ces fichiers change à chaque version : le navigateur peut les garder.
+	handle /assets/* {
+		import entetes
+		@trouve file
+		header @trouve Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# Toute autre adresse est une page du site : c'est index.html qui l'affiche.
+	handle {
+		import entetes
+		header Cache-Control no-cache
+		try_files {path} /index.html
+		file_server
+	}
+}

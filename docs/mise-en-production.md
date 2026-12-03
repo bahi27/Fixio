@@ -2,7 +2,7 @@
 
 Écrit pour la personne qui installe Fixio sur un serveur. L'application est une
 API Java qui écoute en HTTP sur le port 8080, derrière un reverse proxy qui
-termine HTTPS. **Elle ne doit jamais être joignable directement depuis Internet.**
+termine HTTPS et sert aussi les fichiers du site. **Elle ne doit jamais être joignable directement depuis Internet.**
 
 ## Variables d'environnement
 
@@ -32,16 +32,30 @@ variable ensuite ne change pas le mot de passe d'un compte existant.
    `java -jar app/target/app-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod`.
    Les migrations de la base s'appliquent toutes seules.
 4. Contrôle : `curl http://localhost:8080/actuator/health` répond `{"status":"UP"}`.
-5. Reverse proxy en dernier, une fois l'application en bonne santé.
+5. Site : `cd front && npm ci && npm run build` (Node.js 24), puis copier le contenu de
+   `front/dist` dans le dossier servi par le proxy. Node.js n'est pas nécessaire sur
+   le serveur.
+6. Reverse proxy en dernier, une fois l'application en bonne santé.
 
 ## Ce que le reverse proxy doit faire
+
+`docs/Caddyfile.exemple` est une configuration Caddy 2 complète. Elle a été essayée
+avec le profil `prod` et un certificat local : le parcours complet passe. Avec un
+autre proxy, reproduire ces points :
 
 - Servir HTTPS seulement et rediriger HTTP vers HTTPS.
 - Servir le site et `/api` sous la **même origine**.
 - Transmettre `X-Forwarded-For` et `X-Forwarded-Proto`. L'application ne les croit
   que s'ils viennent d'une adresse privée ou locale. Sans eux, ni HSTS ni la
   limitation par adresse IP ne fonctionnent correctement.
-- Ne pas transmettre `/actuator` au public.
+- Transmettre `/api/*` seulement. `/actuator` ne doit pas sortir.
+- Pour toute autre adresse, servir le fichier de `front/dist` s'il existe, sinon
+  `index.html` : les pages comme `/demandes/12` sont affichées par le site. Un fichier
+  absent de `/assets/` doit répondre 404.
+- Poser sur les fichiers du site les en-têtes de sécurité de l'exemple, surtout
+  `Content-Security-Policy`. Le serveur ne les pose que sur ses propres réponses.
+- `Cache-Control: no-cache` pour `index.html`, un an pour `/assets/*`, dont les noms
+  changent à chaque version.
 - Limiter la taille des envois à 6 Mo.
 
 ## À faire à la main
@@ -54,6 +68,7 @@ variable ensuite ne change pas le mot de passe d'un compte existant.
       copiées hors du serveur.
 - [ ] Restauration testée pour de vrai sur une autre machine : une sauvegarde jamais
       restaurée ne compte pas.
+- [ ] Mise à jour : sauvegarder, remplacer le jar et `front/dist` ensemble, contrôler la santé.
 - [ ] Surveillance de `/actuator/health` et de l'espace disque.
 - [ ] Coffre pour les variables secrètes.
 

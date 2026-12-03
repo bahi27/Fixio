@@ -221,14 +221,17 @@ Spécification : `docs/phase-6.md`. Le site est dans `front/`.
 - [x] Chantier B : socle du front (TypeScript strict, API validée par zod, textes centralisés)
 - [x] Chantier C : design (tokens, composants, accessibilité)
 - [x] Chantier D : écrans public, client, artisan et administrateur
-- [ ] Chantier E : Playwright et axe, CI, Dependabot, service de `front/dist` documenté
+- [x] Chantier E : Playwright et axe, CI, Dependabot, service de `front/dist` documenté
 - [ ] Fin de phase : build complet, lancement réel, parcours déroulé
 
 ## Phase 5 : consolidation du MVP
 
 - [ ] Revue de sécurité : accès, validation, secrets, messages d'erreur
 - [ ] Revue des index et des requêtes lentes avec un jeu de données volumineux
-- [ ] Test de bout en bout : inscription -> demande -> offre -> acceptation -> mission terminée
+- [x] Test de bout en bout : inscription -> demande -> offre -> acceptation -> mission terminée
+      (Playwright, `front/e2e`, phase 6)
+- [ ] Accents dans les noms du catalogue (« Electricite », « Maconnerie »...) : nouvelle migration
+- [ ] Site : modifier son compte, son mot de passe, son profil artisan (l'API existe)
 - [ ] Nettoyage : code mort, doublons, dépendances inutiles
 - [ ] Documentation à jour : README, OpenAPI, ce plan
 - [x] Swagger UI et `/v3/api-docs` inaccessibles hors développement (ouverts seulement avec le
@@ -372,3 +375,11 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-12-03 | Quota de demandes ouvertes = BROUILLON + PUBLIEE ; quota d'offres = EN_ATTENTE ; 429 avec `Retry-After: 3600` | Sans compter les brouillons, le quota serait sans effet. Le nombre de photos (400) et leur taille (413) gardent les codes de la phase 3 : attendre n'y changerait rien |
 | 2026-12-03 | Photos JPEG et PNG reconstruites avec ImageIO a partir de leurs pixels, apres application de l'orientation EXIF ; 25 millions de pixels au plus, deux traitements a la fois | Suppression certaine de toute metadonnee ; sans l'orientation, les photos de telephone s'afficheraient couchees ; une petite image peut annoncer des milliards de pixels |
 | 2026-12-03 | WebP : blocs de pixels recopies, tous les autres abandonnes, sans re-encodage ; images animees refusees | Java ne sait ni lire ni ecrire le WebP, et une bibliotheque aurait ete une dependance de plus. Les metadonnees disparaissent aussi surement |
+| 2026-12-03 | Site web : cookie de session `HttpOnly` (`__Host-` et `Secure` hors `dev`) demandé par l'en-tête `X-Fixio-Client: web` à la connexion | Les outils et Swagger gardent le jeton `Bearer` sans changement ; le site ne voit jamais de jeton |
+| 2026-12-03 | Jeton CSRF dérivé du jeton de session (HMAC-SHA256), sans stockage, vérifié en plus de l'en-tête `Origin` | Un jeton par session, rien à nettoyer en base, et un jeton volé ne sert pas à une autre session |
+| 2026-12-03 | `GET /api/auth/session` et `GET /api/csrf` exigent une session ; `GET /api/admin/artisans` ajouté pour l'ADMIN | Aucune route publique nouvelle ; sans liste, l'écran de vérification demandé était impossible |
+| 2026-12-03 | `front/dist` est servi par le reverse proxy, pas par l'application Java | Pas de route publique en plus dans l'API, et le site se met à jour sans recompiler le serveur |
+| 2026-12-03 | Playwright teste le site construit, avec les mêmes en-têtes de sécurité qu'en production, et un visiteur a sa propre adresse IP | Une page bloquée par la CSP se voit avant la mise en ligne ; les limites de débit restent les vraies |
+| 2026-12-03 | Contour des champs #6B7488 au lieu du #D5DAE3 des bordures ; anneau sombre autour du focus jaune | Les couleurs demandées n'atteignent pas le contraste de 3:1 exigé autour d'un champ et du focus |
+| 2026-12-03 | Page « Mon profil artisan » ajoutée (SIRET, métiers) | Sans profil vérifié, un artisan ne peut voir aucune demande |
+| 2026-12-03 | Paquets npm hors liste : @vitejs/plugin-react, jsdom, @testing-library/dom, types, et @axe-core/playwright (MPL-2.0) | Outils de développement seulement, absents du site livré ; axe est demandé par `docs/phase-6.md` |
