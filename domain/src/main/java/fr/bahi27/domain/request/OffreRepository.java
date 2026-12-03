@@ -21,6 +21,9 @@ public interface OffreRepository {
   /** Offres d'un artisan, les plus recentes d'abord. */
   PageResultat<Offre> trouverParArtisan(Long artisanId, PageRequete page);
 
+  /** Offres EN_ATTENTE d'un artisan, toutes demandes confondues. */
+  long compterEnAttente(Long artisanId);
+
   /** Offres encore EN_ATTENTE dont la date d'expiration est passee, les plus anciennes d'abord. */
   List<Offre> trouverEnAttenteExpirees(Instant maintenant, int limite);
 

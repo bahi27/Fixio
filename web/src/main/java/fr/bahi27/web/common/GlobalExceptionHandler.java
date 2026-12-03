@@ -2,12 +2,14 @@ package fr.bahi27.web.common;
 
 import fr.bahi27.domain.common.AccesInterditException;
 import fr.bahi27.domain.common.ConflitDeConcurrenceException;
+import fr.bahi27.domain.common.QuotaAtteintException;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -60,6 +62,19 @@ public class GlobalExceptionHandler {
       ConflitDeConcurrenceException ex, HttpServletRequest request) {
     log.warn("Conflit de concurrence sur {}: {}", request.getRequestURI(), ex.getMessage());
     return reponse(HttpStatus.CONFLICT, ex.getMessage(), request);
+  }
+
+  @ExceptionHandler(QuotaAtteintException.class)
+  public ResponseEntity<ErrorResponse> handleQuotaAtteint(
+      QuotaAtteintException ex, HttpServletRequest request) {
+    log.warn("Quota atteint sur {}", request.getRequestURI());
+    ResponseEntity<ErrorResponse> refus =
+        reponse(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage(), request);
+    return ResponseEntity.status(refus.getStatusCode())
+        .header(
+            HttpHeaders.RETRY_AFTER,
+            String.valueOf(QuotaAtteintException.DELAI_AVANT_NOUVEL_ESSAI.toSeconds()))
+        .body(refus.getBody());
   }
 
   /** Limite de multipart atteinte avant meme d'arriver au controle metier. */

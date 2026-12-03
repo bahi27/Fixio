@@ -12,6 +12,7 @@ import fr.bahi27.application.user.FakeAdresseRepository;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
+import fr.bahi27.domain.common.QuotaAtteintException;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.request.Demande;
@@ -64,6 +65,21 @@ class DemandeServiceTest {
     assertEquals("Lyon", demande.getVille());
     assertEquals("69001", demande.getCodePostal());
     assertEquals(adresseId, demande.getAdresseId());
+  }
+
+  @Test
+  void la_vingt_et_unieme_demande_ouverte_est_refusee_jusqu_a_une_annulation() {
+    Long premiere = demandeService.creer(CLIENT, commande(specialiteId, adresseId)).getId();
+    for (int i = 1; i < Demande.NOMBRE_MAX_OUVERTES; i++) {
+      demandeService.creer(CLIENT, commande(specialiteId, adresseId));
+    }
+
+    assertThrows(
+        QuotaAtteintException.class,
+        () -> demandeService.creer(CLIENT, commande(specialiteId, adresseId)));
+    demandeService.creer(AUTRE_CLIENT, commande(specialiteId, ajouterAdresse(AUTRE_CLIENT)));
+    demandeService.annuler(CLIENT, premiere);
+    demandeService.creer(CLIENT, commande(specialiteId, adresseId));
   }
 
   @Test

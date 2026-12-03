@@ -35,14 +35,7 @@ public class OffreArtisanService {
           HabilitationArtisan habilitation =
               demandeArtisanService.habilitationVerifiee(artisanUtilisateurId);
           Demande demande = demandeArtisanService.consulter(artisanUtilisateurId, demandeId);
-          if (!demande.peutRecevoirOffre()) {
-            throw new RegleMetierException("Cette demande ne recoit plus d'offre");
-          }
-          if (offreRepository
-              .trouverParDemandeEtArtisan(demandeId, habilitation.profilId())
-              .isPresent()) {
-            throw new RegleMetierException("Vous avez deja fait une offre sur cette demande");
-          }
+          verifierPeutProposer(demande, habilitation.profilId());
           return offreRepository.sauvegarder(nouvelleOffre(demandeId, habilitation, commande));
         });
   }
@@ -80,6 +73,16 @@ public class OffreArtisanService {
       return new PageResultat<>(List.of(), 0);
     }
     return offreRepository.trouverParArtisan(profilId, page);
+  }
+
+  private void verifierPeutProposer(Demande demande, Long profilId) {
+    if (!demande.peutRecevoirOffre()) {
+      throw new RegleMetierException("Cette demande ne recoit plus d'offre");
+    }
+    if (offreRepository.trouverParDemandeEtArtisan(demande.getId(), profilId).isPresent()) {
+      throw new RegleMetierException("Vous avez deja fait une offre sur cette demande");
+    }
+    Offre.verifierQuota(offreRepository.compterEnAttente(profilId));
   }
 
   /** Offre absente ou d'un autre artisan : meme reponse, son existence n'est pas revelee. */

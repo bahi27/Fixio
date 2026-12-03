@@ -1,5 +1,6 @@
 package fr.bahi27.domain.request;
 
+import fr.bahi27.domain.common.QuotaAtteintException;
 import fr.bahi27.domain.common.RegleMetierException;
 import java.time.Instant;
 
@@ -12,6 +13,9 @@ public class Demande {
   public static final int LONGUEUR_MAX_TITRE = 120;
   public static final int LONGUEUR_MAX_DESCRIPTION = 5000;
   public static final int NOMBRE_MAX_PIECES_JOINTES = 5;
+
+  /** Brouillons et demandes publiees : sans les brouillons, le quota serait sans effet. */
+  public static final int NOMBRE_MAX_OUVERTES = 20;
 
   private final Long id;
   private final Long clientId;
@@ -162,6 +166,15 @@ public class Demande {
   }
 
   /** Les pieces jointes font partie du contenu : elles ne changent qu'en brouillon. */
+  public static void verifierQuota(long nombreOuvertes) {
+    if (nombreOuvertes >= NOMBRE_MAX_OUVERTES) {
+      throw new QuotaAtteintException(
+          "Vous avez déjà "
+              + NOMBRE_MAX_OUVERTES
+              + " demandes ouvertes : annulez-en une avant d'en créer une autre");
+    }
+  }
+
   public void verifierAjoutPieceJointe(int nombreActuel) {
     verifierModificationPiecesJointes();
     if (nombreActuel >= NOMBRE_MAX_PIECES_JOINTES) {

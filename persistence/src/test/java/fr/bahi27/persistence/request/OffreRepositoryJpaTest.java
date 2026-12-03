@@ -108,6 +108,17 @@ class OffreRepositoryJpaTest {
   }
 
   @Test
+  void seulesLesOffresEnAttenteDeLArtisanSontComptees() {
+    repository.sauvegarder(offre(demandeId, artisanId));
+    Offre retiree = repository.sauvegarder(offre(creerDemande(), artisanId));
+    retiree.retirer(MAINTENANT);
+    repository.sauvegarder(retiree);
+    repository.sauvegarder(offre(demandeId, donnees.creerProfilArtisan()));
+
+    assertThat(repository.compterEnAttente(artisanId)).isEqualTo(1);
+  }
+
+  @Test
   void lOffreDUnArtisanSurUneDemandeEstRetrouvee() {
     Long id = repository.sauvegarder(offre(demandeId, artisanId)).getId();
 

@@ -47,6 +47,17 @@ public class FakeDemandeRepository implements DemandeRepository {
   }
 
   @Override
+  public long compterOuvertes(Long clientId) {
+    return demandes.values().stream()
+        .filter(demande -> demande.appartientA(clientId))
+        .filter(
+            demande ->
+                demande.getStatut() == StatutDemande.BROUILLON
+                    || demande.getStatut() == StatutDemande.PUBLIEE)
+        .count();
+  }
+
+  @Override
   public Demande sauvegarder(Demande demande) {
     Long id = demande.getId() == null ? prochainId++ : demande.getId();
     Demande enregistree = copier(demande, id);

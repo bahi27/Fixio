@@ -1,5 +1,6 @@
 package fr.bahi27.domain.request;
 
+import fr.bahi27.domain.common.QuotaAtteintException;
 import fr.bahi27.domain.common.RegleMetierException;
 import java.time.Duration;
 import java.time.Instant;
@@ -11,6 +12,7 @@ public class Offre {
   public static final long PRIX_MAX_CENTIMES = 10_000_000L;
 
   public static final int LONGUEUR_MAX_DESCRIPTION = 2000;
+  public static final int NOMBRE_MAX_EN_ATTENTE = 50;
   public static final Duration VALIDITE_MAX = Duration.ofDays(30);
 
   private final Long id;
@@ -72,6 +74,15 @@ public class Offre {
     this.creeLe = creeLe;
     appliquerContenu(prixProposeCentimes, description, dureeEstimeeHeures, dateExpiration);
     this.modifieLe = modifieLe;
+  }
+
+  public static void verifierQuota(long nombreEnAttente) {
+    if (nombreEnAttente >= NOMBRE_MAX_EN_ATTENTE) {
+      throw new QuotaAtteintException(
+          "Vous avez déjà "
+              + NOMBRE_MAX_EN_ATTENTE
+              + " offres en attente : retirez-en une avant d'en proposer une autre");
+    }
   }
 
   public void modifier(
