@@ -2,10 +2,12 @@ package fr.bahi27.app;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import fr.bahi27.app.security.RoutesPubliques;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -14,6 +16,8 @@ import org.springframework.test.context.ActiveProfiles;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /** En developpement (profil dev, celui de ./run.sh) la documentation est ouverte sans jeton. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -149,6 +153,30 @@ class OpenApiIntegrationTest {
         .contains("Terminer une mission en cours ; la demande passe TERMINEE (role ARTISAN)")
         .contains("Annuler une mission planifiee ou en cours")
         .contains("Annuler une mission pas encore commencee");
+  }
+
+  /** Swagger n'envoie le jeton saisi dans Authorize qu'aux operations qui declarent l'exiger. */
+  @Test
+  void seules_les_routes_protegees_exigent_le_jeton() throws Exception {
+    JsonNode chemins = new ObjectMapper().readTree(obtenir("/v3/api-docs").body()).get("paths");
+
+    assertThat(chemins.size()).isPositive();
+    for (Map.Entry<String, JsonNode> chemin : chemins.properties()) {
+      boolean protegee = !RoutesPubliques.estPublique(chemin.getKey(), true);
+      for (Map.Entry<String, JsonNode> operation : chemin.getValue().properties()) {
+        assertThat(operation.getValue().at("/security/0/jeton").isArray())
+            .as(operation.getKey() + " " + chemin.getKey())
+            .isEqualTo(protegee);
+      }
+    }
+    assertThat(chemins.at("/~1api~1utilisateurs~1moi/get/security/0/jeton").isArray()).isTrue();
+    assertThat(chemins.at("/~1api~1auth~1connexion/post/security").isMissingNode()).isTrue();
+  }
+
+  @Test
+  void le_jeton_saisi_survit_au_rechargement_de_la_page() throws Exception {
+    assertThat(obtenir("/v3/api-docs/swagger-config").body())
+        .contains("\"persistAuthorization\":true");
   }
 
   private HttpResponse<String> obtenir(String chemin) throws Exception {

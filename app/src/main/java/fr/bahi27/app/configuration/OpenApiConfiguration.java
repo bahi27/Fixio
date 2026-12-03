@@ -1,9 +1,12 @@
 package fr.bahi27.app.configuration;
 
+import fr.bahi27.app.security.RoutesPubliques;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -36,5 +39,27 @@ public class OpenApiConfiguration {
                         .type(SecurityScheme.Type.HTTP)
                         .scheme("bearer")
                         .description(DESCRIPTION_JETON)));
+  }
+
+  /**
+   * Sans cette exigence, Swagger garde le jeton saisi dans Authorize mais ne l'envoie jamais. Elle
+   * suit la liste blanche de la securite : une nouvelle route protegee est couverte d'office.
+   */
+  @Bean
+  public OpenApiCustomizer jetonExigeParLesRoutesProtegees() {
+    return openApi ->
+        openApi
+            .getPaths()
+            .forEach(
+                (chemin, route) -> {
+                  if (!RoutesPubliques.estPublique(chemin, true)) {
+                    route
+                        .readOperations()
+                        .forEach(
+                            operation ->
+                                operation.addSecurityItem(
+                                    new SecurityRequirement().addList(NOM_JETON)));
+                  }
+                });
   }
 }

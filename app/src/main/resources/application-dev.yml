@@ -1,3 +1,7 @@
 bahi27:
   securite:
     documentation-publique: true
+springdoc:
+  swagger-ui:
+    # Le jeton saisi dans Authorize survit au rechargement de la page (stocke dans le navigateur).
+    persist-authorization: true
