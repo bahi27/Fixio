@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.request.FormatImage;
+import fr.bahi27.domain.request.PieceJointe;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -15,6 +16,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 class NettoyeurImageTest {
@@ -47,6 +49,22 @@ class NettoyeurImageTest {
     verifierOrientation(7, 32, 64, 16, 56);
     verifierOrientation(8, 32, 64, 16, 56);
     verifierOrientation(9, 64, 32, 8, 16);
+  }
+
+  /** Bruit compresse au plus fort : le re-encoder a la qualite habituelle depasserait 5 Mo. */
+  @Test
+  void une_photo_tres_compressee_reste_sous_la_taille_maximale() {
+    BufferedImage bruit = new BufferedImage(3000, 2400, BufferedImage.TYPE_INT_RGB);
+    Random hasard = new Random(1);
+    for (int y = 0; y < bruit.getHeight(); y++) {
+      for (int x = 0; x < bruit.getWidth(); x++) {
+        bruit.setRGB(x, y, hasard.nextInt(0xFFFFFF));
+      }
+    }
+
+    byte[] propre = NettoyeurImage.nettoyer(ImagesDeTest.encoder(bruit, "jpg"), FormatImage.JPEG);
+
+    assertTrue(propre.length <= PieceJointe.TAILLE_MAX_OCTETS, "taille " + propre.length);
   }
 
   @Test

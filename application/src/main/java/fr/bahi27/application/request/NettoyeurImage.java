@@ -2,6 +2,7 @@ package fr.bahi27.application.request;
 
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.request.FormatImage;
+import fr.bahi27.domain.request.PieceJointe;
 import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
@@ -26,7 +27,8 @@ final class NettoyeurImage {
   /** Photo de 24 megapixels d'un telephone recent ; au-dela, l'image saturerait la memoire. */
   static final long PIXELS_MAX = 25_000_000L;
 
-  private static final float QUALITE_JPEG = 0.88f;
+  /** Une photo tres compressee peut grossir au re-encodage : on baisse alors la qualite. */
+  private static final float[] QUALITES_JPEG = {0.88f, 0.75f, 0.6f, 0.45f, 0.3f};
 
   /** Une image decodee occupe jusqu'a 100 Mo : deux traitements a la fois au plus. */
   private static final Semaphore TRAITEMENTS = new Semaphore(2);
@@ -93,14 +95,29 @@ final class NettoyeurImage {
   }
 
   private static byte[] ecrire(BufferedImage image, FormatImage format) throws IOException {
+    if (format != FormatImage.JPEG) {
+      return ecrire(image, format, null);
+    }
+    byte[] jpeg = new byte[0];
+    for (float qualite : QUALITES_JPEG) {
+      jpeg = ecrire(image, format, qualite);
+      if (jpeg.length <= PieceJointe.TAILLE_MAX_OCTETS) {
+        return jpeg;
+      }
+    }
+    return jpeg;
+  }
+
+  private static byte[] ecrire(BufferedImage image, FormatImage format, Float qualite)
+      throws IOException {
     ImageWriter ecrivain = ImageIO.getImageWritersByFormatName(format.name()).next();
     ByteArrayOutputStream sortie = new ByteArrayOutputStream();
     try (ImageOutputStream flux = ImageIO.createImageOutputStream(sortie)) {
       ecrivain.setOutput(flux);
       ImageWriteParam reglages = ecrivain.getDefaultWriteParam();
-      if (format == FormatImage.JPEG) {
+      if (qualite != null) {
         reglages.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
-        reglages.setCompressionQuality(QUALITE_JPEG);
+        reglages.setCompressionQuality(qualite);
       }
       ecrivain.write(null, new IIOImage(image, null, null), reglages);
     } finally {
