@@ -38,3 +38,97 @@ jobs:
 
       - name: Scan de l'historique Git avec gitleaks
         run: docker run --rm -v "$PWD:/depot:ro" zricethezav/gitleaks:v8.28.0 git /depot --no-banner --redact
+
+  front:
+    name: Site (format, types, tests, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: front
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: front/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    name: Parcours dans un navigateur
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: bahi27
+          POSTGRES_USER: bahi27
+          POSTGRES_PASSWORD: bahi27
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bahi27"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Eclipse Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: front/package-lock.json
+
+      - name: Compte administrateur jetable
+        run: |
+          echo "BAHI27_ADMIN_EMAIL=admin@exemple.fr" >> "$GITHUB_ENV"
+          echo "BAHI27_ADMIN_MOT_DE_PASSE=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+
+      - name: Build du serveur (les tests tournent dans le job build)
+        run: mvn -q -DskipTests package
+
+      - name: Lancement du serveur (profil dev)
+        run: |
+          java -jar app/target/app-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev > serveur.log 2>&1 &
+          timeout 120 sh -c 'until curl -sf http://localhost:8080/actuator/health; do sleep 2; done'
+
+      - name: Installation du site et du navigateur
+        working-directory: front
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Parcours Playwright
+        working-directory: front
+        run: npm run e2e
+
+      - name: Rapport en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-e2e
+          path: |
+            front/playwright-report
+            serveur.log
+          retention-days: 7

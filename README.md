@@ -14,6 +14,7 @@ démarrée, terminée ou annulée).
 - **JDK 21 Eclipse Temurin** (`java -version` doit afficher Temurin 21 ; ne pas
   utiliser un JDK Oracle)
 - **Maven 3.9 ou plus**
+- **Node.js 24**, pour le site web seulement
 - **Docker** avec le plugin **Compose** (utilisé pour PostgreSQL et pour les
   tests d'intégration Testcontainers)
 
@@ -58,6 +59,53 @@ Pour appeler une route protégée depuis Swagger :
 Swagger ajoute lui-même l'en-tête `Authorization: Bearer <jeton>`. Le jeton est
 opaque (32 octets en Base64 URL, ce n'est pas un JWT) et vaut 24 heures ; la
 déconnexion (`POST /api/auth/deconnexion`) le révoque.
+
+## Le site web
+
+Le site est dans `front/` (React, TypeScript, Vite). Il faut **Node.js 24** et le
+serveur lancé par `./run.sh`.
+
+```bash
+cd front
+npm ci           # la première fois, puis quand package-lock.json change
+npm run dev      # http://localhost:5173
+```
+
+Vite transmet `/api` au serveur : pour le navigateur, tout vient de la même
+adresse. Si le serveur n'est pas sur `http://localhost:8080`, indiquer son
+adresse dans la variable `FIXIO_API`.
+
+| Dossier | Contenu |
+| --- | --- |
+| `src/api` | seul endroit qui appelle l'API ; formes des réponses vérifiées par zod |
+| `src/auth` | session en cours et accès par rôle |
+| `src/pages` | une page par fichier |
+| `src/composants` | champs, boutons, listes, confirmations |
+| `src/styles` | `tokens.css` (couleurs, tailles) et `site.css` |
+| `src/textes.ts` | tous les textes affichés |
+
+La session est un cookie `HttpOnly` : aucun script ne peut le lire, et rien n'est
+gardé dans le stockage du navigateur. Chaque modification envoie en plus un jeton
+CSRF (`GET /api/csrf`).
+
+```bash
+npm run lint && npm run typecheck && npm test   # contrôles rapides, sans serveur
+npm run build                                   # site construit dans front/dist
+```
+
+### Tester le site
+
+Les parcours Playwright utilisent le vrai serveur et sa base. Ils ont besoin d'un
+compte ADMIN : définir `BAHI27_ADMIN_EMAIL` et `BAHI27_ADMIN_MOT_DE_PASSE` pour le
+serveur **et** dans le terminal des tests. Ils créent des comptes et des demandes
+d'essai : à lancer sur une base de développement.
+
+```bash
+npx playwright install chromium   # la première fois
+npm run e2e                       # parcours complets, accessibilité comprise (axe)
+```
+
+Le port 5173 doit être libre : arrêter `npm run dev` avant.
 
 ## Commandes utiles
 
