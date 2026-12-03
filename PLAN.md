@@ -222,7 +222,7 @@ Spécification : `docs/phase-6.md`. Le site est dans `front/`.
 - [x] Chantier C : design (tokens, composants, accessibilité)
 - [x] Chantier D : écrans public, client, artisan et administrateur
 - [x] Chantier E : Playwright et axe, CI, Dependabot, service de `front/dist` documenté
-- [ ] Fin de phase : build complet, lancement réel, parcours déroulé
+- [x] Fin de phase : build complet, lancement réel, parcours déroulé
 
 ## Phase 5 : consolidation du MVP
 
