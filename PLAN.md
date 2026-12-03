@@ -213,6 +213,17 @@ Chantier 2 : défense
 Fin de phase
 - [x] JaCoCo, ArchUnit, Spotless ; parité CI ; lancements réels en dev et en prod
 
+## Phase 6 : site web
+
+Spécification : `docs/phase-6.md`. Le site est dans `front/`.
+
+- [x] Chantier A : session par cookie `HttpOnly`, protection CSRF, liste des artisans à vérifier
+- [ ] Chantier B : socle du front (TypeScript strict, API validée par zod, textes centralisés)
+- [ ] Chantier C : design (tokens, composants, accessibilité)
+- [ ] Chantier D : écrans public, client, artisan et administrateur
+- [ ] Chantier E : Playwright et axe, CI, Dependabot, service de `front/dist` documenté
+- [ ] Fin de phase : build complet, lancement réel, parcours déroulé
+
 ## Phase 5 : consolidation du MVP
 
 - [ ] Revue de sécurité : accès, validation, secrets, messages d'erreur
