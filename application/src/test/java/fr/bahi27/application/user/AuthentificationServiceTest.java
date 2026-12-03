@@ -1,6 +1,7 @@
 package fr.bahi27.application.user;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.bahi27.domain.user.Jeton;
@@ -32,6 +33,16 @@ class AuthentificationServiceTest {
     assertEquals(
         utilisateur.getId(),
         authentificationService.authentifier("jeton-valide").orElseThrow().getId());
+  }
+
+  @Test
+  void le_jeton_csrf_n_est_valide_que_pour_sa_session() {
+    String csrf = authentificationService.jetonCsrf("session-a");
+
+    assertTrue(authentificationService.jetonCsrfValide("session-a", csrf));
+    assertFalse(authentificationService.jetonCsrfValide("session-b", csrf));
+    assertFalse(authentificationService.jetonCsrfValide("session-a", ""));
+    assertFalse(authentificationService.jetonCsrfValide("session-a", null));
   }
 
   @Test

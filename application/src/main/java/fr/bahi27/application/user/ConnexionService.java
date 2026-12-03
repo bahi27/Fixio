@@ -16,7 +16,8 @@ public class ConnexionService {
   /** Meme message pour un email inconnu et un mot de passe faux : rien ne fuit. */
   public static final String MESSAGE_ECHEC = "Email ou mot de passe incorrect";
 
-  static final long DUREE_JETON_HEURES = 24;
+  /** Duree absolue : une session active n'est jamais prolongee. */
+  public static final long DUREE_JETON_HEURES = 24;
 
   /**
    * Hash BCrypt d'un mot de passe jamais utilise. Il sert a faire le meme travail de calcul quand
