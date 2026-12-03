@@ -51,6 +51,7 @@
   transaction imbriquée rejoint la première. Implémentée dans `persistence`.
 - Les exceptions techniques (Spring, JPA) sont traduites dans l'adaptateur en
   exceptions du domaine (ex : ConflitDeConcurrenceException, 409 côté web).
+- LimiteurDebit (implémenté en mémoire dans `web`, une seule instance).
 - Toute autre interface demande mon accord.
 
 ## Accès et erreurs

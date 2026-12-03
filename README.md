@@ -154,6 +154,20 @@ PLANIFIEE → EN_COURS → TERMINEE ; ANNULEE depuis PLANIFIEE ou EN_COURS.
 Le détail montre l'adresse complète et le téléphone de l'autre participant
 seulement tant que la mission est PLANIFIEE ou EN_COURS.
 
+## Limites
+
+| Règle | Valeur | Réponse |
+| --- | --- | --- |
+| Connexion | 5 essais par minute et par adresse IP | 429 |
+| Inscription | 5 par heure et par adresse IP | 429 |
+| Reste de l'API | 120 requêtes par minute et par utilisateur (par adresse IP sans jeton) | 429 |
+| Demandes ouvertes (brouillon ou publiée) | 20 par client | 429 |
+| Offres en attente | 50 par artisan | 429 |
+| Photos | 5 par demande, 5 Mo et 25 millions de pixels chacune | 400 ou 413 |
+
+Un 429 porte l'en-tête `Retry-After`, en secondes. Les photos sont reconstruites
+à l'arrivée : position GPS et autres métadonnées ne sont jamais stockées.
+
 ## Erreurs et logs
 
 Toutes les erreurs HTTP renvoient le même format JSON (`status`, `error`,

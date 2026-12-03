@@ -191,6 +191,28 @@ pas de paiement, pas d'avis). `mission` dépend de `request`, jamais l'inverse.
 - [x] 10. Scénario réel avec ./run.sh : parcours jusqu'à la demande TERMINEE, puis un
       parcours avec annulation
 
+## Phase 5a : fermer et protéger
+
+Spécification : `docs/phase-5a.md`.
+
+Chantier 1 : production fermée par défaut
+- [x] Variables obligatoires hors profil `dev`, échec du démarrage en les nommant
+- [x] Actuator réduit à `health` ; Swagger ouvert en `dev` seulement
+- [x] `X-Forwarded-*` cru seulement depuis le réseau privé, HSTS derrière HTTPS
+- [x] ADMIN initial créé uniquement depuis l'environnement
+- [x] Recherche de secrets dans l'historique (gitleaks, en CI)
+- [x] `docs/mise-en-production.md`
+
+Chantier 2 : défense
+- [x] En-têtes : CSP stricte, `nosniff`, Referrer-Policy, Permissions-Policy, `frame-ancestors`
+- [x] CORS : liste blanche de la configuration
+- [x] Limitation de débit (port `LimiteurDebit`) et quotas, 429 avec `Retry-After`
+- [x] Images : contenu, taille, nombre, dimensions, suppression EXIF et GPS
+- [x] Un test par règle
+
+Fin de phase
+- [x] JaCoCo, ArchUnit, Spotless ; parité CI ; lancements réels en dev et en prod
+
 ## Phase 5 : consolidation du MVP
 
 - [ ] Revue de sécurité : accès, validation, secrets, messages d'erreur
@@ -200,23 +222,26 @@ pas de paiement, pas d'avis). `mission` dépend de `request`, jamais l'inverse.
 - [ ] Documentation à jour : README, OpenAPI, ce plan
 - [x] Swagger UI et `/v3/api-docs` inaccessibles hors développement (ouverts seulement avec le
       profil `dev` : `bahi27.securite.documentation-publique`)
-- [ ] HTTPS obligatoire en production : les jetons ne doivent jamais circuler en clair
-- [ ] En-têtes de sécurité (HSTS, `X-Content-Type-Options`, `Content-Security-Policy`) et CORS
+- [x] HTTPS en production : HSTS, proxy de confiance, origines `https://` seulement (phase 5a ;
+      le certificat et la redirection sont au reverse proxy)
+- [x] En-têtes de sécurité (HSTS, `X-Content-Type-Options`, `Content-Security-Policy`) et CORS
 - [ ] Rotation des jetons si le besoin apparaît (aujourd'hui : un seul jeton opaque de 24 h)
-- [ ] Limiter les essais de connexion par adresse IP (le verrouillage par compte existe
+- [x] Limiter les essais de connexion par adresse IP (le verrouillage par compte existe
       déjà : 5 échecs, 15 minutes)
 - [x] Rendre le port PostgreSQL configurable dans `.env` (déjà en place : `DATABASE_PORT`
       lu par `docker-compose.yml` et `application.yml`, exemples dans `.env.example`)
 - [ ] Déploiement de test (Docker) sur un petit serveur
-- [ ] Dossier de stockage des pièces jointes : aucune valeur par défaut en production (échec
-      au démarrage si `BAHI27_STOCKAGE_DOSSIER` manque) et volume persistant
+- [x] Dossier de stockage des pièces jointes : aucune valeur par défaut en production (échec
+      au démarrage si `BAHI27_STOCKAGE_DOSSIER` manque) ; volume persistant à la charge de l'hébergement
 - [ ] Limite de 5 pièces jointes garantie même sous envois simultanés sur une même demande
 - [ ] Mesurer l'index de recherche des demandes (`statut, specialite_id, cree_le`) sur un gros volume
 - [ ] Quotas de pièces jointes par utilisateur
 - [ ] Analyse antivirus des fichiers envoyés
 - [ ] Nettoyage des fichiers orphelins (fichier écrit puis transaction annulée, suppression interrompue)
-- [ ] Limitation du débit des requêtes (envois de fichiers, offres)
+- [x] Limitation du débit des requêtes (envois de fichiers, offres)
 - [ ] Expiration automatique des demandes dont la date d'intervention souhaitée est passée
+- [ ] Quotas de demandes et d'offres exacts même sous requêtes simultanées (aujourd'hui, quelques
+      envois au même instant peuvent dépasser d'autant)
 - [ ] Arrêt propre de la JVM de test : supprimer le message « Surefire is going to kill self
       fork JVM » (un thread non démon survit à la fin des tests)
 - [ ] Tâche d'expiration des offres avec plusieurs instances de l'application (un seul
@@ -328,3 +353,11 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-12-02 | Le test du format de log accepte `Z` ou `+hh:mm` | La CI GitHub tourne en UTC et echouait sur toutes les branches |
 | 2026-12-02 | Fin de la phase 4 verifiee en conditions reelles | `./run.sh` puis deux parcours HTTP : mission terminee (47 controles) et mission annulee par le client (40 controles), adresse supprimee avant l'acceptation dans les deux cas, statuts et non-fuite controles a chaque etape : 0 echec |
 | 2026-12-03 | Swagger : chaque route protegee declare exiger le jeton, d'apres `RoutesPubliques` ; en profil `dev`, le jeton saisi survit au rechargement de la page | Sans cette declaration, Swagger gardait le jeton saisi dans Authorize sans jamais l'envoyer : 401 sur toutes les routes protegees |
+| 2026-12-03 | Nom du produit : Fixio (titre de l'API, README, interface). Les packages `fr.bahi27` et le prefixe de variables `BAHI27_` ne changent pas | Renommer le code n'apporte rien a l'utilisateur et toucherait tous les fichiers |
+| 2026-12-03 | Sans profil = production : seules les valeurs de `application-dev.yml` ont un defaut. `VerificationVariablesObligatoires` controle les variables avant toute connexion a la base | Un oubli de profil ne doit jamais ouvrir l'application. Les tests recoivent ces variables par Surefire, comme un vrai lancement |
+| 2026-12-03 | `BAHI27_STOCKAGE_DOSSIER` est aussi obligatoire, et les origines doivent etre en `https://` (sauf `localhost`) | Un dossier implicite finirait dans un conteneur jetable ; une origine en clair laisserait circuler la session |
+| 2026-12-03 | Limitation de debit : fenetre glissante en memoire, par utilisateur connecte, sinon par adresse IP (bloc /64 en IPv6) ; l'adresse vient de `X-Forwarded-For` seulement si l'appelant est une adresse privee | Une seule instance au MVP. Un client ne peut ni falsifier son adresse, ni contourner la limite en changeant d'adresse IPv6 |
+| 2026-12-03 | Les tests annoncent un visiteur different par requete avec `X-Forwarded-For` au lieu d'assouplir les limites | Les limites testees sont celles du vrai lancement |
+| 2026-12-03 | Quota de demandes ouvertes = BROUILLON + PUBLIEE ; quota d'offres = EN_ATTENTE ; 429 avec `Retry-After: 3600` | Sans compter les brouillons, le quota serait sans effet. Le nombre de photos (400) et leur taille (413) gardent les codes de la phase 3 : attendre n'y changerait rien |
+| 2026-12-03 | Photos JPEG et PNG reconstruites avec ImageIO a partir de leurs pixels, apres application de l'orientation EXIF ; 25 millions de pixels au plus, deux traitements a la fois | Suppression certaine de toute metadonnee ; sans l'orientation, les photos de telephone s'afficheraient couchees ; une petite image peut annoncer des milliards de pixels |
+| 2026-12-03 | WebP : blocs de pixels recopies, tous les autres abandonnes, sans re-encodage ; images animees refusees | Java ne sait ni lire ni ecrire le WebP, et une bibliotheque aurait ete une dependance de plus. Les metadonnees disparaissent aussi surement |

@@ -155,6 +155,19 @@ class OpenApiIntegrationTest {
         .contains("Annuler une mission pas encore commencee");
   }
 
+  @Test
+  void chaque_route_annonce_la_limitation_de_debit() throws Exception {
+    JsonNode chemins = new ObjectMapper().readTree(obtenir("/v3/api-docs").body()).get("paths");
+
+    for (Map.Entry<String, JsonNode> chemin : chemins.properties()) {
+      for (Map.Entry<String, JsonNode> operation : chemin.getValue().properties()) {
+        assertThat(operation.getValue().at("/responses/429/description").asString())
+            .as(operation.getKey() + " " + chemin.getKey())
+            .contains("Retry-After");
+      }
+    }
+  }
+
   /** Swagger n'envoie le jeton saisi dans Authorize qu'aux operations qui declarent l'exiger. */
   @Test
   void seules_les_routes_protegees_exigent_le_jeton() throws Exception {
