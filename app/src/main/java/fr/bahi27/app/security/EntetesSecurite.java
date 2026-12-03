@@ -16,8 +16,7 @@ final class EntetesSecurite {
       "default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none';"
           + " frame-ancestors 'none'";
 
-  static final String PERMISSIONS =
-      "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
+  static final String PERMISSIONS = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
 
   private EntetesSecurite() {}
 
