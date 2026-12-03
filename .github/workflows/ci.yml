@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Build & Verify
@@ -22,3 +25,16 @@ jobs:
 
       - name: Verify build with Maven
         run: mvn clean verify
+
+  secrets:
+    name: Recherche de secrets
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code (historique complet)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan de l'historique Git avec gitleaks
+        run: docker run --rm -v "$PWD:/depot:ro" zricethezav/gitleaks:v8.28.0 git /depot --no-banner --redact

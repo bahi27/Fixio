@@ -97,6 +97,23 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
             <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- Les variables que tout lancement hors profil dev exige. Valeurs factices :
+                         l'adresse de la base est remplacee par celle de Testcontainers. -->
+                    <environmentVariables>
+                        <DATABASE_URL>jdbc:postgresql://localhost:5432/test</DATABASE_URL>
+                        <DATABASE_USERNAME>test</DATABASE_USERNAME>
+                        <DATABASE_PASSWORD>test</DATABASE_PASSWORD>
+                        <BAHI27_ORIGINES_AUTORISEES>https://fixio.test</BAHI27_ORIGINES_AUTORISEES>
+                        <BAHI27_ADMIN_EMAIL>Admin.Demarrage@Exemple.fr</BAHI27_ADMIN_EMAIL>
+                        <BAHI27_ADMIN_MOT_DE_PASSE>mot-de-passe-factice-de-test</BAHI27_ADMIN_MOT_DE_PASSE>
+                        <BAHI27_STOCKAGE_DOSSIER>${project.build.directory}/pieces-jointes</BAHI27_STOCKAGE_DOSSIER>
+                    </environmentVariables>
+                </configuration>
+            </plugin>
+            <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
                 <configuration>

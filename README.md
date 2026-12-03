@@ -1,4 +1,4 @@
-# bahi27
+# Fixio
 
 Plateforme de mise en relation entre clients et artisans : un client publie une
 demande, les artisans proposent des offres, le client en accepte une et une
@@ -35,7 +35,7 @@ Une fois démarré :
 | --- | --- |
 | http://localhost:8080/actuator/health | état de l'application (`{"status":"UP"}`) |
 | http://localhost:8080/swagger-ui.html | interface Swagger UI (profil `dev`, sans jeton) |
-| http://localhost:8080/v3/api-docs | description OpenAPI (titre `bahi27 API`, version du projet) |
+| http://localhost:8080/v3/api-docs | description OpenAPI (titre `Fixio API`, version du projet) |
 
 Pour arrêter l'application : `Ctrl+C`. Pour arrêter la base :
 `docker compose down` (les données restent dans le volume `pgdata`).
@@ -74,16 +74,17 @@ PostgreSQL jetable avec Testcontainers.
 
 ## Configuration
 
-Toute la configuration passe par des variables d'environnement, avec des
-valeurs par défaut dans `app/src/main/resources/application.yml` :
+Toute la configuration passe par des variables d'environnement. Le profil `dev`
+(celui de `./run.sh`) fournit des valeurs par défaut ; **sans profil ou en `prod`,
+aucune variable n'a de défaut** et l'application refuse de démarrer en nommant
+celles qui manquent (liste complète : `docs/mise-en-production.md`).
 
-| Variable | Défaut | Rôle |
+| Variable | Défaut en `dev` | Rôle |
 | --- | --- | --- |
-| `DATABASE_HOST` | `localhost` | hôte PostgreSQL |
-| `DATABASE_PORT` | `5432` | port PostgreSQL |
-| `DATABASE_NAME` | `bahi27` | nom de la base |
-| `DATABASE_USERNAME` | `bahi27` | utilisateur |
-| `DATABASE_PASSWORD` | `bahi27` | mot de passe |
+| `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME` | `localhost`, `5432`, `bahi27` | base de développement (en production : `DATABASE_URL`) |
+| `DATABASE_USERNAME`, `DATABASE_PASSWORD` | `bahi27` | compte PostgreSQL |
+| `BAHI27_ORIGINES_AUTORISEES` | `http://localhost:5173,http://localhost:8080` | origines web autorisées |
+| `BAHI27_ADMIN_EMAIL`, `BAHI27_ADMIN_MOT_DE_PASSE` | vides (aucun ADMIN créé) | premier compte ADMIN |
 | `BAHI27_STOCKAGE_DOSSIER` | `donnees/pieces-jointes` | dossier des photos jointes aux demandes (jamais servi directement ; ignoré par Git) |
 
 `docker-compose.yml` lit le fichier `.env` (créé à partir de `.env.example`).
@@ -159,11 +160,12 @@ Toutes les erreurs HTTP renvoient le même format JSON (`status`, `error`,
 `message`, `path`, et `validationErrors` le cas échéant). Aucun détail
 technique n'est exposé au client : la trace complète part dans les logs.
 Les logs sont horodatés en ISO-8601 et n'exposent ni mot de passe ni secret ;
-seuls `health` et `info` sont exposés sous `/actuator`.
+seul `health` est exposé sous `/actuator`.
 
 ## Documentation
 
 - `AGENTS.md` : règles de code et de collaboration (fait foi)
 - `PLAN.md` : feuille de route par phases et journal des décisions
+- `docs/mise-en-production.md` : variables, ordre de démarrage, tâches manuelles
 - `docs/partie-1.puml` : modèle de données de référence
 - `docs/vision-complete.puml` : vue d'ensemble du projet (pas un support de code)
