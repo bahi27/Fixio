@@ -8,4 +8,10 @@ public interface JetonService {
 
   /** Empreinte stockee en base, seule valeur comparable. */
   String empreinte(String jeton);
+
+  /**
+   * Jeton CSRF lie a une session : toujours le meme pour un jeton donne, impossible a deviner sans
+   * lui, et ne permettant pas de le retrouver.
+   */
+  String jetonCsrf(String jeton);
 }

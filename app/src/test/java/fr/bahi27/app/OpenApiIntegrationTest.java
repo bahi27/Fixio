@@ -3,12 +3,18 @@ package fr.bahi27.app;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import fr.bahi27.app.security.RoutesPubliques;
+import fr.bahi27.app.support.ComptesDeTest;
+import fr.bahi27.app.support.RequetesHttp;
+import fr.bahi27.app.support.SiteWeb;
 import fr.bahi27.app.support.Visiteurs;
+import fr.bahi27.domain.user.PasswordHasher;
+import fr.bahi27.domain.user.UtilisateurRepository;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -29,6 +35,9 @@ class OpenApiIntegrationTest {
   static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17");
 
   @LocalServerPort private int port;
+
+  @Autowired private UtilisateurRepository utilisateurRepository;
+  @Autowired private PasswordHasher passwordHasher;
 
   @Test
   void openApiDocsAccessible() throws Exception {
@@ -166,6 +175,22 @@ class OpenApiIntegrationTest {
             .contains("Retry-After");
       }
     }
+  }
+
+  /** Le serveur de developpement est en HTTP : le cookie n'y exige pas HTTPS, et rien d'autre. */
+  @Test
+  void en_developpement_la_session_du_site_fonctionne_en_http() throws Exception {
+    SiteWeb site = new SiteWeb(port, "fixio_session");
+    new ComptesDeTest(new RequetesHttp(port), utilisateurRepository, passwordHasher)
+        .inscrireEtConnecter("dev@exemple.fr", "CLIENT");
+
+    HttpResponse<String> connexion =
+        site.connecter("dev@exemple.fr", ComptesDeTest.MOT_DE_PASSE, SiteWeb.ORIGINE);
+
+    assertThat(connexion.headers().firstValue("Set-Cookie").orElseThrow())
+        .contains("; HttpOnly", "; SameSite=Strict")
+        .doesNotContain("Secure");
+    assertThat(site.jetonCsrf(site.cookie(connexion))).isNotBlank();
   }
 
   /** Swagger n'envoie le jeton saisi dans Authorize qu'aux operations qui declarent l'exiger. */

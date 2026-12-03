@@ -5,6 +5,7 @@ import static org.springframework.security.config.http.SessionCreationPolicy.STA
 import fr.bahi27.app.configuration.OriginesAutorisees;
 import fr.bahi27.application.user.AuthentificationService;
 import fr.bahi27.domain.common.LimiteurDebit;
+import fr.bahi27.web.common.CookieSession;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -32,16 +33,22 @@ public class SecurityConfiguration {
 
   private final JetonAuthenticationFilter authentification;
   private final LimitationDebitFilter limitationDebit;
+  private final ProtectionCsrfFilter protectionCsrf;
   private final ReponsesErreur erreurs;
 
   public SecurityConfiguration(
       AuthentificationService authentificationService,
       LimiteurDebit limiteurDebit,
       LimitesApi limites,
-      ObjectMapper objectMapper) {
+      CookieSession cookie,
+      ObjectMapper objectMapper,
+      @Value("${bahi27.securite.origines-autorisees}") String origines) {
     this.erreurs = new ReponsesErreur(objectMapper);
-    this.authentification = new JetonAuthenticationFilter(authentificationService);
+    this.authentification = new JetonAuthenticationFilter(authentificationService, cookie);
     this.limitationDebit = new LimitationDebitFilter(limiteurDebit, limites, erreurs);
+    this.protectionCsrf =
+        new ProtectionCsrfFilter(
+            authentificationService, OriginesAutorisees.lire(origines), erreurs);
   }
 
   @Bean
@@ -50,6 +57,7 @@ public class SecurityConfiguration {
       CorsConfigurationSource originesCors,
       @Value("${bahi27.securite.documentation-publique:false}") boolean documentationPublique) {
     List<String> publiques = RoutesPubliques.motifs(documentationPublique);
+    // La protection CSRF est la notre : celle de Spring s'appuie sur une session serveur.
     return http.csrf(AbstractHttpConfigurer::disable)
         .httpBasic(AbstractHttpConfigurer::disable)
         .formLogin(AbstractHttpConfigurer::disable)
@@ -60,6 +68,7 @@ public class SecurityConfiguration {
         .exceptionHandling(this::traduireRefus)
         .addFilterBefore(authentification, UsernamePasswordAuthenticationFilter.class)
         .addFilterAfter(limitationDebit, JetonAuthenticationFilter.class)
+        .addFilterAfter(protectionCsrf, LimitationDebitFilter.class)
         .build();
   }
 

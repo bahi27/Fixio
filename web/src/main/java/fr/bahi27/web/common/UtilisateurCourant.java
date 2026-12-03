@@ -10,6 +10,9 @@ public final class UtilisateurCourant {
 
   public static final String ATTRIBUT_JETON = "jetonAuthentifie";
 
+  /** Present quand la session vient du cookie du site, et non de l'en-tete Authorization. */
+  public static final String ATTRIBUT_SESSION_SITE = "sessionParCookie";
+
   private UtilisateurCourant() {}
 
   public static Utilisateur depuis(HttpServletRequest requete) {

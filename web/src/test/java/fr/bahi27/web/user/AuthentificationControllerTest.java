@@ -10,11 +10,13 @@ import fr.bahi27.application.user.InscriptionService;
 import fr.bahi27.domain.user.Role;
 import fr.bahi27.domain.user.StatutUtilisateur;
 import fr.bahi27.domain.user.Utilisateur;
+import fr.bahi27.web.common.CookieSession;
 import fr.bahi27.web.common.UtilisateurCourant;
 import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
 
 class AuthentificationControllerTest {
 
@@ -43,7 +45,10 @@ class AuthentificationControllerTest {
     authentificationService = new AuthentificationServiceFixe();
     controleur =
         new AuthentificationController(
-            inscriptionService, new ConnexionServiceFixe(), authentificationService);
+            inscriptionService,
+            new ConnexionServiceFixe(),
+            authentificationService,
+            new CookieSession(true));
   }
 
   @Test
@@ -80,9 +85,11 @@ class AuthentificationControllerTest {
     MockHttpServletRequest requete = new MockHttpServletRequest();
     requete.setAttribute(UtilisateurCourant.ATTRIBUT_JETON, "jeton-abc");
 
-    controleur.deconnecter(requete);
+    MockHttpServletResponse reponse = new MockHttpServletResponse();
+    controleur.deconnecter(requete, reponse);
 
     assertThat(authentificationService.jetonDeconnecte).isEqualTo("jeton-abc");
+    assertThat(reponse.getHeader("Set-Cookie")).startsWith("__Host-fixio_session=; ");
   }
 
   @Test

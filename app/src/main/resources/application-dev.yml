@@ -11,6 +11,8 @@ bahi27:
     documentation-publique: true
     # Serveur de developpement du front (Vite) et Swagger.
     origines-autorisees: ${BAHI27_ORIGINES_AUTORISEES:http://localhost:5173,http://localhost:8080}
+    # Le serveur de developpement est en HTTP simple.
+    cookie-securise: false
     # Sans ces variables, aucun ADMIN n'est cree.
     admin-initial:
       email: ${BAHI27_ADMIN_EMAIL:}

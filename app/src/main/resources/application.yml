@@ -51,6 +51,8 @@ bahi27:
     documentation-publique: false
     # Origines du site web, separees par des virgules (ex : https://exemple.fr). Jamais "*".
     origines-autorisees: ${BAHI27_ORIGINES_AUTORISEES}
+    # Cookie de session du site : Secure et prefixe __Host- partout, sauf en developpement.
+    cookie-securise: true
     # Seule source du premier compte ADMIN.
     admin-initial:
       email: ${BAHI27_ADMIN_EMAIL}
