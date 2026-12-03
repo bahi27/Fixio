@@ -1,6 +1,7 @@
 package fr.bahi27.web.user;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.bahi27.application.user.MotDePasseService;
 import fr.bahi27.application.user.ProfilService;
@@ -9,6 +10,7 @@ import fr.bahi27.domain.user.Jeton;
 import fr.bahi27.domain.user.Role;
 import fr.bahi27.domain.user.StatutUtilisateur;
 import fr.bahi27.domain.user.Utilisateur;
+import fr.bahi27.web.common.CookieSession;
 import fr.bahi27.web.common.FakeJetonRepository;
 import fr.bahi27.web.common.FakePasswordHasher;
 import fr.bahi27.web.common.FakeUtilisateurRepository;
@@ -17,6 +19,7 @@ import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
 
 class ProfilControllerTest {
 
@@ -35,7 +38,8 @@ class ProfilControllerTest {
     controller =
         new ProfilController(
             new ProfilService(utilisateurRepository, jetonRepository),
-            new MotDePasseService(utilisateurRepository, jetonRepository, passwordHasher));
+            new MotDePasseService(utilisateurRepository, jetonRepository, passwordHasher),
+            new CookieSession(true));
     connecte =
         utilisateurRepository.sauvegarder(
             new Utilisateur(
@@ -88,11 +92,13 @@ class ProfilControllerTest {
             Instant.now().plusSeconds(3600),
             null));
 
-    controller.desactiver(requete);
+    MockHttpServletResponse reponse = new MockHttpServletResponse();
+    controller.desactiver(requete, reponse);
 
     Utilisateur desactive = utilisateurRepository.trouverParId(connecte.getId()).orElseThrow();
     assertEquals(StatutUtilisateur.DESACTIVE, desactive.getStatut());
     assertEquals(0, jetonRepository.taille());
+    assertTrue(reponse.getHeader("Set-Cookie").contains("Max-Age=0"));
   }
 
   @Test
@@ -106,11 +112,15 @@ class ProfilControllerTest {
             Instant.now().plusSeconds(3600),
             null));
 
+    MockHttpServletResponse reponse = new MockHttpServletResponse();
     controller.changerMotDePasse(
-        requete, new ChangementMotDePasseRequete("motdepasse-solide", "nouveau-mot-de-passe"));
+        requete,
+        reponse,
+        new ChangementMotDePasseRequete("motdepasse-solide", "nouveau-mot-de-passe"));
 
     Utilisateur modifie = utilisateurRepository.trouverParId(connecte.getId()).orElseThrow();
     assertEquals("hache:nouveau-mot-de-passe", modifie.getMotDePasseHash());
     assertEquals(0, jetonRepository.taille());
+    assertTrue(reponse.getHeader("Set-Cookie").contains("Max-Age=0"));
   }
 }

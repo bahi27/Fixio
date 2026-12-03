@@ -2,9 +2,12 @@ package fr.bahi27.web.user;
 
 import fr.bahi27.application.user.MotDePasseService;
 import fr.bahi27.application.user.ProfilService;
+import fr.bahi27.web.common.CookieSession;
 import fr.bahi27.web.common.UtilisateurCourant;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,7 +26,11 @@ public class ProfilController {
 
   private final MotDePasseService motDePasseService;
 
-  public ProfilController(ProfilService profilService, MotDePasseService motDePasseService) {
+  private final CookieSession cookie;
+
+  public ProfilController(
+      ProfilService profilService, MotDePasseService motDePasseService, CookieSession cookie) {
+    this.cookie = cookie;
     this.profilService = profilService;
     this.motDePasseService = motDePasseService;
   }
@@ -43,18 +50,22 @@ public class ProfilController {
 
   @DeleteMapping
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void desactiver(HttpServletRequest requete) {
+  public void desactiver(HttpServletRequest requete, HttpServletResponse reponse) {
     profilService.desactiver(UtilisateurCourant.depuis(requete).getId());
+    reponse.addHeader(HttpHeaders.SET_COOKIE, cookie.effacer());
   }
 
   /** Change le mot de passe et deconnecte tous les appareils de l'utilisateur. */
   @PutMapping("/mot-de-passe")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void changerMotDePasse(
-      HttpServletRequest requete, @Valid @RequestBody ChangementMotDePasseRequete corps) {
+      HttpServletRequest requete,
+      HttpServletResponse reponse,
+      @Valid @RequestBody ChangementMotDePasseRequete corps) {
     motDePasseService.changer(
         UtilisateurCourant.depuis(requete).getId(),
         corps.ancienMotDePasse(),
         corps.nouveauMotDePasse());
+    reponse.addHeader(HttpHeaders.SET_COOKIE, cookie.effacer());
   }
 }
