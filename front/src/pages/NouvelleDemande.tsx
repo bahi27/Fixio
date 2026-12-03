@@ -16,7 +16,7 @@ import { useMetiers } from '../composants/metiers';
 import { Page } from '../composants/Page';
 import { useFormulaire } from '../composants/useFormulaire';
 import { jourDans } from '../format';
-import { choix, euros, jourFutur, texte } from '../regles';
+import { choix, euros, jourFutur, photos, texte } from '../regles';
 import { textes } from '../textes';
 
 const { nouvelleDemande: t, erreurs } = textes;
@@ -31,10 +31,7 @@ const besoin = z.object({
   budgetMaxCentimes: euros,
   dateInterventionSouhaitee: jourFutur('12:00'),
   urgence: schemaUrgence,
-  photos: z
-    .array(z.instanceof(File))
-    .transform((fichiers) => fichiers.filter((fichier) => fichier.size > 0))
-    .refine((fichiers) => fichiers.length <= PHOTOS_MAX, { error: t.tropDePhotos }),
+  photos: photos.refine((choisies) => choisies.length <= PHOTOS_MAX, { error: t.tropDePhotos }),
 });
 
 const budgetCoherent = (budget: { budgetMinCentimes: number; budgetMaxCentimes: number }) =>
@@ -182,9 +179,9 @@ function useCreation() {
   const naviguer = useNavigate();
   const annoncer = useAnnoncer();
   const [creees] = useState<AdressesCreees>(() => new Map());
-  return async ({ photos, ...valeurs }: Valeurs) => {
+  return async ({ photos: choisies, ...valeurs }: Valeurs) => {
     const { adresse, besoin: saisi } = separer(valeurs);
-    const resultat = await creerEtPublier({ besoin: saisi, adresse, photos }, creees);
+    const resultat = await creerEtPublier({ besoin: saisi, adresse, photos: choisies }, creees);
     annoncer(bilan(resultat), { chemin: `/demandes/${resultat.id}` });
     await naviguer(`/demandes/${resultat.id}`);
   };

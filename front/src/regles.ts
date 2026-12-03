@@ -6,6 +6,7 @@ import { textes } from './textes';
 
 const { erreurs } = textes;
 const JOURS_VALIDITE_MAX = 30;
+const TAILLE_PHOTO_MAX = 5 * 1024 * 1024;
 const JOUR = 86_400_000;
 
 export const texte = (maximum: number) =>
@@ -67,6 +68,14 @@ export const siret = z
   .string()
   .transform((valeur) => valeur.replace(/\s/g, ''))
   .pipe(z.string().regex(/^\d{14}$/, erreurs.siret));
+
+/** Photos choisies. Un champ laissé vide envoie un fichier vide : il est ignoré. */
+export const photos = z
+  .array(z.instanceof(File))
+  .transform((fichiers) => fichiers.filter((fichier) => fichier.size > 0))
+  .refine((fichiers) => fichiers.every(({ size }) => size <= TAILLE_PHOTO_MAX), {
+    error: erreurs.photoTropGrosse,
+  });
 
 function estFutur(instant: string): boolean {
   return Date.parse(instant) > Date.now();
