@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import fr.bahi27.domain.common.AccesInterditException;
 import fr.bahi27.domain.common.ConflitDeConcurrenceException;
+import fr.bahi27.domain.common.QuotaAtteintException;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
 import java.lang.reflect.Method;
@@ -57,6 +58,16 @@ class GlobalExceptionHandlerTest {
 
     assertThat(reponse.getStatusCode().value()).isEqualTo(403);
     assertThat(reponse.getBody().message()).isEqualTo("Profil non verifie");
+  }
+
+  @Test
+  void quotaAtteintDonneUn429AvecRetryAfter() {
+    ResponseEntity<ErrorResponse> reponse =
+        handler.handleQuotaAtteint(new QuotaAtteintException("Trop de demandes"), requete);
+
+    assertThat(reponse.getStatusCode().value()).isEqualTo(429);
+    assertThat(reponse.getHeaders().getFirst("Retry-After")).isEqualTo("3600");
+    assertThat(reponse.getBody().message()).isEqualTo("Trop de demandes");
   }
 
   @Test

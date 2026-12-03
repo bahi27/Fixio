@@ -108,6 +108,18 @@ class DemandeRepositoryJpaTest {
   }
 
   @Test
+  void seulsLesBrouillonsEtLesPublieesDuClientComptentCommeOuvertes() {
+    repository.sauvegarder(demande(clientId, specialiteId, MAINTENANT));
+    publier(demande(clientId, specialiteId, MAINTENANT));
+    Demande annulee = repository.sauvegarder(demande(clientId, specialiteId, MAINTENANT));
+    annulee.annuler(MAINTENANT);
+    repository.sauvegarder(annulee);
+    repository.sauvegarder(demande(donnees.creerUtilisateur("CLIENT"), specialiteId, MAINTENANT));
+
+    assertThat(repository.compterOuvertes(clientId)).isEqualTo(2);
+  }
+
+  @Test
   void seulesLesDemandesPublieesDesSpecialitesDemandeesSontTrouvees() {
     List<Long> specialites = donnees.specialites();
     Long autreSpecialite = specialites.get(1);

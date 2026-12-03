@@ -74,6 +74,13 @@ public class FakeOffreRepository implements OffreRepository {
   }
 
   @Override
+  public long compterEnAttente(Long artisanId) {
+    return offres.values().stream()
+        .filter(offre -> offre.getArtisanId().equals(artisanId) && offre.estEnAttente())
+        .count();
+  }
+
+  @Override
   public Offre sauvegarder(Offre offre) {
     if (offre.getId() == null
         && trouverParDemandeEtArtisan(offre.getDemandeId(), offre.getArtisanId()).isPresent()) {

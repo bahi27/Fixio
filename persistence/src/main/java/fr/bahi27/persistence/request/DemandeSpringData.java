@@ -9,6 +9,8 @@ interface DemandeSpringData extends JpaRepository<DemandeEntity, Long> {
 
   Page<DemandeEntity> findByClientId(Long clientId, Pageable page);
 
+  long countByClientIdAndStatutIn(Long clientId, Collection<String> statuts);
+
   Page<DemandeEntity> findByStatutAndSpecialiteIdIn(
       String statut, Collection<Long> specialiteIds, Pageable page);
 }
