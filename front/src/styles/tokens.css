@@ -1,0 +1,26 @@
+:root {
+  --bleu: #1b3f8b;
+  --bleu-fonce: #142f69;
+  --texte: #1a1f2b;
+  --texte-secondaire: #4a5468;
+  --fond: #f4f6fa;
+  --surface: #ffffff;
+  --bordure: #d5dae3;
+  /* Contour des champs : plus foncé que les autres bordures pour rester visible (3:1). */
+  --bordure-champ: #6b7488;
+  --succes: #0f6b3a;
+  --succes-fond: #e8f3ec;
+  --erreur: #b3261e;
+  --erreur-fond: #fbeeed;
+  --focus: #f5b800;
+
+  --police: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --rayon: 6px;
+  --hauteur-bouton: 48px;
+  --espace-1: 0.5rem;
+  --espace-2: 1rem;
+  --espace-3: 1.5rem;
+  --espace-4: 2.5rem;
+  --largeur: 60rem;
+  --largeur-texte: 38rem;
+}
