@@ -19,6 +19,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
@@ -91,6 +92,13 @@ public class GlobalExceptionHandler {
     log.warn("Envoi de fichier invalide sur {}", request.getRequestURI());
     return reponse(
         HttpStatus.BAD_REQUEST, "Le fichier doit etre envoye dans le champ 'fichier'", request);
+  }
+
+  /** Identifiant ou filtre illisible dans l'adresse, par exemple /demandes/abc. */
+  @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+  public ResponseEntity<ErrorResponse> handleParametreInvalide(
+      MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
+    return reponse(HttpStatus.BAD_REQUEST, "Valeur invalide pour '" + ex.getName() + "'", request);
   }
 
   @ExceptionHandler(HttpMediaTypeNotSupportedException.class)

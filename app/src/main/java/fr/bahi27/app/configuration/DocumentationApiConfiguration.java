@@ -252,6 +252,16 @@ public class DocumentationApiConfiguration {
     return openApi -> {
       documenter(
           openApi,
+          "/api/admin/artisans",
+          PathItem::getGet,
+          "Lister les artisans par statut de verification, EN_ATTENTE par defaut (role ADMIN)",
+          Map.of(
+              "200", "Page d'artisans, les plus anciens d'abord",
+              "400", "Statut inconnu ou pagination invalide (taille maximale 50)",
+              "401", "Jeton absent ou invalide",
+              "403", "Role ADMIN requis"));
+      documenter(
+          openApi,
           "/api/admin/artisans/{profilId}/verification",
           PathItem::getPut,
           "Verifier un artisan, VERIFIE ou REFUSE (role ADMIN)",
