@@ -26,6 +26,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @Testcontainers
 class AdminArtisanIntegrationTest {
 
+  private static final String LISTE = "/api/admin/artisans";
   private static final String MOT_DE_PASSE = "motdepasse-solide";
   private static final Pattern JETON = Pattern.compile("\"jeton\":\"([^\"]+)\"");
   private static final Pattern PROFIL_ID = Pattern.compile("\\{\"id\":(\\d+)");
@@ -54,6 +55,38 @@ class AdminArtisanIntegrationTest {
 
     assertThat(verification.statusCode()).isEqualTo(200);
     assertThat(verification.body()).contains("\"statutVerification\":\"VERIFIE\"");
+  }
+
+  @Test
+  void l_administrateur_liste_les_artisans_en_attente_sans_leurs_coordonnees() throws Exception {
+    String jetonAdmin = connecterAdministrateur("admin.liste@exemple.fr");
+    Long traite = creerProfilArtisan("artisan.traite@exemple.fr");
+    Long enAttente = creerProfilArtisan("artisan.liste@exemple.fr");
+    verifier(jetonAdmin, traite, "VERIFIE");
+
+    HttpResponse<String> liste = requetes.envoyer("GET", LISTE + "?taille=50", null, jetonAdmin);
+
+    assertThat(liste.statusCode()).isEqualTo(200);
+    assertThat(liste.body())
+        .contains("{\"id\":" + enAttente + ",")
+        .doesNotContain("{\"id\":" + traite + ",", "@exemple.fr", "telephone", "email");
+    assertThat(requetes.envoyer("GET", LISTE + "?statut=VERIFIE", null, jetonAdmin).body())
+        .contains("{\"id\":" + traite + ",");
+  }
+
+  @Test
+  void la_liste_des_artisans_est_reservee_a_l_administrateur_et_bornee() throws Exception {
+    String jetonAdmin = connecterAdministrateur("admin.borne@exemple.fr");
+    String client = inscrireEtConnecter("client.liste@exemple.fr", "CLIENT");
+    String artisan = inscrireEtConnecter("artisan.curieux@exemple.fr", "ARTISAN");
+
+    assertThat(requetes.envoyer("GET", LISTE, null, null).statusCode()).isEqualTo(401);
+    assertThat(requetes.envoyer("GET", LISTE, null, client).statusCode()).isEqualTo(403);
+    assertThat(requetes.envoyer("GET", LISTE, null, artisan).statusCode()).isEqualTo(403);
+    assertThat(requetes.envoyer("GET", LISTE + "?taille=51", null, jetonAdmin).statusCode())
+        .isEqualTo(400);
+    assertThat(requetes.envoyer("GET", LISTE + "?statut=RIEN", null, jetonAdmin).statusCode())
+        .isEqualTo(400);
   }
 
   @Test

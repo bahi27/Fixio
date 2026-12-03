@@ -130,6 +130,11 @@ public class ProfilArtisanService {
     return profilRepository.sauvegarder(profil);
   }
 
+  /** ADMIN : file des profils a verifier, ou deja traites. */
+  public PageResultat<ProfilArtisan> listerParStatut(StatutVerification statut, PageRequete page) {
+    return profilRepository.trouverParStatut(statut, page);
+  }
+
   /** ADMIN : seul un profil en attente peut devenir verifie ou refuse. */
   public ProfilArtisan verifier(Long profilId, StatutVerification statutCible) {
     ProfilArtisan profil =

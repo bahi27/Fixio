@@ -16,6 +16,9 @@ public interface ProfilArtisanRepository {
   /** Recherche paginee : seuls les profils verifies sont retournes par le service. */
   PageResultat<ProfilArtisan> rechercher(Long specialiteId, String ville, PageRequete page);
 
+  /** Profils d'un statut, les plus anciens d'abord : le premier arrive est le premier traite. */
+  PageResultat<ProfilArtisan> trouverParStatut(StatutVerification statut, PageRequete page);
+
   /**
    * Profils demandes en une seule lecture, dans un ordre quelconque ; les ids inconnus sont
    * ignores.

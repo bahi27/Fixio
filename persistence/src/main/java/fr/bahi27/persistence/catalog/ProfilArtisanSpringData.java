@@ -11,6 +11,8 @@ interface ProfilArtisanSpringData extends JpaRepository<ProfilArtisanEntity, Lon
 
   Optional<ProfilArtisanEntity> findByUtilisateurId(Long utilisateurId);
 
+  Page<ProfilArtisanEntity> findByStatutVerification(String statut, Pageable pageable);
+
   Optional<ProfilArtisanEntity> findByNumeroSiret(String numeroSiret);
 
   /** Recherche publique : seuls les profils verifies ayant la specialite dans la ville demandee. */

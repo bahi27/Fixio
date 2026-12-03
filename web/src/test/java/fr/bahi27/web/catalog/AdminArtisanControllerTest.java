@@ -10,6 +10,10 @@ import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.web.common.FakeProfilArtisanRepository;
 import fr.bahi27.web.common.FakeSpecialiteRepository;
+import fr.bahi27.web.common.PageReponse;
+import java.lang.reflect.RecordComponent;
+import java.util.Arrays;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -33,6 +37,38 @@ class AdminArtisanControllerTest {
                 UTILISATEUR,
                 new CreationProfilCommand("Plomberie Durand", SIRET, "Marseille", null))
             .getId();
+  }
+
+  @Test
+  void liste_les_profils_du_statut_demande() {
+    PageReponse<ArtisanAVerifierReponse> enAttente =
+        controller.lister(StatutVerification.EN_ATTENTE, 0, 20);
+
+    assertEquals(1, enAttente.total());
+    assertEquals(SIRET, enAttente.elements().getFirst().numeroSiret());
+    assertEquals(0, controller.lister(StatutVerification.VERIFIE, 0, 20).total());
+    assertThrows(
+        RegleMetierException.class, () -> controller.lister(StatutVerification.VERIFIE, 0, 51));
+  }
+
+  /** Vue d'un autre role que le proprietaire : tout champ ajoute doit etre voulu. */
+  @Test
+  void la_vue_de_l_administrateur_a_exactement_ces_champs() {
+    List<String> champs =
+        Arrays.stream(ArtisanAVerifierReponse.class.getRecordComponents())
+            .map(RecordComponent::getName)
+            .toList();
+
+    assertEquals(
+        List.of(
+            "id",
+            "nomAffichage",
+            "numeroSiret",
+            "villeIntervention",
+            "description",
+            "statutVerification",
+            "creeLe"),
+        champs);
   }
 
   @Test
