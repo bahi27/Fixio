@@ -17,7 +17,7 @@ final class EntetesSecurite {
           + " frame-ancestors 'none'";
 
   static final String PERMISSIONS =
-      "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()";
+      "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
 
   private EntetesSecurite() {}
 
