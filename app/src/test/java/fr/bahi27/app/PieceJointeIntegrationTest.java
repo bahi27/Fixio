@@ -3,6 +3,7 @@ package fr.bahi27.app;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import fr.bahi27.app.support.ComptesDeTest;
+import fr.bahi27.app.support.ImagesDeTest;
 import fr.bahi27.app.support.RequetesHttp;
 import fr.bahi27.domain.user.PasswordHasher;
 import fr.bahi27.domain.user.UtilisateurRepository;
@@ -38,9 +39,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 class PieceJointeIntegrationTest {
 
   private static final Path DOSSIER = dossierTemporaire();
-  private static final byte[] PNG = {
-    (byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13
-  };
+  private static final byte[] PNG = ImagesDeTest.png();
   private static final byte[] GIF = "GIF89a......".getBytes(StandardCharsets.ISO_8859_1);
   private static final byte[] TEXTE = "un texte, pas une image".getBytes(StandardCharsets.UTF_8);
 
@@ -108,6 +107,43 @@ class PieceJointeIntegrationTest {
         requetes.envoyerFichier(pieces, "page.html", "text/html", PNG, client);
     assertThat(deguisee.statusCode()).isEqualTo(201);
     assertThat(deguisee.body()).contains("\"typeMime\":\"image/png\"");
+  }
+
+  @Test
+  void une_image_abimee_est_refusee() throws Exception {
+    String client = comptes.inscrireEtConnecter("pj.abimee@exemple.fr", "CLIENT");
+    byte[] signatureSeule = Arrays.copyOf(PNG, 12);
+
+    HttpResponse<String> reponse =
+        requetes.envoyerFichier(pieces(client), "a.png", "image/png", signatureSeule, client);
+
+    assertThat(reponse.statusCode()).isEqualTo(400);
+    assertThat(reponse.body()).contains("illisible");
+  }
+
+  @Test
+  void la_position_gps_d_une_photo_n_est_ni_stockee_ni_renvoyee() throws Exception {
+    String client = comptes.inscrireEtConnecter("pj.gps@exemple.fr", "CLIENT");
+    String pieces = pieces(client);
+    byte[] photo = ImagesDeTest.jpegAvecPosition();
+    assertThat(texte(photo)).contains(ImagesDeTest.SECRET_GPS);
+
+    HttpResponse<String> ajout =
+        requetes.envoyerFichier(pieces, "jardin.jpg", "image/jpeg", photo, client);
+
+    assertThat(ajout.statusCode()).isEqualTo(201);
+    String chemin = pieces + "/" + ComptesDeTest.premierId(ajout.body()) + "/contenu";
+    assertThat(texte(requetes.telecharger(chemin, client).body()))
+        .doesNotContain(ImagesDeTest.SECRET_GPS, "Exif");
+    try (Stream<Path> fichiers = Files.list(DOSSIER)) {
+      for (Path fichier : fichiers.toList()) {
+        assertThat(texte(Files.readAllBytes(fichier))).doesNotContain(ImagesDeTest.SECRET_GPS);
+      }
+    }
+  }
+
+  private static String texte(byte[] contenu) {
+    return new String(contenu, StandardCharsets.ISO_8859_1);
   }
 
   @Test
