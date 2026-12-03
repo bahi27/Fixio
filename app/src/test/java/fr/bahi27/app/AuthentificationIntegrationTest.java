@@ -2,7 +2,7 @@ package fr.bahi27.app;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.net.URI;
+import fr.bahi27.app.support.Visiteurs;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -155,7 +155,7 @@ class AuthentificationIntegrationTest {
   @Test
   void refuse_un_jeton_invente() throws Exception {
     HttpRequest requete =
-        HttpRequest.newBuilder(uri("/api/utilisateurs/moi"))
+        Visiteurs.requete(port, "/api/utilisateurs/moi")
             .header("Authorization", "Bearer jeton-invente")
             .GET()
             .build();
@@ -168,7 +168,7 @@ class AuthentificationIntegrationTest {
 
   private HttpResponse<String> poster(String chemin, String corps) throws Exception {
     HttpRequest requete =
-        HttpRequest.newBuilder(uri(chemin))
+        Visiteurs.requete(port, chemin)
             .header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(corps))
             .build();
@@ -176,11 +176,7 @@ class AuthentificationIntegrationTest {
   }
 
   private HttpResponse<String> get(String chemin) throws Exception {
-    HttpRequest requete = HttpRequest.newBuilder(uri(chemin)).GET().build();
+    HttpRequest requete = Visiteurs.requete(port, chemin).GET().build();
     return HttpClient.newHttpClient().send(requete, HttpResponse.BodyHandlers.ofString());
-  }
-
-  private URI uri(String chemin) {
-    return URI.create("http://localhost:" + port + chemin);
   }
 }

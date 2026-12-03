@@ -2,7 +2,7 @@ package fr.bahi27.app;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.net.URI;
+import fr.bahi27.app.support.Visiteurs;
 import java.net.http.HttpClient;
 import java.net.http.HttpHeaders;
 import java.net.http.HttpRequest;
@@ -70,8 +70,7 @@ class EntetesEtCorsIntegrationTest {
   private HttpResponse<String> appeler(String methode, String chemin, String origine)
       throws Exception {
     HttpRequest.Builder requete =
-        HttpRequest.newBuilder(URI.create("http://localhost:" + port + chemin))
-            .method(methode, HttpRequest.BodyPublishers.noBody());
+        Visiteurs.requete(port, chemin).method(methode, HttpRequest.BodyPublishers.noBody());
     if (origine != null) {
       requete.header("Origin", origine).header("Access-Control-Request-Method", "GET");
     }

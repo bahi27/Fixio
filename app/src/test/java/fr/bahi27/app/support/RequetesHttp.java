@@ -1,7 +1,6 @@
 package fr.bahi27.app.support;
 
 import java.io.ByteArrayOutputStream;
-import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -20,8 +19,7 @@ public final class RequetesHttp {
 
   public HttpResponse<String> envoyer(String methode, String chemin, String corps, String jeton)
       throws Exception {
-    HttpRequest.Builder constructeur =
-        HttpRequest.newBuilder(URI.create("http://localhost:" + port + chemin));
+    HttpRequest.Builder constructeur = Visiteurs.requete(port, chemin);
     if (jeton != null) {
       constructeur.header("Authorization", "Bearer " + jeton);
     }
@@ -40,7 +38,7 @@ public final class RequetesHttp {
       throws Exception {
     String frontiere = "frontiere" + System.nanoTime();
     HttpRequest.Builder constructeur =
-        HttpRequest.newBuilder(URI.create("http://localhost:" + port + chemin))
+        Visiteurs.requete(port, chemin)
             .header("Content-Type", "multipart/form-data; boundary=" + frontiere)
             .POST(
                 HttpRequest.BodyPublishers.ofByteArray(
@@ -54,10 +52,7 @@ public final class RequetesHttp {
   /** Telecharge un contenu binaire, pour comparer les octets et lire les en-tetes. */
   public HttpResponse<byte[]> telecharger(String chemin, String jeton) throws Exception {
     HttpRequest requete =
-        HttpRequest.newBuilder(URI.create("http://localhost:" + port + chemin))
-            .header("Authorization", "Bearer " + jeton)
-            .GET()
-            .build();
+        Visiteurs.requete(port, chemin).header("Authorization", "Bearer " + jeton).GET().build();
     return CLIENT.send(requete, HttpResponse.BodyHandlers.ofByteArray());
   }
 

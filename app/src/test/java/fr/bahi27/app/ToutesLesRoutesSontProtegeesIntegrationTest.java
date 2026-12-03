@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import fr.bahi27.app.support.InventaireRoutes;
 import fr.bahi27.app.support.InventaireRoutes.Route;
-import java.net.URI;
+import fr.bahi27.app.support.Visiteurs;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -58,8 +58,7 @@ class ToutesLesRoutesSontProtegeesIntegrationTest {
 
   private int appeler(String methode, String chemin) throws Exception {
     HttpRequest requete =
-        HttpRequest.newBuilder()
-            .uri(URI.create("http://localhost:" + port + chemin))
+        Visiteurs.requete(port, chemin)
             .method(methode, HttpRequest.BodyPublishers.ofString("{}"))
             .header("Content-Type", "application/json")
             .build();
