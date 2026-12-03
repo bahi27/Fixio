@@ -2,6 +2,7 @@ package fr.bahi27.application.request;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import fr.bahi27.application.catalog.CatalogueService;
@@ -23,6 +24,7 @@ import fr.bahi27.domain.request.Offre;
 import fr.bahi27.domain.request.PieceJointe;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
@@ -35,7 +37,7 @@ class PieceJointeServiceTest {
   private static final Long CLIENT = 1L;
   private static final Long AUTRE_CLIENT = 2L;
   private static final Long ARTISAN = 30L;
-  static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 1};
+  private static final byte[] PNG = ImagesDeTest.png();
 
   private FakeDemandeRepository demandeRepository;
   private FakeOffreRepository offreRepository;
@@ -91,6 +93,19 @@ class PieceJointeServiceTest {
     FichierTelecharge fichier = service.telechargerPourClient(CLIENT, demandeId, piece.getId());
     assertArrayEquals(PNG, fichier.contenu().readAllBytes());
     assertEquals(1, service.lister(CLIENT, demandeId).size());
+  }
+
+  @Test
+  void la_position_cachee_dans_une_photo_n_est_jamais_stockee() throws IOException {
+    byte[] photo =
+        ImagesDeTest.jpegAvecExif(ImagesDeTest.rougeEtBleu(16, 8), 6, ByteOrder.BIG_ENDIAN);
+
+    PieceJointe piece = service.ajouter(CLIENT, demandeId, "photo.jpg", photo);
+
+    byte[] stocke =
+        service.telechargerPourClient(CLIENT, demandeId, piece.getId()).contenu().readAllBytes();
+    assertEquals(piece.getTailleOctets(), stocke.length);
+    assertFalse(new String(stocke, StandardCharsets.ISO_8859_1).contains(ImagesDeTest.SECRET_GPS));
   }
 
   @Test

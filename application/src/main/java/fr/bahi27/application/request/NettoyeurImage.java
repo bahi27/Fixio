@@ -1,0 +1,111 @@
+package fr.bahi27.application.request;
+
+import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.request.FormatImage;
+import java.awt.Graphics2D;
+import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.util.concurrent.Semaphore;
+import javax.imageio.IIOImage;
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.ImageWriteParam;
+import javax.imageio.ImageWriter;
+import javax.imageio.stream.ImageInputStream;
+import javax.imageio.stream.ImageOutputStream;
+
+/**
+ * Reconstruit une image a partir de ses seuls pixels : position GPS, modele d'appareil et toute
+ * donnee cachee dans le fichier d'origine disparaissent.
+ */
+final class NettoyeurImage {
+
+  /** Photo de 24 megapixels d'un telephone recent ; au-dela, l'image saturerait la memoire. */
+  static final long PIXELS_MAX = 25_000_000L;
+
+  private static final float QUALITE_JPEG = 0.88f;
+
+  /** Une image decodee occupe jusqu'a 100 Mo : deux traitements a la fois au plus. */
+  private static final Semaphore TRAITEMENTS = new Semaphore(2);
+
+  private NettoyeurImage() {}
+
+  static byte[] nettoyer(byte[] contenu, FormatImage format) {
+    if (format == FormatImage.WEBP) {
+      return NettoyeurWebp.nettoyer(contenu);
+    }
+    TRAITEMENTS.acquireUninterruptibly();
+    try {
+      int orientation = format == FormatImage.JPEG ? OrientationPhoto.lire(contenu) : 1;
+      return ecrire(redresser(decoder(contenu, format), orientation), format);
+    } catch (IOException | RuntimeException illisible) {
+      if (illisible instanceof RegleMetierException regle) {
+        throw regle;
+      }
+      throw new RegleMetierException("L'image est illisible ou abîmée");
+    } finally {
+      TRAITEMENTS.release();
+    }
+  }
+
+  static void verifierDimensions(long largeur, long hauteur) {
+    if (largeur < 1 || hauteur < 1) {
+      throw new RegleMetierException("L'image est illisible ou abîmée");
+    }
+    if (largeur * hauteur > PIXELS_MAX) {
+      throw new RegleMetierException("L'image ne peut pas dépasser 25 millions de pixels");
+    }
+  }
+
+  /** Les dimensions annoncees sont controlees avant de reserver la memoire des pixels. */
+  private static BufferedImage decoder(byte[] contenu, FormatImage format) throws IOException {
+    ImageReader lecteur = ImageIO.getImageReadersByFormatName(format.name()).next();
+    try (ImageInputStream flux =
+        ImageIO.createImageInputStream(new ByteArrayInputStream(contenu))) {
+      lecteur.setInput(flux, true, true);
+      verifierDimensions(lecteur.getWidth(0), lecteur.getHeight(0));
+      return lecteur.read(0);
+    } finally {
+      lecteur.dispose();
+    }
+  }
+
+  /** Redessine en couleurs standard, dans le sens que l'appareil indiquait par l'orientation. */
+  private static BufferedImage redresser(BufferedImage source, int orientation) {
+    boolean couchee = OrientationPhoto.inverseLesCotes(orientation);
+    int largeur = couchee ? source.getHeight() : source.getWidth();
+    int hauteur = couchee ? source.getWidth() : source.getHeight();
+    boolean transparente = source.getColorModel().hasAlpha();
+    BufferedImage image =
+        new BufferedImage(
+            largeur,
+            hauteur,
+            transparente ? BufferedImage.TYPE_INT_ARGB : BufferedImage.TYPE_INT_RGB);
+    AffineTransform transformation =
+        OrientationPhoto.transformation(orientation, source.getWidth(), source.getHeight());
+    Graphics2D dessin = image.createGraphics();
+    dessin.drawImage(source, transformation, null);
+    dessin.dispose();
+    return image;
+  }
+
+  private static byte[] ecrire(BufferedImage image, FormatImage format) throws IOException {
+    ImageWriter ecrivain = ImageIO.getImageWritersByFormatName(format.name()).next();
+    ByteArrayOutputStream sortie = new ByteArrayOutputStream();
+    try (ImageOutputStream flux = ImageIO.createImageOutputStream(sortie)) {
+      ecrivain.setOutput(flux);
+      ImageWriteParam reglages = ecrivain.getDefaultWriteParam();
+      if (format == FormatImage.JPEG) {
+        reglages.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+        reglages.setCompressionQuality(QUALITE_JPEG);
+      }
+      ecrivain.write(null, new IIOImage(image, null, null), reglages);
+    } finally {
+      ecrivain.dispose();
+    }
+    return sortie.toByteArray();
+  }
+}

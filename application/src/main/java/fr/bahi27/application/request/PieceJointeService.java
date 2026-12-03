@@ -34,23 +34,33 @@ public class PieceJointeService {
     this.transaction = transaction;
   }
 
-  /** Le fichier est ecrit en dernier : s'il echoue, l'enregistrement est annule avec lui. */
+  /**
+   * L'image est controlee et nettoyee avant d'ouvrir la transaction : ce travail est long et ne
+   * doit pas retenir une connexion a la base. Le fichier est ecrit en dernier : s'il echoue,
+   * l'enregistrement est annule avec lui.
+   */
   public PieceJointe ajouter(Long clientId, Long demandeId, String nomOrigine, byte[] contenu) {
+    verifierPeutAjouter(clientId, demandeId);
     byte[] octets = contenu == null ? new byte[0] : contenu;
+    PieceJointe.verifierTaille((long) octets.length);
+    FormatImage format = FormatImage.detecter(debut(octets));
+    byte[] propre = NettoyeurImage.nettoyer(octets, format);
     return transaction.executer(
         () -> {
-          Demande demande = demandeService.trouverSienne(clientId, demandeId);
-          demande.verifierAjoutPieceJointe(
-              pieceJointeRepository.trouverParDemande(demandeId).size());
-          PieceJointe.verifierTaille((long) octets.length);
-          FormatImage format = FormatImage.detecter(debut(octets));
+          verifierPeutAjouter(clientId, demandeId);
           PieceJointe piece =
               pieceJointeRepository.sauvegarder(
-                  new PieceJointe(demandeId, nomOrigine, format, octets.length, Instant.now()));
+                  new PieceJointe(demandeId, nomOrigine, format, propre.length, Instant.now()));
           fileStorage.sauvegarder(
-              piece.getCleStockage(), new ByteArrayInputStream(octets), piece.getTypeMime());
+              piece.getCleStockage(), new ByteArrayInputStream(propre), piece.getTypeMime());
           return piece;
         });
+  }
+
+  private void verifierPeutAjouter(Long clientId, Long demandeId) {
+    demandeService
+        .trouverSienne(clientId, demandeId)
+        .verifierAjoutPieceJointe(pieceJointeRepository.trouverParDemande(demandeId).size());
   }
 
   /** Au plus cinq pieces par demande : la liste n'a pas besoin d'etre paginee. */
