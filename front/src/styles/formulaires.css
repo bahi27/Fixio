@@ -161,3 +161,33 @@ fieldset > .champ:last-child {
 .formulaire > .bouton[type='submit'] {
   width: 100%;
 }
+
+/* Connexion et inscription : une colonne étroite, centrée. */
+
+.page-etroite {
+  max-width: var(--largeur-formulaire);
+  margin: 0 auto;
+}
+
+.page-etroite > h1 {
+  margin-top: var(--espace-2);
+  text-align: center;
+}
+
+.page-etroite .formulaire {
+  max-width: none;
+}
+
+.formulaire > .etape + .etape {
+  margin-top: var(--espace-2);
+}
+
+.lien-bas {
+  text-align: center;
+}
+
+@media (width <= 40rem) {
+  .etape {
+    padding: var(--espace-2);
+  }
+}

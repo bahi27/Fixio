@@ -89,7 +89,9 @@ const ecrans = (e: Etat): [string, string | null, string, boolean?][] => [
 
 test('captures de chaque écran', async ({ browser }) => {
   test.setTimeout(400_000);
-  for (const [nom, compte, chemin, telephone] of ecrans(etat)) {
+  // ECRANS=05 ne photographie que les écrans dont le nom contient ce motif.
+  const choisis = ecrans(etat).filter(([nom]) => nom.match(process.env.ECRANS ?? ''));
+  for (const [nom, compte, chemin, telephone] of choisis) {
     // Chaque capture vient d'une adresse différente : le serveur limite le débit par adresse.
     const contexte = await browser.newContext({
       locale: 'fr-FR',
