@@ -1,5 +1,6 @@
 import type { Mission, MissionClient } from '../api/schemas';
-import { formaterDateHeure, formaterPrix } from '../format';
+import type { ReactNode } from 'react';
+import { formaterDateHeure, formaterPrixCourt } from '../format';
 import { textes } from '../textes';
 import { Details } from './Details';
 import { Statut } from './Statut';
@@ -13,25 +14,39 @@ interface Proprietes {
   role: string;
   nom: string | null;
   telephone: string | null;
+  /** Actions possibles, sous l'avancement. */
+  children?: ReactNode;
 }
 
 /** Informations et avancement d'une mission, communs aux deux participants. */
-export function FicheMission({ mission, adresse, role, nom, telephone }: Proprietes) {
+export function FicheMission({ mission, children, ...contact }: Proprietes) {
+  return (
+    <div className="fiche">
+      <div className="fiche-principale">
+        <Avancement mission={mission} />
+        {children}
+      </div>
+      <aside className="fiche-resume" aria-label={t.detail}>
+        <Statut valeur={mission.statut} />
+        <p className="fiche-prix">{formaterPrixCourt(mission.prixFinalCentimes)}</p>
+        <Contact mission={mission} {...contact} />
+      </aside>
+    </div>
+  );
+}
+
+/** Coordonnées pendant la mission seulement ; le serveur ne les envoie plus ensuite. */
+function Contact({ mission, adresse, role, nom, telephone }: Omit<Proprietes, 'children'>) {
   return (
     <>
-      <Statut valeur={mission.statut} />
-      <section>
-        <Details
-          lignes={[
-            [t.prix, formaterPrix(mission.prixFinalCentimes)],
-            [role, nom ?? t.nonAffiche],
-            [t.telephone, adresse ? <Telephone numero={telephone} /> : t.nonAffiche],
-            [t.adresse, adresse ? formaterAdresse(adresse) : mission.ville],
-          ]}
-        />
-        {!adresse && <p className="discret">{t.coordonneesMasquees}</p>}
-      </section>
-      <Avancement mission={mission} />
+      <Details
+        lignes={[
+          [role, nom ?? t.nonAffiche],
+          [t.telephone, adresse ? <Telephone numero={telephone} /> : t.nonAffiche],
+          [t.adresse, adresse ? formaterAdresse(adresse) : mission.ville],
+        ]}
+      />
+      {!adresse && <p className="discret">{t.coordonneesMasquees}</p>}
     </>
   );
 }
@@ -54,7 +69,7 @@ function Avancement({ mission }: { mission: Mission }) {
         {etapes(mission, annulee).map(([nom, date]) => (
           <li key={nom} className={date ? 'fait' : undefined}>
             <strong>{nom}</strong>
-            {date ? formaterDateHeure(date) : annulee ? t.sansSuite : t.aVenir}
+            <span>{date ? formaterDateHeure(date) : annulee ? t.sansSuite : t.aVenir}</span>
           </li>
         ))}
       </ol>

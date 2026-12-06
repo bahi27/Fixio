@@ -5,6 +5,7 @@ import type { OffreRecue } from '../api/schemas';
 import { formaterDateCourte, formaterDuree, formaterPrix, formaterPrixCourt } from '../format';
 import { textes } from '../textes';
 import { ActionConfirmee } from './Action';
+import { Avatar } from './Avatar';
 import { useAnnoncer } from './annonce';
 import { Icone } from './Icone';
 import { Liste } from './Liste';
@@ -48,9 +49,7 @@ function Artisan({ offre: { artisan } }: { offre: OffreRecue }) {
   const nom = artisan?.nomAffichage ?? t.artisan;
   return (
     <div className="offre-artisan">
-      <span className="avatar" aria-hidden="true">
-        {initiales(nom)}
-      </span>
+      <Avatar nom={nom} />
       <div>
         <h3>{nom}</h3>
         {artisan && (
@@ -63,14 +62,6 @@ function Artisan({ offre: { artisan } }: { offre: OffreRecue }) {
     </div>
   );
 }
-
-/** « Plomberie Rhône Express » → « PR » */
-const initiales = (nom: string) =>
-  nom
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((mot) => mot.charAt(0).toUpperCase())
-    .join('');
 
 function Conditions({ offre }: { offre: OffreRecue }) {
   const tarif = offre.artisan?.tarifHoraireIndicatifCentimes;

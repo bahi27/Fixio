@@ -2,10 +2,12 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { lireArtisansAVerifier, verifierArtisan } from '../api/admin';
 import type { ArtisanAVerifier } from '../api/schemas';
 import { ActionConfirmee } from '../composants/Action';
+import { Avatar } from '../composants/Avatar';
 import { Details } from '../composants/Details';
 import { Liste } from '../composants/Liste';
 import { Page } from '../composants/Page';
 import { usePage } from '../composants/parametres';
+import { Statut } from '../composants/Statut';
 import { formaterDate } from '../format';
 import { textes } from '../textes';
 
@@ -20,7 +22,7 @@ export function ArtisansAVerifier() {
   });
   return (
     <Page titre={t.titre}>
-      <Liste requete={requete} vide={t.vide}>
+      <Liste requete={requete} vide={t.vide} grille>
         {(artisan) => <Artisan artisan={artisan} />}
       </Liste>
     </Page>
@@ -29,9 +31,8 @@ export function ArtisansAVerifier() {
 
 function Artisan({ artisan }: { artisan: ArtisanAVerifier }) {
   return (
-    <>
-      <h2>{artisan.nomAffichage}</h2>
-      <p className="texte-libre">{artisan.description}</p>
+    <article className="offre">
+      <Identite artisan={artisan} />
       <Details
         lignes={[
           [t.siret, artisan.numeroSiret],
@@ -39,11 +40,24 @@ function Artisan({ artisan }: { artisan: ArtisanAVerifier }) {
           [t.inscription, formaterDate(artisan.creeLe)],
         ]}
       />
-      <div className="actions">
+      {artisan.description && <p className="offre-message texte-libre">{artisan.description}</p>}
+      <div className="actions actions-egales">
         <Approbation artisan={artisan} />
         <Refus artisan={artisan} />
       </div>
-    </>
+    </article>
+  );
+}
+
+function Identite({ artisan }: { artisan: ArtisanAVerifier }) {
+  return (
+    <div className="offre-artisan">
+      <Avatar nom={artisan.nomAffichage} />
+      <div>
+        <h2>{artisan.nomAffichage}</h2>
+        <Statut valeur={artisan.statutVerification} />
+      </div>
+    </div>
   );
 }
 
