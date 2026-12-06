@@ -6,7 +6,9 @@ import { surSessionPerdue } from './api/client';
 import { CLE_SESSION, creerRequetes } from './api/requetes';
 import { routes } from './routes';
 import './styles/tokens.css';
-import './styles/site.css';
+import './styles/base.css';
+import './styles/formulaires.css';
+import './styles/cartes.css';
 
 const requetes = creerRequetes();
 surSessionPerdue(() => requetes.setQueryData(CLE_SESSION, null));

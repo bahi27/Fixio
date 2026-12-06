@@ -68,8 +68,8 @@ function Enveloppe({ children, ...base }: Base & { children: ReactNode }) {
         {etiquette}
         {facultatif && <span className="discret"> {textes.commun.facultatif}</span>}
       </label>
-      <Precisions nom={nom} aide={base.aide} erreur={erreur} />
       {children}
+      <Precisions nom={nom} aide={base.aide} erreur={erreur} />
     </div>
   );
 }
@@ -77,14 +77,14 @@ function Enveloppe({ children, ...base }: Base & { children: ReactNode }) {
 function Precisions({ nom, aide, erreur }: { nom: string; aide?: string; erreur?: string }) {
   return (
     <>
-      {aide && (
-        <p id={`${nom}-aide`} className="discret">
-          {aide}
-        </p>
-      )}
       {erreur && (
         <p id={`${nom}-erreur`} className="erreur-champ">
           {erreur}
+        </p>
+      )}
+      {aide && (
+        <p id={`${nom}-aide`} className="discret">
+          {aide}
         </p>
       )}
     </>

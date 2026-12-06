@@ -4,23 +4,26 @@ import { messageDe } from '../api/erreurs';
 import { textes } from '../textes';
 import { useAnnoncer } from './annonce';
 import { Bouton } from './Bouton';
+import type { Apparence } from './Bouton';
 
 interface Proprietes {
   libelle: string;
   /** Nom complet pour les lecteurs d'écran, quand plusieurs boutons ont le même libellé. */
   nomComplet?: string;
-  apparence?: 'principal' | 'secondaire' | 'danger';
+  apparence?: Apparence;
+  /** Toute la largeur disponible. */
+  large?: boolean;
   action: () => Promise<unknown>;
   /** Message affiché en haut de la page après la réussite, si l'action ne change pas de page. */
   reussite?: string;
 }
 
 /** Bouton qui agit tout de suite. */
-export function Action({ libelle, nomComplet, apparence, action, reussite }: Proprietes) {
+export function Action({ libelle, nomComplet, apparence, large, action, reussite }: Proprietes) {
   const { enCours, lancer } = useAction(action, reussite);
   return (
     <div>
-      <Bouton apparence={apparence} aria-label={nomComplet} enCours={enCours} onClick={lancer}>
+      <Bouton {...{ apparence, large, enCours }} aria-label={nomComplet} onClick={lancer}>
         {libelle}
       </Bouton>
     </div>
@@ -29,12 +32,13 @@ export function Action({ libelle, nomComplet, apparence, action, reussite }: Pro
 
 /** Bouton qui demande confirmation dans une fenêtre, avec ce que l'action entraîne. */
 export function ActionConfirmee(proprietes: Proprietes & { titre: string; texte: string }) {
-  const { libelle, nomComplet, apparence } = proprietes;
+  const { libelle, nomComplet, apparence, large } = proprietes;
   const fenetre = useRef<HTMLDialogElement>(null);
   return (
     <div>
       <Bouton
         apparence={apparence}
+        large={large}
         aria-label={nomComplet}
         onClick={() => fenetre.current?.showModal()}
       >
