@@ -91,32 +91,18 @@ export const textes = {
   },
   accueil: {
     titre: 'Un artisan vérifié pour vos travaux',
-    introduction:
-      'Décrivez votre besoin une seule fois. Les artisans du métier concerné vous répondent avec un prix, et vous choisissez.',
-    publier: 'Décrire mon besoin',
-    devenirArtisan: 'Je suis artisan',
-    monEspace: 'Aller à mon espace',
-    etapesTitre: 'Comment ça marche',
-    etapes: [
-      {
-        titre: 'Décrivez',
-        texte: 'Le problème, le budget, la date souhaitée et quelques photos si elles aident.',
-      },
-      {
-        titre: 'Comparez',
-        texte: 'Les artisans proposent un prix, une durée et un message. Rien ne vous engage.',
-      },
-      {
-        titre: 'Choisissez',
-        texte: 'Vous acceptez une offre. L’artisan reçoit alors vos coordonnées et fixe la date.',
-      },
-    ],
-    garantiesTitre: 'Ce que nous garantissons',
+    metiers: 'Les métiers',
+    dernieresClient: 'Vos dernières demandes',
+    dernieresArtisan: 'Dernières demandes disponibles',
+    toutVoir: 'Tout voir',
+    garantiesTitre: 'Nos garanties',
     garanties: [
-      'Le SIRET de chaque artisan est contrôlé avant qu’il puisse proposer une offre.',
-      'Votre rue et votre téléphone restent cachés tant que vous n’avez pas accepté une offre.',
-      'La position GPS enregistrée dans vos photos est effacée dès leur envoi.',
-    ],
+      ['verifie', 'SIRET contrôlé'],
+      ['cadenas', 'Adresse masquée avant accord'],
+      ['photo', 'Photos sans position GPS'],
+    ] as const,
+    artisanTitre: 'Vous êtes artisan ?',
+    artisanLien: 'Créer un compte artisan',
   },
   connexion: {
     titre: 'Se connecter',

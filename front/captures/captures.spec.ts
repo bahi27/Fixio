@@ -90,7 +90,12 @@ const ecrans = (e: Etat): [string, string | null, string, boolean?][] => [
 test('captures de chaque écran', async ({ browser }) => {
   test.setTimeout(180_000);
   for (const [nom, compte, chemin, telephone] of ecrans(etat)) {
-    const contexte = await browser.newContext({ locale: 'fr-FR', timezoneId: 'Europe/Paris' });
+    // Chaque capture vient d'une adresse différente : le serveur limite le débit par adresse.
+    const contexte = await browser.newContext({
+      locale: 'fr-FR',
+      timezoneId: 'Europe/Paris',
+      extraHTTPHeaders: { 'X-Forwarded-For': `198.19.2.${(visiteur += 1)}` },
+    });
     const page = await contexte.newPage();
     await ouvrir(page, compte);
     await capturer(page, nom, chemin, telephone);
