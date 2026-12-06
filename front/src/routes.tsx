@@ -18,6 +18,7 @@ import { NouvelleDemande } from './pages/NouvelleDemande';
 import { PageEnErreur } from './pages/PageEnErreur';
 import { PageIntrouvable } from './pages/PageIntrouvable';
 import { ProfilArtisan } from './pages/ProfilArtisan';
+import { Recherche } from './pages/Recherche';
 
 const client: RouteObject[] = [
   { path: '/demandes', element: <MesDemandes /> },
@@ -44,6 +45,7 @@ export const routes: RouteObject[] = [
       { path: '/', element: <Accueil /> },
       { path: '/connexion', element: <Connexion /> },
       { path: '/inscription', element: <Inscription /> },
+      { path: '/recherche', element: <Recherche /> },
       { element: <Garde role="CLIENT" />, children: client },
       { element: <Garde role="ARTISAN" />, children: artisan },
       {

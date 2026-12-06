@@ -189,3 +189,60 @@
     gap: var(--espace-2);
   }
 }
+
+/* Métiers : icône, nom, catégorie */
+
+.grille-metiers {
+  --largeur-carte: 17rem;
+
+  gap: var(--espace-2);
+}
+
+.carte-metier {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  height: 100%;
+  padding: var(--espace-2);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-grand);
+  background: var(--surface);
+  box-shadow: var(--ombre);
+  color: var(--texte);
+  text-decoration: none;
+  transition: box-shadow 0.15s;
+}
+
+.carte-metier:hover {
+  box-shadow: var(--ombre-survol);
+}
+
+.carte-metier > .icone {
+  margin-left: auto;
+  color: var(--texte-secondaire);
+}
+
+.carte-metier-texte {
+  display: grid;
+}
+
+.carte-metier-texte small {
+  color: var(--texte-secondaire);
+  font-size: var(--taille-petit);
+}
+
+.pastille-icone {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--rayon-grand);
+  background: var(--bleu-pale);
+  color: var(--bleu);
+}
+
+.pastille-icone .icone {
+  width: 1.5rem;
+  height: 1.5rem;
+}
