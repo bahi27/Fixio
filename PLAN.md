@@ -223,6 +223,8 @@ Spécification : `docs/phase-6.md`. Le site est dans `front/`.
 - [x] Chantier D : écrans public, client, artisan et administrateur
 - [x] Chantier E : Playwright et axe, CI, Dependabot, service de `front/dist` documenté
 - [x] Fin de phase : build complet, lancement réel, parcours déroulé
+- [x] Refonte visuelle : en-tête fixe avec recherche, accueil, grilles de cartes, formulaires
+      en étapes ; captures avant/après dans `docs/captures`
 
 ## Phase 5 : consolidation du MVP
 
@@ -254,6 +256,8 @@ Spécification : `docs/phase-6.md`. Le site est dans `front/`.
 - [ ] Nettoyage des fichiers orphelins (fichier écrit puis transaction annulée, suppression interrompue)
 - [x] Limitation du débit des requêtes (envois de fichiers, offres)
 - [ ] Expiration automatique des demandes dont la date d'intervention souhaitée est passée
+- [ ] Première photo dans les listes de demandes et cache HTTP des photos : une grille de 20 cartes
+      coûte jusqu'à 41 requêtes, pour une limite de 120 par minute (refonte du 2026-12-06)
 - [ ] Quotas de demandes et d'offres exacts même sous requêtes simultanées (aujourd'hui, quelques
       envois au même instant peuvent dépasser d'autant)
 - [ ] Arrêt propre de la JVM de test : supprimer le message « Surefire is going to kill self
@@ -383,3 +387,7 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-12-03 | Contour des champs #6B7488 au lieu du #D5DAE3 des bordures ; anneau sombre autour du focus jaune | Les couleurs demandées n'atteignent pas le contraste de 3:1 exigé autour d'un champ et du focus |
 | 2026-12-03 | Page « Mon profil artisan » ajoutée (SIRET, métiers) | Sans profil vérifié, un artisan ne peut voir aucune demande |
 | 2026-12-03 | Paquets npm hors liste : @vitejs/plugin-react, jsdom, @testing-library/dom, types, et @axe-core/playwright (MPL-2.0) | Outils de développement seulement, absents du site livré ; axe est demandé par `docs/phase-6.md` |
+| 2026-12-06 | Refonte visuelle : fond blanc, bleu seule couleur d'accent, rayon 8 px, corps de texte 16 px au lieu de 18 px, bordure bleue sous l'en-tête retirée | Demande du porteur : un site d'annonces moderne plutôt qu'un site administratif. Focus jaune, contrastes et boutons de 48 px conservés |
+| 2026-12-06 | La recherche de l'en-tête cherche un métier dans le catalogue public et mène au formulaire de demande ; masquée pour l'artisan et l'administrateur | Aucune route ne permet de chercher dans les demandes, et aucune route publique nouvelle sans accord |
+| 2026-12-06 | Accueil du visiteur sans « dernières demandes » : garanties en libellés courts à la place | Les demandes ne se lisent que connecté ; les montrer à un visiteur exigerait une route publique |
+| 2026-12-06 | Vignette d'une carte : photos de la demande lues à l'approche de l'écran, gardées pour la session | Les listes ne donnent aucune photo ; chaque carte coûte jusqu'à deux requêtes, comptées dans la limite de 120 par minute |
