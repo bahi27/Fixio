@@ -36,6 +36,8 @@
   --ombre: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 6%);
   --ombre-survol: 0 6px 16px rgb(16 24 40 / 10%);
   --ombre-fenetre: 0 20px 40px rgb(16 24 40 / 18%);
+  /* Fond assombri derrière une fenêtre de confirmation. */
+  --voile: rgb(26 31 43 / 55%);
 
   --hauteur-bouton: 48px;
   --hauteur-entete: 4.5rem;

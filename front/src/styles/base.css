@@ -402,7 +402,7 @@ dialog {
 }
 
 dialog::backdrop {
-  background: rgb(26 31 43 / 55%);
+  background: var(--voile);
 }
 
 dialog .actions {

@@ -47,7 +47,7 @@ function Contenu({ detail: { demande, piecesJointes } }: { detail: Detail }) {
   return (
     <div className="fiche">
       <div className="fiche-principale">
-        <section className="fiche-photos">
+        <section>
           <h2 className="visuellement-cache">{demandes.photos}</h2>
           <Photos photos={piecesJointes} chemin={cheminPhotosArtisan(demande.id)} />
         </section>

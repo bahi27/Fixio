@@ -115,7 +115,7 @@ function PhotosDemande({ demande: { id, statut } }: { demande: Demande }) {
   );
   const actions = modifiable ? suppression : undefined;
   return (
-    <section className="fiche-photos">
+    <section>
       <h2 className="visuellement-cache">{t.photos}</h2>
       <Donnees requete={requete}>
         {(photos) => <Photos photos={photos} chemin={cheminPhotos(id)} actions={actions} />}
