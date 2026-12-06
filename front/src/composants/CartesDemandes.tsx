@@ -10,8 +10,11 @@ import { iconeMetier, nomMetier, useMetiers } from './metiers';
 import { Statut } from './Statut';
 import { useVisible } from './useVisible';
 
-/** Une liste relue souvent ne recharge pas les photos à chaque fois. */
-const CINQ_MINUTES = 300_000;
+/**
+ * Les photos d'une demande changent rarement : une carte ne les redemande pas de la session. Chaque
+ * requête compte dans la limite de débit du serveur. La page de la demande, elle, relit toujours.
+ */
+const TOUJOURS = Infinity;
 
 interface Carte<T> {
   demande: T;
@@ -72,7 +75,7 @@ function VignetteClient({ demandeId, icone }: Source) {
     queryKey: ['photos', demandeId],
     queryFn: () => lirePhotos(demandeId),
     enabled: visible,
-    staleTime: CINQ_MINUTES,
+    staleTime: TOUJOURS,
   });
   const premiere = photos.data?.[0];
   const photo = premiere && `${cheminPhotos(demandeId)}/${premiere.id}/contenu`;
@@ -93,7 +96,7 @@ export function useDemandeDisponible(demandeId: number, active: boolean) {
     queryKey: ['demande-disponible', demandeId],
     queryFn: () => lireDemandeDisponible(demandeId),
     enabled: active,
-    staleTime: CINQ_MINUTES,
+    staleTime: TOUJOURS,
     retry: false,
   });
 }

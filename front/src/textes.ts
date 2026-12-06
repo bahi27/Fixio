@@ -147,10 +147,9 @@ export const textes = {
     photos: 'Photos',
     aucunePhoto: 'Aucune photo.',
     publier: 'Publier la demande',
-    brouillonAide:
-      'Cette demande est un brouillon : les artisans ne la voient pas encore. Vérifiez-la, puis publiez-la.',
+    brouillonAide: 'Brouillon : les artisans ne la voient pas encore.',
     publiee: 'Votre demande est publiée. Les offres des artisans s’afficheront ici.',
-    attribuee: 'Vous avez accepté une offre. Le suivi continue dans vos missions.',
+    attribuee: 'Offre acceptée : le suivi continue dans vos missions.',
     annulerAction: 'Annuler la demande',
     annulerTitre: 'Annuler cette demande ?',
     annulerConfirmation:
@@ -205,8 +204,9 @@ export const textes = {
       `Vous acceptez l’offre de ${artisan} pour ${prix}. Les autres offres seront refusées et l’artisan recevra votre prénom, votre téléphone et votre adresse.`,
     acceptee: 'Offre acceptée. La mission est créée.',
     valableJusquau: (date: string) => `Valable jusqu’au ${date}`,
-    duree: (heures: string) => `Durée estimée : ${heures}`,
-    tarif: (prix: string) => `Tarif horaire indicatif : ${prix}`,
+    duree: (heures: string) => `${heures} de travail`,
+    tarif: (prix: string) => `${prix} de l’heure`,
+    verifie: 'Vérifié',
   },
   missions: {
     titre: 'Mes missions',
@@ -263,7 +263,7 @@ export const textes = {
     duree: 'Durée estimée, en heures',
     expiration: 'Offre valable jusqu’au',
     message: 'Message au client',
-    messageAide: 'Ce que le prix comprend. N’écrivez ni votre téléphone ni votre adresse.',
+    messageAide: 'Ce que comprend le prix, sans téléphone ni adresse.',
     envoyerOffre: 'Envoyer l’offre',
     offreEnvoyee: 'Votre offre est envoyée. Le client la voit dès maintenant.',
     offresTitre: 'Mes offres',

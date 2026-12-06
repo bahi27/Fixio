@@ -88,7 +88,7 @@ const ecrans = (e: Etat): [string, string | null, string, boolean?][] => [
 ];
 
 test('captures de chaque écran', async ({ browser }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(400_000);
   for (const [nom, compte, chemin, telephone] of ecrans(etat)) {
     // Chaque capture vient d'une adresse différente : le serveur limite le débit par adresse.
     const contexte = await browser.newContext({
@@ -100,5 +100,7 @@ test('captures de chaque écran', async ({ browser }) => {
     await ouvrir(page, compte);
     await capturer(page, nom, chemin, telephone);
     await contexte.close();
+    // Le serveur accepte 120 requêtes par minute et par compte : on laisse passer le temps.
+    if (compte) await new Promise((suite) => setTimeout(suite, 8_000));
   }
 });

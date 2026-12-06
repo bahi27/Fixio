@@ -179,6 +179,21 @@
   gap: var(--espace-1);
 }
 
+/* Une photo seule prend toute la largeur, sans devenir démesurée. */
+.photos li:only-child {
+  grid-column: 1 / -1;
+}
+
+.photos li:only-child img {
+  max-height: 26rem;
+  aspect-ratio: 16 / 10;
+}
+
+/* Les offres ont plus à dire qu'une annonce : des cartes plus larges. */
+.grille:has(.offre) {
+  --largeur-carte: 17rem;
+}
+
 @media (width <= 40rem) {
   .pile > li,
   .carte {
@@ -192,7 +207,8 @@
     gap: var(--espace-2) 0.75rem;
   }
 
-  .grille-metiers {
+  .grille-metiers,
+  .grille:has(.offre) {
     --largeur-carte: 100%;
   }
 }
