@@ -29,8 +29,9 @@ function Contenu({ detail }: { detail: Detail }) {
         role={t.artisan}
         nom={detail.artisanNomAffichage}
         telephone={detail.artisanTelephone}
-      />
-      <Annulation mission={detail.mission} />
+      >
+        <Annulation mission={detail.mission} />
+      </FicheMission>
     </>
   );
 }

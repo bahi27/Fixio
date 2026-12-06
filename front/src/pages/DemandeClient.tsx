@@ -23,7 +23,7 @@ import { useIdentifiant } from '../composants/parametres';
 import { Photos } from '../composants/Photos';
 import { Statut } from '../composants/Statut';
 import { useFormulaire } from '../composants/useFormulaire';
-import { formaterDate, formaterPrix } from '../format';
+import { formaterDate, formaterFourchette } from '../format';
 import { photos } from '../regles';
 import { textes } from '../textes';
 
@@ -38,19 +38,24 @@ export function DemandeClient() {
   const requete = useQuery({ queryKey: ['demande', id], queryFn: () => lireDemande(id) });
   return (
     <Page titre={requete.data?.titre ?? t.detail}>
-      <Donnees requete={requete}>
-        {(demande) => (
-          <>
-            <Statut valeur={demande.statut} />
-            <Suite demande={demande} />
-            <Informations demande={demande} />
-            <PhotosDemande demande={demande} />
-            {demande.statut !== 'BROUILLON' && <OffresRecues demandeId={id} />}
-            <Annulation demande={demande} />
-          </>
-        )}
-      </Donnees>
+      <Donnees requete={requete}>{(demande) => <Contenu demande={demande} />}</Donnees>
     </Page>
+  );
+}
+
+function Contenu({ demande }: { demande: Demande }) {
+  return (
+    <>
+      <Suite demande={demande} />
+      <div className="fiche">
+        <div className="fiche-principale">
+          <PhotosDemande demande={demande} />
+          <Besoin description={demande.description} />
+        </div>
+        <Resume demande={demande} />
+      </div>
+      {demande.statut !== 'BROUILLON' && <OffresRecues demandeId={demande.id} />}
+    </>
   );
 }
 
@@ -65,30 +70,40 @@ function Suite({ demande }: { demande: Demande }) {
   }
   if (demande.statut !== 'BROUILLON') return null;
   return (
-    <div className="information">
+    <div className="information bandeau-action">
       <p>{t.brouillonAide}</p>
       <Action libelle={t.publier} action={() => publierDemande(demande.id)} reussite={t.publiee} />
     </div>
   );
 }
 
-function Informations({ demande }: { demande: Demande }) {
-  const metiers = useMetiers();
-  const { budgetMinCentimes, budgetMaxCentimes } = demande;
+export function Besoin({ description }: { description: string }) {
   return (
     <section>
       <h2>{t.besoin}</h2>
-      <p className="texte-libre">{demande.description}</p>
+      <p className="texte-libre">{description}</p>
+    </section>
+  );
+}
+
+/** Résumé à côté des photos : statut, budget, informations pratiques, annulation. */
+function Resume({ demande }: { demande: Demande }) {
+  const metiers = useMetiers();
+  const { budgetMinCentimes, budgetMaxCentimes } = demande;
+  return (
+    <aside className="fiche-resume" aria-label={t.detail}>
+      <Statut valeur={demande.statut} />
+      <p className="fiche-prix">{formaterFourchette(budgetMinCentimes, budgetMaxCentimes)}</p>
       <Details
         lignes={[
           [t.metier, nomMetier(metiers.data, demande.specialiteId)],
-          [t.budget, t.entre(formaterPrix(budgetMinCentimes), formaterPrix(budgetMaxCentimes))],
           [t.dateSouhaitee, formaterDate(demande.dateInterventionSouhaitee)],
           [t.urgence, textes.urgences[demande.urgence]],
           [t.lieu, `${demande.codePostal} ${demande.ville}`],
         ]}
       />
-    </section>
+      <Annulation demande={demande} />
+    </aside>
   );
 }
 
@@ -101,7 +116,7 @@ function PhotosDemande({ demande: { id, statut } }: { demande: Demande }) {
   const actions = modifiable ? suppression : undefined;
   return (
     <section>
-      <h2>{t.photos}</h2>
+      <h2 className="visuellement-cache">{t.photos}</h2>
       <Donnees requete={requete}>
         {(photos) => <Photos photos={photos} chemin={cheminPhotos(id)} actions={actions} />}
       </Donnees>
@@ -148,8 +163,9 @@ function AjoutPhoto({ demandeId }: { demandeId: number }) {
 function Annulation({ demande: { id, statut } }: { demande: Demande }) {
   if (statut !== 'BROUILLON' && statut !== 'PUBLIEE') return null;
   return (
-    <section>
+    <div className="actions">
       <ActionConfirmee
+        large
         libelle={t.annulerAction}
         titre={t.annulerTitre}
         texte={t.annulerConfirmation}
@@ -157,6 +173,6 @@ function Annulation({ demande: { id, statut } }: { demande: Demande }) {
         action={() => annulerDemande(id)}
         reussite={t.annulee}
       />
-    </section>
+    </div>
   );
 }

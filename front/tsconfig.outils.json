@@ -14,5 +14,12 @@
     "noEmit": true,
     "tsBuildInfoFile": "./node_modules/.cache/outils.tsbuildinfo"
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "eslint.config.js", "e2e"]
+  "include": [
+    "vite.config.ts",
+    "playwright.config.ts",
+    "playwright.captures.config.ts",
+    "eslint.config.js",
+    "e2e",
+    "captures"
+  ]
 }

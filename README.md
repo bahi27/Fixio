@@ -81,7 +81,8 @@ adresse dans la variable `FIXIO_API`.
 | `src/auth` | session en cours et accès par rôle |
 | `src/pages` | une page par fichier |
 | `src/composants` | champs, boutons, listes, confirmations |
-| `src/styles` | `tokens.css` (couleurs, tailles) et `site.css` |
+| `src/styles` | `tokens.css` (couleurs, tailles, ombres) : toute valeur de style en vient ; un fichier par partie (`base`, `formulaires`, `cartes`, `entete`, `pages`) |
+| `captures` | captures d'écran de chaque page (`npm run captures`, voir `docs/captures`) |
 | `src/textes.ts` | tous les textes affichés |
 
 La session est un cookie `HttpOnly` : aucun script ne peut le lire, et rien n'est

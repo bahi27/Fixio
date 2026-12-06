@@ -49,3 +49,33 @@ test('une erreur de connexion, puis trop d’essais, sont expliqués', async ({ 
   await expect(page.getByRole('alert')).toContainText('Trop de tentatives. Réessayez dans');
   await page.context().close();
 });
+
+test('sur un téléphone, le menu se replie et s’ouvre au clavier', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/connexion');
+  const menu = page.getByRole('button', { name: 'Menu' });
+  const lien = page.getByRole('banner').getByRole('link', { name: 'Déposer une demande' });
+  await expect(lien).toBeHidden();
+  await menu.focus();
+  await page.keyboard.press('Enter');
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await expect(lien).toBeVisible();
+  await verifierAccessibilite(page);
+  await lien.focus();
+  await page.keyboard.press('Escape');
+  await expect(lien).toBeHidden();
+  await expect(menu).toBeFocused();
+});
+
+test('la recherche trouve un métier et mène au formulaire de demande', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('searchbox', { name: 'Rechercher un artisan' }).fill('plombier');
+  await page.getByRole('button', { name: 'Rechercher' }).click();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Résultats pour « plombier »' }),
+  ).toBeVisible();
+  await verifierAccessibilite(page);
+  await page.getByRole('link', { name: /Fuite d’eau/ }).click();
+  // Un visiteur se connecte d'abord ; il revient ensuite au formulaire, métier choisi.
+  await expect(page.getByRole('heading', { level: 1, name: 'Se connecter' })).toBeVisible();
+});

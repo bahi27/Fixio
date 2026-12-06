@@ -11,6 +11,7 @@ import { Formulaire } from '../composants/Formulaire';
 import { nomMetier, useMetiers } from '../composants/metiers';
 import { Page } from '../composants/Page';
 import { useIdentifiant } from '../composants/parametres';
+import { Besoin } from './DemandeClient';
 import { Photos } from '../composants/Photos';
 import { useFormulaire } from '../composants/useFormulaire';
 import { formaterDate, jourDans } from '../format';
@@ -44,32 +45,36 @@ export function DemandeArtisan() {
 
 function Contenu({ detail: { demande, piecesJointes } }: { detail: Detail }) {
   return (
-    <>
-      <Informations demande={demande} />
-      <section>
-        <h2>{demandes.photos}</h2>
-        <Photos photos={piecesJointes} chemin={cheminPhotosArtisan(demande.id)} />
-      </section>
-      {demande.statut === 'PUBLIEE' && <Proposition demandeId={demande.id} />}
-    </>
+    <div className="fiche">
+      <div className="fiche-principale">
+        <section>
+          <h2 className="visuellement-cache">{demandes.photos}</h2>
+          <Photos photos={piecesJointes} chemin={cheminPhotosArtisan(demande.id)} />
+        </section>
+        <Besoin description={demande.description} />
+      </div>
+      <aside className="fiche-resume" aria-label={demandes.detail}>
+        <Informations demande={demande} />
+        {demande.statut === 'PUBLIEE' && <Proposition demandeId={demande.id} />}
+      </aside>
+    </div>
   );
 }
 
+/** L'artisan ne voit ni le budget ni l'adresse : le métier, la date, l'urgence, la ville. */
 function Informations({ demande }: { demande: Demande }) {
   const metiers = useMetiers();
   return (
-    <section>
-      <h2>{demandes.besoin}</h2>
-      <p className="texte-libre">{demande.description}</p>
+    <>
+      <p className="fiche-prix">{nomMetier(metiers.data, demande.specialiteId)}</p>
       <Details
         lignes={[
-          [demandes.metier, nomMetier(metiers.data, demande.specialiteId)],
           [demandes.dateSouhaitee, formaterDate(demande.dateInterventionSouhaitee)],
           [demandes.urgence, textes.urgences[demande.urgence]],
           [demandes.lieu, `${demande.codePostal} ${demande.ville}`],
         ]}
       />
-    </section>
+    </>
   );
 }
 
@@ -82,7 +87,7 @@ function Proposition({ demandeId }: { demandeId: number }) {
     await naviguer('/artisan/offres');
   });
   return (
-    <section>
+    <section className="fiche-formulaire">
       <h2>{t.offreTitre}</h2>
       <Formulaire etat={etat} envoi={t.envoyerOffre}>
         <ChampsOffre />
@@ -94,10 +99,8 @@ function Proposition({ demandeId }: { demandeId: number }) {
 function ChampsOffre() {
   return (
     <>
-      <div className="cote-a-cote">
-        <Champ nom="prixProposeCentimes" etiquette={t.prix} inputMode="decimal" />
-        <Champ nom="dureeEstimeeHeures" etiquette={t.duree} inputMode="decimal" />
-      </div>
+      <Champ nom="prixProposeCentimes" etiquette={t.prix} inputMode="decimal" />
+      <Champ nom="dureeEstimeeHeures" etiquette={t.duree} inputMode="decimal" />
       <Validite />
       <ChampLong
         nom="description"

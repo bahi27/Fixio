@@ -24,10 +24,10 @@ export function Connexion() {
   const retour = etat.success ? etat.data.retour : null;
   if (utilisateur) return <Navigate to={retour ?? ACCUEILS[utilisateur.role]} replace />;
   return (
-    <Page titre={connexion.titre}>
+    <Page titre={connexion.titre} classe="page-etroite">
       {retour && <p className="information">{textes.erreurs.sessionExpiree}</p>}
       <FormulaireConnexion />
-      <p>
+      <p className="lien-bas">
         {connexion.pasDeCompte} <Link to="/inscription">{textes.navigation.inscription}</Link>
       </p>
     </Page>

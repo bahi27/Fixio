@@ -12,7 +12,7 @@ interface Proprietes<T> {
 /** Chargement et erreur de toute lecture : une page n'écrit que son cas réussi. */
 export function Donnees<T>({ requete, children }: Proprietes<T>) {
   if (requete.isSuccess) return <>{children(requete.data)}</>;
-  if (requete.isPending) return <p role="status">{textes.commun.chargement}</p>;
+  if (requete.isPending) return <Chargement />;
   return (
     <div role="alert" className="alerte">
       <p>{messageDe(requete.error)}</p>
@@ -24,5 +24,13 @@ export function Donnees<T>({ requete, children }: Proprietes<T>) {
         {textes.commun.reessayer}
       </Bouton>
     </div>
+  );
+}
+
+export function Chargement() {
+  return (
+    <p role="status" className="chargement">
+      {textes.commun.chargement}
+    </p>
   );
 }

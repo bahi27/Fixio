@@ -4,7 +4,9 @@ import { inscrire } from '../api/compte';
 import { ACCUEILS, useActionsSession, useSession } from '../auth/session';
 import { useAnnoncer } from '../composants/annonce';
 import { Champ } from '../composants/Champ';
+import { Etape } from '../composants/Etape';
 import { Formulaire } from '../composants/Formulaire';
+import { Icone } from '../composants/Icone';
 import { Page } from '../composants/Page';
 import { useFormulaire } from '../composants/useFormulaire';
 import { email, nouveauMotDePasse, texte, texteFacultatif } from '../regles';
@@ -25,26 +27,29 @@ export function Inscription() {
   const { data: utilisateur } = useSession();
   if (utilisateur) return <Navigate to={ACCUEILS[utilisateur.role]} replace />;
   return (
-    <Page titre={inscription.titre}>
+    <Page titre={inscription.titre} classe="page-etroite">
       <FormulaireInscription />
-      <p>
+      <p className="lien-bas">
         {inscription.dejaCompte} <Link to="/connexion">{textes.navigation.connexion}</Link>
       </p>
     </Page>
   );
 }
 
+/** Six champs : trois étapes numérotées, dans une seule page. */
 function FormulaireInscription() {
   const etat = useFormulaire(schema, useCreation());
   return (
     <Formulaire etat={etat} envoi={inscription.envoyer}>
       <ChoixRole />
-      <div className="cote-a-cote">
+      <Etape numero={2} titre={inscription.coordonnees}>
         <Champ nom="prenom" etiquette={inscription.prenom} autoComplete="given-name" />
         <Champ nom="nom" etiquette={inscription.nom} autoComplete="family-name" />
-      </div>
-      <Telephone />
-      <Identifiants />
+        <Telephone />
+      </Etape>
+      <Etape numero={3} titre={inscription.identifiants}>
+        <Identifiants />
+      </Etape>
     </Formulaire>
   );
 }
@@ -80,17 +85,28 @@ function Identifiants() {
 function ChoixRole() {
   const artisan = useSearchParams()[0].get('role') === 'artisan';
   return (
-    <fieldset>
-      <legend>{inscription.role}</legend>
-      <label className="option">
-        <input type="radio" name="role" value="CLIENT" defaultChecked={!artisan} />
-        {inscription.client}
-      </label>
-      <label className="option">
-        <input type="radio" name="role" value="ARTISAN" defaultChecked={artisan} />
-        {inscription.artisan}
-      </label>
-    </fieldset>
+    <Etape numero={1} titre={inscription.role}>
+      <div className="options-cartes">
+        <OptionRole valeur="CLIENT" coche={!artisan} />
+        <OptionRole valeur="ARTISAN" coche={artisan} />
+      </div>
+    </Etape>
+  );
+}
+
+function OptionRole({ valeur, coche }: { valeur: 'CLIENT' | 'ARTISAN'; coche: boolean }) {
+  const client = valeur === 'CLIENT';
+  return (
+    <label className="option-carte">
+      <input type="radio" name="role" value={valeur} defaultChecked={coche} />
+      <span className="pastille-icone">
+        <Icone nom={client ? 'demandes' : 'outil'} />
+      </span>
+      <span>
+        {client ? inscription.client : inscription.artisan}
+        <small>{client ? inscription.clientAide : inscription.artisanAide}</small>
+      </span>
+    </label>
   );
 }
 

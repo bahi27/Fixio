@@ -42,8 +42,9 @@ function Contenu({ detail }: { detail: Detail }) {
         role={t.client}
         nom={detail.clientPrenom}
         telephone={detail.clientTelephone}
-      />
-      <Etapes mission={detail.mission} />
+      >
+        <Etapes mission={detail.mission} />
+      </FicheMission>
     </>
   );
 }

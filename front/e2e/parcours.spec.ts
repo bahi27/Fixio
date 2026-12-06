@@ -94,7 +94,7 @@ test('l’administrateur vérifie l’artisan', async ({ browser }) => {
 });
 
 test('le client publie une demande avec une photo', async () => {
-  await client.getByRole('link', { name: 'Nouvelle demande' }).click();
+  await client.getByRole('banner').getByRole('link', { name: 'Déposer une demande' }).click();
   await expect(titre(client, 'Nouvelle demande')).toBeVisible();
   await client.getByRole('button', { name: 'Publier la demande' }).click();
   await expect(client.getByRole('alert')).toBeFocused();
@@ -148,7 +148,7 @@ test('l’artisan propose une offre sans voir l’adresse ni le nom du client', 
 });
 
 test('une seconde offre sur la même demande est refusée clairement', async () => {
-  await artisan.getByRole('link', { name: /Offre sur la demande/ }).click();
+  await artisan.getByRole('link', { name: titreDemande }).click();
   await artisan.getByLabel('Prix, en euros').fill('110');
   await artisan.getByLabel('Durée estimée').fill('2');
   await artisan.getByRole('button', { name: 'Envoyer l’offre' }).click();

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 import { lireAdresses } from '../api/compte';
 import { creerEtPublier } from '../api/creationDemande';
@@ -11,6 +11,7 @@ import { useAnnoncer } from '../composants/annonce';
 import { Champ, ChampListe, ChampLong } from '../composants/Champ';
 import { ChampMetier } from '../composants/ChampMetier';
 import { Donnees } from '../composants/Donnees';
+import { Etape } from '../composants/Etape';
 import { Formulaire } from '../composants/Formulaire';
 import { useMetiers } from '../composants/metiers';
 import { Page } from '../composants/Page';
@@ -48,7 +49,7 @@ type Valeurs = z.output<typeof avecAdresseConnue> | z.output<typeof avecNouvelle
 export function NouvelleDemande() {
   const adresses = useQuery({ queryKey: ['adresses'], queryFn: lireAdresses });
   return (
-    <Page titre={t.titre}>
+    <Page titre={t.titre} classe="page-etroite">
       <Donnees requete={adresses}>{(liste) => <FormulaireDemande adresses={liste} />}</Donnees>
     </Page>
   );
@@ -64,9 +65,10 @@ function FormulaireDemande({ adresses }: { adresses: Adresse[] }) {
     <Formulaire etat={etat} envoi={t.envoyer}>
       <ChampsBesoin />
       <ChampsBudget />
-      <ChampsDate />
       <ChampsAdresse adresses={adresses} choisie={choisie} surChoix={setChoisie} />
-      <ChampPhotos />
+      <Etape numero={4} titre={t.photos}>
+        <ChampPhotos />
+      </Etape>
     </Formulaire>
   );
 }
@@ -85,13 +87,15 @@ function ChampPhotos() {
   );
 }
 
+/** Le métier choisi depuis la recherche arrive dans l'adresse : `?metier=12`. */
 function ChampsBesoin() {
   const metiers = useMetiers();
+  const choisi = useSearchParams()[0].get('metier') ?? '';
   return (
-    <>
+    <Etape numero={1} titre={t.etapeBesoin}>
       <Champ nom="titre" etiquette={t.champTitre} aide={t.champTitreAide} maxLength={120} />
       <Donnees requete={metiers}>
-        {(liste) => <ChampMetier etiquette={t.metier} metiers={liste} />}
+        {(liste) => <ChampMetier etiquette={t.metier} metiers={liste} choisi={choisi} />}
       </Donnees>
       <ChampLong
         nom="description"
@@ -99,25 +103,15 @@ function ChampsBesoin() {
         aide={t.descriptionAide}
         maxLength={5000}
       />
-    </>
+    </Etape>
   );
 }
 
 function ChampsBudget() {
   return (
-    <fieldset>
-      <legend>{t.budget}</legend>
-      <div className="cote-a-cote">
-        <Champ nom="budgetMinCentimes" etiquette={t.budgetMin} inputMode="decimal" />
-        <Champ nom="budgetMaxCentimes" etiquette={t.budgetMax} inputMode="decimal" />
-      </div>
-    </fieldset>
-  );
-}
-
-function ChampsDate() {
-  return (
-    <div className="cote-a-cote">
+    <Etape numero={2} titre={t.etapeBudget}>
+      <Champ nom="budgetMinCentimes" etiquette={t.budgetMin} inputMode="decimal" />
+      <Champ nom="budgetMaxCentimes" etiquette={t.budgetMax} inputMode="decimal" />
       <Champ nom="dateInterventionSouhaitee" type="date" etiquette={t.date} min={jourDans(1)} />
       <ChampListe nom="urgence" etiquette={t.urgence} defaultValue="NORMALE">
         {schemaUrgence.options.map((urgence) => (
@@ -126,7 +120,7 @@ function ChampsDate() {
           </option>
         ))}
       </ChampListe>
-    </div>
+    </Etape>
   );
 }
 
@@ -138,12 +132,11 @@ interface ChoixAdresse {
 
 function ChampsAdresse(proprietes: ChoixAdresse) {
   return (
-    <fieldset>
-      <legend>{t.adresse}</legend>
+    <Etape numero={3} titre={t.adresse}>
       <p className="discret">{t.adresseAide}</p>
       {proprietes.adresses.length > 0 && <AdressesConnues {...proprietes} />}
       {proprietes.choisie === NOUVELLE && <SaisieAdresse />}
-    </fieldset>
+    </Etape>
   );
 }
 
@@ -167,10 +160,8 @@ function SaisieAdresse() {
   return (
     <>
       <Champ nom="rue" etiquette={t.rue} autoComplete="address-line1" />
-      <div className="cote-a-cote">
-        <Champ nom="codePostal" etiquette={t.codePostal} autoComplete="postal-code" />
-        <Champ nom="ville" etiquette={t.ville} autoComplete="address-level2" />
-      </div>
+      <Champ nom="codePostal" etiquette={t.codePostal} autoComplete="postal-code" />
+      <Champ nom="ville" etiquette={t.ville} autoComplete="address-level2" />
     </>
   );
 }

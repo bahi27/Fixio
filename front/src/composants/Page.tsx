@@ -5,7 +5,14 @@ import { textes } from '../textes';
 let premiereVisite = true;
 
 /** Cadre d'une page : un seul h1, qui prend le focus quand on change de page. */
-export function Page({ titre, children }: { titre: string; children: ReactNode }) {
+interface Proprietes {
+  titre: string;
+  /** Classe de la page, pour une mise en page propre (accueil, connexion). */
+  classe?: string;
+  children: ReactNode;
+}
+
+export function Page({ titre, classe, children }: Proprietes) {
   const enTete = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (!premiereVisite) enTete.current?.focus();
@@ -15,11 +22,11 @@ export function Page({ titre, children }: { titre: string; children: ReactNode }
     document.title = `${titre} – ${textes.commun.marque}`;
   }, [titre]);
   return (
-    <>
+    <div className={classe}>
       <h1 ref={enTete} tabIndex={-1}>
         {titre}
       </h1>
       {children}
-    </>
+    </div>
   );
 }

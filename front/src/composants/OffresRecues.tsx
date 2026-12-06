@@ -2,10 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { accepterOffre, lireOffresRecues } from '../api/demandes';
 import type { OffreRecue } from '../api/schemas';
-import { formaterDate, formaterDuree, formaterPrix } from '../format';
+import { formaterDateCourte, formaterDuree, formaterPrix, formaterPrixCourt } from '../format';
 import { textes } from '../textes';
 import { ActionConfirmee } from './Action';
+import { Avatar } from './Avatar';
 import { useAnnoncer } from './annonce';
+import { Icone } from './Icone';
 import { Liste } from './Liste';
 import { usePage } from './parametres';
 import { Statut } from './Statut';
@@ -21,35 +23,61 @@ export function OffresRecues({ demandeId }: { demandeId: number }) {
   return (
     <section>
       <h2>{t.titre}</h2>
-      <Liste requete={requete} vide={t.vide}>
+      <Liste requete={requete} vide={t.vide} grille>
         {(offre) => <Offre offre={offre} demandeId={demandeId} />}
       </Liste>
     </section>
   );
 }
 
+/** Carte d'une offre : le prix en grand, l'artisan, le délai, un seul bouton. */
 function Offre({ offre, demandeId }: { offre: OffreRecue; demandeId: number }) {
+  const enAttente = offre.statut === 'EN_ATTENTE';
   return (
-    <>
-      <div className="ligne-titre">
-        <h3>{offre.artisan?.nomAffichage ?? t.artisan}</h3>
-        <Statut valeur={offre.statut} />
-      </div>
-      <p className="prix">{formaterPrix(offre.prixProposeCentimes)}</p>
-      <p className="texte-libre">{offre.description}</p>
+    <article className="offre">
+      <Artisan offre={offre} />
+      {!enAttente && <Statut valeur={offre.statut} />}
+      <p className="offre-prix">{formaterPrixCourt(offre.prixProposeCentimes)}</p>
       <Conditions offre={offre} />
-      {offre.statut === 'EN_ATTENTE' && <Acceptation offre={offre} demandeId={demandeId} />}
-    </>
+      {offre.description && <p className="offre-message texte-libre">{offre.description}</p>}
+      {enAttente && <Acceptation offre={offre} demandeId={demandeId} />}
+    </article>
+  );
+}
+
+function Artisan({ offre: { artisan } }: { offre: OffreRecue }) {
+  const nom = artisan?.nomAffichage ?? t.artisan;
+  return (
+    <div className="offre-artisan">
+      <Avatar nom={nom} />
+      <div>
+        <h3>{nom}</h3>
+        {artisan && (
+          <span className="badge-verifie">
+            <Icone nom="verifie" />
+            {t.verifie}
+          </span>
+        )}
+      </div>
+    </div>
   );
 }
 
 function Conditions({ offre }: { offre: OffreRecue }) {
   const tarif = offre.artisan?.tarifHoraireIndicatifCentimes;
+  const lignes: [Parameters<typeof Icone>[0]['nom'], string][] = [
+    ['horloge', t.duree(formaterDuree(offre.dureeEstimeeHeures))],
+    ['calendrier', t.valableJusquau(formaterDateCourte(offre.dateExpiration))],
+  ];
+  if (tarif) lignes.push(['offres', t.tarif(formaterPrixCourt(tarif))]);
   return (
-    <ul className="liste discret">
-      <li>{t.duree(formaterDuree(offre.dureeEstimeeHeures))}</li>
-      {tarif && <li>{t.tarif(formaterPrix(tarif))}</li>}
-      <li>{t.valableJusquau(formaterDate(offre.dateExpiration))}</li>
+    <ul className="offre-conditions">
+      {lignes.map(([icone, texte]) => (
+        <li key={texte} className="avec-icone">
+          <Icone nom={icone} />
+          {texte}
+        </li>
+      ))}
     </ul>
   );
 }
@@ -65,6 +93,7 @@ function Acceptation({ offre, demandeId }: { offre: OffreRecue; demandeId: numbe
   };
   return (
     <ActionConfirmee
+      large
       libelle={t.accepter}
       nomComplet={t.accepterOffre(artisan)}
       titre={t.confirmationTitre}

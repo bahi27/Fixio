@@ -7,12 +7,14 @@ interface Proprietes {
   metiers: Metiers;
   /** Métiers à ne plus proposer. */
   exclus?: number[];
+  /** Métier choisi d'avance, par exemple depuis la recherche. */
+  choisi?: string;
 }
 
-export function ChampMetier({ etiquette, metiers, exclus = [] }: Proprietes) {
+export function ChampMetier({ etiquette, metiers, exclus = [], choisi = '' }: Proprietes) {
   const proposes = metiers.specialites.filter(({ id }) => !exclus.includes(id));
   return (
-    <ChampListe nom="specialiteId" etiquette={etiquette} defaultValue="">
+    <ChampListe nom="specialiteId" etiquette={etiquette} defaultValue={choisi}>
       <option value="">{textes.commun.choisir}</option>
       {metiers.categories.map((categorie) => (
         <optgroup key={categorie.id} label={categorie.nom}>

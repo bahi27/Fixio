@@ -4,12 +4,14 @@ import { creerProfil, enregistrerMetiers, lireProfil } from '../api/artisan';
 import type { Metiers } from '../api/metiers';
 import type { MetierArtisan, ProfilArtisan as Profil } from '../api/schemas';
 import { Action } from '../composants/Action';
+import { Avatar } from '../composants/Avatar';
 import { Champ, ChampLong } from '../composants/Champ';
 import { ChampMetier } from '../composants/ChampMetier';
 import { Details } from '../composants/Details';
 import { Donnees } from '../composants/Donnees';
 import { Formulaire } from '../composants/Formulaire';
-import { nomMetier, useMetiers } from '../composants/metiers';
+import { Icone } from '../composants/Icone';
+import { iconeMetier, nomMetier, useMetiers } from '../composants/metiers';
 import { Page } from '../composants/Page';
 import { Statut } from '../composants/Statut';
 import { useFormulaire } from '../composants/useFormulaire';
@@ -47,7 +49,7 @@ function Creation() {
   const etat = useFormulaire(schemaCreation, creerProfil);
   return (
     <>
-      <p>{t.creation}</p>
+      <p className="information">{t.creation}</p>
       <Formulaire etat={etat} envoi={t.envoyer}>
         <Champ nom="nomAffichage" etiquette={t.nomAffichage} autoComplete="organization" />
         <Champ nom="numeroSiret" etiquette={t.siret} aide={t.siretAide} inputMode="numeric" />
@@ -64,11 +66,12 @@ function Fiche({ profil }: { profil: Profil }) {
   const metiers = useMetiers();
   return (
     <>
+      <EnTeteProfil profil={profil} />
       <p className="information">{MESSAGES[profil.statutVerification]}</p>
       <Informations profil={profil} />
       <section>
         <h2>{t.metiersTitre}</h2>
-        <p>{t.metiersAide}</p>
+        <p className="discret">{t.metiersAide}</p>
         <Donnees requete={metiers}>
           {(liste) => <MesMetiers metiers={liste} choisis={profil.specialites} />}
         </Donnees>
@@ -81,13 +84,23 @@ function Informations({ profil }: { profil: Profil }) {
   return (
     <Details
       lignes={[
-        [t.statut, <Statut key="statut" valeur={profil.statutVerification} />],
-        [t.nomAffichage, profil.nomAffichage],
         [t.siret, profil.numeroSiret],
         [t.ville, profil.villeIntervention],
         [t.description, profil.description ?? t.sansDescription],
       ]}
     />
+  );
+}
+
+function EnTeteProfil({ profil }: { profil: Profil }) {
+  return (
+    <div className="entete-profil">
+      <Avatar nom={profil.nomAffichage} />
+      <div>
+        <p className="entete-profil-nom">{profil.nomAffichage}</p>
+        <Statut valeur={profil.statutVerification} />
+      </div>
+    </div>
   );
 }
 
@@ -100,9 +113,9 @@ function MesMetiers({ metiers, choisis }: ChoixMetiers) {
   return (
     <>
       {choisis.length === 0 && <p className="vide">{t.metiersVide}</p>}
-      <ul className="liste">
+      <ul className="grille grille-metiers">
         {choisis.map((metier) => (
-          <li key={metier.specialiteId} className="carte">
+          <li key={metier.specialiteId} className="metier-choisi">
             <Metier metier={metier} metiers={metiers} choisis={choisis} />
           </li>
         ))}
@@ -116,19 +129,28 @@ function Metier({ metier, metiers, choisis }: ChoixMetiers & { metier: MetierArt
   const nom = nomMetier(metiers, metier.specialiteId);
   const tarif = formaterPrix(metier.tarifHoraireIndicatifCentimes);
   return (
-    <div className="ligne-titre">
-      <div>
+    <>
+      <span className="pastille-icone">
+        <Icone nom={iconeMetier(metiers, metier.specialiteId)} />
+      </span>
+      <div className="metier-choisi-texte">
         <h3>{nom}</h3>
         <p className="discret">{t.detailMetier(tarif, metier.anneesExperience)}</p>
       </div>
-      <Action
-        libelle={t.retirerCourt}
-        nomComplet={t.retirerMetier(nom)}
-        apparence="danger"
-        action={() => enregistrerMetiers(choisis.filter((autre) => autre !== metier))}
-        reussite={t.metiersEnregistres}
-      />
-    </div>
+      <Retrait nom={nom} restants={choisis.filter((autre) => autre !== metier)} />
+    </>
+  );
+}
+
+function Retrait({ nom, restants }: { nom: string; restants: MetierArtisan[] }) {
+  return (
+    <Action
+      libelle={t.retirerCourt}
+      nomComplet={t.retirerMetier(nom)}
+      apparence="danger"
+      action={() => enregistrerMetiers(restants)}
+      reussite={t.metiersEnregistres}
+    />
   );
 }
 
@@ -138,10 +160,8 @@ function AjoutMetier({ metiers, choisis }: ChoixMetiers) {
   return (
     <Formulaire etat={etat} envoi={t.ajouterMetier}>
       <ChampMetier etiquette={t.metier} metiers={metiers} exclus={exclus} />
-      <div className="cote-a-cote">
-        <Champ nom="tarifHoraireIndicatifCentimes" etiquette={t.tarif} inputMode="decimal" />
-        <Champ nom="anneesExperience" etiquette={t.experience} inputMode="numeric" />
-      </div>
+      <Champ nom="tarifHoraireIndicatifCentimes" etiquette={t.tarif} inputMode="decimal" />
+      <Champ nom="anneesExperience" etiquette={t.experience} inputMode="numeric" />
     </Formulaire>
   );
 }

@@ -1,18 +1,22 @@
 import { textes } from '../textes';
 
 type Valeur = keyof typeof textes.statuts;
+type Ton = 'actif' | 'positif' | 'attente' | 'negatif' | 'neutre';
 
-const TONS: Partial<Record<Valeur, string>> = {
+const TONS: Partial<Record<Valeur, Ton>> = {
   PUBLIEE: 'actif',
-  EN_COURS: 'actif',
   PLANIFIEE: 'actif',
+  EN_COURS: 'actif',
   ATTRIBUEE: 'positif',
   ACCEPTEE: 'positif',
   TERMINEE: 'positif',
   VERIFIE: 'positif',
+  EN_ATTENTE: 'attente',
+  REFUSEE: 'negatif',
+  REFUSE: 'negatif',
 };
 
-/** Le statut est écrit en toutes lettres : la couleur ne fait que l'appuyer. */
+/** Pastille de statut : le mot dit l'état, la couleur ne fait que l'appuyer. */
 export function Statut({ valeur }: { valeur: Valeur }) {
   return (
     <span className={`statut statut-${TONS[valeur] ?? 'neutre'}`}>{textes.statuts[valeur]}</span>
