@@ -46,6 +46,14 @@ async function capturer(page: Page, nom: string, chemin: string, telephone = fal
   await page.goto(chemin);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.locator('[role="status"]:has-text("Chargement")')).toHaveCount(0);
+  // Les photos se chargent à l'approche de l'écran : on parcourt la page avant de la photographier.
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 400) {
+      window.scrollTo(0, y);
+      await new Promise((suite) => setTimeout(suite, 50));
+    }
+    window.scrollTo(0, 0);
+  });
   await page.waitForLoadState('networkidle');
   await page.evaluate(() =>
     Promise.all([...document.images].map((image) => image.decode().catch(() => undefined))),

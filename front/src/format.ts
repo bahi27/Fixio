@@ -8,7 +8,20 @@ const jour = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
 const jourEtHeure = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
 const decimal = new Intl.NumberFormat('fr-FR');
 
+const prixRond = new Intl.NumberFormat('fr-FR', {
+  style: 'currency',
+  currency: 'EUR',
+  maximumFractionDigits: 0,
+});
+const jourCourt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
+
 export const formaterPrix = (centimes: number) => prix.format(centimes / 100);
+/** Prix sans centimes quand il tombe juste : « 90 € » plutôt que « 90,00 € ». */
+export const formaterPrixCourt = (centimes: number) =>
+  (centimes % 100 === 0 ? prixRond : prix).format(centimes / 100);
+export const formaterFourchette = (minimum: number, maximum: number) =>
+  `${formaterPrixCourt(minimum)} – ${formaterPrixCourt(maximum)}`;
+export const formaterDateCourte = (iso: string) => jourCourt.format(new Date(iso));
 export const formaterDate = (iso: string) => jour.format(new Date(iso));
 export const formaterDateHeure = (iso: string) => jourEtHeure.format(new Date(iso));
 export const formaterDuree = (heures: number) => `${decimal.format(heures)} h`;

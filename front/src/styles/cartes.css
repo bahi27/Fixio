@@ -185,8 +185,15 @@
     padding: var(--espace-2);
   }
 
+  /* Deux colonnes de cartes sur un téléphone, comme les sites d'annonces. */
   .grille {
-    gap: var(--espace-2);
+    --largeur-carte: 9.5rem;
+
+    gap: var(--espace-2) 0.75rem;
+  }
+
+  .grille-metiers {
+    --largeur-carte: 100%;
   }
 }
 
@@ -245,4 +252,26 @@
 .pastille-icone .icone {
   width: 1.5rem;
   height: 1.5rem;
+}
+
+/* Les boutons d'une carte passent au-dessus du lien qui la couvre. */
+.annonce-actions {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.75rem;
+}
+
+.avec-icone-bloc {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.avec-icone-bloc > .icone {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--bleu);
+}
+
+.avec-icone-bloc p {
+  margin-bottom: 0.25rem;
 }

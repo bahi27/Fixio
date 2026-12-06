@@ -38,7 +38,7 @@ export const textes = {
     menu: 'Menu',
   },
   recherche: {
-    etiquette: 'Rechercher un métier',
+    etiquette: 'Rechercher un artisan',
     exemple: 'Plombier, serrurier, peintre…',
     bouton: 'Rechercher',
     titre: 'Tous les métiers',
@@ -145,9 +145,10 @@ export const textes = {
   demandes: {
     titre: 'Mes demandes',
     nouvelle: 'Nouvelle demande',
-    vide: 'Vous n’avez pas encore de demande. Décrivez votre premier besoin.',
+    vide: 'Aucune demande pour l’instant.',
     creeLe: (date: string) => `Créée le ${date}`,
     pour: (date: string) => `Intervention souhaitée le ${date}`,
+    pourLe: (date: string) => `Pour le ${date}`,
     detail: 'Détail de la demande',
     besoin: 'Le besoin',
     metier: 'Métier',
@@ -223,8 +224,8 @@ export const textes = {
   },
   missions: {
     titre: 'Mes missions',
-    videClient: 'Aucune mission. Une mission est créée quand vous acceptez une offre.',
-    videArtisan: 'Aucune mission. Une mission est créée quand un client accepte votre offre.',
+    videClient: 'Aucune mission pour l’instant.',
+    videArtisan: 'Aucune mission pour l’instant.',
     detail: 'Détail de la mission',
     numero: (id: number) => `Mission n° ${id}`,
     prevueLe: (date: string) => `Prévue le ${date}`,
@@ -265,7 +266,9 @@ export const textes = {
   },
   artisan: {
     demandesTitre: 'Demandes disponibles',
-    demandesVide: 'Aucune demande dans vos métiers pour le moment.',
+    demandesVide: 'Aucune demande dans vos métiers pour l’instant.',
+    voirDemandes: 'Voir les demandes',
+    demandeNumero: (id: number) => `Demande n° ${id}`,
     nonVerifie:
       'Les demandes s’affichent une fois votre profil complété et vérifié par notre équipe.',
     voirProfil: 'Voir mon profil',
@@ -278,7 +281,7 @@ export const textes = {
     envoyerOffre: 'Envoyer l’offre',
     offreEnvoyee: 'Votre offre est envoyée. Le client la voit dès maintenant.',
     offresTitre: 'Mes offres',
-    offresVide: 'Vous n’avez pas encore proposé d’offre.',
+    offresVide: 'Aucune offre pour l’instant.',
     offreSurDemande: (id: number) => `Offre sur la demande n° ${id}`,
     retirer: 'Retirer l’offre',
     retirerOffre: (id: number) => `Retirer l’offre sur la demande n° ${id}`,

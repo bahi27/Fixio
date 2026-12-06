@@ -1,8 +1,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
 import type { Mission, Page as PageResultats } from '../api/schemas';
-import { formaterDateHeure, formaterPrix } from '../format';
+import { formaterDateHeure, formaterPrixCourt } from '../format';
 import { textes } from '../textes';
+import { Annonce, Vignette } from './Annonce';
 import { Liste } from './Liste';
 import { Page } from './Page';
 import { usePage } from './parametres';
@@ -27,27 +27,27 @@ export function ListeMissions({ chemin, lire, vide }: Proprietes) {
   });
   return (
     <Page titre={t.titre}>
-      <Liste requete={requete} vide={vide}>
-        {(mission) => <Resume mission={mission} lien={`${chemin}/${mission.id}`} />}
+      <Liste requete={requete} vide={vide} grille>
+        {(mission) => <CarteMission mission={mission} lien={`${chemin}/${mission.id}`} />}
       </Liste>
     </Page>
   );
 }
 
-function Resume({ mission, lien }: { mission: Mission; lien: string }) {
+/** La liste ne contient que les champs de la mission : ni titre ni photo, jamais de coordonnées. */
+function CarteMission({ mission, lien }: { mission: Mission; lien: string }) {
   const { datePlanifiee } = mission;
   return (
-    <>
-      <div className="ligne-titre">
-        <h2>
-          <Link to={lien}>{t.numero(mission.id)}</Link>
-        </h2>
-        <Statut valeur={mission.statut} />
-      </div>
-      <p>{`${mission.ville}, ${formaterPrix(mission.prixFinalCentimes)}`}</p>
-      <p className="discret">
-        {datePlanifiee ? t.prevueLe(formaterDateHeure(datePlanifiee)) : t.aPlanifier}
-      </p>
-    </>
+    <Annonce
+      titre={t.numero(mission.id)}
+      lien={lien}
+      vignette={<Vignette icone="missions" />}
+      pastille={<Statut valeur={mission.statut} />}
+      prix={formaterPrixCourt(mission.prixFinalCentimes)}
+      infos={[
+        ['lieu', mission.ville],
+        ['calendrier', datePlanifiee ? t.prevueLe(formaterDateHeure(datePlanifiee)) : t.aPlanifier],
+      ]}
+    />
   );
 }
