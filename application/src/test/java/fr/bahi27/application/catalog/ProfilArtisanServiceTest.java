@@ -3,7 +3,6 @@ package fr.bahi27.application.catalog;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ResultatAnnuaire;
@@ -145,7 +144,7 @@ class ProfilArtisanServiceTest {
   @Test
   void un_profil_verifie_qui_change_de_siret_repasse_en_attente() {
     ProfilArtisan cree = service.creer(UTILISATEUR, commande(SIRET, "Marseille"));
-    service.verifier(cree.getId(), StatutVerification.VERIFIE);
+    profilRepository.marquerVerifie(cree.getId());
 
     ProfilArtisan profil = service.changerSiret(UTILISATEUR, AUTRE_SIRET);
 
@@ -234,50 +233,6 @@ class ProfilArtisanServiceTest {
         RegleMetierException.class,
         () ->
             service.definirSpecialites(UTILISATEUR, List.of(specialite(PLOMBERIE_ID, 4500L, -1))));
-  }
-
-  @Test
-  void un_administrateur_verifie_ou_refuse_un_profil_en_attente() {
-    ProfilArtisan cree = service.creer(UTILISATEUR, commande(SIRET, "Marseille"));
-
-    ProfilArtisan verifie = service.verifier(cree.getId(), StatutVerification.VERIFIE);
-    assertTrue(verifie.estVerifie());
-
-    ProfilArtisan refuse =
-        service.verifier(
-            service.creer(AUTRE_UTILISATEUR, commande(AUTRE_SIRET, "Lyon")).getId(),
-            StatutVerification.REFUSE);
-    assertEquals(StatutVerification.REFUSE, refuse.getStatutVerification());
-  }
-
-  @Test
-  void refuse_une_cible_de_verification_invalide() {
-    ProfilArtisan cree = service.creer(UTILISATEUR, commande(SIRET, "Marseille"));
-
-    assertThrows(
-        RegleMetierException.class,
-        () -> service.verifier(cree.getId(), StatutVerification.EN_ATTENTE));
-    assertThrows(RegleMetierException.class, () -> service.verifier(cree.getId(), null));
-  }
-
-  @Test
-  void refuse_de_verifier_un_profil_deja_traite() {
-    ProfilArtisan cree = service.creer(UTILISATEUR, commande(SIRET, "Marseille"));
-    service.verifier(cree.getId(), StatutVerification.VERIFIE);
-
-    assertThrows(
-        RegleMetierException.class,
-        () -> service.verifier(cree.getId(), StatutVerification.REFUSE));
-  }
-
-  @Test
-  void refuse_de_verifier_un_profil_inexistant() {
-    RessourceIntrouvableException erreur =
-        assertThrows(
-            RessourceIntrouvableException.class,
-            () -> service.verifier(99L, StatutVerification.VERIFIE));
-
-    assertEquals("Profil artisan introuvable", erreur.getMessage());
   }
 
   private static CreationProfilCommand commande(String siret, String ville) {

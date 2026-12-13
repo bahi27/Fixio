@@ -16,7 +16,6 @@ import fr.bahi27.application.user.FakeAdresseRepository;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
-import fr.bahi27.domain.catalog.StatutVerification;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.request.Demande;
@@ -282,7 +281,7 @@ class PieceJointeServiceTest {
     profil.ajouterSpecialite(specialite, 4000L, 2);
     Long profilId = profilRepository.sauvegarder(profil).getId();
     if (verifie) {
-      profilArtisanService.verifier(profilId, StatutVerification.VERIFIE);
+      profilRepository.marquerVerifie(profilId);
     }
     return profilId;
   }

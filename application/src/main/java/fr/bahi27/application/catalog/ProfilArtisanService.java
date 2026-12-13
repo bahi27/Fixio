@@ -142,23 +142,6 @@ public class ProfilArtisanService {
     return profilRepository.trouverParStatut(statut, page);
   }
 
-  /** ADMIN : seul un profil en attente peut devenir verifie ou refuse. */
-  public ProfilArtisan verifier(Long profilId, StatutVerification statutCible) {
-    ProfilArtisan profil =
-        profilRepository
-            .trouverParId(profilId)
-            .orElseThrow(() -> new RessourceIntrouvableException("Profil artisan introuvable"));
-    if (statutCible == null || statutCible == StatutVerification.EN_ATTENTE) {
-      throw new RegleMetierException("Le statut cible doit etre VERIFIE ou REFUSE");
-    }
-    if (statutCible == StatutVerification.VERIFIE) {
-      profil.verifier();
-    } else {
-      profil.refuser();
-    }
-    return profilRepository.sauvegarder(profil);
-  }
-
   /** Recherche publique des artisans verifies par specialite et ville, toujours paginee. */
   public PageResultat<ArtisanTrouve> rechercherArtisans(
       Long specialiteId, String ville, PageRequete page) {
