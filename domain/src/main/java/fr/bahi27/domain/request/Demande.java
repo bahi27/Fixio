@@ -30,6 +30,7 @@ public class Demande {
   private StatutDemande statut;
   private final Instant creeLe;
   private Instant modifieLe;
+  private Instant masqueeLe;
 
   /** Nouvelle demande, toujours creee en BROUILLON. */
   public Demande(
@@ -60,7 +61,7 @@ public class Demande {
     exigerDateFuture(dateInterventionSouhaitee, maintenant);
   }
 
-  /** Reconstitue une demande deja enregistree. */
+  /** Reconstitue une demande deja enregistree, jamais masquee. */
   public Demande(
       Long id,
       Long clientId,
@@ -75,6 +76,39 @@ public class Demande {
       StatutDemande statut,
       Instant creeLe,
       Instant modifieLe) {
+    this(
+        id,
+        clientId,
+        specialiteId,
+        lieu,
+        titre,
+        description,
+        budgetMinCentimes,
+        budgetMaxCentimes,
+        urgence,
+        dateInterventionSouhaitee,
+        statut,
+        creeLe,
+        modifieLe,
+        null);
+  }
+
+  /** Reconstitue une demande deja enregistree, avec la date de son masquage eventuel. */
+  public Demande(
+      Long id,
+      Long clientId,
+      Long specialiteId,
+      LieuDemande lieu,
+      String titre,
+      String description,
+      Long budgetMinCentimes,
+      Long budgetMaxCentimes,
+      NiveauUrgence urgence,
+      Instant dateInterventionSouhaitee,
+      StatutDemande statut,
+      Instant creeLe,
+      Instant modifieLe,
+      Instant masqueeLe) {
     if (clientId == null) {
       throw new RegleMetierException("La demande doit etre rattachee a un client");
     }
@@ -95,6 +129,7 @@ public class Demande {
         urgence,
         dateInterventionSouhaitee);
     this.modifieLe = modifieLe;
+    this.masqueeLe = masqueeLe;
   }
 
   /** Seul un brouillon est modifiable : une demande publiee a deja pu recevoir des offres. */
@@ -142,6 +177,7 @@ public class Demande {
   /** Appele a l'acceptation d'une offre, dans la meme transaction. */
   public void attribuer(Instant maintenant) {
     exigerStatut(StatutDemande.PUBLIEE, "Seule une demande publiee peut etre attribuee");
+    exigerVisible();
     changerStatut(StatutDemande.ATTRIBUEE, maintenant);
   }
 
@@ -158,7 +194,36 @@ public class Demande {
   }
 
   public boolean peutRecevoirOffre() {
-    return statut == StatutDemande.PUBLIEE;
+    return statut == StatutDemande.PUBLIEE && !estMasquee();
+  }
+
+  /**
+   * Moderation : une demande publiee masquee disparait pour les artisans et ne recoit plus d'offre
+   * ; son client la voit toujours, signalee comme masquee.
+   */
+  public void masquer(Instant maintenant) {
+    exigerStatut(StatutDemande.PUBLIEE, "Seule une demande publiee peut etre masquee");
+    exigerVisible();
+    masqueeLe = maintenant;
+    modifieLe = maintenant;
+  }
+
+  public void demasquer(Instant maintenant) {
+    if (!estMasquee()) {
+      throw new RegleMetierException("Cette demande n'est pas masquee");
+    }
+    masqueeLe = null;
+    modifieLe = maintenant;
+  }
+
+  public boolean estMasquee() {
+    return masqueeLe != null;
+  }
+
+  private void exigerVisible() {
+    if (estMasquee()) {
+      throw new RegleMetierException("Cette demande est masquee par la moderation");
+    }
   }
 
   public boolean appartientA(Long utilisateurId) {
@@ -317,5 +382,9 @@ public class Demande {
 
   public Instant getModifieLe() {
     return modifieLe;
+  }
+
+  public Instant getMasqueeLe() {
+    return masqueeLe;
   }
 }

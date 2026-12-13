@@ -8,6 +8,7 @@ import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.mission.AdresseIntervention;
+import fr.bahi27.domain.mission.FiltreMissions;
 import fr.bahi27.domain.mission.Mission;
 import fr.bahi27.domain.mission.StatutMission;
 import fr.bahi27.persistence.PersistenceTestConfiguration;
@@ -81,6 +82,50 @@ class MissionRepositoryJpaTest {
     assertThat(relue.getModifieLe()).isEqualTo(MAINTENANT.plusSeconds(2));
     assertThat(repository.trouverParOffre(offreId)).map(Mission::getId).contains(relue.getId());
     assertThat(repository.trouverParOffre(-1L)).isEmpty();
+  }
+
+  @Test
+  void leMotifDAnnulationEstRelu() {
+    Mission mission = repository.sauvegarder(mission(offres.creerOffre(client, artisan)));
+    mission.annulerAvecMotif("Artisan injoignable", MAINTENANT.plusSeconds(1));
+    repository.sauvegarder(mission);
+
+    Mission relue = repository.trouverParId(mission.getId()).orElseThrow();
+
+    assertThat(relue.getStatut()).isEqualTo(StatutMission.ANNULEE);
+    assertThat(relue.getMotifAnnulation()).isEqualTo("Artisan injoignable");
+  }
+
+  @Test
+  void lAdministrateurFiltreLesMissionsParStatutEtOffre() {
+    Long offre1 = offres.creerOffre(client, artisan);
+    Mission annulee = repository.sauvegarder(mission(offre1));
+    annulee.annuler(MAINTENANT.plusSeconds(1));
+    repository.sauvegarder(annulee);
+    Mission planifiee = repository.sauvegarder(mission(offres.creerOffre(client, artisan)));
+    PageRequete page = new PageRequete(0, 20);
+
+    assertThat(repository.rechercher(FiltreMissions.aucun(), page).total()).isEqualTo(2);
+    assertThat(
+            repository
+                .rechercher(new FiltreMissions(StatutMission.PLANIFIEE, null), page)
+                .elements())
+        .extracting(Mission::getId)
+        .containsExactly(planifiee.getId());
+    assertThat(repository.rechercher(new FiltreMissions(null, offre1), page).elements())
+        .extracting(Mission::getId)
+        .containsExactly(annulee.getId());
+  }
+
+  @Test
+  void laBaseRefuseUnMotifSurUneMissionNonAnnulee() {
+    Mission mission = repository.sauvegarder(mission(offres.creerOffre(client, artisan)));
+
+    assertThatThrownBy(
+            () ->
+                jdbcTemplate.update(
+                    "UPDATE mission SET motif_annulation = 'x' WHERE id = ?", mission.getId()))
+        .isInstanceOf(DataIntegrityViolationException.class);
   }
 
   @Test

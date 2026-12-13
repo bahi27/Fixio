@@ -4,8 +4,10 @@ import fr.bahi27.domain.common.ConflitDeConcurrenceException;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.mission.FiltreMissions;
 import fr.bahi27.domain.mission.Mission;
 import fr.bahi27.domain.mission.MissionRepository;
+import fr.bahi27.persistence.common.FiltresJpa;
 import java.util.Optional;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -13,6 +15,7 @@ import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,9 +45,22 @@ public class MissionRepositoryJpa implements MissionRepository {
 
   @Override
   public PageResultat<Mission> trouverParUtilisateur(Long utilisateurId, PageRequete page) {
-    Page<MissionEntity> trouvees =
+    return versPage(
         springData.trouverParUtilisateur(
-            utilisateurId, PageRequest.of(page.numero(), page.taille(), TRI));
+            utilisateurId, PageRequest.of(page.numero(), page.taille(), TRI)));
+  }
+
+  @Override
+  public PageResultat<Mission> rechercher(FiltreMissions filtre, PageRequete page) {
+    Specification<MissionEntity> criteres =
+        FiltresJpa.<MissionEntity>egal(
+                "statut", filtre.statut() == null ? null : filtre.statut().name())
+            .and(FiltresJpa.egal("offreId", filtre.offreId()));
+    return versPage(
+        springData.findAll(criteres, PageRequest.of(page.numero(), page.taille(), TRI)));
+  }
+
+  private static PageResultat<Mission> versPage(Page<MissionEntity> trouvees) {
     return new PageResultat<>(
         trouvees.getContent().stream().map(MissionMapper::versDomaine).toList(),
         trouvees.getTotalElements());

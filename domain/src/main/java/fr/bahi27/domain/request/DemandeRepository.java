@@ -9,12 +9,16 @@ public interface DemandeRepository {
 
   Optional<Demande> trouverParId(Long id);
 
+  /** Demandes publiees et non masquees des specialites donnees. */
   PageResultat<Demande> trouverPubliees(List<Long> specialiteIds, PageRequete page);
 
   PageResultat<Demande> trouverParClient(Long clientId, PageRequete page);
 
   /** Demandes du client encore en BROUILLON ou PUBLIEE. */
   long compterOuvertes(Long clientId);
+
+  /** ADMIN : toutes les demandes, filtrees, les plus recentes d'abord. */
+  PageResultat<Demande> rechercher(FiltreDemandes filtre, PageRequete page);
 
   Demande sauvegarder(Demande demande);
 }

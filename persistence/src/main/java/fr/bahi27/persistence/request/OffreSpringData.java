@@ -6,8 +6,10 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-interface OffreSpringData extends JpaRepository<OffreEntity, Long> {
+interface OffreSpringData
+    extends JpaRepository<OffreEntity, Long>, JpaSpecificationExecutor<OffreEntity> {
 
   List<OffreEntity> findByDemandeIdOrderByCreeLeAscIdAsc(Long demandeId);
 

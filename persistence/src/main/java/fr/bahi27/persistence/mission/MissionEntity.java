@@ -58,6 +58,9 @@ public class MissionEntity {
   @Column(name = "modifie_le", nullable = false)
   private Instant modifieLe;
 
+  @Column(name = "motif_annulation")
+  private String motifAnnulation;
+
   protected MissionEntity() {
     // requis par JPA
   }
@@ -98,6 +101,16 @@ public class MissionEntity {
     this.dateFin = source.dateFin;
     this.statut = source.statut;
     this.modifieLe = source.modifieLe;
+    this.motifAnnulation = source.motifAnnulation;
+  }
+
+  /** Motif d'une annulation par l'administrateur, ou null. */
+  void definirMotifAnnulation(String motifAnnulation) {
+    this.motifAnnulation = motifAnnulation;
+  }
+
+  public String getMotifAnnulation() {
+    return motifAnnulation;
   }
 
   public Long getId() {

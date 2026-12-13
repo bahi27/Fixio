@@ -4,7 +4,8 @@ import java.util.List;
 
 /**
  * Ce qu'un artisan peut voir d'une demande et de ses pieces jointes : une demande publiee de sa
- * specialite s'il est verifie, puis, une fois la demande attribuee, seulement s'il a ete retenu.
+ * specialite, non masquee, s'il est verifie, puis, une fois la demande attribuee, seulement s'il a
+ * ete retenu.
  *
  * @param verifie profil artisan au statut VERIFIE
  * @param specialiteIds specialites declarees dans son profil
@@ -18,7 +19,7 @@ public record AccesArtisan(boolean verifie, List<Long> specialiteIds, boolean re
 
   public boolean peutConsulter(Demande demande) {
     if (demande.getStatut() == StatutDemande.PUBLIEE) {
-      return verifie && specialiteIds.contains(demande.getSpecialiteId());
+      return verifie && !demande.estMasquee() && specialiteIds.contains(demande.getSpecialiteId());
     }
     if (demande.getStatut() == StatutDemande.ATTRIBUEE) {
       return retenu;

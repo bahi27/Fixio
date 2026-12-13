@@ -21,10 +21,17 @@ final class MissionMapper {
         entity.getDateFin(),
         StatutMission.valueOf(entity.getStatut()),
         entity.getCreeLe(),
-        entity.getModifieLe());
+        entity.getModifieLe(),
+        entity.getMotifAnnulation());
   }
 
   static MissionEntity versEntite(Mission mission) {
+    MissionEntity entite = nouvelleEntite(mission);
+    entite.definirMotifAnnulation(mission.getMotifAnnulation());
+    return entite;
+  }
+
+  private static MissionEntity nouvelleEntite(Mission mission) {
     AdresseIntervention adresse = mission.getAdresse();
     return new MissionEntity(
         mission.getId(),
