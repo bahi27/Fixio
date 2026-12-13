@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import {
+  KBIS,
   PHOTO,
   administrateur,
   connecter,
@@ -77,7 +78,15 @@ test('l’artisan complète son profil', async () => {
   await verifierAccessibilite(artisan);
 });
 
-test('l’administrateur vérifie l’artisan', async ({ browser }) => {
+test('l’artisan envoie un document de vérification privé', async () => {
+  await artisan.getByLabel('Document').setInputFiles(KBIS);
+  await artisan.getByRole('button', { name: 'Envoyer le document' }).click();
+  await expect(artisan.getByText('Document envoyé.')).toBeVisible();
+  await expect(artisan.getByRole('button', { name: 'Retirer kbis.pdf' })).toBeVisible();
+  await verifierAccessibilite(artisan);
+});
+
+test('l’administrateur lit le document puis approuve l’artisan', async ({ browser }) => {
   const admin = await nouveauVisiteur(browser);
   const { email, motDePasse } = administrateur();
   await connecter(admin, email, motDePasse);
@@ -87,10 +96,21 @@ test('l’administrateur vérifie l’artisan', async ({ browser }) => {
   await expect(admin.getByText('Chargement en cours…')).toHaveCount(0);
   while ((await approuver.count()) === 0) await suivante.click();
   await verifierAccessibilite(admin);
+  const fiche = admin.getByRole('listitem').filter({ has: approuver });
+  await expect(fiche.getByText('Non contrôlé (service indisponible)')).toBeVisible();
+  const telechargement = admin.waitForEvent('download');
+  await fiche.getByRole('link', { name: 'Télécharger kbis.pdf' }).click();
+  expect((await telechargement).suggestedFilename()).toBe('kbis.pdf');
   await approuver.click();
   await confirmer(admin, 'Approuver');
   await expect(admin.getByText(`${entreprise} est approuvé.`)).toBeVisible();
   await admin.context().close();
+});
+
+test('le profil vérifié ne demande plus de document', async () => {
+  await artisan.reload();
+  await expect(artisan.getByText('Votre profil est vérifié.')).toBeVisible();
+  await expect(artisan.getByText('Documents de vérification')).toHaveCount(0);
 });
 
 test('le client publie une demande avec une photo', async () => {

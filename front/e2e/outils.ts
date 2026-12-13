@@ -91,3 +91,12 @@ export const PHOTO = {
     'base64',
   ),
 };
+
+/** Petit document PDF reconnu à sa signature, comme le serveur le contrôle. */
+export const KBIS = {
+  name: 'kbis.pdf',
+  mimeType: 'application/pdf',
+  buffer: Buffer.from(
+    '%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n',
+  ),
+};
