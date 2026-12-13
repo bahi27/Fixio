@@ -96,6 +96,7 @@ public class FakeProfilArtisanRepository implements ProfilArtisanRepository {
         profil.getNombreAvis(),
         profil.getCreeLe(),
         profil.getModifieLe(),
-        profil.getSpecialites());
+        profil.getSpecialites(),
+        profil.getSuivi());
   }
 }

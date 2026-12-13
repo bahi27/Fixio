@@ -10,6 +10,7 @@ import fr.bahi27.application.request.DemandeCommand;
 import fr.bahi27.application.request.DemandeService;
 import fr.bahi27.application.request.PieceJointeService;
 import fr.bahi27.application.user.AdresseService;
+import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.request.NiveauUrgence;
@@ -71,7 +72,10 @@ class PieceJointeControllerTest {
             new DemandeArtisanService(
                 demandes,
                 offres,
-                new ProfilArtisanService(new FakeProfilArtisanRepository(), specialites)),
+                new ProfilArtisanService(
+                    new FakeProfilArtisanRepository(),
+                    specialites,
+                    numeroSiret -> ResultatAnnuaire.ACTIF)),
             new FakePieceJointeRepository(),
             new FakeFileStorage(),
             transaction);

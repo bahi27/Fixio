@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import fr.bahi27.application.catalog.CreationProfilCommand;
 import fr.bahi27.application.catalog.ProfilArtisanService;
+import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.StatutVerification;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
@@ -29,7 +30,10 @@ class AdminArtisanControllerTest {
   @BeforeEach
   void preparer() {
     service =
-        new ProfilArtisanService(new FakeProfilArtisanRepository(), new FakeSpecialiteRepository());
+        new ProfilArtisanService(
+            new FakeProfilArtisanRepository(),
+            new FakeSpecialiteRepository(),
+            numeroSiret -> ResultatAnnuaire.ACTIF);
     controller = new AdminArtisanController(service);
     profilId =
         service
@@ -67,6 +71,7 @@ class AdminArtisanControllerTest {
             "villeIntervention",
             "description",
             "statutVerification",
+            "resultatAnnuaire",
             "creeLe"),
         champs);
   }

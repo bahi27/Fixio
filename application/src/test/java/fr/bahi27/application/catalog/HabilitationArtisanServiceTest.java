@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.bahi27.domain.catalog.ProfilArtisan;
+import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.catalog.StatutVerification;
 import java.util.List;
@@ -25,7 +26,9 @@ class HabilitationArtisanServiceTest {
     FakeSpecialiteRepository specialiteRepository = new FakeSpecialiteRepository();
     specialiteRepository.sauvegarder(new Specialite(1L, "Fuite d'eau", null));
     specialiteRepository.sauvegarder(new Specialite(1L, "Debouchage", null));
-    service = new ProfilArtisanService(profilRepository, specialiteRepository);
+    service =
+        new ProfilArtisanService(
+            profilRepository, specialiteRepository, numeroSiret -> ResultatAnnuaire.ACTIF);
   }
 
   @Test

@@ -7,6 +7,7 @@ import fr.bahi27.domain.catalog.ProfilArtisanRepository;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.catalog.SpecialiteRepository;
 import fr.bahi27.domain.catalog.StatutVerification;
+import fr.bahi27.domain.catalog.VerificationEntreprise;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RegleMetierException;
@@ -23,11 +24,15 @@ public class ProfilArtisanService {
 
   private final ProfilArtisanRepository profilRepository;
   private final SpecialiteRepository specialiteRepository;
+  private final VerificationEntreprise verificationEntreprise;
 
   public ProfilArtisanService(
-      ProfilArtisanRepository profilRepository, SpecialiteRepository specialiteRepository) {
+      ProfilArtisanRepository profilRepository,
+      SpecialiteRepository specialiteRepository,
+      VerificationEntreprise verificationEntreprise) {
     this.profilRepository = profilRepository;
     this.specialiteRepository = specialiteRepository;
+    this.verificationEntreprise = verificationEntreprise;
   }
 
   public ProfilArtisan creer(Long utilisateurId, CreationProfilCommand commande) {
@@ -43,6 +48,7 @@ public class ProfilArtisanService {
             siret,
             commande.villeIntervention(),
             commande.description());
+    profil.noterResultatAnnuaire(verificationEntreprise.verifier(siret));
     return profilRepository.sauvegarder(profil);
   }
 
@@ -113,6 +119,7 @@ public class ProfilArtisanService {
     ProfilArtisan profil = consulter(utilisateurId);
     String siret = NumeroSiret.valider(numeroSiret);
     verifierSiretDisponible(siret, profil.getId());
+    profil.noterResultatAnnuaire(verificationEntreprise.verifier(siret));
     profil.changerSiret(siret);
     return profilRepository.sauvegarder(profil);
   }
