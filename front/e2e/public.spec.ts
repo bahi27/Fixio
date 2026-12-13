@@ -36,6 +36,24 @@ test('le clavier suffit pour passer l’en-tête et remplir un formulaire', asyn
   await verifierAccessibilite(page);
 });
 
+test('le bouton œil affiche puis masque le mot de passe, au clavier', async ({ page }) => {
+  for (const chemin of ['/connexion', '/inscription']) {
+    await page.goto(chemin);
+    const champ = page.getByLabel('Mot de passe', { exact: true });
+    const oeil = page.getByRole('button', { name: 'Afficher le mot de passe' });
+    await champ.fill('un secret');
+    await champ.focus();
+    await page.keyboard.press('Tab');
+    await expect(oeil).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(champ).toHaveAttribute('type', 'text');
+    await expect(oeil).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Space');
+    await expect(champ).toHaveAttribute('type', 'password');
+    await expect(oeil).toHaveAttribute('aria-pressed', 'false');
+  }
+});
+
 test('une erreur de connexion, puis trop d’essais, sont expliqués', async ({ browser }) => {
   const page = await nouveauVisiteur(browser);
   await connecter(page, 'personne@exemple.fr', 'mauvais mot de passe');
