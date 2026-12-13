@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import fr.bahi27.domain.catalog.ArtisanSpecialite;
 import fr.bahi27.domain.catalog.CategorieMetier;
 import fr.bahi27.domain.catalog.ProfilArtisan;
+import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.catalog.StatutVerification;
 import fr.bahi27.domain.common.PageRequete;
@@ -102,6 +103,19 @@ class ProfilArtisanRepositoryJpaTest {
     assertThat(lienRelu.getAnneesExperience()).isEqualTo(7);
     assertThat(lienRelu.getCreeLe()).isEqualTo(dateCreation);
     assertThat(lienRelu.getModifieLe()).isEqualTo(dateCreation);
+  }
+
+  @Test
+  void leSuiviDeLaVerificationEstConserve() {
+    ProfilArtisan profil = unProfil(creerUtilisateur(), "73282932000074");
+    profil.noterResultatAnnuaire(ResultatAnnuaire.INTROUVABLE);
+
+    ProfilArtisan relu =
+        repository.trouverParId(repository.sauvegarder(profil).getId()).orElseThrow();
+
+    assertThat(relu.getSuivi().annuaire()).isEqualTo(ResultatAnnuaire.INTROUVABLE);
+    assertThat(relu.getSuivi().motifRefus()).isNull();
+    assertThat(relu.getSuivi().decideLe()).isNull();
   }
 
   @Test
