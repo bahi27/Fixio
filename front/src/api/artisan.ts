@@ -1,9 +1,11 @@
-import { appeler } from './client';
+import { z } from 'zod';
+import { appeler, rien } from './client';
 import { ErreurApi } from './erreurs';
 import {
   pageDe,
   schemaDemandeArtisan,
   schemaDemandeArtisanDetail,
+  schemaDocument,
   schemaOffreArtisan,
   schemaProfilArtisan,
 } from './schemas';
@@ -43,6 +45,23 @@ export const enregistrerMetiers = (specialites: MetierArtisan[]) =>
     schema: schemaProfilArtisan,
     corps: { specialites },
   });
+
+const DOCUMENTS = `${RACINE}/profil/documents`;
+
+export const lireMesDocuments = () =>
+  appeler('GET', DOCUMENTS, { schema: z.array(schemaDocument) });
+
+export function envoyerDocument(fichier: File) {
+  const corps = new FormData();
+  corps.append('fichier', fichier);
+  return appeler('POST', DOCUMENTS, { schema: schemaDocument, corps });
+}
+
+export const retirerDocument = (id: number) =>
+  appeler('DELETE', `${DOCUMENTS}/${id}`, { schema: rien });
+
+export const demanderReexamen = () =>
+  appeler('POST', `${RACINE}/profil/reexamen`, { schema: schemaProfilArtisan });
 
 export const cheminPhotosArtisan = (demandeId: number) =>
   `${RACINE}/demandes/${demandeId}/pieces-jointes`;

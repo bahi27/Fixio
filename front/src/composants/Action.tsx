@@ -79,7 +79,7 @@ function Confirmation({ titre, texte, libelle, apparence, action, reussite, ferm
  * Le résultat s'affiche en haut de la page, même en cas d'échec : après un conflit, la page est relue
  * et le bouton a pu disparaître.
  */
-function useAction(action: () => Promise<unknown>, reussite?: string, apres?: () => void) {
+export function useAction(action: () => Promise<unknown>, reussite?: string, apres?: () => void) {
   const annoncer = useAnnoncer();
   const mutation = useMutation({
     mutationFn: action,

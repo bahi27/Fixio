@@ -104,6 +104,8 @@ jobs:
         run: |
           echo "BAHI27_ADMIN_EMAIL=admin@exemple.fr" >> "$GITHUB_ENV"
           echo "BAHI27_ADMIN_MOT_DE_PASSE=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+          # Les tests ne font aucun appel reseau : l'Annuaire des entreprises n'est pas interroge.
+          echo "BAHI27_ANNUAIRE_ACTIF=false" >> "$GITHUB_ENV"
 
       - name: Build du serveur (les tests tournent dans le job build)
         run: mvn -q -DskipTests package

@@ -77,6 +77,21 @@ export const photos = z
     error: erreurs.photoTropGrosse,
   });
 
+const FORMATS_DOCUMENT = ['image/jpeg', 'image/png', 'application/pdf'];
+
+/** Document de vérification : un seul fichier, 5 Mo, JPEG, PNG ou PDF. Le serveur lit son contenu. */
+export const documentVerification = z
+  .array(z.instanceof(File))
+  .transform((fichiers) => fichiers.find((fichier) => fichier.size > 0))
+  .refine((fichier) => fichier !== undefined, { error: erreurs.documentManquant })
+  .refine((fichier) => !fichier || fichier.size <= TAILLE_PHOTO_MAX, {
+    error: erreurs.documentTropGros,
+  })
+  .refine((fichier) => !fichier || FORMATS_DOCUMENT.includes(fichier.type), {
+    error: erreurs.documentFormat,
+  })
+  .transform((fichier) => fichier as File);
+
 function estFutur(instant: string): boolean {
   return Date.parse(instant) > Date.now();
 }

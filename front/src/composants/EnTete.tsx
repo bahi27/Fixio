@@ -25,7 +25,14 @@ const LIENS: Record<Role, Lien[]> = {
     ['/artisan/missions', navigation.mesMissions, 'missions'],
     ['/artisan/profil', navigation.monProfil, 'profil'],
   ],
-  ADMIN: [['/admin/artisans', navigation.verification, 'verifie']],
+  ADMIN: [
+    ['/admin/artisans', navigation.verification, 'verifie'],
+    ['/admin/comptes', navigation.comptes, 'profil'],
+    ['/admin/demandes', navigation.moderation, 'demandes'],
+    ['/admin/offres', navigation.offres, 'offres'],
+    ['/admin/missions', navigation.missions, 'missions'],
+    ['/admin/journal', navigation.journal, 'boite'],
+  ],
 };
 
 /** En-tête fixe : logo, recherche, compte. Sur un petit écran, le menu se replie. */

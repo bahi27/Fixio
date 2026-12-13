@@ -12,6 +12,8 @@ const statutDemande = z.enum(['BROUILLON', 'PUBLIEE', 'ATTRIBUEE', 'TERMINEE', '
 const statutOffre = z.enum(['EN_ATTENTE', 'ACCEPTEE', 'REFUSEE', 'RETIREE', 'EXPIREE']);
 const statutMission = z.enum(['PLANIFIEE', 'EN_COURS', 'TERMINEE', 'ANNULEE']);
 const statutVerification = z.enum(['EN_ATTENTE', 'VERIFIE', 'REFUSE']);
+export const schemaStatutCompte = z.enum(['ACTIF', 'SUSPENDU', 'DESACTIVE']);
+const resultatAnnuaire = z.enum(['ACTIF', 'FERME', 'INTROUVABLE', 'NON_CONTROLE']);
 
 export const pageDe = <T extends z.ZodType>(element: T) =>
   z.object({
@@ -62,6 +64,7 @@ export const schemaDemande = z.object({
   dateInterventionSouhaitee: date,
   statut: statutDemande,
   creeLe: date,
+  masquee: z.boolean().optional(),
 });
 
 export const schemaPhoto = z.object({ id: identifiant, nomFichier: z.string() });
@@ -117,6 +120,7 @@ export const schemaMission = z.object({
   dateDebut: date.nullable(),
   dateFin: date.nullable(),
   creeLe: date,
+  motifAnnulation: z.string().nullable().optional(),
 });
 
 const adresseMission = z
@@ -147,6 +151,7 @@ export const schemaProfilArtisan = z.object({
   villeIntervention: z.string(),
   description: z.string().nullable(),
   statutVerification: statutVerification,
+  motifRefus: z.string().nullable(),
   specialites: z.array(
     z.object({
       specialiteId: identifiant,
@@ -163,6 +168,63 @@ export const schemaArtisanAVerifier = z.object({
   villeIntervention: z.string(),
   description: z.string().nullable(),
   statutVerification: statutVerification,
+  resultatAnnuaire: resultatAnnuaire,
+  creeLe: date,
+});
+
+export const schemaDocument = z.object({
+  id: identifiant,
+  nomFichier: z.string(),
+  typeMime: z.string(),
+  tailleOctets: z.number().int(),
+  envoyeLe: date,
+  supprimerApres: date.nullable(),
+});
+
+export const schemaCompte = z.object({
+  id: identifiant,
+  emailMasque: z.string(),
+  role: schemaRole,
+  statut: schemaStatutCompte,
+  creeLe: date,
+});
+
+export const schemaDemandeAdmin = z.object({
+  id: identifiant,
+  clientId: identifiant,
+  specialiteId: identifiant,
+  codePostal: z.string(),
+  ville: z.string(),
+  titre: z.string(),
+  description: z.string(),
+  budgetMinCentimes: centimes,
+  budgetMaxCentimes: centimes,
+  urgence: schemaUrgence,
+  statut: statutDemande,
+  masquee: z.boolean(),
+  creeLe: date,
+});
+
+export const schemaOffreAdmin = z.object({
+  id: identifiant,
+  demandeId: identifiant,
+  artisanId: identifiant,
+  prixProposeCentimes: centimes,
+  description: z.string().nullable(),
+  dureeEstimeeHeures: z.number(),
+  dateExpiration: date,
+  statut: statutOffre,
+  creeLe: date,
+});
+
+export const schemaEvenementAudit = z.object({
+  id: identifiant,
+  acteurId: identifiant.nullable(),
+  action: z.string(),
+  cible: z.string(),
+  cibleId: identifiant.nullable(),
+  detail: z.string().nullable(),
+  adresseIp: z.string().nullable(),
   creeLe: date,
 });
 
@@ -184,6 +246,12 @@ export type MissionArtisan = z.infer<typeof schemaMissionArtisan>;
 export type ProfilArtisan = z.infer<typeof schemaProfilArtisan>;
 export type MetierArtisan = ProfilArtisan['specialites'][number];
 export type ArtisanAVerifier = z.infer<typeof schemaArtisanAVerifier>;
+export type DocumentVerification = z.infer<typeof schemaDocument>;
+export type Compte = z.infer<typeof schemaCompte>;
+export type DemandeAdmin = z.infer<typeof schemaDemandeAdmin>;
+export type OffreAdmin = z.infer<typeof schemaOffreAdmin>;
+export type MissionAdmin = z.infer<typeof schemaMission>;
+export type EvenementAudit = z.infer<typeof schemaEvenementAudit>;
 
 /** Une page de résultats. */
 export interface Page<T> {

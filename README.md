@@ -98,7 +98,9 @@ npm run build                                   # site construit dans front/dist
 
 Les parcours Playwright utilisent le vrai serveur et sa base. Ils ont besoin d'un
 compte ADMIN : définir `BAHI27_ADMIN_EMAIL` et `BAHI27_ADMIN_MOT_DE_PASSE` pour le
-serveur **et** dans le terminal des tests. Ils créent des comptes et des demandes
+serveur **et** dans le terminal des tests. Lancer aussi le serveur avec
+`BAHI27_ANNUAIRE_ACTIF=false` : les tests n'interrogent jamais l'Annuaire des
+entreprises (le parcours attend « Non contrôlé »). Ils créent des comptes et des demandes
 d'essai : à lancer sur une base de développement.
 
 ```bash
