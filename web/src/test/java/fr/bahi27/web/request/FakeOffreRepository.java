@@ -1,9 +1,9 @@
 package fr.bahi27.web.request;
 
-import fr.bahi27.domain.request.FiltreOffres;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.request.FiltreOffres;
 import fr.bahi27.domain.request.Offre;
 import fr.bahi27.domain.request.OffreRepository;
 import java.time.Instant;

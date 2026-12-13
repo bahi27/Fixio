@@ -5,7 +5,9 @@ import fr.bahi27.domain.request.NiveauUrgence;
 import fr.bahi27.domain.request.StatutDemande;
 import java.time.Instant;
 
-/** Demande vue par son proprietaire. */
+/**
+ * Demande vue par son proprietaire ; masquee : retiree de la vue des artisans par la moderation.
+ */
 public record DemandeClientReponse(
     Long id,
     Long specialiteId,
@@ -20,7 +22,8 @@ public record DemandeClientReponse(
     Instant dateInterventionSouhaitee,
     StatutDemande statut,
     Instant creeLe,
-    Instant modifieLe) {
+    Instant modifieLe,
+    boolean masquee) {
 
   public static DemandeClientReponse depuis(Demande demande) {
     return new DemandeClientReponse(
@@ -37,6 +40,7 @@ public record DemandeClientReponse(
         demande.getDateInterventionSouhaitee(),
         demande.getStatut(),
         demande.getCreeLe(),
-        demande.getModifieLe());
+        demande.getModifieLe(),
+        demande.estMasquee());
   }
 }

@@ -1,10 +1,10 @@
 package fr.bahi27.web.request;
 
-import fr.bahi27.domain.request.FiltreDemandes;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.request.Demande;
 import fr.bahi27.domain.request.DemandeRepository;
+import fr.bahi27.domain.request.FiltreDemandes;
 import fr.bahi27.domain.request.LieuDemande;
 import fr.bahi27.domain.request.StatutDemande;
 import java.util.ArrayList;
@@ -28,8 +28,7 @@ public class FakeDemandeRepository implements DemandeRepository {
   public PageResultat<Demande> trouverPubliees(List<Long> specialiteIds, PageRequete page) {
     List<Demande> trouvees = new ArrayList<>();
     for (Demande demande : demandes.values()) {
-      if (demande.peutRecevoirOffre()
-          && specialiteIds.contains(demande.getSpecialiteId())) {
+      if (demande.peutRecevoirOffre() && specialiteIds.contains(demande.getSpecialiteId())) {
         trouvees.add(demande);
       }
     }
@@ -63,7 +62,10 @@ public class FakeDemandeRepository implements DemandeRepository {
     List<Demande> trouvees =
         demandes.values().stream()
             .filter(d -> filtre.statut() == null || d.getStatut() == filtre.statut())
-            .filter(d -> filtre.specialiteId() == null || d.getSpecialiteId().equals(filtre.specialiteId()))
+            .filter(
+                d ->
+                    filtre.specialiteId() == null
+                        || d.getSpecialiteId().equals(filtre.specialiteId()))
             .filter(d -> filtre.clientId() == null || d.getClientId().equals(filtre.clientId()))
             .filter(d -> filtre.masquee() == null || d.estMasquee() == filtre.masquee())
             .toList()
