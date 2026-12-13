@@ -22,7 +22,7 @@ import javax.imageio.stream.ImageOutputStream;
  * Reconstruit une image a partir de ses seuls pixels : position GPS, modele d'appareil et toute
  * donnee cachee dans le fichier d'origine disparaissent.
  */
-final class NettoyeurImage {
+public final class NettoyeurImage {
 
   /** Photo de 24 megapixels d'un telephone recent ; au-dela, l'image saturerait la memoire. */
   static final long PIXELS_MAX = 25_000_000L;
@@ -35,7 +35,7 @@ final class NettoyeurImage {
 
   private NettoyeurImage() {}
 
-  static byte[] nettoyer(byte[] contenu, FormatImage format) {
+  public static byte[] nettoyer(byte[] contenu, FormatImage format) {
     if (format == FormatImage.WEBP) {
       return NettoyeurWebp.nettoyer(contenu);
     }

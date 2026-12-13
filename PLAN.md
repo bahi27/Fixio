@@ -232,7 +232,7 @@ Spécification : `docs/phase-7.md`.
 
 - [x] 1. Bouton « œil » pour afficher ou masquer le mot de passe (connexion, inscription)
 - [x] 2. SIRET contrôlé dans l'Annuaire des entreprises (port `VerificationEntreprise`)
-- [ ] 3. Documents de vérification privés (1 à 3, JPEG/PNG/PDF, 5 Mo), lus par l'ADMIN seul,
+- [x] 3. Documents de vérification privés (1 à 3, JPEG/PNG/PDF, 5 Mo), lus par l'ADMIN seul,
       supprimés après la décision ; refus avec un motif visible de l'artisan
 - [ ] 4. Journal d'audit en ajout seulement (port `Audit`), écran de consultation
 - [ ] 5. Administration des utilisateurs : liste, suspension (sessions révoquées), réactivation

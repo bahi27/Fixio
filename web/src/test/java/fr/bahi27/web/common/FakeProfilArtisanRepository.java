@@ -78,6 +78,13 @@ public class FakeProfilArtisanRepository implements ProfilArtisanRepository {
     return enregistre;
   }
 
+  /** Preparation des tests : le profil passe VERIFIE comme apres la decision d'un ADMIN. */
+  public void marquerVerifie(Long profilId) {
+    ProfilArtisan profil = trouverParId(profilId).orElseThrow();
+    profil.verifier();
+    sauvegarder(profil);
+  }
+
   public List<ProfilArtisan> tous() {
     return List.copyOf(profils.values());
   }
