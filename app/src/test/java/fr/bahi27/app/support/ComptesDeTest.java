@@ -145,7 +145,7 @@ public final class ComptesDeTest {
     return Long.valueOf(matcher.group(1));
   }
 
-  private String connecter(String email) throws Exception {
+  public String connecter(String email) throws Exception {
     HttpResponse<String> connexion =
         requetes.envoyer(
             "POST",
