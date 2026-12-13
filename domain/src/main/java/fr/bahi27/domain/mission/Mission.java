@@ -19,6 +19,10 @@ public class Mission {
   private StatutMission statut;
   private final Instant creeLe;
   private Instant modifieLe;
+  private String motifAnnulation;
+
+  public static final int LONGUEUR_MIN_MOTIF = 5;
+  public static final int LONGUEUR_MAX_MOTIF = 500;
 
   /** Nouvelle mission, creee PLANIFIEE et sans date tant que l'intervention n'est pas fixee. */
   public Mission(
@@ -36,7 +40,7 @@ public class Mission {
         maintenant);
   }
 
-  /** Reconstitue une mission deja enregistree. */
+  /** Reconstitue une mission deja enregistree, sans motif d'annulation. */
   public Mission(
       Long id,
       Long offreId,
@@ -48,6 +52,33 @@ public class Mission {
       StatutMission statut,
       Instant creeLe,
       Instant modifieLe) {
+    this(
+        id,
+        offreId,
+        prixFinalCentimes,
+        adresse,
+        datePlanifiee,
+        dateDebut,
+        dateFin,
+        statut,
+        creeLe,
+        modifieLe,
+        null);
+  }
+
+  /** Reconstitue une mission deja enregistree, avec le motif d'une annulation par l'ADMIN. */
+  public Mission(
+      Long id,
+      Long offreId,
+      Long prixFinalCentimes,
+      AdresseIntervention adresse,
+      Instant datePlanifiee,
+      Instant dateDebut,
+      Instant dateFin,
+      StatutMission statut,
+      Instant creeLe,
+      Instant modifieLe,
+      String motifAnnulation) {
     if (offreId == null) {
       throw new RegleMetierException("La mission doit etre rattachee a une offre");
     }
@@ -70,6 +101,7 @@ public class Mission {
     this.statut = statut;
     this.creeLe = creeLe;
     this.modifieLe = modifieLe;
+    this.motifAnnulation = motifAnnulation;
   }
 
   /** Fixe ou deplace la date d'intervention, tant que la mission n'a pas demarre. */
@@ -103,6 +135,24 @@ public class Mission {
       throw new RegleMetierException("Seule une mission planifiee ou en cours peut etre annulee");
     }
     changerStatut(StatutMission.ANNULEE, maintenant);
+  }
+
+  /**
+   * Annulation par l'administrateur, planifiee ou en cours : le motif, obligatoire, est lu par le
+   * client et l'artisan dans le detail de la mission.
+   */
+  public void annulerAvecMotif(String motif, Instant maintenant) {
+    String nettoye = motif == null ? "" : motif.strip().replaceAll("\\s+", " ");
+    if (nettoye.length() < LONGUEUR_MIN_MOTIF || nettoye.length() > LONGUEUR_MAX_MOTIF) {
+      throw new RegleMetierException(
+          "Le motif d'annulation fait de "
+              + LONGUEUR_MIN_MOTIF
+              + " a "
+              + LONGUEUR_MAX_MOTIF
+              + " caracteres");
+    }
+    annuler(maintenant);
+    motifAnnulation = nettoye;
   }
 
   /** PLANIFIEE ou EN_COURS : la mission peut encore evoluer. */
@@ -159,5 +209,9 @@ public class Mission {
 
   public Instant getModifieLe() {
     return modifieLe;
+  }
+
+  public String getMotifAnnulation() {
+    return motifAnnulation;
   }
 }

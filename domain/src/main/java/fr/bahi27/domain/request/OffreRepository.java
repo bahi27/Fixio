@@ -27,6 +27,9 @@ public interface OffreRepository {
   /** Offres encore EN_ATTENTE dont la date d'expiration est passee, les plus anciennes d'abord. */
   List<Offre> trouverEnAttenteExpirees(Instant maintenant, int limite);
 
+  /** ADMIN : toutes les offres, filtrees, les plus recentes d'abord. */
+  PageResultat<Offre> rechercher(FiltreOffres filtre, PageRequete page);
+
   /**
    * Sauvegarde ; une seconde offre du meme artisan sur la meme demande leve une
    * RegleMetierException, meme si deux requetes arrivent en meme temps.
