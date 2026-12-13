@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
-import { creerProfil, enregistrerMetiers, lireProfil } from '../api/artisan';
+import { creerProfil, demanderReexamen, enregistrerMetiers, lireProfil } from '../api/artisan';
 import type { Metiers } from '../api/metiers';
 import type { MetierArtisan, ProfilArtisan as Profil } from '../api/schemas';
 import { Action } from '../composants/Action';
@@ -8,6 +8,7 @@ import { Avatar } from '../composants/Avatar';
 import { Champ, ChampLong } from '../composants/Champ';
 import { ChampMetier } from '../composants/ChampMetier';
 import { Details } from '../composants/Details';
+import { DocumentsVerification } from '../composants/DocumentsVerification';
 import { Donnees } from '../composants/Donnees';
 import { Formulaire } from '../composants/Formulaire';
 import { Icone } from '../composants/Icone';
@@ -67,7 +68,7 @@ function Fiche({ profil }: { profil: Profil }) {
   return (
     <>
       <EnTeteProfil profil={profil} />
-      <p className="information">{MESSAGES[profil.statutVerification]}</p>
+      <Verification profil={profil} />
       <Informations profil={profil} />
       <section>
         <h2>{t.metiersTitre}</h2>
@@ -76,6 +77,28 @@ function Fiche({ profil }: { profil: Profil }) {
           {(liste) => <MesMetiers metiers={liste} choisis={profil.specialites} />}
         </Donnees>
       </section>
+    </>
+  );
+}
+
+/** Où en est la vérification ; après un refus, le motif et de quoi demander un nouvel examen. */
+function Verification({ profil }: { profil: Profil }) {
+  const refuse = profil.statutVerification === 'REFUSE';
+  return (
+    <>
+      <p className="information">{MESSAGES[profil.statutVerification]}</p>
+      {refuse && profil.motifRefus && (
+        <Details
+          lignes={[[t.motifRefus, <span className="texte-libre">{profil.motifRefus}</span>]]}
+        />
+      )}
+      {refuse && <p className="discret">{t.reexamenAide}</p>}
+      {refuse && (
+        <Action libelle={t.reexamen} action={demanderReexamen} reussite={t.reexamenDemande} />
+      )}
+      {profil.statutVerification !== 'VERIFIE' && (
+        <DocumentsVerification envoiPossible={profil.statutVerification === 'EN_ATTENTE'} />
+      )}
     </>
   );
 }

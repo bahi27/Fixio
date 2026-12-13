@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import type { Page } from '../api/schemas';
 import { textes } from '../textes';
 import { Donnees } from './Donnees';
@@ -48,12 +48,23 @@ export function EtatVide({ texte, children }: { texte: string; children?: ReactN
 
 function Pagination({ page, total }: { page: number; total: number }) {
   const { pagination, pagePrecedente, pageSuivante, position } = textes.commun;
+  const vers = useVersPage();
   if (total <= 1 && page === 0) return null;
   return (
     <nav aria-label={pagination} className="pagination">
-      {page > 0 && <Link to={`?page=${page}`}>{pagePrecedente}</Link>}
+      {page > 0 && <Link to={vers(page)}>{pagePrecedente}</Link>}
       <span>{position(page + 1, Math.max(total, page + 1))}</span>
-      {page + 1 < total && <Link to={`?page=${page + 2}`}>{pageSuivante}</Link>}
+      {page + 1 < total && <Link to={vers(page + 2)}>{pageSuivante}</Link>}
     </nav>
   );
+}
+
+/** Lien vers une autre page qui garde les critères de recherche de l'adresse. */
+function useVersPage() {
+  const [parametres] = useSearchParams();
+  return (numero: number) => {
+    const suite = new URLSearchParams(parametres);
+    suite.set('page', String(numero));
+    return `?${suite.toString()}`;
+  };
 }

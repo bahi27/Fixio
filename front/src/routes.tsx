@@ -2,6 +2,11 @@ import type { RouteObject } from 'react-router-dom';
 import { Garde } from './auth/Garde';
 import { Gabarit } from './composants/Gabarit';
 import { Accueil } from './pages/Accueil';
+import { AdminComptes } from './pages/AdminComptes';
+import { AdminDemandes } from './pages/AdminDemandes';
+import { AdminJournal } from './pages/AdminJournal';
+import { AdminMissions } from './pages/AdminMissions';
+import { AdminOffres } from './pages/AdminOffres';
 import { ArtisansAVerifier } from './pages/ArtisansAVerifier';
 import { Connexion } from './pages/Connexion';
 import { DemandeArtisan } from './pages/DemandeArtisan';
@@ -28,6 +33,15 @@ const client: RouteObject[] = [
   { path: '/missions/:id', element: <MissionClient /> },
 ];
 
+const admin: RouteObject[] = [
+  { path: '/admin/artisans', element: <ArtisansAVerifier /> },
+  { path: '/admin/comptes', element: <AdminComptes /> },
+  { path: '/admin/demandes', element: <AdminDemandes /> },
+  { path: '/admin/offres', element: <AdminOffres /> },
+  { path: '/admin/missions', element: <AdminMissions /> },
+  { path: '/admin/journal', element: <AdminJournal /> },
+];
+
 const artisan: RouteObject[] = [
   { path: '/artisan/profil', element: <ProfilArtisan /> },
   { path: '/artisan/demandes', element: <DemandesDisponibles /> },
@@ -48,10 +62,7 @@ export const routes: RouteObject[] = [
       { path: '/recherche', element: <Recherche /> },
       { element: <Garde role="CLIENT" />, children: client },
       { element: <Garde role="ARTISAN" />, children: artisan },
-      {
-        element: <Garde role="ADMIN" />,
-        children: [{ path: '/admin/artisans', element: <ArtisansAVerifier /> }],
-      },
+      { element: <Garde role="ADMIN" />, children: admin },
       { path: '*', element: <PageIntrouvable /> },
     ],
   },

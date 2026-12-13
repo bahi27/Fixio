@@ -23,6 +23,9 @@ export function FicheMission({ mission, children, ...contact }: Proprietes) {
   return (
     <div className="fiche">
       <div className="fiche-principale">
+        {mission.motifAnnulation && (
+          <p className="information">{t.annuleeParAdministrateur(mission.motifAnnulation)}</p>
+        )}
         <Avancement mission={mission} />
         {children}
       </div>

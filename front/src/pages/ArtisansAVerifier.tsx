@@ -1,9 +1,17 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { lireArtisansAVerifier, verifierArtisan } from '../api/admin';
-import type { ArtisanAVerifier } from '../api/schemas';
+import {
+  approuverArtisan,
+  cheminDocument,
+  lireArtisansAVerifier,
+  lireDocumentsArtisan,
+  refuserArtisan,
+} from '../api/admin';
+import type { ArtisanAVerifier, DocumentVerification } from '../api/schemas';
 import { ActionConfirmee } from '../composants/Action';
+import { ActionMotif } from '../composants/ActionMotif';
 import { Avatar } from '../composants/Avatar';
 import { Details } from '../composants/Details';
+import { Donnees } from '../composants/Donnees';
 import { Liste } from '../composants/Liste';
 import { Page } from '../composants/Page';
 import { usePage } from '../composants/parametres';
@@ -33,14 +41,9 @@ function Artisan({ artisan }: { artisan: ArtisanAVerifier }) {
   return (
     <article className="offre">
       <Identite artisan={artisan} />
-      <Details
-        lignes={[
-          [t.siret, artisan.numeroSiret],
-          [t.ville, artisan.villeIntervention],
-          [t.inscription, formaterDate(artisan.creeLe)],
-        ]}
-      />
+      <Details lignes={lignes(artisan)} />
       {artisan.description && <p className="offre-message texte-libre">{artisan.description}</p>}
+      <Documents profilId={artisan.id} />
       <div className="actions actions-egales">
         <Approbation artisan={artisan} />
         <Refus artisan={artisan} />
@@ -48,6 +51,13 @@ function Artisan({ artisan }: { artisan: ArtisanAVerifier }) {
     </article>
   );
 }
+
+const lignes = (artisan: ArtisanAVerifier): [string, string][] => [
+  [t.siret, artisan.numeroSiret],
+  [t.annuaire, t.annuaires[artisan.resultatAnnuaire]],
+  [t.ville, artisan.villeIntervention],
+  [t.inscription, formaterDate(artisan.creeLe)],
+];
 
 function Identite({ artisan }: { artisan: ArtisanAVerifier }) {
   return (
@@ -61,6 +71,42 @@ function Identite({ artisan }: { artisan: ArtisanAVerifier }) {
   );
 }
 
+/** Liens de téléchargement : chaque lecture d'un document est inscrite au journal. */
+function Documents({ profilId }: { profilId: number }) {
+  const requete = useQuery({
+    queryKey: ['documents-artisan', profilId],
+    queryFn: () => lireDocumentsArtisan(profilId),
+  });
+  return (
+    <div>
+      <h3>{t.documents}</h3>
+      <Donnees requete={requete}>
+        {(documents) => <LiensDocuments profilId={profilId} documents={documents} />}
+      </Donnees>
+    </div>
+  );
+}
+
+interface Liens {
+  profilId: number;
+  documents: DocumentVerification[];
+}
+
+function LiensDocuments({ profilId, documents }: Liens) {
+  if (documents.length === 0) return <p className="vide">{t.sansDocument}</p>;
+  return (
+    <ul className="liste-documents">
+      {documents.map(({ id, nomFichier }) => (
+        <li key={id}>
+          <a href={cheminDocument(profilId, id)} download aria-label={t.telecharger(nomFichier)}>
+            {nomFichier}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Approbation({ artisan: { id, nomAffichage } }: { artisan: ArtisanAVerifier }) {
   return (
     <ActionConfirmee
@@ -68,7 +114,7 @@ function Approbation({ artisan: { id, nomAffichage } }: { artisan: ArtisanAVerif
       nomComplet={t.approuverNom(nomAffichage)}
       titre={t.approuverTitre(nomAffichage)}
       texte={t.approuverConfirmation}
-      action={() => verifierArtisan(id, 'VERIFIE')}
+      action={() => approuverArtisan(id)}
       reussite={t.approuve(nomAffichage)}
     />
   );
@@ -76,13 +122,15 @@ function Approbation({ artisan: { id, nomAffichage } }: { artisan: ArtisanAVerif
 
 function Refus({ artisan: { id, nomAffichage } }: { artisan: ArtisanAVerifier }) {
   return (
-    <ActionConfirmee
+    <ActionMotif
       libelle={t.refuser}
       nomComplet={t.refuserNom(nomAffichage)}
       titre={t.refuserTitre(nomAffichage)}
       texte={t.refuserConfirmation}
+      etiquette={t.motifRefus}
+      obligatoire
       apparence="danger"
-      action={() => verifierArtisan(id, 'REFUSE')}
+      action={(motif) => refuserArtisan(id, motif ?? '')}
       reussite={t.refuse(nomAffichage)}
     />
   );

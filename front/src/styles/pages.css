@@ -350,3 +350,31 @@
 .grille-metiers + .formulaire {
   margin-top: var(--espace-3);
 }
+
+/* Administration : critères de recherche sur une ligne, qui passent à la ligne si besoin. */
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espace-1) var(--espace-2);
+  margin-bottom: var(--espace-3);
+}
+
+.filtres .champ {
+  margin: 0;
+  min-width: 12rem;
+}
+
+/* Documents de vérification : nom, date de suppression, action. */
+.document {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-1) var(--espace-2);
+}
+
+.liste-documents {
+  margin: 0 0 var(--espace-2);
+  padding-left: var(--espace-3);
+}
