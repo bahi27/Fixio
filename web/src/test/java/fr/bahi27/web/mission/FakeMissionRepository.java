@@ -1,5 +1,6 @@
 package fr.bahi27.web.mission;
 
+import fr.bahi27.domain.mission.FiltreMissions;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RegleMetierException;
@@ -51,6 +52,20 @@ public class FakeMissionRepository implements MissionRepository {
   }
 
   @Override
+  public PageResultat<Mission> rechercher(FiltreMissions filtre, PageRequete page) {
+    List<Mission> trouvees =
+        missions.values().stream()
+            .filter(m -> filtre.statut() == null || m.getStatut() == filtre.statut())
+            .filter(m -> filtre.offreId() == null || m.getOffreId().equals(filtre.offreId()))
+            .map(m -> copier(m, m.getId()))
+            .toList()
+            .reversed();
+    int debut = Math.min(page.numero() * page.taille(), trouvees.size());
+    int fin = Math.min(debut + page.taille(), trouvees.size());
+    return new PageResultat<>(trouvees.subList(debut, fin), trouvees.size());
+  }
+
+  @Override
   public Mission sauvegarder(Mission mission) {
     if (mission.getId() == null && trouverParOffre(mission.getOffreId()).isPresent()) {
       throw new RegleMetierException("Une mission existe deja pour cette offre");
@@ -71,6 +86,7 @@ public class FakeMissionRepository implements MissionRepository {
         mission.getDateFin(),
         mission.getStatut(),
         mission.getCreeLe(),
-        mission.getModifieLe());
+        mission.getModifieLe(),
+        mission.getMotifAnnulation());
   }
 }

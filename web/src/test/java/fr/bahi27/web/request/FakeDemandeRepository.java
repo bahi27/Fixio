@@ -1,5 +1,6 @@
 package fr.bahi27.web.request;
 
+import fr.bahi27.domain.request.FiltreDemandes;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.request.Demande;
@@ -27,7 +28,7 @@ public class FakeDemandeRepository implements DemandeRepository {
   public PageResultat<Demande> trouverPubliees(List<Long> specialiteIds, PageRequete page) {
     List<Demande> trouvees = new ArrayList<>();
     for (Demande demande : demandes.values()) {
-      if (demande.getStatut() == StatutDemande.PUBLIEE
+      if (demande.peutRecevoirOffre()
           && specialiteIds.contains(demande.getSpecialiteId())) {
         trouvees.add(demande);
       }
@@ -55,6 +56,19 @@ public class FakeDemandeRepository implements DemandeRepository {
                 demande.getStatut() == StatutDemande.BROUILLON
                     || demande.getStatut() == StatutDemande.PUBLIEE)
         .count();
+  }
+
+  @Override
+  public PageResultat<Demande> rechercher(FiltreDemandes filtre, PageRequete page) {
+    List<Demande> trouvees =
+        demandes.values().stream()
+            .filter(d -> filtre.statut() == null || d.getStatut() == filtre.statut())
+            .filter(d -> filtre.specialiteId() == null || d.getSpecialiteId().equals(filtre.specialiteId()))
+            .filter(d -> filtre.clientId() == null || d.getClientId().equals(filtre.clientId()))
+            .filter(d -> filtre.masquee() == null || d.estMasquee() == filtre.masquee())
+            .toList()
+            .reversed();
+    return paginer(trouvees, page);
   }
 
   @Override
@@ -93,6 +107,7 @@ public class FakeDemandeRepository implements DemandeRepository {
         demande.getDateInterventionSouhaitee(),
         demande.getStatut(),
         demande.getCreeLe(),
-        demande.getModifieLe());
+        demande.getModifieLe(),
+        demande.getMasqueeLe());
   }
 }
