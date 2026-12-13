@@ -234,12 +234,12 @@ Spécification : `docs/phase-7.md`.
 - [x] 2. SIRET contrôlé dans l'Annuaire des entreprises (port `VerificationEntreprise`)
 - [x] 3. Documents de vérification privés (1 à 3, JPEG/PNG/PDF, 5 Mo), lus par l'ADMIN seul,
       supprimés après la décision ; refus avec un motif visible de l'artisan
-- [ ] 4. Journal d'audit en ajout seulement (port `Audit`), écran de consultation
+- [x] 4. Journal d'audit en ajout seulement (port `Audit`), écran de consultation
 - [x] 5. Administration des utilisateurs : liste, suspension (sessions révoquées), réactivation
 - [x] 6. Administration des demandes, offres et missions : listes filtrées et paginées, masquage
       d'une demande, annulation d'une mission avec motif
-- [ ] 7. Écrans d'administration et de vérification côté site
-- [ ] 8. Playwright (artisan → document → admin approuve → offre) et axe ; fin de phase
+- [x] 7. Écrans d'administration et de vérification côté site
+- [x] 8. Playwright (artisan → document → admin approuve → offre) et axe ; fin de phase
 
 ## Phase 5 : consolidation du MVP
 
@@ -406,3 +406,13 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-12-06 | La recherche de l'en-tête cherche un métier dans le catalogue public et mène au formulaire de demande ; masquée pour l'artisan et l'administrateur | Aucune route ne permet de chercher dans les demandes, et aucune route publique nouvelle sans accord |
 | 2026-12-06 | Accueil du visiteur sans « dernières demandes » : garanties en libellés courts à la place | Les demandes ne se lisent que connecté ; les montrer à un visiteur exigerait une route publique |
 | 2026-12-06 | Vignette d'une carte : photos de la demande lues à l'approche de l'écran, gardées pour la session | Les listes ne donnent aucune photo ; chaque carte coûte jusqu'à deux requêtes, comptées dans la limite de 120 par minute |
+| 2026-12-13 | Phase 6 fusionnée dans `main` et taguée `phase-6-terminee` par l'agent | Demande explicite du porteur (« fait le toi même ») ; la phase 5a n'a pas de tag |
+| 2026-12-13 | Bouton œil : `aria-label` fixe (« Afficher le mot de passe ») et `aria-pressed` | Motif ARIA d'un bouton bascule : changer le libellé en plus de l'état ferait lire deux fois le changement |
+| 2026-12-13 | Annuaire des entreprises consultatif : seul un établissement FERME bloque ; INTROUVABLE (entreprise non diffusible) et NON_CONTROLE (panne, délai 3 s) laissent passer et sont montrés à l'admin. Adaptateur HTTP dans `app`, drapeau `BAHI27_ANNUAIRE_ACTIF` | Option la plus sûre sans bloquer les artisans légitimes ; aucun nouveau module Maven |
+| 2026-12-13 | Documents de vérification dans un sous-dossier privé du stockage, images réencodées (métadonnées retirées), PDF gardés tels quels ; supprimés 7 jours après la décision (purge horaire) ; l'artisan peut retirer les siens | Espace privé demandé, délai configurable ; pas d'antivirus disponible |
+| 2026-12-13 | Refus avec motif (5 à 500 caractères) ; nouvel examen explicite par l'artisan après correction | Un refus n'est plus définitif : l'artisan lit le motif et corrige |
+| 2026-12-13 | Journal d'audit : table en ajout seulement, protégée aussi par un déclencheur ; aucune purge ; connexions non journalisées | Exigence d'immuabilité ; la durée de conservation des IP reste à décider (RGPD) |
+| 2026-12-13 | Un compte ADMIN ne peut pas être suspendu ; la liste des comptes montre l'email masqué, la recherche se fait sur l'email complet | Évite qu'un admin bloque les autres ; minimise l'exposition des emails |
+| 2026-12-13 | Masquage : seule une demande PUBLIEE se masque ; masquée, elle disparaît pour les artisans (404), ne reçoit ni n'accepte plus d'offre, reste visible du client avec un bandeau | Modération sans perte de données pour le client |
+| 2026-12-13 | Annulation d'une mission par l'admin (planifiée ou en cours) avec motif obligatoire lu par les deux participants ; la demande passe ANNULEE comme pour une annulation par un participant | Même effet que le flux existant, motif en plus |
+| 2026-12-13 | Modèle de données : V10 (journal), V11 (suivi de vérification), V12 (documents), V13 (masquage, motif d'annulation) | Autonomie accordée pour la phase 7 ; aucune migration appliquée n'est modifiée |

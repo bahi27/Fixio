@@ -8,9 +8,9 @@ plus simple, et il est noté dans le rapport final et dans le Journal des décis
 ## Tâches
 
 1. **Mot de passe visible à la demande** : bouton « œil » sur la connexion et l'inscription.
-   C'est un vrai `<button type="button">`, avec un `aria-label` qui change (« Afficher le mot de
-   passe » / « Masquer le mot de passe ») et `aria-pressed`. Il s'utilise au clavier, et le
-   champ revient masqué après l'envoi.
+   C'est un vrai `<button type="button">`, avec un `aria-label` fixe (« Afficher le mot de
+   passe ») et `aria-pressed` qui dit s'il est affiché (motif ARIA d'un bouton bascule). Il
+   s'utilise au clavier, et le champ revient masqué après l'envoi.
 
 2. **Vérification de l'artisan**
    - SIRET : 14 chiffres et clé de Luhn (déjà en place depuis la phase 2). Il est contrôlé dans
