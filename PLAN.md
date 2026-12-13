@@ -226,6 +226,21 @@ Spécification : `docs/phase-6.md`. Le site est dans `front/`.
 - [x] Refonte visuelle : en-tête fixe avec recherche, accueil, grilles de cartes, formulaires
       en étapes ; captures avant/après dans `docs/captures`
 
+## Phase 7 : compléments d'authentification, vérification artisan et administration
+
+Spécification : `docs/phase-7.md`.
+
+- [ ] 1. Bouton « œil » pour afficher ou masquer le mot de passe (connexion, inscription)
+- [ ] 2. SIRET contrôlé dans l'Annuaire des entreprises (port `VerificationEntreprise`)
+- [ ] 3. Documents de vérification privés (1 à 3, JPEG/PNG/PDF, 5 Mo), lus par l'ADMIN seul,
+      supprimés après la décision ; refus avec un motif visible de l'artisan
+- [ ] 4. Journal d'audit en ajout seulement (port `Audit`), écran de consultation
+- [ ] 5. Administration des utilisateurs : liste, suspension (sessions révoquées), réactivation
+- [ ] 6. Administration des demandes, offres et missions : listes filtrées et paginées, masquage
+      d'une demande, annulation d'une mission avec motif
+- [ ] 7. Écrans d'administration et de vérification côté site
+- [ ] 8. Playwright (artisan → document → admin approuve → offre) et axe ; fin de phase
+
 ## Phase 5 : consolidation du MVP
 
 - [ ] Revue de sécurité : accès, validation, secrets, messages d'erreur
