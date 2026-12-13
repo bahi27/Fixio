@@ -87,7 +87,7 @@ class ProfilArtisanTest {
   void unProfilEnAttentePeutEtreRefuse() {
     ProfilArtisan profil = creerProfil();
 
-    profil.refuser();
+    profil.refuser("Kbis illisible", Instant.now());
 
     assertEquals(StatutVerification.REFUSE, profil.getStatutVerification());
     assertFalse(profil.estVerifie());
@@ -104,10 +104,10 @@ class ProfilArtisanTest {
   @Test
   void unProfilRefuseNePeutPlusChangerDeStatut() {
     ProfilArtisan profil = creerProfil();
-    profil.refuser();
+    profil.refuser("Kbis illisible", Instant.now());
 
     assertThrows(RegleMetierException.class, profil::verifier);
-    assertThrows(RegleMetierException.class, profil::refuser);
+    assertThrows(RegleMetierException.class, () -> profil.refuser("Kbis illisible", Instant.now()));
   }
 
   @Test
@@ -133,7 +133,7 @@ class ProfilArtisanTest {
   @Test
   void unProfilRefuseQuiChangeDeSiretResteRefuse() {
     ProfilArtisan profil = creerProfil();
-    profil.refuser();
+    profil.refuser("Kbis illisible", Instant.now());
 
     profil.changerSiret(AUTRE_SIRET_VALIDE);
 

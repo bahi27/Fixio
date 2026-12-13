@@ -181,22 +181,58 @@ public class ProfilArtisan {
     modifieLe = Instant.now();
   }
 
+  /** Le motif d'un refus est lu par l'artisan : il doit lui dire quoi corriger. */
+  public static final int LONGUEUR_MIN_MOTIF = 5;
+
+  public static final int LONGUEUR_MAX_MOTIF = 500;
+
   /** Seul un profil en attente peut etre verifie. */
   public void verifier() {
+    verifier(Instant.now());
+  }
+
+  /** Decision de l'administrateur : l'ancien motif de refus disparait. */
+  public void verifier(Instant maintenant) {
     if (statutVerification != StatutVerification.EN_ATTENTE) {
       throw new RegleMetierException("Seul un profil en attente peut etre verifie");
     }
     statutVerification = StatutVerification.VERIFIE;
-    modifieLe = Instant.now();
+    suivi = new SuiviVerification(suivi.annuaire(), null, maintenant);
+    modifieLe = maintenant;
   }
 
-  /** Seul un profil en attente peut etre refuse. */
-  public void refuser() {
+  /** Seul un profil en attente peut etre refuse, et toujours avec un motif. */
+  public void refuser(String motif, Instant maintenant) {
     if (statutVerification != StatutVerification.EN_ATTENTE) {
       throw new RegleMetierException("Seul un profil en attente peut etre refuse");
     }
+    String motifNettoye = exigerMotif(motif);
     statutVerification = StatutVerification.REFUSE;
-    modifieLe = Instant.now();
+    suivi = new SuiviVerification(suivi.annuaire(), motifNettoye, maintenant);
+    modifieLe = maintenant;
+  }
+
+  /** Apres un refus, l'artisan corrige son dossier puis demande un nouvel examen. */
+  public void demanderReexamen(Instant maintenant) {
+    if (statutVerification != StatutVerification.REFUSE) {
+      throw new RegleMetierException("Seul un profil refuse peut demander un nouvel examen");
+    }
+    statutVerification = StatutVerification.EN_ATTENTE;
+    suivi = new SuiviVerification(suivi.annuaire(), null, null);
+    modifieLe = maintenant;
+  }
+
+  private static String exigerMotif(String motif) {
+    String nettoye = motif == null ? "" : motif.trim().replaceAll("\\s+", " ");
+    if (nettoye.length() < LONGUEUR_MIN_MOTIF || nettoye.length() > LONGUEUR_MAX_MOTIF) {
+      throw new RegleMetierException(
+          "Le motif du refus doit contenir de "
+              + LONGUEUR_MIN_MOTIF
+              + " a "
+              + LONGUEUR_MAX_MOTIF
+              + " caracteres");
+    }
+    return nettoye;
   }
 
   public void ajouterSpecialite(
