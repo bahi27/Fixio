@@ -124,7 +124,9 @@ describe('règles de l’administration', () => {
       jusqua: '2026-12-02',
     });
     expect(periode.action).toBe('MISSION_ANNULEE');
-    expect(Date.parse(periode.jusqua) - Date.parse(periode.depuis)).toBe(2 * 86_400_000 - 1);
+    expect(Date.parse(periode.jusqua ?? '') - Date.parse(periode.depuis ?? '')).toBe(
+      2 * 86_400_000 - 1,
+    );
     expect(versPeriode({ depuis: 'hier' }).depuis).toBe('hier');
   });
 });
