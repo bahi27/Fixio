@@ -52,6 +52,13 @@ bahi27:
   stockage:
     # Dossier des pieces jointes, jamais servi directement (telechargement par l'API seulement).
     dossier: ${BAHI27_STOCKAGE_DOSSIER}
+  verification:
+    documents:
+      # Documents des artisans (Kbis, identite) : sous-dossier prive du stockage, jamais servi
+      # directement ; seul l'ADMIN les lit par l'API, et chaque lecture est journalisee.
+      dossier: ${bahi27.stockage.dossier}/documents-verification
+      # Duree de conservation apres la decision de l'ADMIN, puis suppression automatique.
+      conservation: 7d
   securite:
     # Swagger et /v3/api-docs sont ouverts uniquement hors production.
     documentation-publique: false
