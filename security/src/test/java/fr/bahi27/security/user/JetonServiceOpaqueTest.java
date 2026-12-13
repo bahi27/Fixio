@@ -35,6 +35,18 @@ class JetonServiceOpaqueTest {
   }
 
   @Test
+  void leJetonCsrfEstStablePropreASaSessionEtDistinctDuJetonEtDeSonEmpreinte() {
+    String jeton = service.generer();
+
+    assertThat(service.jetonCsrf(jeton))
+        .isEqualTo(service.jetonCsrf(jeton))
+        .hasSize(43)
+        .isNotEqualTo(jeton)
+        .isNotEqualTo(service.empreinte(jeton))
+        .isNotEqualTo(service.jetonCsrf(service.generer()));
+  }
+
+  @Test
   void lEmpreinteNeContientPasLeJetonEnClair() {
     String jeton = service.generer();
 

@@ -47,6 +47,12 @@ public class DemandeRepositoryJpa implements DemandeRepository {
     return versPageResultat(springData.findByClientId(clientId, versPageable(page)));
   }
 
+  @Override
+  public long compterOuvertes(Long clientId) {
+    return springData.countByClientIdAndStatutIn(
+        clientId, List.of(StatutDemande.BROUILLON.name(), StatutDemande.PUBLIEE.name()));
+  }
+
   /**
    * Une demande existante est relue puis mise a jour : dans la transaction du cas d'usage, c'est
    * l'entite chargee au debut, avec sa version d'origine, qui est enregistree.

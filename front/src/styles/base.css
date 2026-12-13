@@ -1,0 +1,425 @@
+/* Socle : typographie, mise en page, boutons, pastilles, messages. Valeurs dans tokens.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* L'en-tête reste en haut : un élément qui reçoit le focus n'est jamais caché dessous. */
+  scroll-padding-top: calc(var(--hauteur-entete) + var(--espace-2));
+}
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--police);
+  font-size: var(--taille-texte);
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--espace-2);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: var(--taille-titre);
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+h3 {
+  font-size: 1.0625rem;
+}
+
+p {
+  max-width: var(--largeur-texte);
+  margin: 0 0 var(--espace-2);
+}
+
+a {
+  color: var(--bleu);
+  text-underline-offset: 0.2em;
+}
+
+img {
+  max-width: 100%;
+}
+
+/* Jaune entouré d'un anneau sombre : visible sur le blanc comme sur le bleu. */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px var(--texte);
+}
+
+/* Titres et messages reçoivent le focus pour la lecture, sans être des commandes. */
+h1:focus,
+main:focus,
+[tabindex='-1']:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.largeur {
+  width: 100%;
+  max-width: var(--largeur);
+  margin: 0 auto;
+  padding: 0 var(--espace-3);
+}
+
+main.largeur {
+  padding-top: var(--espace-4);
+  padding-bottom: var(--espace-5);
+}
+
+main section {
+  margin-top: var(--espace-4);
+}
+
+.evitement {
+  position: absolute;
+  left: -100vw;
+  z-index: 20;
+  padding: var(--espace-1) var(--espace-2);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+
+.evitement:focus {
+  left: var(--espace-2);
+  top: var(--espace-1);
+}
+
+.visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Icônes : dessinées au trait, elles prennent la couleur du texte. */
+
+.icone {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.25em;
+}
+
+.avec-icone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+/* Boutons */
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace-1);
+  min-height: var(--hauteur-bouton);
+  padding: 0.5rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--rayon);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.bouton-principal {
+  background: var(--bleu);
+  color: var(--surface);
+}
+
+.bouton-principal:hover {
+  background: var(--bleu-fonce);
+}
+
+.bouton-secondaire {
+  border-color: var(--bordure-champ);
+  background: var(--surface);
+  color: var(--texte);
+}
+
+.bouton-secondaire:hover {
+  background: var(--fond-doux);
+}
+
+.bouton-danger {
+  border-color: var(--erreur);
+  background: var(--surface);
+  color: var(--erreur);
+}
+
+.bouton-danger:hover {
+  background: var(--erreur-fond);
+}
+
+.bouton-discret {
+  padding-inline: 0.75rem;
+  background: transparent;
+  color: var(--texte);
+}
+
+.bouton-discret:hover {
+  background: var(--fond-doux);
+}
+
+.bouton-large {
+  width: 100%;
+}
+
+.bouton[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-1) var(--espace-2);
+  margin-top: var(--espace-2);
+}
+
+/* Pastilles de statut : le mot dit l'état, la couleur l'appuie. */
+
+.statut {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.625rem;
+  border-radius: var(--rayon-pilule);
+  font-size: var(--taille-petit);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.statut::before {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentcolor;
+  content: '';
+}
+
+.statut-neutre {
+  background: var(--neutre-fond);
+  color: var(--neutre);
+}
+
+.statut-actif {
+  background: var(--bleu-pale);
+  color: var(--bleu);
+}
+
+.statut-positif {
+  background: var(--succes-fond);
+  color: var(--succes);
+}
+
+.statut-attente {
+  background: var(--attente-fond);
+  color: var(--attente);
+}
+
+.statut-negatif {
+  background: var(--erreur-fond);
+  color: var(--erreur);
+}
+
+.badge-verifie {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--succes);
+  font-size: var(--taille-petit);
+  font-weight: 600;
+}
+
+/* Messages */
+
+.alerte,
+.reussite,
+.information {
+  max-width: var(--largeur-texte);
+  margin: 0 0 var(--espace-3);
+  padding: var(--espace-2);
+  border-radius: var(--rayon);
+}
+
+.alerte {
+  border: 1px solid var(--erreur);
+  background: var(--erreur-fond);
+}
+
+.alerte a {
+  color: var(--erreur);
+}
+
+.alerte > :last-child,
+.information > :last-child {
+  margin-bottom: 0;
+}
+
+.alerte ul:empty {
+  display: none;
+}
+
+.reussite {
+  border: 1px solid var(--succes);
+  background: var(--succes-fond);
+  color: var(--succes);
+  font-weight: 600;
+}
+
+.information {
+  background: var(--bleu-pale);
+}
+
+.discret,
+.vide {
+  color: var(--texte-secondaire);
+}
+
+.discret {
+  font-size: var(--taille-petit);
+  font-weight: 400;
+}
+
+.chargement {
+  color: var(--texte-secondaire);
+}
+
+.etat-vide {
+  display: grid;
+  justify-items: center;
+  gap: var(--espace-1);
+  padding: var(--espace-4) var(--espace-2);
+  border: 1px dashed var(--bordure);
+  border-radius: var(--rayon-grand);
+  text-align: center;
+}
+
+.etat-vide .icone {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--texte-secondaire);
+}
+
+.etat-vide p {
+  margin: 0;
+}
+
+/* Informations « intitulé : valeur » */
+
+.details {
+  margin: 0;
+}
+
+.details > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--espace-2);
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.details > div:last-child {
+  border-bottom: 0;
+}
+
+.details dt {
+  color: var(--texte-secondaire);
+}
+
+.details dd {
+  min-width: 0;
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.texte-libre {
+  white-space: pre-line;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace-2);
+  margin-top: var(--espace-4);
+}
+
+.pagination a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hauteur-bouton);
+  padding: 0 var(--espace-2);
+  border: 1px solid var(--bordure-champ);
+  border-radius: var(--rayon-pilule);
+  color: var(--texte);
+  text-decoration: none;
+}
+
+dialog {
+  width: calc(100% - 2rem);
+  max-width: 30rem;
+  padding: var(--espace-3);
+  border: 0;
+  border-radius: var(--rayon-grand);
+  box-shadow: var(--ombre-fenetre);
+  color: var(--texte);
+}
+
+dialog::backdrop {
+  background: var(--voile);
+}
+
+dialog .actions {
+  justify-content: flex-end;
+}
+
+@media (width <= 40rem) {
+  :root {
+    --taille-titre: 1.5rem;
+    --taille-titre-accueil: 1.875rem;
+  }
+
+  .largeur {
+    padding: 0 var(--espace-2);
+  }
+
+  main.largeur {
+    padding-top: var(--espace-3);
+  }
+}

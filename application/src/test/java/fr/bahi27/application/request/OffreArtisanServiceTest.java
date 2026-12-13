@@ -12,6 +12,7 @@ import fr.bahi27.domain.catalog.StatutVerification;
 import fr.bahi27.domain.common.AccesInterditException;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
+import fr.bahi27.domain.common.QuotaAtteintException;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.request.Demande;
@@ -100,6 +101,21 @@ class OffreArtisanServiceTest {
     service.retirer(ARTISAN, offreId);
     assertThrows(
         RegleMetierException.class, () -> service.proposer(ARTISAN, demandeId, commande(2L)));
+  }
+
+  @Test
+  void la_cinquante_et_unieme_offre_en_attente_est_refusee_jusqu_a_un_retrait() {
+    creerArtisan(ARTISAN, true);
+    Long premiere = service.proposer(ARTISAN, demande(StatutDemande.PUBLIEE), commande(1L)).getId();
+    for (int i = 1; i < Offre.NOMBRE_MAX_EN_ATTENTE; i++) {
+      service.proposer(ARTISAN, demande(StatutDemande.PUBLIEE), commande(1L));
+    }
+    Long deTrop = demande(StatutDemande.PUBLIEE);
+
+    assertThrows(
+        QuotaAtteintException.class, () -> service.proposer(ARTISAN, deTrop, commande(1L)));
+    service.retirer(ARTISAN, premiere);
+    service.proposer(ARTISAN, deTrop, commande(1L));
   }
 
   @Test

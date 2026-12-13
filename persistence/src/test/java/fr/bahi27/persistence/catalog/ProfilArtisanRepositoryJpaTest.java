@@ -8,6 +8,8 @@ import fr.bahi27.domain.catalog.CategorieMetier;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.catalog.StatutVerification;
+import fr.bahi27.domain.common.PageRequete;
+import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.user.Role;
 import fr.bahi27.domain.user.StatutUtilisateur;
 import fr.bahi27.domain.user.Utilisateur;
@@ -199,6 +201,27 @@ class ProfilArtisanRepositoryJpaTest {
     assertThat(trouves.getFirst().getSpecialites()).hasSize(1);
     assertThat(repository.trouverParIds(List.of(premierId, secondId))).hasSize(2);
     assertThat(repository.trouverParIds(List.of())).isEmpty();
+  }
+
+  @Test
+  void trouverParStatutPagineLesProfilsDesPlusAnciensAuxPlusRecents() {
+    Long premierId = repository.sauvegarder(unProfil(creerUtilisateur(), "10000000000008")).getId();
+    Long secondId = repository.sauvegarder(unProfil(creerUtilisateur(), "10000000000016")).getId();
+    ProfilArtisan verifie = unProfil(creerUtilisateur(), "10000000000024");
+    verifie.verifier();
+    repository.sauvegarder(verifie);
+
+    PageResultat<ProfilArtisan> page =
+        repository.trouverParStatut(StatutVerification.EN_ATTENTE, new PageRequete(0, 1));
+
+    assertThat(page.total()).isEqualTo(2);
+    assertThat(page.elements()).extracting(ProfilArtisan::getId).containsExactly(premierId);
+    assertThat(
+            repository
+                .trouverParStatut(StatutVerification.EN_ATTENTE, new PageRequete(1, 1))
+                .elements())
+        .extracting(ProfilArtisan::getId)
+        .containsExactly(secondId);
   }
 
   private Long creerUtilisateur() {

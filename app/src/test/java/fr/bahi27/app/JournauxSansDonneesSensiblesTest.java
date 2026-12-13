@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
-import java.net.URI;
+import fr.bahi27.app.support.Visiteurs;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -93,7 +93,7 @@ class JournauxSansDonneesSensiblesTest {
 
   private String poster(String corps, String chemin) throws Exception {
     HttpRequest requete =
-        HttpRequest.newBuilder(URI.create("http://localhost:" + port + chemin))
+        Visiteurs.requete(port, chemin)
             .header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(corps))
             .build();

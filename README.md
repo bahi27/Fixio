@@ -1,4 +1,4 @@
-# bahi27
+# Fixio
 
 Plateforme de mise en relation entre clients et artisans : un client publie une
 demande, les artisans proposent des offres, le client en accepte une et une
@@ -14,6 +14,7 @@ démarrée, terminée ou annulée).
 - **JDK 21 Eclipse Temurin** (`java -version` doit afficher Temurin 21 ; ne pas
   utiliser un JDK Oracle)
 - **Maven 3.9 ou plus**
+- **Node.js 24**, pour le site web seulement
 - **Docker** avec le plugin **Compose** (utilisé pour PostgreSQL et pour les
   tests d'intégration Testcontainers)
 
@@ -35,7 +36,7 @@ Une fois démarré :
 | --- | --- |
 | http://localhost:8080/actuator/health | état de l'application (`{"status":"UP"}`) |
 | http://localhost:8080/swagger-ui.html | interface Swagger UI (profil `dev`, sans jeton) |
-| http://localhost:8080/v3/api-docs | description OpenAPI (titre `bahi27 API`, version du projet) |
+| http://localhost:8080/v3/api-docs | description OpenAPI (titre `Fixio API`, version du projet) |
 
 Pour arrêter l'application : `Ctrl+C`. Pour arrêter la base :
 `docker compose down` (les données restent dans le volume `pgdata`).
@@ -59,6 +60,54 @@ Swagger ajoute lui-même l'en-tête `Authorization: Bearer <jeton>`. Le jeton es
 opaque (32 octets en Base64 URL, ce n'est pas un JWT) et vaut 24 heures ; la
 déconnexion (`POST /api/auth/deconnexion`) le révoque.
 
+## Le site web
+
+Le site est dans `front/` (React, TypeScript, Vite). Il faut **Node.js 24** et le
+serveur lancé par `./run.sh`.
+
+```bash
+cd front
+npm ci           # la première fois, puis quand package-lock.json change
+npm run dev      # http://localhost:5173
+```
+
+Vite transmet `/api` au serveur : pour le navigateur, tout vient de la même
+adresse. Si le serveur n'est pas sur `http://localhost:8080`, indiquer son
+adresse dans la variable `FIXIO_API`.
+
+| Dossier | Contenu |
+| --- | --- |
+| `src/api` | seul endroit qui appelle l'API ; formes des réponses vérifiées par zod |
+| `src/auth` | session en cours et accès par rôle |
+| `src/pages` | une page par fichier |
+| `src/composants` | champs, boutons, listes, confirmations |
+| `src/styles` | `tokens.css` (couleurs, tailles, ombres) : toute valeur de style en vient ; un fichier par partie (`base`, `formulaires`, `cartes`, `entete`, `pages`) |
+| `captures` | captures d'écran de chaque page (`npm run captures`, voir `docs/captures`) |
+| `src/textes.ts` | tous les textes affichés |
+
+La session est un cookie `HttpOnly` : aucun script ne peut le lire, et rien n'est
+gardé dans le stockage du navigateur. Chaque modification envoie en plus un jeton
+CSRF (`GET /api/csrf`).
+
+```bash
+npm run lint && npm run typecheck && npm test   # contrôles rapides, sans serveur
+npm run build                                   # site construit dans front/dist
+```
+
+### Tester le site
+
+Les parcours Playwright utilisent le vrai serveur et sa base. Ils ont besoin d'un
+compte ADMIN : définir `BAHI27_ADMIN_EMAIL` et `BAHI27_ADMIN_MOT_DE_PASSE` pour le
+serveur **et** dans le terminal des tests. Ils créent des comptes et des demandes
+d'essai : à lancer sur une base de développement.
+
+```bash
+npx playwright install chromium   # la première fois
+npm run e2e                       # parcours complets, accessibilité comprise (axe)
+```
+
+Le port 5173 doit être libre : arrêter `npm run dev` avant.
+
 ## Commandes utiles
 
 ```bash
@@ -74,16 +123,17 @@ PostgreSQL jetable avec Testcontainers.
 
 ## Configuration
 
-Toute la configuration passe par des variables d'environnement, avec des
-valeurs par défaut dans `app/src/main/resources/application.yml` :
+Toute la configuration passe par des variables d'environnement. Le profil `dev`
+(celui de `./run.sh`) fournit des valeurs par défaut ; **sans profil ou en `prod`,
+aucune variable n'a de défaut** et l'application refuse de démarrer en nommant
+celles qui manquent (liste complète : `docs/mise-en-production.md`).
 
-| Variable | Défaut | Rôle |
+| Variable | Défaut en `dev` | Rôle |
 | --- | --- | --- |
-| `DATABASE_HOST` | `localhost` | hôte PostgreSQL |
-| `DATABASE_PORT` | `5432` | port PostgreSQL |
-| `DATABASE_NAME` | `bahi27` | nom de la base |
-| `DATABASE_USERNAME` | `bahi27` | utilisateur |
-| `DATABASE_PASSWORD` | `bahi27` | mot de passe |
+| `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME` | `localhost`, `5432`, `bahi27` | base de développement (en production : `DATABASE_URL`) |
+| `DATABASE_USERNAME`, `DATABASE_PASSWORD` | `bahi27` | compte PostgreSQL |
+| `BAHI27_ORIGINES_AUTORISEES` | `http://localhost:5173,http://localhost:8080` | origines web autorisées |
+| `BAHI27_ADMIN_EMAIL`, `BAHI27_ADMIN_MOT_DE_PASSE` | vides (aucun ADMIN créé) | premier compte ADMIN |
 | `BAHI27_STOCKAGE_DOSSIER` | `donnees/pieces-jointes` | dossier des photos jointes aux demandes (jamais servi directement ; ignoré par Git) |
 
 `docker-compose.yml` lit le fichier `.env` (créé à partir de `.env.example`).
@@ -153,17 +203,32 @@ PLANIFIEE → EN_COURS → TERMINEE ; ANNULEE depuis PLANIFIEE ou EN_COURS.
 Le détail montre l'adresse complète et le téléphone de l'autre participant
 seulement tant que la mission est PLANIFIEE ou EN_COURS.
 
+## Limites
+
+| Règle | Valeur | Réponse |
+| --- | --- | --- |
+| Connexion | 5 essais par minute et par adresse IP | 429 |
+| Inscription | 5 par heure et par adresse IP | 429 |
+| Reste de l'API | 120 requêtes par minute et par utilisateur (par adresse IP sans jeton) | 429 |
+| Demandes ouvertes (brouillon ou publiée) | 20 par client | 429 |
+| Offres en attente | 50 par artisan | 429 |
+| Photos | 5 par demande, 5 Mo et 25 millions de pixels chacune | 400 ou 413 |
+
+Un 429 porte l'en-tête `Retry-After`, en secondes. Les photos sont reconstruites
+à l'arrivée : position GPS et autres métadonnées ne sont jamais stockées.
+
 ## Erreurs et logs
 
 Toutes les erreurs HTTP renvoient le même format JSON (`status`, `error`,
 `message`, `path`, et `validationErrors` le cas échéant). Aucun détail
 technique n'est exposé au client : la trace complète part dans les logs.
 Les logs sont horodatés en ISO-8601 et n'exposent ni mot de passe ni secret ;
-seuls `health` et `info` sont exposés sous `/actuator`.
+seul `health` est exposé sous `/actuator`.
 
 ## Documentation
 
 - `AGENTS.md` : règles de code et de collaboration (fait foi)
 - `PLAN.md` : feuille de route par phases et journal des décisions
+- `docs/mise-en-production.md` : variables, ordre de démarrage, tâches manuelles
 - `docs/partie-1.puml` : modèle de données de référence
 - `docs/vision-complete.puml` : vue d'ensemble du projet (pas un support de code)

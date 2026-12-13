@@ -64,6 +64,11 @@ public class OffreRepositoryJpa implements OffreRepository {
   }
 
   @Override
+  public long compterEnAttente(Long artisanId) {
+    return springData.countByArtisanIdAndStatut(artisanId, StatutOffre.EN_ATTENTE.name());
+  }
+
+  @Override
   public List<Offre> trouverEnAttenteExpirees(Instant maintenant, int limite) {
     PageRequest premiers = PageRequest.of(0, limite, Sort.by("dateExpiration", "id"));
     return springData

@@ -1,0 +1,63 @@
+import { appeler } from './client';
+import { ErreurApi } from './erreurs';
+import {
+  pageDe,
+  schemaDemandeArtisan,
+  schemaDemandeArtisanDetail,
+  schemaOffreArtisan,
+  schemaProfilArtisan,
+} from './schemas';
+import type { MetierArtisan, ProfilArtisan } from './schemas';
+
+const RACINE = '/api/artisans/moi';
+
+export interface NouveauProfil {
+  nomAffichage: string;
+  numeroSiret: string;
+  villeIntervention: string;
+  description: string | null;
+}
+
+export interface NouvelleOffre {
+  prixProposeCentimes: number;
+  dureeEstimeeHeures: number;
+  dateExpiration: string;
+  description: string | null;
+}
+
+/** Profil de l'artisan connecté, ou null s'il ne l'a pas encore créé. */
+export async function lireProfil(): Promise<ProfilArtisan | null> {
+  try {
+    return await appeler('GET', `${RACINE}/profil`, { schema: schemaProfilArtisan });
+  } catch (erreur) {
+    if (erreur instanceof ErreurApi && erreur.statut === 404) return null;
+    throw erreur;
+  }
+}
+
+export const creerProfil = (corps: NouveauProfil) =>
+  appeler('POST', `${RACINE}/profil`, { schema: schemaProfilArtisan, corps });
+
+export const enregistrerMetiers = (specialites: MetierArtisan[]) =>
+  appeler('PUT', `${RACINE}/profil/specialites`, {
+    schema: schemaProfilArtisan,
+    corps: { specialites },
+  });
+
+export const cheminPhotosArtisan = (demandeId: number) =>
+  `${RACINE}/demandes/${demandeId}/pieces-jointes`;
+
+export const lireDemandesDisponibles = (page: number) =>
+  appeler('GET', `${RACINE}/demandes?page=${page}`, { schema: pageDe(schemaDemandeArtisan) });
+
+export const lireDemandeDisponible = (id: number) =>
+  appeler('GET', `${RACINE}/demandes/${id}`, { schema: schemaDemandeArtisanDetail });
+
+export const proposerOffre = (demandeId: number, corps: NouvelleOffre) =>
+  appeler('POST', `${RACINE}/demandes/${demandeId}/offres`, { schema: schemaOffreArtisan, corps });
+
+export const lireMesOffres = (page: number) =>
+  appeler('GET', `${RACINE}/offres?page=${page}`, { schema: pageDe(schemaOffreArtisan) });
+
+export const retirerOffre = (id: number) =>
+  appeler('POST', `${RACINE}/offres/${id}/retrait`, { schema: schemaOffreArtisan });

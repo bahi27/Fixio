@@ -2,6 +2,7 @@ package fr.bahi27.application.catalog;
 
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ProfilArtisanRepository;
+import fr.bahi27.domain.catalog.StatutVerification;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import java.util.ArrayList;
@@ -45,6 +46,15 @@ public class FakeProfilArtisanRepository implements ProfilArtisanRepository {
                 profil ->
                     profil.getSpecialites().stream()
                         .anyMatch(specialite -> specialite.getSpecialiteId().equals(specialiteId)))
+            .toList();
+    return PaginationEnMemoire.extraire(new ArrayList<>(trouves), page);
+  }
+
+  @Override
+  public PageResultat<ProfilArtisan> trouverParStatut(StatutVerification statut, PageRequete page) {
+    List<ProfilArtisan> trouves =
+        profils.values().stream()
+            .filter(profil -> profil.getStatutVerification() == statut)
             .toList();
     return PaginationEnMemoire.extraire(new ArrayList<>(trouves), page);
   }

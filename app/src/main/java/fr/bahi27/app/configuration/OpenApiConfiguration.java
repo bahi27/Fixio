@@ -4,6 +4,7 @@ import fr.bahi27.app.security.RoutesPubliques;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springdoc.core.customizers.OpenApiCustomizer;
@@ -61,5 +62,23 @@ public class OpenApiConfiguration {
                                     new SecurityRequirement().addList(NOM_JETON)));
                   }
                 });
+  }
+
+  /** Toute route de l'API peut repondre 429 : la limite est posee avant les controllers. */
+  @Bean
+  public OpenApiCustomizer documentationDesLimites() {
+    return openApi ->
+        openApi.getPaths().values().stream()
+            .flatMap(route -> route.readOperations().stream())
+            .forEach(
+                operation ->
+                    operation
+                        .getResponses()
+                        .addApiResponse(
+                            "429",
+                            new ApiResponse()
+                                .description(
+                                    "Trop de requetes ou quota atteint : attendre la duree de"
+                                        + " l'en-tete Retry-After")));
   }
 }

@@ -1,0 +1,193 @@
+/* Formulaires : une colonne, l'aide en gris sous le champ, l'erreur juste à côté. */
+
+.formulaire {
+  max-width: var(--largeur-formulaire);
+  margin-bottom: var(--espace-3);
+}
+
+.champ,
+fieldset {
+  margin: 0 0 var(--espace-3);
+}
+
+.champ label,
+legend {
+  display: block;
+  padding: 0;
+  font-weight: 600;
+}
+
+.champ input,
+.champ textarea,
+.champ select {
+  display: block;
+  width: 100%;
+  min-height: var(--hauteur-bouton);
+  margin-top: 0.375rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--bordure-champ);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  color: var(--texte);
+  font: inherit;
+}
+
+.champ input:hover,
+.champ textarea:hover,
+.champ select:hover {
+  border-color: var(--texte);
+}
+
+.champ input[type='file'] {
+  padding: 0.5rem;
+  border-style: dashed;
+  background: var(--fond-doux);
+}
+
+.champ input[type='file']::file-selector-button {
+  margin-right: var(--espace-2);
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--bordure-champ);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  color: var(--texte);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.champ p {
+  margin: 0.375rem 0 0;
+}
+
+.champ-en-erreur input,
+.champ-en-erreur textarea,
+.champ-en-erreur select {
+  border: 2px solid var(--erreur);
+}
+
+.erreur-champ {
+  color: var(--erreur);
+  font-size: var(--taille-petit);
+  font-weight: 600;
+}
+
+fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset > .champ:last-child {
+  margin-bottom: 0;
+}
+
+/* Étapes numérotées des formulaires longs */
+
+.etape {
+  padding: var(--espace-3);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-grand);
+  background: var(--surface);
+}
+
+.etape legend {
+  float: left;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  margin-bottom: var(--espace-3);
+  font-size: 1.125rem;
+}
+
+.etape legend + * {
+  clear: left;
+}
+
+.numero-etape {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--bleu);
+  color: var(--surface);
+  font-size: var(--taille-petit);
+}
+
+/* Choix présentés en cartes (rôle à l'inscription) */
+
+.options-cartes {
+  display: grid;
+  gap: var(--espace-1);
+}
+
+.option-carte {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--hauteur-bouton);
+  padding: 0.75rem var(--espace-2);
+  border: 1px solid var(--bordure-champ);
+  border-radius: var(--rayon);
+  cursor: pointer;
+}
+
+.option-carte:has(input:checked) {
+  border: 2px solid var(--bleu);
+  background: var(--bleu-pale);
+}
+
+.option-carte input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--bleu);
+}
+
+.option-carte span {
+  display: grid;
+}
+
+.option-carte small {
+  color: var(--texte-secondaire);
+  font-size: var(--taille-petit);
+  font-weight: 400;
+}
+
+.formulaire > .bouton[type='submit'] {
+  width: 100%;
+}
+
+/* Connexion et inscription : une colonne étroite, centrée. */
+
+.page-etroite {
+  max-width: var(--largeur-formulaire);
+  margin: 0 auto;
+}
+
+.page-etroite > h1 {
+  margin-top: var(--espace-2);
+  text-align: center;
+}
+
+.page-etroite .formulaire {
+  max-width: none;
+}
+
+.formulaire > .etape + .etape {
+  margin-top: var(--espace-2);
+}
+
+.lien-bas {
+  text-align: center;
+}
+
+@media (width <= 40rem) {
+  .etape {
+    padding: var(--espace-2);
+  }
+}

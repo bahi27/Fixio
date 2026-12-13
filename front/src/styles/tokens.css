@@ -1,0 +1,53 @@
+:root {
+  /* Une seule couleur d'accent : le bleu. Le reste est blanc et gris. */
+  --bleu: #1b3f8b;
+  --bleu-fonce: #142f69;
+  --bleu-pale: #edf1fa;
+  --texte: #1a1f2b;
+  --texte-secondaire: #4a5468;
+  --fond: #ffffff;
+  --fond-doux: #f6f7f9;
+  --surface: #ffffff;
+  --bordure: #e3e6eb;
+  /* Contour des champs : plus foncé que les autres bordures pour rester visible (3:1). */
+  --bordure-champ: #6b7488;
+
+  /* Pastilles de statut : texte foncé sur fond pâle, 4,5:1 au moins. */
+  --succes: #0f6b3a;
+  --succes-fond: #e8f3ec;
+  --erreur: #b3261e;
+  --erreur-fond: #fbeeed;
+  --attente: #7a4600;
+  --attente-fond: #fdf1dc;
+  --neutre: #4a5468;
+  --neutre-fond: #eef0f3;
+
+  --focus: #f5b800;
+
+  --police: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --taille-texte: 1rem;
+  --taille-petit: 0.875rem;
+  --taille-titre: 1.75rem;
+  --taille-titre-accueil: 2.5rem;
+
+  --rayon: 8px;
+  --rayon-grand: 12px;
+  --rayon-pilule: 999px;
+  --ombre: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 6%);
+  --ombre-survol: 0 6px 16px rgb(16 24 40 / 10%);
+  --ombre-fenetre: 0 20px 40px rgb(16 24 40 / 18%);
+  /* Fond assombri derrière une fenêtre de confirmation. */
+  --voile: rgb(26 31 43 / 55%);
+
+  --hauteur-bouton: 48px;
+  --hauteur-entete: 4.5rem;
+  --espace-1: 0.5rem;
+  --espace-2: 1rem;
+  --espace-3: 1.5rem;
+  --espace-4: 2.5rem;
+  --espace-5: 4rem;
+  --largeur: 72rem;
+  --largeur-texte: 40rem;
+  --largeur-formulaire: 34rem;
+  --largeur-carte: 15rem;
+}

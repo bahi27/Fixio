@@ -1,0 +1,53 @@
+/** Conversions entre ce que lit une personne et ce qu'échange l'API. */
+
+const MINUTE = 60_000;
+const JOUR = 24 * 60 * MINUTE;
+
+const prix = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
+const jour = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
+const jourEtHeure = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
+const decimal = new Intl.NumberFormat('fr-FR');
+
+const prixRond = new Intl.NumberFormat('fr-FR', {
+  style: 'currency',
+  currency: 'EUR',
+  maximumFractionDigits: 0,
+});
+const jourCourt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
+
+export const formaterPrix = (centimes: number) => prix.format(centimes / 100);
+/** Prix sans centimes quand il tombe juste : « 90 € » plutôt que « 90,00 € ». */
+export const formaterPrixCourt = (centimes: number) =>
+  (centimes % 100 === 0 ? prixRond : prix).format(centimes / 100);
+export const formaterFourchette = (minimum: number, maximum: number) =>
+  `${formaterPrixCourt(minimum)} – ${formaterPrixCourt(maximum)}`;
+export const formaterDateCourte = (iso: string) => jourCourt.format(new Date(iso));
+export const formaterDate = (iso: string) => jour.format(new Date(iso));
+export const formaterDateHeure = (iso: string) => jourEtHeure.format(new Date(iso));
+export const formaterDuree = (heures: number) => `${decimal.format(heures)} h`;
+
+/** « 1 250,50 » → 125050. Calcul sur les chiffres, sans arrondi de nombre à virgule. */
+export function lireEuros(texte: string): number | null {
+  const lu = /^(\d{1,7})(?:[.,](\d{1,2}))?$/.exec(texte.replace(/[\s€]/g, ''));
+  if (!lu) return null;
+  return Number(lu[1]) * 100 + Number((lu[2] ?? '').padEnd(2, '0'));
+}
+
+/** « 2,5 » → 2.5 */
+export function lireNombre(texte: string): number | null {
+  const propre = texte.replace(/\s/g, '').replace(',', '.');
+  return /^\d{1,5}(\.\d{1,2})?$/.test(propre) ? Number(propre) : null;
+}
+
+/** Valeur d'un champ date (heure de la personne) vers un instant UTC. */
+export function versInstant(date: string, heure: string): string | null {
+  const instant = new Date(`${date}T${heure}`);
+  return Number.isNaN(instant.getTime()) ? null : instant.toISOString();
+}
+
+/** Jour local dans n jours, au format des champs date. */
+export function jourDans(jours: number): string {
+  const maintenant = new Date(Date.now() + jours * JOUR);
+  const local = new Date(maintenant.getTime() - maintenant.getTimezoneOffset() * MINUTE);
+  return local.toISOString().slice(0, 10);
+}

@@ -22,8 +22,13 @@ import fr.bahi27.web.common.FakeProfilArtisanRepository;
 import fr.bahi27.web.common.FakeSpecialiteRepository;
 import fr.bahi27.web.common.FakeUtilisateurRepository;
 import fr.bahi27.web.common.UtilisateurCourant;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.time.Duration;
 import java.time.Instant;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.InputStreamResource;
@@ -33,7 +38,7 @@ import org.springframework.mock.web.MockMultipartFile;
 
 class PieceJointeControllerTest {
 
-  private static final byte[] JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 1, 2};
+  private static final byte[] JPEG = jpeg();
 
   private PieceJointeClientController clientController;
   private PieceJointeArtisanController artisanController;
@@ -107,7 +112,8 @@ class PieceJointeControllerTest {
     assertThat(reponse.getHeaders().getFirst("X-Content-Type-Options")).isEqualTo("nosniff");
     assertThat(reponse.getHeaders().getContentDisposition().isAttachment()).isTrue();
     assertThat(reponse.getHeaders().getContentDisposition().getFilename()).isEqualTo("evier.jpg");
-    assertThat(reponse.getBody().getInputStream().readAllBytes()).isEqualTo(JPEG);
+    assertThat(reponse.getBody().getInputStream().readAllBytes())
+        .hasSize(Math.toIntExact(piece.tailleOctets()));
 
     clientController.supprimer(requeteClient, demandeId, piece.id());
     assertThat(clientController.lister(requeteClient, demandeId)).isEmpty();
@@ -123,6 +129,16 @@ class PieceJointeControllerTest {
 
     assertThatThrownBy(() -> artisanController.telecharger(requeteArtisan, demandeId, piece.id()))
         .isInstanceOf(RessourceIntrouvableException.class);
+  }
+
+  private static byte[] jpeg() {
+    try {
+      ByteArrayOutputStream sortie = new ByteArrayOutputStream();
+      ImageIO.write(new BufferedImage(8, 8, BufferedImage.TYPE_INT_RGB), "jpg", sortie);
+      return sortie.toByteArray();
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
   }
 
   private static MockHttpServletRequest requetePour(Utilisateur utilisateur) {

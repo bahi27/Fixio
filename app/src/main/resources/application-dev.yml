@@ -1,6 +1,22 @@
+# Developpement local uniquement (./run.sh) : valeurs par defaut et Swagger ouvert.
+spring:
+  datasource:
+    url: jdbc:postgresql://${DATABASE_HOST:localhost}:${DATABASE_PORT:5432}/${DATABASE_NAME:bahi27}
+    username: ${DATABASE_USERNAME:bahi27}
+    password: ${DATABASE_PASSWORD:bahi27}
 bahi27:
+  stockage:
+    dossier: ${BAHI27_STOCKAGE_DOSSIER:donnees/pieces-jointes}
   securite:
     documentation-publique: true
+    # Serveur de developpement du front (Vite) et Swagger.
+    origines-autorisees: ${BAHI27_ORIGINES_AUTORISEES:http://localhost:5173,http://localhost:8080}
+    # Le serveur de developpement est en HTTP simple.
+    cookie-securise: false
+    # Sans ces variables, aucun ADMIN n'est cree.
+    admin-initial:
+      email: ${BAHI27_ADMIN_EMAIL:}
+      mot-de-passe: ${BAHI27_ADMIN_MOT_DE_PASSE:}
 springdoc:
   swagger-ui:
     # Le jeton saisi dans Authorize survit au rechargement de la page (stocke dans le navigateur).

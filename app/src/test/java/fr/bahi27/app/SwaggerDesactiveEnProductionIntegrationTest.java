@@ -2,7 +2,7 @@ package fr.bahi27.app;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.net.URI;
+import fr.bahi27.app.support.Visiteurs;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -42,12 +42,11 @@ class SwaggerDesactiveEnProductionIntegrationTest {
   void aucune_description_openapi_n_est_exposee() throws Exception {
     HttpResponse<String> reponse = obtenir("/v3/api-docs");
 
-    assertThat(reponse.body()).doesNotContain("\"openapi\"").doesNotContain("bahi27 API");
+    assertThat(reponse.body()).doesNotContain("\"openapi\"").doesNotContain("Fixio API");
   }
 
   private HttpResponse<String> obtenir(String chemin) throws Exception {
-    HttpRequest requete =
-        HttpRequest.newBuilder().uri(URI.create("http://localhost:" + port + chemin)).GET().build();
+    HttpRequest requete = Visiteurs.requete(port, chemin).GET().build();
     return HttpClient.newBuilder()
         .followRedirects(HttpClient.Redirect.NORMAL)
         .build()

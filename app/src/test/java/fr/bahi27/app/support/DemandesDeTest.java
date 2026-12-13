@@ -10,9 +10,7 @@ import java.time.temporal.ChronoUnit;
 public final class DemandesDeTest {
 
   public static final String DEMANDES = "/api/clients/moi/demandes";
-  public static final byte[] PNG = {
-    (byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13
-  };
+  public static final byte[] PNG = ImagesDeTest.png();
 
   private final RequetesHttp requetes;
   private final ComptesDeTest comptes;

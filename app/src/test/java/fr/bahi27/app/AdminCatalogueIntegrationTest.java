@@ -2,11 +2,11 @@ package fr.bahi27.app;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import fr.bahi27.app.support.Visiteurs;
 import fr.bahi27.domain.user.PasswordHasher;
 import fr.bahi27.domain.user.Role;
 import fr.bahi27.domain.user.Utilisateur;
 import fr.bahi27.domain.user.UtilisateurRepository;
-import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -261,8 +261,7 @@ class AdminCatalogueIntegrationTest {
 
   private HttpResponse<String> envoyer(String methode, String chemin, String corps, String jeton)
       throws Exception {
-    HttpRequest.Builder constructeur =
-        HttpRequest.newBuilder(URI.create("http://localhost:" + port + chemin));
+    HttpRequest.Builder constructeur = Visiteurs.requete(port, chemin);
     if (jeton != null) {
       constructeur.header("Authorization", "Bearer " + jeton);
     }

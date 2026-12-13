@@ -1,11 +1,16 @@
+# Sans profil, l'application se comporte comme en production : les variables sans valeur par
+# defaut sont obligatoires (voir VariablesObligatoires). Seul le profil dev en fournit.
+server:
+  # Le reverse proxy termine HTTPS : X-Forwarded-* n'est cru que s'il vient du reseau prive.
+  forward-headers-strategy: native
 spring:
   # Aucun compte Spring par defaut : l'authentification passe uniquement par notre filtre a jeton.
   autoconfigure:
     exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
   datasource:
-    url: jdbc:postgresql://${DATABASE_HOST:localhost}:${DATABASE_PORT:5432}/${DATABASE_NAME:bahi27}
-    username: ${DATABASE_USERNAME:bahi27}
-    password: ${DATABASE_PASSWORD:bahi27}
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
   # Une image par envoi, 5 Mo au plus (meme limite que PieceJointe.TAILLE_MAX_OCTETS).
   servlet:
     multipart:
@@ -19,29 +24,39 @@ spring:
     enabled: true
 info:
   app:
-    title: bahi27 API
+    title: Fixio API
     version: @project.version@
 management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health
 springdoc:
   api-docs:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
 bahi27:
+  # Protection contre les abus : connexion et inscription par adresse IP, le reste par utilisateur
+  # (ou par adresse IP sans jeton). Au-dela : 429 avec Retry-After.
+  limites:
+    connexions-par-minute: 5
+    inscriptions-par-heure: 5
+    requetes-par-minute: 120
   stockage:
     # Dossier des pieces jointes, jamais servi directement (telechargement par l'API seulement).
-    dossier: ${BAHI27_STOCKAGE_DOSSIER:donnees/pieces-jointes}
+    dossier: ${BAHI27_STOCKAGE_DOSSIER}
   securite:
     # Swagger et /v3/api-docs sont ouverts uniquement hors production.
     documentation-publique: false
-    # Aucune valeur par defaut : sans ces variables, aucun ADMIN n'est cree.
+    # Origines du site web, separees par des virgules (ex : https://exemple.fr). Jamais "*".
+    origines-autorisees: ${BAHI27_ORIGINES_AUTORISEES}
+    # Cookie de session du site : Secure et prefixe __Host- partout, sauf en developpement.
+    cookie-securise: true
+    # Seule source du premier compte ADMIN.
     admin-initial:
-      email: ${BAHI27_ADMIN_EMAIL:}
-      mot-de-passe: ${BAHI27_ADMIN_MOT_DE_PASSE:}
+      email: ${BAHI27_ADMIN_EMAIL}
+      mot-de-passe: ${BAHI27_ADMIN_MOT_DE_PASSE}
 logging:
   pattern:
     console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} [%thread] %-5level %logger{40} - %msg%n"

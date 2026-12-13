@@ -59,6 +59,24 @@ public class DocumentationApiConfiguration {
   }
 
   @Bean
+  public OpenApiCustomizer documentationDeLaSession() {
+    return openApi -> {
+      documenter(
+          openApi,
+          "/api/auth/session",
+          PathItem::getGet,
+          "Savoir qui est connecte (tous les roles)",
+          Map.of("200", "Utilisateur connecte", "401", "Jeton ou cookie absent ou invalide"));
+      documenter(
+          openApi,
+          "/api/csrf",
+          PathItem::getGet,
+          "Obtenir le jeton CSRF de la session du site, a renvoyer dans X-CSRF-Token",
+          Map.of("200", "Jeton CSRF", "401", "Jeton ou cookie absent ou invalide"));
+    };
+  }
+
+  @Bean
   public OpenApiCustomizer documentationDesAdresses() {
     return openApi -> {
       documenter(
@@ -232,6 +250,16 @@ public class DocumentationApiConfiguration {
   @Bean
   public OpenApiCustomizer documentationAdminDesArtisans() {
     return openApi -> {
+      documenter(
+          openApi,
+          "/api/admin/artisans",
+          PathItem::getGet,
+          "Lister les artisans par statut de verification, EN_ATTENTE par defaut (role ADMIN)",
+          Map.of(
+              "200", "Page d'artisans, les plus anciens d'abord",
+              "400", "Statut inconnu ou pagination invalide (taille maximale 50)",
+              "401", "Jeton absent ou invalide",
+              "403", "Role ADMIN requis"));
       documenter(
           openApi,
           "/api/admin/artisans/{profilId}/verification",

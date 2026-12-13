@@ -1,0 +1,86 @@
+import { useQuery } from '@tanstack/react-query';
+import { lireMetiers } from '../api/metiers';
+import type { Metiers } from '../api/metiers';
+import type { Specialite } from '../api/schemas';
+import { textes } from '../textes';
+import type { NomIcone } from './Icone';
+
+/** Le catalogue change rarement : une lecture par heure suffit. */
+export function useMetiers() {
+  return useQuery({
+    queryKey: ['metiers'],
+    queryFn: lireMetiers,
+    staleTime: 3_600_000,
+    select: accentuer,
+  });
+}
+
+const nomAffiche = (nom: string) => textes.catalogue[nom] ?? nom;
+
+function accentuer({ categories, specialites }: Metiers): Metiers {
+  return {
+    categories: categories.map((categorie) => ({ ...categorie, nom: nomAffiche(categorie.nom) })),
+    specialites: specialites.map((specialite) => ({
+      ...specialite,
+      nom: nomAffiche(specialite.nom),
+    })),
+  };
+}
+
+export function nomMetier(metiers: Metiers | undefined, id: number): string {
+  return metiers?.specialites.find((specialite) => specialite.id === id)?.nom ?? '…';
+}
+
+const ICONES: [RegExp, NomIcone][] = [
+  [/plomb|sanitaire|eau|chauffe/, 'plomberie'],
+  [/electri/, 'electricite'],
+  [/serrur|blindage/, 'serrurerie'],
+  [/macon|mur|terrasse/, 'maconnerie'],
+  [/peint|enduit/, 'peinture'],
+  [/menuis|parquet|fenetre|porte/, 'menuiserie'],
+];
+
+/** Icône d'une catégorie, d'après son nom : le catalogue peut grandir sans casser l'affichage. */
+export function iconeCategorie(nom: string): NomIcone {
+  const simple = normaliser(nom);
+  return ICONES.find(([motif]) => motif.test(simple))?.[1] ?? 'outil';
+}
+
+/** Icône du métier d'une demande : celle de sa catégorie. */
+export function iconeMetier(metiers: Metiers | undefined, specialiteId: number): NomIcone {
+  const specialite = metiers?.specialites.find(({ id }) => id === specialiteId);
+  const categorie = metiers?.categories.find(({ id }) => id === specialite?.categorieId);
+  return categorie ? iconeCategorie(categorie.nom) : 'outil';
+}
+
+export function nomCategorie(metiers: Metiers, specialite: Specialite): string {
+  return metiers.categories.find(({ id }) => id === specialite.categorieId)?.nom ?? '';
+}
+
+/**
+ * Métiers qui répondent à une recherche libre. Chaque mot est réduit à ses cinq premières lettres :
+ * « plombier » trouve « Plomberie », « serrurier » trouve « Serrurerie ».
+ */
+export function chercherMetiers(metiers: Metiers, texte: string): Specialite[] {
+  const racines = normaliser(texte)
+    .split(/[^a-z]+/)
+    .filter((mot) => mot.length >= 3)
+    .map((mot) => mot.slice(0, 5));
+  if (racines.length === 0) return metiers.specialites;
+  const score = (specialite: Specialite) => {
+    const cible = normaliser(`${nomCategorie(metiers, specialite)} ${specialite.nom}`);
+    return racines.filter((racine) => cible.includes(racine)).length;
+  };
+  return metiers.specialites
+    .map((specialite) => ({ specialite, points: score(specialite) }))
+    .filter(({ points }) => points > 0)
+    .sort((a, b) => b.points - a.points)
+    .map(({ specialite }) => specialite);
+}
+
+function normaliser(texte: string): string {
+  return texte
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+}

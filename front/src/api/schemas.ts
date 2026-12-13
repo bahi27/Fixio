@@ -1,0 +1,194 @@
+import { z } from 'zod';
+
+/** Formes des réponses de l'API. Les types TypeScript en sont déduits, jamais écrits à la main. */
+
+const identifiant = z.number().int();
+const centimes = z.number().int();
+const date = z.iso.datetime({ offset: true });
+
+export const schemaRole = z.enum(['CLIENT', 'ARTISAN', 'ADMIN']);
+export const schemaUrgence = z.enum(['FAIBLE', 'NORMALE', 'URGENTE']);
+const statutDemande = z.enum(['BROUILLON', 'PUBLIEE', 'ATTRIBUEE', 'TERMINEE', 'ANNULEE']);
+const statutOffre = z.enum(['EN_ATTENTE', 'ACCEPTEE', 'REFUSEE', 'RETIREE', 'EXPIREE']);
+const statutMission = z.enum(['PLANIFIEE', 'EN_COURS', 'TERMINEE', 'ANNULEE']);
+const statutVerification = z.enum(['EN_ATTENTE', 'VERIFIE', 'REFUSE']);
+
+export const pageDe = <T extends z.ZodType>(element: T) =>
+  z.object({
+    elements: z.array(element),
+    page: z.number().int(),
+    taille: z.number().int(),
+    total: z.number().int(),
+  });
+
+export const schemaUtilisateur = z.object({
+  id: identifiant,
+  email: z.string(),
+  nom: z.string(),
+  prenom: z.string(),
+  telephone: z.string().nullable(),
+  role: schemaRole,
+});
+
+export const schemaSession = z.object({ utilisateur: schemaUtilisateur });
+
+export const schemaAdresse = z.object({
+  id: identifiant,
+  rue: z.string(),
+  codePostal: z.string(),
+  ville: z.string(),
+  pays: z.string(),
+  parDefaut: z.boolean(),
+});
+
+export const schemaCategorie = z.object({ id: identifiant, nom: z.string() });
+
+export const schemaSpecialite = z.object({
+  id: identifiant,
+  categorieId: identifiant,
+  nom: z.string(),
+});
+
+export const schemaDemande = z.object({
+  id: identifiant,
+  specialiteId: identifiant,
+  codePostal: z.string(),
+  ville: z.string(),
+  titre: z.string(),
+  description: z.string(),
+  budgetMinCentimes: centimes,
+  budgetMaxCentimes: centimes,
+  urgence: schemaUrgence,
+  dateInterventionSouhaitee: date,
+  statut: statutDemande,
+  creeLe: date,
+});
+
+export const schemaPhoto = z.object({ id: identifiant, nomFichier: z.string() });
+
+export const schemaDemandeArtisan = z.object({
+  id: identifiant,
+  specialiteId: identifiant,
+  titre: z.string(),
+  description: z.string(),
+  urgence: schemaUrgence,
+  dateInterventionSouhaitee: date,
+  ville: z.string(),
+  codePostal: z.string(),
+  statut: statutDemande,
+  creeLe: date,
+});
+
+export const schemaDemandeArtisanDetail = z.object({
+  demande: schemaDemandeArtisan,
+  piecesJointes: z.array(schemaPhoto),
+});
+
+const offre = z.object({
+  id: identifiant,
+  prixProposeCentimes: centimes,
+  description: z.string().nullable(),
+  dureeEstimeeHeures: z.number(),
+  dateExpiration: date,
+  statut: statutOffre,
+  creeLe: date,
+});
+
+export const schemaOffreRecue = offre.extend({
+  artisan: z
+    .object({
+      nomAffichage: z.string(),
+      tarifHoraireIndicatifCentimes: centimes.nullable(),
+      villeIntervention: z.string(),
+    })
+    .nullable(),
+});
+
+export const schemaOffreArtisan = offre.extend({ demandeId: identifiant });
+
+export const schemaAcceptation = z.object({ missionId: identifiant });
+
+export const schemaMission = z.object({
+  id: identifiant,
+  statut: statutMission,
+  prixFinalCentimes: centimes,
+  ville: z.string(),
+  datePlanifiee: date.nullable(),
+  dateDebut: date.nullable(),
+  dateFin: date.nullable(),
+  creeLe: date,
+});
+
+const adresseMission = z
+  .object({ rue: z.string(), codePostal: z.string(), ville: z.string(), pays: z.string() })
+  .nullable();
+
+/** Coordonnées nulles une fois la mission close : le serveur ne les envoie plus. */
+export const schemaMissionClient = z.object({
+  mission: schemaMission,
+  titreDemande: z.string(),
+  adresse: adresseMission,
+  artisanNomAffichage: z.string().nullable(),
+  artisanTelephone: z.string().nullable(),
+});
+
+export const schemaMissionArtisan = z.object({
+  mission: schemaMission,
+  titreDemande: z.string(),
+  adresse: adresseMission,
+  clientPrenom: z.string().nullable(),
+  clientTelephone: z.string().nullable(),
+});
+
+export const schemaProfilArtisan = z.object({
+  id: identifiant,
+  nomAffichage: z.string(),
+  numeroSiret: z.string(),
+  villeIntervention: z.string(),
+  description: z.string().nullable(),
+  statutVerification: statutVerification,
+  specialites: z.array(
+    z.object({
+      specialiteId: identifiant,
+      tarifHoraireIndicatifCentimes: centimes,
+      anneesExperience: z.number().int(),
+    }),
+  ),
+});
+
+export const schemaArtisanAVerifier = z.object({
+  id: identifiant,
+  nomAffichage: z.string(),
+  numeroSiret: z.string(),
+  villeIntervention: z.string(),
+  description: z.string().nullable(),
+  statutVerification: statutVerification,
+  creeLe: date,
+});
+
+export type Role = z.infer<typeof schemaRole>;
+export type Urgence = z.infer<typeof schemaUrgence>;
+export type Utilisateur = z.infer<typeof schemaUtilisateur>;
+export type Adresse = z.infer<typeof schemaAdresse>;
+export type Categorie = z.infer<typeof schemaCategorie>;
+export type Specialite = z.infer<typeof schemaSpecialite>;
+export type Demande = z.infer<typeof schemaDemande>;
+export type Photo = z.infer<typeof schemaPhoto>;
+export type DemandeArtisan = z.infer<typeof schemaDemandeArtisan>;
+export type DemandeArtisanDetail = z.infer<typeof schemaDemandeArtisanDetail>;
+export type OffreRecue = z.infer<typeof schemaOffreRecue>;
+export type OffreArtisan = z.infer<typeof schemaOffreArtisan>;
+export type Mission = z.infer<typeof schemaMission>;
+export type MissionClient = z.infer<typeof schemaMissionClient>;
+export type MissionArtisan = z.infer<typeof schemaMissionArtisan>;
+export type ProfilArtisan = z.infer<typeof schemaProfilArtisan>;
+export type MetierArtisan = ProfilArtisan['specialites'][number];
+export type ArtisanAVerifier = z.infer<typeof schemaArtisanAVerifier>;
+
+/** Une page de résultats. */
+export interface Page<T> {
+  elements: T[];
+  page: number;
+  taille: number;
+  total: number;
+}

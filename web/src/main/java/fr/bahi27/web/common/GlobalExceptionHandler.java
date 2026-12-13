@@ -2,12 +2,14 @@ package fr.bahi27.web.common;
 
 import fr.bahi27.domain.common.AccesInterditException;
 import fr.bahi27.domain.common.ConflitDeConcurrenceException;
+import fr.bahi27.domain.common.QuotaAtteintException;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -17,6 +19,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
@@ -62,6 +65,19 @@ public class GlobalExceptionHandler {
     return reponse(HttpStatus.CONFLICT, ex.getMessage(), request);
   }
 
+  @ExceptionHandler(QuotaAtteintException.class)
+  public ResponseEntity<ErrorResponse> handleQuotaAtteint(
+      QuotaAtteintException ex, HttpServletRequest request) {
+    log.warn("Quota atteint sur {}", request.getRequestURI());
+    ResponseEntity<ErrorResponse> refus =
+        reponse(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage(), request);
+    return ResponseEntity.status(refus.getStatusCode())
+        .header(
+            HttpHeaders.RETRY_AFTER,
+            String.valueOf(QuotaAtteintException.DELAI_AVANT_NOUVEL_ESSAI.toSeconds()))
+        .body(refus.getBody());
+  }
+
   /** Limite de multipart atteinte avant meme d'arriver au controle metier. */
   @ExceptionHandler(MaxUploadSizeExceededException.class)
   public ResponseEntity<ErrorResponse> handleFichierTropGros(
@@ -76,6 +92,13 @@ public class GlobalExceptionHandler {
     log.warn("Envoi de fichier invalide sur {}", request.getRequestURI());
     return reponse(
         HttpStatus.BAD_REQUEST, "Le fichier doit etre envoye dans le champ 'fichier'", request);
+  }
+
+  /** Identifiant ou filtre illisible dans l'adresse, par exemple /demandes/abc. */
+  @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+  public ResponseEntity<ErrorResponse> handleParametreInvalide(
+      MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
+    return reponse(HttpStatus.BAD_REQUEST, "Valeur invalide pour '" + ex.getName() + "'", request);
   }
 
   @ExceptionHandler(HttpMediaTypeNotSupportedException.class)

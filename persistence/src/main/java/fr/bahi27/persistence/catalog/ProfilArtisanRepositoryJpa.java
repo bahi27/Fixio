@@ -3,6 +3,7 @@ package fr.bahi27.persistence.catalog;
 import fr.bahi27.domain.catalog.ArtisanSpecialite;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ProfilArtisanRepository;
+import fr.bahi27.domain.catalog.StatutVerification;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import java.util.List;
@@ -50,20 +51,24 @@ public class ProfilArtisanRepositoryJpa implements ProfilArtisanRepository {
     Page<ProfilArtisanEntity> resultat =
         springData.rechercherVerifies(
             specialiteId, ville, PaginationJpa.versPageable(page, TRI_RECHERCHE));
-    Map<Long, List<ArtisanSpecialiteEntity>> liens = liensDesProfils(resultat.getContent());
-    List<ProfilArtisan> profils =
-        resultat.getContent().stream()
-            .map(
-                entite ->
-                    ProfilArtisanMapper.versDomaine(
-                        entite, liens.getOrDefault(entite.getId(), List.of())))
-            .toList();
-    return new PageResultat<>(profils, resultat.getTotalElements());
+    return new PageResultat<>(versDomaine(resultat.getContent()), resultat.getTotalElements());
+  }
+
+  @Override
+  public PageResultat<ProfilArtisan> trouverParStatut(StatutVerification statut, PageRequete page) {
+    Page<ProfilArtisanEntity> resultat =
+        springData.findByStatutVerification(
+            statut.name(), PaginationJpa.versPageable(page, Sort.by("creeLe", "id")));
+    return new PageResultat<>(versDomaine(resultat.getContent()), resultat.getTotalElements());
   }
 
   @Override
   public List<ProfilArtisan> trouverParIds(List<Long> ids) {
-    List<ProfilArtisanEntity> entites = springData.findAllById(ids);
+    return versDomaine(springData.findAllById(ids));
+  }
+
+  /** Une seule lecture des specialites pour tous les profils. */
+  private List<ProfilArtisan> versDomaine(List<ProfilArtisanEntity> entites) {
     Map<Long, List<ArtisanSpecialiteEntity>> liens = liensDesProfils(entites);
     return entites.stream()
         .map(

@@ -1,0 +1,4 @@
+org.springframework.context.ApplicationListener=\
+fr.bahi27.app.configuration.VerificationVariablesObligatoires
+org.springframework.boot.diagnostics.FailureAnalyzer=\
+fr.bahi27.app.configuration.AnalyseConfigurationManquante

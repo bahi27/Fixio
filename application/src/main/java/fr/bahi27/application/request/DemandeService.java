@@ -39,6 +39,7 @@ public class DemandeService {
 
   public Demande creer(Long clientId, DemandeCommand commande) {
     LieuDemande lieu = verifierReferences(clientId, commande);
+    Demande.verifierQuota(demandeRepository.compterOuvertes(clientId));
     Demande demande =
         new Demande(
             clientId,

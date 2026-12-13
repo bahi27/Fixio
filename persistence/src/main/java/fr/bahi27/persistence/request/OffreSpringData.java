@@ -15,6 +15,8 @@ interface OffreSpringData extends JpaRepository<OffreEntity, Long> {
 
   Page<OffreEntity> findByArtisanId(Long artisanId, Pageable page);
 
+  long countByArtisanIdAndStatut(Long artisanId, String statut);
+
   Page<OffreEntity> findByDemandeId(Long demandeId, Pageable page);
 
   List<OffreEntity> findByStatutAndDateExpirationLessThanEqual(

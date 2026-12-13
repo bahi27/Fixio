@@ -46,6 +46,11 @@ public class FakeJetonRepository implements JetonRepository, JetonService {
   }
 
   @Override
+  public String jetonCsrf(String jeton) {
+    return "csrf:" + jeton;
+  }
+
+  @Override
   public String empreinte(String jeton) {
     return "empreinte:" + jeton;
   }

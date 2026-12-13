@@ -13,5 +13,8 @@ public interface DemandeRepository {
 
   PageResultat<Demande> trouverParClient(Long clientId, PageRequete page);
 
+  /** Demandes du client encore en BROUILLON ou PUBLIEE. */
+  long compterOuvertes(Long clientId);
+
   Demande sauvegarder(Demande demande);
 }

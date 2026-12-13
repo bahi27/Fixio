@@ -2,10 +2,10 @@ package fr.bahi27.app;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import fr.bahi27.app.support.Visiteurs;
 import fr.bahi27.domain.user.Role;
 import fr.bahi27.domain.user.Utilisateur;
 import fr.bahi27.domain.user.UtilisateurRepository;
-import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -84,8 +84,7 @@ class AdminInitialIntegrationTest {
   private HttpResponse<String> envoyer(String methode, String chemin, String corps, String jeton)
       throws Exception {
     HttpRequest.Builder requete =
-        HttpRequest.newBuilder()
-            .uri(URI.create("http://localhost:" + port + chemin))
+        Visiteurs.requete(port, chemin)
             .header("Content-Type", "application/json")
             .method(
                 methode,
