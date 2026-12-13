@@ -5,13 +5,16 @@ import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.request.Demande;
 import fr.bahi27.domain.request.DemandeRepository;
+import fr.bahi27.domain.request.FiltreDemandes;
 import fr.bahi27.domain.request.StatutDemande;
+import fr.bahi27.persistence.common.FiltresJpa;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,13 +41,24 @@ public class DemandeRepositoryJpa implements DemandeRepository {
       return new PageResultat<>(List.of(), 0);
     }
     return versPageResultat(
-        springData.findByStatutAndSpecialiteIdIn(
+        springData.findByStatutAndSpecialiteIdInAndMasqueeLeIsNull(
             StatutDemande.PUBLIEE.name(), specialiteIds, versPageable(page)));
   }
 
   @Override
   public PageResultat<Demande> trouverParClient(Long clientId, PageRequete page) {
     return versPageResultat(springData.findByClientId(clientId, versPageable(page)));
+  }
+
+  @Override
+  public PageResultat<Demande> rechercher(FiltreDemandes filtre, PageRequete page) {
+    Specification<DemandeEntity> criteres =
+        FiltresJpa.<DemandeEntity>egal(
+                "statut", filtre.statut() == null ? null : filtre.statut().name())
+            .and(FiltresJpa.egal("specialiteId", filtre.specialiteId()))
+            .and(FiltresJpa.egal("clientId", filtre.clientId()))
+            .and(FiltresJpa.renseigne("masqueeLe", filtre.masquee()));
+    return versPageResultat(springData.findAll(criteres, versPageable(page)));
   }
 
   @Override
