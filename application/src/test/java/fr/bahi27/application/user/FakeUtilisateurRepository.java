@@ -1,8 +1,12 @@
 package fr.bahi27.application.user;
 
+import fr.bahi27.domain.common.PageRequete;
+import fr.bahi27.domain.common.PageResultat;
+import fr.bahi27.domain.user.FiltreUtilisateurs;
 import fr.bahi27.domain.user.Utilisateur;
 import fr.bahi27.domain.user.UtilisateurRepository;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -59,5 +63,18 @@ public class FakeUtilisateurRepository implements UtilisateurRepository {
         utilisateur.getModifieLe(),
         utilisateur.getNbEchecsConnexion(),
         utilisateur.getVerrouilleJusqua());
+  }
+
+  @Override
+  public PageResultat<Utilisateur> rechercher(FiltreUtilisateurs filtre, PageRequete page) {
+    List<Utilisateur> retenus =
+        utilisateurs.values().stream()
+            .filter(u -> filtre.role() == null || u.getRole() == filtre.role())
+            .filter(u -> filtre.statut() == null || u.getStatut() == filtre.statut())
+            .filter(u -> filtre.email() == null || u.getEmail().equals(filtre.email()))
+            .toList();
+    int debut = Math.min(page.numero() * page.taille(), retenus.size());
+    int fin = Math.min(debut + page.taille(), retenus.size());
+    return new PageResultat<>(retenus.subList(debut, fin), retenus.size());
   }
 }
