@@ -15,7 +15,6 @@ import fr.bahi27.application.user.AdresseService;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
-import fr.bahi27.domain.catalog.StatutVerification;
 import fr.bahi27.domain.common.AccesInterditException;
 import fr.bahi27.domain.request.NiveauUrgence;
 import fr.bahi27.domain.request.StatutDemande;
@@ -144,7 +143,7 @@ class ArtisanControllersTest {
     profil.ajouterSpecialite(specialiteId, 4000L, 2);
     Long profilId = profils.sauvegarder(profil).getId();
     if (verifie) {
-      service.verifier(profilId, StatutVerification.VERIFIE);
+      profils.marquerVerifie(profilId);
     }
   }
 

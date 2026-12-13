@@ -81,7 +81,7 @@ class ProfilArtisanControllerTest {
   @Test
   void un_profil_verifie_repasse_en_attente_apres_un_changement_de_siret() {
     ProfilArtisanReponse creee = controller.creer(requete, creation(SIRET, "Marseille"));
-    service.verifier(creee.id(), StatutVerification.VERIFIE);
+    profilRepository.marquerVerifie(creee.id());
 
     ProfilArtisanReponse modifiee =
         controller.changerSiret(requete, new ChangementSiretRequete("10000000000016"));
