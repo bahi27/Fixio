@@ -20,6 +20,16 @@ par défaut et ne doivent jamais être écrites dans le dépôt.
 | `BAHI27_ADMIN_MOT_DE_PASSE` | son mot de passe, 12 caractères au moins | long et aléatoire |
 | `BAHI27_STOCKAGE_DOSSIER` | dossier des photos, sur un disque persistant et sauvegardé | `/var/lib/fixio/pieces-jointes` |
 
+Une seule variable est facultative :
+
+| Variable | Contenu | Par défaut |
+| --- | --- | --- |
+| `BAHI27_ANNUAIRE_ACTIF` | contrôle du SIRET dans l'Annuaire des entreprises (`recherche-entreprises.api.gouv.fr`, délai 3 s). `false` : aucun appel, le résultat est « non contrôlé » | `true` |
+
+Le serveur doit pouvoir joindre `https://recherche-entreprises.api.gouv.fr` en
+sortie. En cas de panne de ce service, l'inscription d'un artisan continue : le
+résultat « non contrôlé » est affiché à l'administrateur.
+
 Le compte ADMIN est créé au premier démarrage s'il n'existe pas. Changer la
 variable ensuite ne change pas le mot de passe d'un compte existant.
 
@@ -27,7 +37,10 @@ variable ensuite ne change pas le mot de passe d'un compte existant.
 
 1. PostgreSQL 17 : base vide et compte dédié, non exposés sur Internet.
 2. Dossier des photos : créé, accessible en écriture au seul compte système de
-   l'application.
+   l'application. Les documents de vérification des artisans (Kbis, attestations)
+   vont dans son sous-dossier `documents-verification` : il ne doit **jamais** être
+   servi par le proxy. Seul l'administrateur les lit, par l'API ; ils sont supprimés
+   7 jours après sa décision.
 3. Application : `mvn clean verify`, puis
    `java -jar app/target/app-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod`.
    Les migrations de la base s'appliquent toutes seules.
@@ -65,7 +78,11 @@ autre proxy, reproduire ces points :
 - [ ] Certificat TLS et son renouvellement automatique.
 - [ ] Reverse proxy, selon la section précédente.
 - [ ] Sauvegardes quotidiennes de la base (`pg_dump`) **et** du dossier des photos,
-      copiées hors du serveur.
+      copiées hors du serveur. Les sauvegardes contiennent les documents des
+      artisans : les chiffrer et limiter leur durée de conservation.
+- [ ] Durée de conservation du journal d'audit (adresses IP) à décider : la table
+      `journal_audit` refuse toute modification et tout effacement, une purge demandera
+      une migration dédiée.
 - [ ] Restauration testée pour de vrai sur une autre machine : une sauvegarde jamais
       restaurée ne compte pas.
 - [ ] Mise à jour : sauvegarder, remplacer le jar et `front/dist` ensemble, contrôler la santé.
