@@ -1,7 +1,7 @@
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { z } from 'zod';
 import { ACCUEILS, useActionsSession, useSession } from '../auth/session';
-import { Champ } from '../composants/Champ';
+import { Champ, ChampMotDePasse } from '../composants/Champ';
 import { Formulaire } from '../composants/Formulaire';
 import { Page } from '../composants/Page';
 import { useFormulaire } from '../composants/useFormulaire';
@@ -40,9 +40,8 @@ function FormulaireConnexion() {
   return (
     <Formulaire etat={etat} envoi={connexion.envoyer}>
       <Champ nom="email" type="email" etiquette={connexion.email} autoComplete="username" />
-      <Champ
+      <ChampMotDePasse
         nom="motDePasse"
-        type="password"
         etiquette={connexion.motDePasse}
         autoComplete="current-password"
       />

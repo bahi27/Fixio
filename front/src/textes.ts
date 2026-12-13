@@ -11,6 +11,7 @@ export const textes = {
     annuler: 'Retour',
     enCours: 'Envoi en cours…',
     facultatif: '(facultatif)',
+    afficherMotDePasse: 'Afficher le mot de passe',
     choisir: 'Choisir…',
     pagePrecedente: 'Page précédente',
     pageSuivante: 'Page suivante',

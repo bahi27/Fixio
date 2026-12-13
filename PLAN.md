@@ -230,7 +230,7 @@ Spécification : `docs/phase-6.md`. Le site est dans `front/`.
 
 Spécification : `docs/phase-7.md`.
 
-- [ ] 1. Bouton « œil » pour afficher ou masquer le mot de passe (connexion, inscription)
+- [x] 1. Bouton « œil » pour afficher ou masquer le mot de passe (connexion, inscription)
 - [ ] 2. SIRET contrôlé dans l'Annuaire des entreprises (port `VerificationEntreprise`)
 - [ ] 3. Documents de vérification privés (1 à 3, JPEG/PNG/PDF, 5 Mo), lus par l'ADMIN seul,
       supprimés après la décision ; refus avec un motif visible de l'artisan

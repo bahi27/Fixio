@@ -37,7 +37,7 @@ export async function inscrire(page: Page, qui: Personne, role: 'client' | 'arti
   await page.getByLabel('Nom', { exact: true }).fill(qui.nom);
   await page.getByLabel(/Téléphone/).fill(qui.telephone);
   await page.getByLabel('Adresse e-mail').fill(qui.email);
-  await page.getByLabel('Mot de passe').fill(MOT_DE_PASSE);
+  await page.getByLabel('Mot de passe', { exact: true }).fill(MOT_DE_PASSE);
   await page.getByRole('button', { name: 'Créer mon compte' }).click();
   await expect(page.getByText('Votre compte est créé.')).toBeVisible();
 }
@@ -45,7 +45,7 @@ export async function inscrire(page: Page, qui: Personne, role: 'client' | 'arti
 export async function connecter(page: Page, email: string, motDePasse: string) {
   await page.goto('/connexion');
   await page.getByLabel('Adresse e-mail').fill(email);
-  await page.getByLabel('Mot de passe').fill(motDePasse);
+  await page.getByLabel('Mot de passe', { exact: true }).fill(motDePasse);
   await page.getByRole('button', { name: 'Se connecter' }).click();
 }
 
