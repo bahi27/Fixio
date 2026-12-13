@@ -1,6 +1,7 @@
 package fr.bahi27.app.configuration;
 
 import fr.bahi27.application.catalog.ProfilArtisanService;
+import fr.bahi27.application.mission.AdministrationMissionService;
 import fr.bahi27.application.mission.MissionArtisanService;
 import fr.bahi27.application.mission.MissionClientService;
 import fr.bahi27.application.mission.MissionService;
@@ -8,6 +9,7 @@ import fr.bahi27.application.request.AttributionService;
 import fr.bahi27.application.request.OffreClientService;
 import fr.bahi27.application.user.AdresseService;
 import fr.bahi27.application.user.ProfilService;
+import fr.bahi27.domain.common.Audit;
 import fr.bahi27.domain.common.Transaction;
 import fr.bahi27.domain.mission.MissionRepository;
 import org.springframework.context.annotation.Bean;
@@ -46,5 +48,15 @@ public class MissionConfiguration {
       Transaction transaction) {
     return new MissionArtisanService(
         missionRepository, attributionService, profilArtisanService, profilService, transaction);
+  }
+
+  @Bean
+  public AdministrationMissionService administrationMissionService(
+      MissionRepository missionRepository,
+      AttributionService attributionService,
+      Audit audit,
+      Transaction transaction) {
+    return new AdministrationMissionService(
+        missionRepository, attributionService, audit, transaction);
   }
 }

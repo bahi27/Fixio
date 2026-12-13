@@ -6,10 +6,12 @@ import fr.bahi27.application.request.AttributionService;
 import fr.bahi27.application.request.DemandeArtisanService;
 import fr.bahi27.application.request.DemandeService;
 import fr.bahi27.application.request.ExpirationOffreService;
+import fr.bahi27.application.request.ModerationDemandeService;
 import fr.bahi27.application.request.OffreArtisanService;
 import fr.bahi27.application.request.OffreClientService;
 import fr.bahi27.application.request.PieceJointeService;
 import fr.bahi27.application.user.AdresseService;
+import fr.bahi27.domain.common.Audit;
 import fr.bahi27.domain.common.Transaction;
 import fr.bahi27.domain.request.DemandeRepository;
 import fr.bahi27.domain.request.FileStorage;
@@ -81,5 +83,14 @@ public class RequestConfiguration {
   public ExpirationOffreService expirationOffreService(
       OffreRepository offreRepository, Transaction transaction) {
     return new ExpirationOffreService(offreRepository, transaction);
+  }
+
+  @Bean
+  public ModerationDemandeService moderationDemandeService(
+      DemandeRepository demandeRepository,
+      OffreRepository offreRepository,
+      Audit audit,
+      Transaction transaction) {
+    return new ModerationDemandeService(demandeRepository, offreRepository, audit, transaction);
   }
 }

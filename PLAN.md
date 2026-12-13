@@ -236,7 +236,7 @@ Spécification : `docs/phase-7.md`.
       supprimés après la décision ; refus avec un motif visible de l'artisan
 - [ ] 4. Journal d'audit en ajout seulement (port `Audit`), écran de consultation
 - [x] 5. Administration des utilisateurs : liste, suspension (sessions révoquées), réactivation
-- [ ] 6. Administration des demandes, offres et missions : listes filtrées et paginées, masquage
+- [x] 6. Administration des demandes, offres et missions : listes filtrées et paginées, masquage
       d'une demande, annulation d'une mission avec motif
 - [ ] 7. Écrans d'administration et de vérification côté site
 - [ ] 8. Playwright (artisan → document → admin approuve → offre) et axe ; fin de phase

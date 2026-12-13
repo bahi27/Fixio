@@ -118,6 +118,13 @@ class OpenApiIntegrationTest {
         .contains("Lister les comptes, filtres par role, statut et email complet")
         .contains("Suspendre un compte actif et revoquer toutes ses sessions")
         .contains("Reactiver un compte suspendu (role ADMIN)")
+        .contains("Lister les demandes, filtrees par statut, specialite, client et masquage")
+        .contains("Lister les offres, filtrees par statut, demande et artisan")
+        .contains("Lister les missions, filtrees par statut et offre")
+        .contains("Masquer une demande publiee : les artisans ne la voient plus")
+        .contains("Rendre une demande masquee aux artisans (role ADMIN)")
+        .contains(
+            "Annuler une mission planifiee ou en cours avec un motif lu par les deux participants")
         .contains("Rechercher des artisans verifies par specialite et ville (connecte, pagine)")
         .contains("Role ARTISAN requis")
         .contains("Compte cree")
