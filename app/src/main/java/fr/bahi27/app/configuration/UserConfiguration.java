@@ -1,6 +1,7 @@
 package fr.bahi27.app.configuration;
 
 import fr.bahi27.application.user.AdminInitialService;
+import fr.bahi27.application.user.AdministrationUtilisateurService;
 import fr.bahi27.application.user.AdresseService;
 import fr.bahi27.application.user.AuthentificationService;
 import fr.bahi27.application.user.ConnexionService;
@@ -8,6 +9,8 @@ import fr.bahi27.application.user.InscriptionService;
 import fr.bahi27.application.user.MotDePasseService;
 import fr.bahi27.application.user.NettoyageJetonService;
 import fr.bahi27.application.user.ProfilService;
+import fr.bahi27.domain.common.Audit;
+import fr.bahi27.domain.common.Transaction;
 import fr.bahi27.domain.user.AdresseRepository;
 import fr.bahi27.domain.user.JetonRepository;
 import fr.bahi27.domain.user.JetonService;
@@ -52,6 +55,16 @@ public class UserConfiguration {
   public ProfilService profilService(
       UtilisateurRepository utilisateurRepository, JetonRepository jetonRepository) {
     return new ProfilService(utilisateurRepository, jetonRepository);
+  }
+
+  @Bean
+  public AdministrationUtilisateurService administrationUtilisateurService(
+      UtilisateurRepository utilisateurRepository,
+      JetonRepository jetonRepository,
+      Audit audit,
+      Transaction transaction) {
+    return new AdministrationUtilisateurService(
+        utilisateurRepository, jetonRepository, audit, transaction);
   }
 
   @Bean
