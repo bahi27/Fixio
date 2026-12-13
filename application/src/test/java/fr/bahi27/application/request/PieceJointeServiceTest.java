@@ -14,6 +14,7 @@ import fr.bahi27.application.user.AdresseCommand;
 import fr.bahi27.application.user.AdresseService;
 import fr.bahi27.application.user.FakeAdresseRepository;
 import fr.bahi27.domain.catalog.ProfilArtisan;
+import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.catalog.StatutVerification;
 import fr.bahi27.domain.common.RegleMetierException;
@@ -69,7 +70,9 @@ class PieceJointeServiceTest {
             adresseService,
             new CatalogueService(new FakeCategorieMetierRepository(), specialites),
             transaction);
-    profilArtisanService = new ProfilArtisanService(profilRepository, specialites);
+    profilArtisanService =
+        new ProfilArtisanService(
+            profilRepository, specialites, numeroSiret -> ResultatAnnuaire.ACTIF);
     service =
         new PieceJointeService(
             demandeService,

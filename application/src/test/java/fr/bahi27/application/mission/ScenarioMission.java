@@ -19,6 +19,7 @@ import fr.bahi27.application.user.FakeJetonRepository;
 import fr.bahi27.application.user.FakeUtilisateurRepository;
 import fr.bahi27.application.user.ProfilService;
 import fr.bahi27.domain.catalog.ProfilArtisan;
+import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.request.NiveauUrgence;
 import fr.bahi27.domain.request.Offre;
@@ -60,7 +61,8 @@ final class ScenarioMission {
     Long specialiteId = specialites.sauvegarder(new Specialite(1L, "Fuite", null)).getId();
     CatalogueService catalogue =
         new CatalogueService(new FakeCategorieMetierRepository(), specialites);
-    profilService = new ProfilArtisanService(profils, specialites);
+    profilService =
+        new ProfilArtisanService(profils, specialites, numeroSiret -> ResultatAnnuaire.ACTIF);
     demandeService = new DemandeService(demandes, offres, adresseService, catalogue, transaction);
     OffreClientService offreClientService =
         new OffreClientService(demandeService, demandes, offres, profilService, transaction);

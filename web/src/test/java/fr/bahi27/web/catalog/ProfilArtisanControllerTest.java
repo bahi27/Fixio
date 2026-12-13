@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import fr.bahi27.application.catalog.ProfilArtisanService;
+import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.catalog.StatutVerification;
 import fr.bahi27.domain.common.RegleMetierException;
@@ -33,7 +34,9 @@ class ProfilArtisanControllerTest {
   void preparer() {
     profilRepository = new FakeProfilArtisanRepository();
     specialiteRepository = new FakeSpecialiteRepository();
-    service = new ProfilArtisanService(profilRepository, specialiteRepository);
+    service =
+        new ProfilArtisanService(
+            profilRepository, specialiteRepository, numeroSiret -> ResultatAnnuaire.ACTIF);
     controller = new ProfilArtisanController(service);
     Utilisateur artisan =
         new FakeUtilisateurRepository()

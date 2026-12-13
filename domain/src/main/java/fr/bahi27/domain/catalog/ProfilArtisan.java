@@ -29,6 +29,7 @@ public class ProfilArtisan {
   private final Instant creeLe;
   private Instant modifieLe;
   private final List<ArtisanSpecialite> specialites = new ArrayList<>();
+  private SuiviVerification suivi;
 
   public ProfilArtisan(
       Long utilisateurId,
@@ -67,6 +68,39 @@ public class ProfilArtisan {
       Instant creeLe,
       Instant modifieLe,
       List<ArtisanSpecialite> specialites) {
+    this(
+        id,
+        utilisateurId,
+        nomAffichage,
+        numeroSiret,
+        villeIntervention,
+        description,
+        disponible,
+        statutVerification,
+        noteMoyenne,
+        nombreAvis,
+        creeLe,
+        modifieLe,
+        specialites,
+        SuiviVerification.initial());
+  }
+
+  /** Reconstitue un profil avec le suivi de sa verification (annuaire, motif, decision). */
+  public ProfilArtisan(
+      Long id,
+      Long utilisateurId,
+      String nomAffichage,
+      String numeroSiret,
+      String villeIntervention,
+      String description,
+      boolean disponible,
+      StatutVerification statutVerification,
+      double noteMoyenne,
+      int nombreAvis,
+      Instant creeLe,
+      Instant modifieLe,
+      List<ArtisanSpecialite> specialites,
+      SuiviVerification suivi) {
     if (utilisateurId == null) {
       throw new RegleMetierException("Le profil doit etre rattache a un utilisateur");
     }
@@ -93,6 +127,7 @@ public class ProfilArtisan {
     this.creeLe = creeLe;
     this.modifieLe = modifieLe;
     this.specialites.addAll(specialites);
+    this.suivi = suivi == null ? SuiviVerification.initial() : suivi;
   }
 
   /**
@@ -105,6 +140,22 @@ public class ProfilArtisan {
       statutVerification = StatutVerification.EN_ATTENTE;
     }
     modifieLe = Instant.now();
+  }
+
+  /**
+   * Resultat du controle du SIRET dans l'annuaire. Un etablissement ferme ne peut pas etre
+   * enregistre : le profil serait refuse de toute facon.
+   */
+  public void noterResultatAnnuaire(ResultatAnnuaire resultat) {
+    if (resultat == ResultatAnnuaire.FERME) {
+      throw new RegleMetierException(
+          "Cet etablissement est ferme selon l'Annuaire des entreprises");
+    }
+    suivi =
+        new SuiviVerification(
+            resultat == null ? ResultatAnnuaire.NON_CONTROLE : resultat,
+            suivi.motifRefus(),
+            suivi.decideLe());
   }
 
   /** Le nom d'affichage est public : il ne doit jamais contenir de coordonnees. */
@@ -289,6 +340,10 @@ public class ProfilArtisan {
 
   public Instant getModifieLe() {
     return modifieLe;
+  }
+
+  public SuiviVerification getSuivi() {
+    return suivi;
   }
 
   public List<ArtisanSpecialite> getSpecialites() {

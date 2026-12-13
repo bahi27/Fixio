@@ -43,6 +43,12 @@ bahi27:
     connexions-par-minute: 5
     inscriptions-par-heure: 5
     requetes-par-minute: 120
+  annuaire:
+    # Controle des SIRET dans l'API publique Annuaire des entreprises (sans cle). Une panne ou un
+    # delai depasse ne bloque jamais l'artisan : le SIRET est alors marque NON_CONTROLE.
+    actif: ${BAHI27_ANNUAIRE_ACTIF:true}
+    url: https://recherche-entreprises.api.gouv.fr/search
+    delai: 3s
   stockage:
     # Dossier des pieces jointes, jamais servi directement (telechargement par l'API seulement).
     dossier: ${BAHI27_STOCKAGE_DOSSIER}
