@@ -275,6 +275,16 @@ Spécification : `docs/phase-10.md`.
 - [x] 6. RGPD : export et suppression étendus
 - [x] 7. Site : avis, messagerie, notifications ; fin de phase
 
+## Phase 11 : paiement
+
+Spécification : `docs/phase-11.md`.
+
+- [ ] 1. Paiement : domaine, base, application (séquestre)
+- [ ] 2. Adaptateurs Stripe (mode test), simulation et inactif
+- [ ] 3. Endpoints client, artisan, administration et webhook signé
+- [ ] 4. Site : paiement de la mission, paiements de l'artisan, tableau de bord admin
+- [ ] 5. docs/paiement.md, README, rapport ; fin de phase
+
 ## Phase 5 : consolidation du MVP
 
 - [ ] Revue de sécurité : accès, validation, secrets, messages d'erreur
