@@ -63,6 +63,8 @@ class PaiementMissionRepositoryJpaTest {
     assertThat(relu.getPayeLe()).isEqualTo(MAINTENANT);
     assertThat(relu.getMontantCentimes()).isEqualTo(15_000);
     assertThat(repository.trouverParId(-1L)).isEmpty();
+    assertThat(repository.trouverParPaiementExterne("pi_test_1")).isPresent();
+    assertThat(repository.trouverParPaiementExterne("pi_inconnu")).isEmpty();
   }
 
   @Test

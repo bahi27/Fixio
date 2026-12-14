@@ -12,6 +12,9 @@ public interface PaiementMissionRepository {
 
   Optional<PaiementMission> trouverParMission(Long missionId);
 
+  /** Par la reference du prestataire : les evenements de remboursement et de litige. */
+  Optional<PaiementMission> trouverParPaiementExterne(String paiementExterne);
+
   /** Paiements d'un artisan, les plus recents d'abord. */
   PageResultat<PaiementMission> trouverParArtisan(Long profilArtisanId, PageRequete page);
 

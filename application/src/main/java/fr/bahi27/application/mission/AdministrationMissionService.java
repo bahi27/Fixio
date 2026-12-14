@@ -28,18 +28,21 @@ public class AdministrationMissionService {
   private final Audit audit;
   private final Transaction transaction;
   private final NotificationService notifications;
+  private final ReglesPaiement reglesPaiement;
 
   public AdministrationMissionService(
       MissionRepository missionRepository,
       AttributionService attributionService,
       Audit audit,
       Transaction transaction,
-      NotificationService notifications) {
+      NotificationService notifications,
+      ReglesPaiement reglesPaiement) {
     this.missionRepository = missionRepository;
     this.attributionService = attributionService;
     this.audit = audit;
     this.transaction = transaction;
     this.notifications = notifications;
+    this.reglesPaiement = reglesPaiement;
   }
 
   public PageResultat<Mission> lister(FiltreMissions filtre, PageRequete page) {
@@ -56,6 +59,7 @@ public class AdministrationMissionService {
         attribution.clientId(), TypeNotification.MISSION_ANNULEE, missionId);
     notifications.missionModifieePourArtisan(
         attribution.artisanId(), TypeNotification.MISSION_ANNULEE, missionId);
+    reglesPaiement.apresAnnulation(missionId);
     return annulee.mission();
   }
 

@@ -71,6 +71,13 @@ public class PaiementMissionRepositoryJpa implements PaiementMissionRepository {
   }
 
   @Override
+  public Optional<PaiementMission> trouverParPaiementExterne(String paiementExterne) {
+    return springData
+        .findByPaiementExterne(paiementExterne)
+        .map(PaiementMissionEntity::versDomaine);
+  }
+
+  @Override
   public PageResultat<PaiementMission> trouverParArtisan(Long profilArtisanId, PageRequete page) {
     return versPage(springData.findByProfilArtisanId(profilArtisanId, pagination(page)));
   }

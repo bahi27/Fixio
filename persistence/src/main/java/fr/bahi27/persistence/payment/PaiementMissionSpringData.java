@@ -12,5 +12,7 @@ public interface PaiementMissionSpringData
 
   Optional<PaiementMissionEntity> findByMissionId(Long missionId);
 
+  Optional<PaiementMissionEntity> findByPaiementExterne(String paiementExterne);
+
   Page<PaiementMissionEntity> findByProfilArtisanId(Long profilArtisanId, Pageable page);
 }

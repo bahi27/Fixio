@@ -27,6 +27,8 @@ CREATE TABLE paiement_mission (
 
 CREATE INDEX idx_paiement_artisan ON paiement_mission (profil_artisan_id, cree_le DESC);
 CREATE INDEX idx_paiement_statut ON paiement_mission (statut, cree_le DESC);
+CREATE UNIQUE INDEX uk_paiement_externe ON paiement_mission (paiement_externe)
+    WHERE paiement_externe IS NOT NULL;
 CREATE INDEX idx_paiement_litige ON paiement_mission (cree_le DESC) WHERE litige_le IS NOT NULL;
 
 CREATE TABLE evenement_paiement (

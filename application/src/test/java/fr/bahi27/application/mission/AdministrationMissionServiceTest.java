@@ -38,7 +38,8 @@ class AdministrationMissionServiceTest {
             new AttributionService(scenario.demandes, scenario.offres),
             audit,
             scenario.transaction,
-            scenario.notifications);
+            scenario.notifications,
+            ReglesPaiement.AUCUNE);
     missionId = scenario.accepter();
   }
 
