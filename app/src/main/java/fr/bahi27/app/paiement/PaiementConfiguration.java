@@ -5,6 +5,8 @@ import fr.bahi27.domain.payment.Paiement;
 import java.net.URI;
 import java.time.Clock;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -47,7 +49,18 @@ public class PaiementConfiguration {
         AnnuaireEntreprisesHttp.clientParDefaut(DELAI),
         lecteur,
         configuration,
-        new SignatureStripe(env.getRequiredProperty("bahi27.stripe.secret-webhook")),
+        signatures(env),
         Clock.systemUTC());
+  }
+
+  /** Secret de la plateforme, puis celui des comptes connectes s'il est fourni. */
+  static List<SignatureStripe> signatures(Environment env) {
+    List<SignatureStripe> signatures = new ArrayList<>();
+    signatures.add(new SignatureStripe(env.getRequiredProperty("bahi27.stripe.secret-webhook")));
+    String connect = env.getProperty("bahi27.stripe.secret-webhook-connect", "");
+    if (!connect.isBlank()) {
+      signatures.add(new SignatureStripe(connect));
+    }
+    return signatures;
   }
 }

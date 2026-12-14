@@ -2,6 +2,8 @@ package fr.bahi27.app.paiement;
 
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.payment.DemandePaiement;
+import fr.bahi27.domain.payment.DemandeTransfert;
+import fr.bahi27.domain.payment.EtatCompteVersement;
 import fr.bahi27.domain.payment.EvenementPaiement;
 import fr.bahi27.domain.payment.Paiement;
 import fr.bahi27.domain.payment.SessionPaiement;
@@ -28,6 +30,31 @@ public class PaiementInactif implements Paiement {
 
   @Override
   public EvenementPaiement lireEvenement(String corps, String signature) {
+    throw new RegleMetierException(INACTIF);
+  }
+
+  @Override
+  public String creerCompteVersement(Long profilArtisanId, String cleIdempotence) {
+    throw new RegleMetierException(INACTIF);
+  }
+
+  @Override
+  public String lienActivation(String compteExterne, String urlRetour, String urlRafraichir) {
+    throw new RegleMetierException(INACTIF);
+  }
+
+  @Override
+  public EtatCompteVersement etatCompte(String compteExterne) {
+    throw new RegleMetierException(INACTIF);
+  }
+
+  @Override
+  public String transferer(DemandeTransfert demande, String cleIdempotence) {
+    throw new RegleMetierException(INACTIF);
+  }
+
+  @Override
+  public void annulerTransfert(String transfertExterne, long montantCentimes, String cle) {
     throw new RegleMetierException(INACTIF);
   }
 }

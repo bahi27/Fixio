@@ -77,6 +77,9 @@ bahi27:
     # Cle secrete (sk_test_... en mode test) et secret de signature du webhook (whsec_...).
     cle-secrete: ${BAHI27_STRIPE_CLE_SECRETE:}
     secret-webhook: ${BAHI27_STRIPE_SECRET_WEBHOOK:}
+    # Facultatif : secret du point de terminaison des evenements des comptes connectes
+    # (account.updated), si Stripe en donne un distinct. Meme URL de webhook.
+    secret-webhook-connect: ${BAHI27_STRIPE_SECRET_WEBHOOK_CONNECT:}
     # Une cle live (sk_live_...) est refusee sans ce choix explicite.
     live: ${BAHI27_STRIPE_LIVE:false}
   courriel:
