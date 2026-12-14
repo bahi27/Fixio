@@ -138,6 +138,7 @@ celles qui manquent (liste complète : `docs/mise-en-production.md`).
 | `BAHI27_ADMIN_EMAIL`, `BAHI27_ADMIN_MOT_DE_PASSE` | vides (aucun ADMIN créé) | premier compte ADMIN |
 | `BAHI27_STOCKAGE_DOSSIER` | `donnees/pieces-jointes` | dossier des photos jointes aux demandes (jamais servi directement ; ignoré par Git) |
 | `BAHI27_COURRIEL_MODE` | `journal` | en `dev`, les e-mails (liens de confirmation, mot de passe oublié) sont écrits dans les logs au lieu d'être envoyés ; en production `smtp` avec `BAHI27_SMTP_*` |
+| `BAHI27_PAIEMENT_MODE` | `simulation` | en `dev`, le paiement d'une mission est accepté sans prestataire ; en production `inactif` (défaut) ou `stripe` avec `BAHI27_STRIPE_*` (voir `docs/paiement.md`) |
 
 `docker-compose.yml` lit le fichier `.env` (créé à partir de `.env.example`).
 Aucun secret n'est stocké dans le dépôt : `.env` est ignoré par Git.
@@ -223,6 +224,21 @@ Les offres reçues montrent la note moyenne et le nombre d'avis de l'artisan. Un
 part seulement vers une adresse confirmée, pour une catégorie acceptée, et un seul tant
 qu'un message de la mission reste non lu.
 
+## Paiement (phase 11)
+
+| Rôle | Route | Effet |
+| --- | --- | --- |
+| CLIENT | `GET`, `POST /api/clients/moi/missions/{id}/paiement` | lire l'état ; payer une mission PLANIFIEE ou EN_COURS (renvoie l'adresse de la page de paiement Stripe) |
+| CLIENT | `POST /api/clients/moi/missions/{id}/paiement/fin` | confirmer la fin d'une mission TERMINEE : le paiement devient dû à l'artisan (refusé en litige) |
+| ARTISAN | `GET /api/artisans/moi/missions/{id}/paiement`, `GET /api/artisans/moi/paiements` | état du paiement de ses missions |
+| ADMIN | `GET /api/admin/paiements?statut&litige`, `POST /{id}/liberation`, `POST /{id}/remboursement` | paiements et litiges ; verser ou rembourser (journalisé) |
+| Public | `POST /api/paiements/webhook` | événements Stripe, authentifiés par leur signature (400 sinon), idempotents |
+
+Quand le paiement en ligne est actif, l'artisan ne peut pas commencer l'intervention
+avant le paiement (400), et une annulation rembourse le client. Aucune donnée de carte
+ne passe par Fixio. Ce que l'humain doit faire (compte Stripe, mode live, validation
+juridique) : `docs/paiement.md`.
+
 ## Limites
 
 | Règle | Valeur | Réponse |
@@ -252,5 +268,6 @@ seul `health` est exposé sous `/actuator`.
 - `AGENTS.md` : règles de code et de collaboration (fait foi)
 - `PLAN.md` : feuille de route par phases et journal des décisions
 - `docs/mise-en-production.md` : variables, ordre de démarrage, tâches manuelles
+- `docs/paiement.md` : paiement en ligne, étapes manuelles (Stripe, mode live, validation juridique)
 - `docs/partie-1.puml` : modèle de données de référence
 - `docs/vision-complete.puml` : vue d'ensemble du projet (pas un support de code)

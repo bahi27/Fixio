@@ -31,6 +31,7 @@ Variables facultatives :
 | `BAHI27_SMTP_PORT` | port SMTP (STARTTLS) | `587` |
 | `BAHI27_SMTP_UTILISATEUR` / `BAHI27_SMTP_MOT_DE_PASSE` | identifiants SMTP (secrets : coffre, jamais dans le dépôt) | aucun |
 | `BAHI27_AUDIT_CONSERVATION_IP` | durée de conservation des adresses IP du journal d'audit, puis oubli automatique chaque jour | `90d` |
+| `BAHI27_PAIEMENT_MODE` | `inactif` (aucun paiement en ligne) ou `stripe` ; `simulation` est refusé hors du profil `dev`. En `stripe`, `BAHI27_STRIPE_CLE_SECRETE` et `BAHI27_STRIPE_SECRET_WEBHOOK` deviennent obligatoires ; une clé live exige `BAHI27_STRIPE_LIVE=true`. Voir `docs/paiement.md` | `inactif` |
 
 Les e-mails partent en tâche de fond : une panne SMTP n'échoue jamais une action,
 elle est journalisée sans l'adresse ni le lien. Les liens pointent vers la première
@@ -100,6 +101,9 @@ autre proxy, reproduire ces points :
 - [ ] Mise à jour : sauvegarder, remplacer le jar et `front/dist` ensemble, contrôler la santé.
 - [ ] Surveillance de `/actuator/health` et de l'espace disque.
 - [ ] Coffre pour les variables secrètes.
+- [ ] Paiement en ligne : compte Stripe, webhook, recette en mode test, versement aux
+      artisans, validation juridique et fiscale, puis mode live, dans l'ordre de
+      `docs/paiement.md`.
 
 ## Limites connues
 
