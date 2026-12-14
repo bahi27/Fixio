@@ -47,6 +47,15 @@ bahi27:
     # Messages envoyes dans les conversations de mission, par compte.
     messages-par-heure: 30
     requetes-par-minute: 120
+  antivirus:
+    # inactif (defaut) ou clamav : chaque photo et chaque document est analyse par clamd avant
+    # d'etre stocke. Infecte : refus 400 ; clamd injoignable : refus 503 (dans le doute, on refuse).
+    mode: ${BAHI27_ANTIVIRUS_MODE:inactif}
+  clamav:
+    # Obligatoire en mode clamav (ex : clamav dans docker-compose).
+    hote: ${BAHI27_CLAMAV_HOTE:}
+    port: ${BAHI27_CLAMAV_PORT:3310}
+    delai: 15s
   demandes:
     # Une demande publiee sans changement depuis cette duree (ou dont la date souhaitee est
     # passee) est annulee automatiquement ; ses offres en attente sont refusees.

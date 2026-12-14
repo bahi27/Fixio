@@ -4,6 +4,7 @@ import fr.bahi27.application.catalog.DocumentVerificationService;
 import fr.bahi27.application.catalog.VerificationArtisanService;
 import fr.bahi27.domain.catalog.DocumentVerificationRepository;
 import fr.bahi27.domain.catalog.ProfilArtisanRepository;
+import fr.bahi27.domain.common.Antivirus;
 import fr.bahi27.domain.common.Audit;
 import fr.bahi27.domain.common.Transaction;
 import fr.bahi27.storage.request.LocalFileStorage;
@@ -26,13 +27,15 @@ public class VerificationConfiguration {
       DocumentVerificationRepository documentRepository,
       Audit audit,
       Transaction transaction,
+      Antivirus antivirus,
       @Value("${bahi27.verification.documents.dossier}") String dossier) {
     return new DocumentVerificationService(
         profilRepository,
         documentRepository,
         new LocalFileStorage(Path.of(dossier)),
         audit,
-        transaction);
+        transaction,
+        antivirus);
   }
 
   @Bean

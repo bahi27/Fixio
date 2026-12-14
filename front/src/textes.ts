@@ -744,6 +744,8 @@ export const textes = {
     "Cette demande n'est pas masquee": 'Cette demande est déjà visible.',
     'Seule une mission planifiee ou en cours peut etre annulee':
       'Cette mission est déjà terminée ou annulée.',
+    "Le fichier a ete refuse par l'analyse antivirus":
+      'Ce fichier a été refusé par l’analyse antivirus.',
     'La mission est deja payee': 'Cette mission est déjà payée.',
     "Le paiement de la mission n'est pas recu": 'Le paiement de la mission n’est pas encore reçu.',
     "Le paiement est conteste : l'administration tranche":

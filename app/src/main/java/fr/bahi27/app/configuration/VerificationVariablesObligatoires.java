@@ -40,6 +40,10 @@ public class VerificationVariablesObligatoires
   static final List<String> PAIEMENT_STRIPE =
       List.of("BAHI27_STRIPE_CLE_SECRETE", "BAHI27_STRIPE_SECRET_WEBHOOK");
 
+  static final String ANTIVIRUS_MODE = "BAHI27_ANTIVIRUS_MODE";
+
+  static final String CLAMAV_HOTE = "BAHI27_CLAMAV_HOTE";
+
   private static final Profiles DEVELOPPEMENT = Profiles.of("dev & !prod");
 
   @Override
@@ -54,6 +58,7 @@ public class VerificationVariablesObligatoires
     List<String> problemes = new ArrayList<>(variablesManquantes(environnement));
     problemes.addAll(problemesCourriel(environnement));
     problemes.addAll(problemesPaiement(environnement));
+    problemes.addAll(problemesAntivirus(environnement));
     if (!OriginesAutorisees.sontSures(valeur(environnement, ORIGINES))) {
       problemes.add(
           ORIGINES + " n'accepte que des adresses https://domaine, separees par des virgules");
@@ -101,6 +106,19 @@ public class VerificationVariablesObligatoires
             variable ->
                 "la variable d'environnement " + variable + " est obligatoire en mode stripe")
         .toList();
+  }
+
+  /** Une valeur inconnue serait lue comme inactif : elle est refusee, comme un hote manquant. */
+  static List<String> problemesAntivirus(Environment environnement) {
+    String mode = valeur(environnement, ANTIVIRUS_MODE).strip().toLowerCase(Locale.ROOT);
+    if (!mode.isEmpty() && !mode.equals("inactif") && !mode.equals("clamav")) {
+      return List.of(ANTIVIRUS_MODE + " vaut clamav ou inactif");
+    }
+    if (mode.equals("clamav") && valeur(environnement, CLAMAV_HOTE).isBlank()) {
+      return List.of(
+          "la variable d'environnement " + CLAMAV_HOTE + " est obligatoire en mode clamav");
+    }
+    return List.of();
   }
 
   private static String valeur(Environment environnement, String variable) {
