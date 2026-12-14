@@ -34,6 +34,10 @@ export const schemaUtilisateur = z.object({
 
 export const schemaSession = z.object({ utilisateur: schemaUtilisateur });
 
+/** Profil du titulaire : seul lui voit si son adresse est confirmée. */
+export const schemaProfil = schemaUtilisateur.extend({ emailConfirme: z.boolean() });
+export type Profil = z.infer<typeof schemaProfil>;
+
 export const schemaAdresse = z.object({
   id: identifiant,
   rue: z.string(),

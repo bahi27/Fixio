@@ -27,6 +27,8 @@ export function useActionsSession() {
       remplacer(utilisateur);
       return utilisateur;
     },
+    /** Session déjà fermée par le serveur (compte supprimé) : on oublie tout côté navigateur. */
+    oublier: () => remplacer(null),
     /** `quitter` éloigne de la page privée avant d'effacer les données. */
     fermer: async (quitter: () => Promise<void> | void) => {
       await deconnecter();

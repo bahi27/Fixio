@@ -378,3 +378,41 @@
   margin: 0 0 var(--espace-2);
   padding-left: var(--espace-3);
 }
+
+/* Mon compte : la suppression, irreversible, est mise a part. */
+.zone-danger {
+  margin-top: var(--espace-5);
+  padding: var(--espace-3);
+  border: 1px solid var(--erreur);
+  border-radius: var(--rayon);
+}
+
+/* Pages legales : l'avertissement "modele" ne peut pas passer inapercu. */
+.avertissement-modele {
+  color: var(--attente);
+  background: var(--attente-fond);
+}
+
+.page-legale section + section {
+  margin-top: var(--espace-4);
+}
+
+.pied-de-page {
+  margin-top: var(--espace-5);
+  padding: var(--espace-4) 0;
+  border-top: 1px solid var(--bordure);
+  background: var(--fond-doux);
+}
+
+.pied-de-page ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2) var(--espace-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pied-de-page a {
+  color: var(--texte-secondaire);
+}

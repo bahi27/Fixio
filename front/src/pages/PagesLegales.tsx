@@ -1,0 +1,35 @@
+import { Page } from '../composants/Page';
+import { textes } from '../textes';
+import { CGU, CONFIDENTIALITE, MENTIONS_LEGALES } from '../textesLegaux';
+import type { Section } from '../textesLegaux';
+
+const { legal } = textes;
+
+/** Texte modèle : l'avertissement est en tête de chaque page, impossible à manquer. */
+function PageLegale({ titre, sections }: { titre: string; sections: readonly Section[] }) {
+  return (
+    <Page titre={titre} classe="page-etroite page-legale">
+      <p className="information avertissement-modele">
+        <strong>{legal.modele}</strong>
+      </p>
+      {sections.map(([intitule, paragraphes]) => (
+        <section key={intitule}>
+          <h2>{intitule}</h2>
+          {paragraphes.map((paragraphe) => (
+            <p key={paragraphe}>{paragraphe}</p>
+          ))}
+        </section>
+      ))}
+    </Page>
+  );
+}
+
+export const Cgu = () => <PageLegale titre={legal.cgu} sections={CGU} />;
+
+export const Confidentialite = () => (
+  <PageLegale titre={legal.confidentialite} sections={CONFIDENTIALITE} />
+);
+
+export const MentionsLegales = () => (
+  <PageLegale titre={legal.mentions} sections={MENTIONS_LEGALES} />
+);

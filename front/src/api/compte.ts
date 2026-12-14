@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { appeler, oublierJetonCsrf, rien } from './client';
 import { ErreurApi } from './erreurs';
-import { schemaAdresse, schemaSession, schemaUtilisateur } from './schemas';
+import { schemaAdresse, schemaProfil, schemaSession, schemaUtilisateur } from './schemas';
 import type { Adresse, Role, Utilisateur } from './schemas';
 
 export interface Inscription {
@@ -55,3 +55,45 @@ export const creerAdresse = (adresse: NouvelleAdresse) =>
     schema: schemaAdresse,
     corps: { ...adresse, pays: 'France', parDefaut: false },
   });
+
+/** Réponse 202 sans contenu. */
+const accepte = z.null();
+
+/** Toujours accepté : la réponse ne dit jamais si l'adresse a un compte. */
+export const demanderReinitialisation = (email: string) =>
+  appeler('POST', '/api/auth/mot-de-passe-oublie', {
+    schema: accepte,
+    corps: { email },
+    sansSession: true,
+  });
+
+export const reinitialiserMotDePasse = (jeton: string, motDePasse: string) =>
+  appeler('POST', '/api/auth/reinitialisation', {
+    schema: rien,
+    corps: { jeton, motDePasse },
+    sansSession: true,
+  });
+
+export const confirmerEmail = (jeton: string) =>
+  appeler('POST', '/api/auth/confirmation-email', {
+    schema: rien,
+    corps: { jeton },
+    sansSession: true,
+  });
+
+export const renvoyerConfirmation = () =>
+  appeler('POST', '/api/utilisateurs/moi/confirmation-email', { schema: accepte });
+
+export const lireProfil = () => appeler('GET', '/api/utilisateurs/moi', { schema: schemaProfil });
+
+/** Définitif : le serveur efface le cookie de session. */
+export async function supprimerCompte(motDePasse: string): Promise<void> {
+  await appeler('POST', '/api/utilisateurs/moi/suppression', {
+    schema: rien,
+    corps: { motDePasse },
+  });
+  oublierJetonCsrf();
+}
+
+/** Téléchargé par un simple lien : le cookie de session part avec la requête. */
+export const CHEMIN_EXPORT = '/api/utilisateurs/moi/export';
