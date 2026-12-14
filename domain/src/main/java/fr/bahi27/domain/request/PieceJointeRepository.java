@@ -13,4 +13,7 @@ public interface PieceJointeRepository {
   PieceJointe sauvegarder(PieceJointe piece);
 
   void supprimer(Long id);
+
+  /** Vrai si une piece jointe utilise ce fichier du stockage. */
+  boolean existeCle(String cleStockage);
 }

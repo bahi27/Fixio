@@ -17,4 +17,7 @@ public interface DocumentVerificationRepository {
   DocumentVerification sauvegarder(DocumentVerification document);
 
   void supprimer(Long id);
+
+  /** Vrai si un document de verification utilise ce fichier du stockage. */
+  boolean existeCle(String cleStockage);
 }

@@ -47,6 +47,11 @@ public class FakePieceJointeRepository implements PieceJointeRepository {
   }
 
   @Override
+  public boolean existeCle(String cleStockage) {
+    return pieces.values().stream().anyMatch(e -> e.getCleStockage().equals(cleStockage));
+  }
+
+  @Override
   public void supprimer(Long id) {
     pieces.remove(id);
   }

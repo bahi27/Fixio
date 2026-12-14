@@ -44,6 +44,11 @@ public class DocumentVerificationRepositoryJpa implements DocumentVerificationRe
   }
 
   @Override
+  public boolean existeCle(String cleStockage) {
+    return springData.existsByCleStockage(cleStockage);
+  }
+
+  @Override
   @Transactional
   public void supprimer(Long id) {
     springData.deleteById(id);

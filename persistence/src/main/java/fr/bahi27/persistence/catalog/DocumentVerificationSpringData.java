@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.Query;
 
 interface DocumentVerificationSpringData extends JpaRepository<DocumentVerificationEntity, Long> {
 
+  boolean existsByCleStockage(String cleStockage);
+
   List<DocumentVerificationEntity> findByProfilArtisanIdOrderByEnvoyeLeAscIdAsc(
       Long profilArtisanId);
 

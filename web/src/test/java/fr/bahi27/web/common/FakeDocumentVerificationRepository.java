@@ -54,6 +54,11 @@ public class FakeDocumentVerificationRepository implements DocumentVerificationR
   }
 
   @Override
+  public boolean existeCle(String cleStockage) {
+    return documents.values().stream().anyMatch(e -> e.getCleStockage().equals(cleStockage));
+  }
+
+  @Override
   public void supprimer(Long id) {
     documents.remove(id);
   }

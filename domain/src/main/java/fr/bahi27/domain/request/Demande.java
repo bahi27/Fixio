@@ -174,6 +174,17 @@ public class Demande {
     changerStatut(StatutDemande.ANNULEE, maintenant);
   }
 
+  /**
+   * Une demande publiee expire quand la date souhaitee est passee, ou quand elle n'a pas change
+   * depuis la date donnee : personne n'y repond plus.
+   */
+  public boolean estAExpirer(Instant maintenant, Instant inchangeeDepuis) {
+    if (statut != StatutDemande.PUBLIEE) {
+      return false;
+    }
+    return dateInterventionSouhaitee.isBefore(maintenant) || modifieLe.isBefore(inchangeeDepuis);
+  }
+
   /** Appele a l'acceptation d'une offre, dans la meme transaction. */
   public void attribuer(Instant maintenant) {
     exigerStatut(StatutDemande.PUBLIEE, "Seule une demande publiee peut etre attribuee");

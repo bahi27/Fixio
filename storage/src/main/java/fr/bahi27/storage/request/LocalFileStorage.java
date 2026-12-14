@@ -6,9 +6,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /**
  * Fichiers ranges a plat dans un seul dossier, chacun sous sa cle UUID. Toute cle qui n'est pas un
@@ -52,6 +56,37 @@ public class LocalFileStorage implements FileStorage {
       Files.deleteIfExists(chemin(cle));
     } catch (IOException erreur) {
       throw new UncheckedIOException("Suppression du fichier impossible", erreur);
+    }
+  }
+
+  /**
+   * Fichiers du dossier lui-meme (pas des sous-dossiers), nommes par une cle valide et modifies
+   * avant la limite. Un dossier encore absent ne contient aucun fichier.
+   */
+  @Override
+  public List<String> clesAnterieuresA(Instant limite, int maximum) {
+    if (!Files.isDirectory(dossier)) {
+      return List.of();
+    }
+    try (Stream<Path> fichiers = Files.list(dossier)) {
+      return fichiers
+          .filter(fichier -> estUnUuid(fichier.getFileName().toString()))
+          .filter(fichier -> modifieAvant(fichier, limite))
+          .map(fichier -> fichier.getFileName().toString())
+          .sorted()
+          .limit(maximum)
+          .toList();
+    } catch (IOException erreur) {
+      throw new UncheckedIOException("Lecture du dossier impossible", erreur);
+    }
+  }
+
+  private static boolean modifieAvant(Path fichier, Instant limite) {
+    try {
+      return Files.isRegularFile(fichier, LinkOption.NOFOLLOW_LINKS)
+          && Files.getLastModifiedTime(fichier).toInstant().isBefore(limite);
+    } catch (IOException disparuEntreTemps) {
+      return false;
     }
   }
 

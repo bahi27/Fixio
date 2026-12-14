@@ -8,6 +8,7 @@ import fr.bahi27.domain.request.DemandeRepository;
 import fr.bahi27.domain.request.FiltreDemandes;
 import fr.bahi27.domain.request.StatutDemande;
 import fr.bahi27.persistence.common.FiltresJpa;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -59,6 +60,11 @@ public class DemandeRepositoryJpa implements DemandeRepository {
             .and(FiltresJpa.egal("clientId", filtre.clientId()))
             .and(FiltresJpa.renseigne("masqueeLe", filtre.masquee()));
     return versPageResultat(springData.findAll(criteres, versPageable(page)));
+  }
+
+  @Override
+  public List<Long> trouverIdsAExpirer(Instant maintenant, Instant inchangeeDepuis, int limite) {
+    return springData.findIdsAExpirer(maintenant, inchangeeDepuis, PageRequest.of(0, limite));
   }
 
   @Override

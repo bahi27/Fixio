@@ -7,6 +7,7 @@ import fr.bahi27.domain.request.DemandeRepository;
 import fr.bahi27.domain.request.FiltreDemandes;
 import fr.bahi27.domain.request.LieuDemande;
 import fr.bahi27.domain.request.StatutDemande;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -71,6 +72,15 @@ public class FakeDemandeRepository implements DemandeRepository {
             .toList()
             .reversed();
     return paginer(trouvees, page);
+  }
+
+  @Override
+  public List<Long> trouverIdsAExpirer(Instant maintenant, Instant inchangeeDepuis, int limite) {
+    return demandes.values().stream()
+        .filter(demande -> demande.estAExpirer(maintenant, inchangeeDepuis))
+        .map(Demande::getId)
+        .limit(limite)
+        .toList();
   }
 
   @Override
