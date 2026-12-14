@@ -255,6 +255,14 @@ Spécification : `docs/phase-8.md`.
 - [x] 8. Journal d'audit : purge des IP, motifs jamais en clair
 - [x] 9. Site : écrans, Playwright, axe ; fin de phase
 
+## Phase 9 : refonte visuelle
+
+Spécification : `docs/phase-9.md`.
+
+- [ ] 1. Captures reproductibles, captures « avant »
+- [ ] 2. Audit écran par écran et corrections de présentation
+- [ ] 3. Captures « après » ; fin de phase
+
 ## Phase 5 : consolidation du MVP
 
 - [ ] Revue de sécurité : accès, validation, secrets, messages d'erreur
