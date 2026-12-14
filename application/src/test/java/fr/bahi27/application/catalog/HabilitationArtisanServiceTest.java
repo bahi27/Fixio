@@ -68,7 +68,7 @@ class HabilitationArtisanServiceTest {
     List<ArtisanPublic> pourAutre = service.consulterArtisansPublics(List.of(profilId, 99L), 2L);
 
     assertEquals(
-        List.of(new ArtisanPublic(profilId, "Plomberie Durand", 0.0, 4500L, "Lyon")), pourFuite);
+        List.of(new ArtisanPublic(profilId, "Plomberie Durand", 0.0, 0, 4500L, "Lyon")), pourFuite);
     assertEquals(1, pourAutre.size());
     assertNull(pourAutre.getFirst().tarifHoraireIndicatifCentimes());
   }

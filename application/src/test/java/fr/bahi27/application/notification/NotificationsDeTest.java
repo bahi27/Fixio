@@ -12,6 +12,20 @@ public final class NotificationsDeTest {
 
   public static NotificationService avec(
       UtilisateurRepository utilisateurs, ProfilArtisanRepository profils, FauxCourriel courriel) {
-    return new NotificationService(utilisateurs, profils, courriel, LIENS);
+    return avec(utilisateurs, profils, courriel, new FakeNotificationRepository());
+  }
+
+  public static NotificationService avec(
+      UtilisateurRepository utilisateurs,
+      ProfilArtisanRepository profils,
+      FauxCourriel courriel,
+      FakeNotificationRepository notifications) {
+    return new NotificationService(
+        utilisateurs,
+        profils,
+        notifications,
+        new FakePreferencesNotificationRepository(),
+        courriel,
+        LIENS);
   }
 }

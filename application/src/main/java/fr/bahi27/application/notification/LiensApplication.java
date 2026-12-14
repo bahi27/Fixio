@@ -30,4 +30,16 @@ public record LiensApplication(String base) {
   public String missionArtisan(Long missionId) {
     return base + "/artisan/missions/" + missionId;
   }
+
+  public String missionClient(Long missionId) {
+    return base + "/missions/" + missionId;
+  }
+
+  public String profilArtisan() {
+    return base + "/artisan/profil";
+  }
+
+  public String preferences() {
+    return base + "/compte";
+  }
 }

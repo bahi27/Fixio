@@ -23,6 +23,7 @@ public class ExportDonneesService {
   private final DemandeRepository demandeRepository;
   private final OffreRepository offreRepository;
   private final MissionRepository missionRepository;
+  private final EchangesPersonnels echanges;
   private final Transaction transaction;
 
   public ExportDonneesService(
@@ -32,6 +33,7 @@ public class ExportDonneesService {
       DemandeRepository demandeRepository,
       OffreRepository offreRepository,
       MissionRepository missionRepository,
+      EchangesPersonnels echanges,
       Transaction transaction) {
     this.utilisateurRepository = utilisateurRepository;
     this.adresseRepository = adresseRepository;
@@ -39,6 +41,7 @@ public class ExportDonneesService {
     this.demandeRepository = demandeRepository;
     this.offreRepository = offreRepository;
     this.missionRepository = missionRepository;
+    this.echanges = echanges;
     this.transaction = transaction;
   }
 
@@ -58,7 +61,8 @@ public class ExportDonneesService {
         profil,
         Pages.toutes(page -> demandeRepository.trouverParClient(utilisateurId, page)),
         offres(profil),
-        Pages.toutes(page -> missionRepository.trouverParUtilisateur(utilisateurId, page)));
+        Pages.toutes(page -> missionRepository.trouverParUtilisateur(utilisateurId, page)),
+        echanges.lire(utilisateurId, profil.map(ProfilArtisan::getId)));
   }
 
   private List<Offre> offres(Optional<ProfilArtisan> profil) {

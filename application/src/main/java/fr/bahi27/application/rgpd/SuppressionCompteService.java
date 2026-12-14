@@ -35,6 +35,7 @@ public class SuppressionCompteService {
   private final NettoyageMissions missions;
   private final NettoyageDemandesClient demandes;
   private final NettoyageProfilArtisan profils;
+  private final EchangesPersonnels echanges;
   private final FichiersSupprimes fichiers;
   private final Audit audit;
   private final Transaction transaction;
@@ -46,6 +47,7 @@ public class SuppressionCompteService {
       NettoyageMissions missions,
       NettoyageDemandesClient demandes,
       NettoyageProfilArtisan profils,
+      EchangesPersonnels echanges,
       FichiersSupprimes fichiers,
       Audit audit,
       Transaction transaction) {
@@ -55,6 +57,7 @@ public class SuppressionCompteService {
     this.missions = missions;
     this.demandes = demandes;
     this.profils = profils;
+    this.echanges = echanges;
     this.fichiers = fichiers;
     this.audit = audit;
     this.transaction = transaction;
@@ -82,6 +85,7 @@ public class SuppressionCompteService {
     List<String> photos = demandes.anonymiser(id, maintenant);
     List<String> documents = profils.anonymiser(id, maintenant);
     missions.anonymiser(sesMissions, maintenant);
+    echanges.anonymiser(id);
     comptes.anonymiser(trouver(id), empreinteInutilisable, maintenant);
     audit.enregistrer(
         EvenementAudit.nouveau(titulaire, ActionAudit.COMPTE_SUPPRIME, id, null, maintenant));

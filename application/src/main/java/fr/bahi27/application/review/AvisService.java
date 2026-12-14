@@ -2,6 +2,7 @@ package fr.bahi27.application.review;
 
 import fr.bahi27.application.mission.Participation;
 import fr.bahi27.application.mission.ParticipationMission;
+import fr.bahi27.application.notification.NotificationService;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ProfilArtisanRepository;
 import fr.bahi27.domain.common.PageRequete;
@@ -28,27 +29,34 @@ public class AvisService {
   private final ProfilArtisanRepository profilArtisanRepository;
   private final ParticipationMission participationMission;
   private final Transaction transaction;
+  private final NotificationService notifications;
 
   public AvisService(
       AvisRepository avisRepository,
       ProfilArtisanRepository profilArtisanRepository,
       ParticipationMission participationMission,
-      Transaction transaction) {
+      Transaction transaction,
+      NotificationService notifications) {
     this.avisRepository = avisRepository;
     this.profilArtisanRepository = profilArtisanRepository;
     this.participationMission = participationMission;
     this.transaction = transaction;
+    this.notifications = notifications;
   }
 
+  /** L'artisan est prevenu apres la transaction. */
   public Avis deposer(Long clientId, Long missionId, int note, String commentaire) {
-    return transaction.executer(
-        () -> {
-          Participation participation = participationMission.duClient(clientId, missionId);
-          if (participation.mission().getStatut() != StatutMission.TERMINEE) {
-            throw new RegleMetierException(MISSION_NON_TERMINEE);
-          }
-          return enregistrer(participation, note, commentaire);
-        });
+    Avis avis =
+        transaction.executer(
+            () -> {
+              Participation participation = participationMission.duClient(clientId, missionId);
+              if (participation.mission().getStatut() != StatutMission.TERMINEE) {
+                throw new RegleMetierException(MISSION_NON_TERMINEE);
+              }
+              return enregistrer(participation, note, commentaire);
+            });
+    notifications.nouvelAvis(avis.getProfilArtisanId(), avis.getId());
+    return avis;
   }
 
   private Avis enregistrer(Participation participation, int note, String commentaire) {

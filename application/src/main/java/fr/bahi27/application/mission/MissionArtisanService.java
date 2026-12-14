@@ -1,6 +1,7 @@
 package fr.bahi27.application.mission;
 
 import fr.bahi27.application.catalog.ProfilArtisanService;
+import fr.bahi27.application.notification.NotificationService;
 import fr.bahi27.application.request.Attribution;
 import fr.bahi27.application.request.AttributionService;
 import fr.bahi27.application.user.ContactUtilisateur;
@@ -11,7 +12,9 @@ import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.common.Transaction;
 import fr.bahi27.domain.mission.Mission;
 import fr.bahi27.domain.mission.MissionRepository;
+import fr.bahi27.domain.notification.TypeNotification;
 import java.time.Instant;
+import java.util.function.BiConsumer;
 
 /**
  * Missions de l'artisan connecte : celles de ses offres acceptees. Le statut VERIFIE n'est pas
@@ -24,18 +27,21 @@ public class MissionArtisanService {
   private final ProfilArtisanService profilArtisanService;
   private final ProfilService profilService;
   private final Transaction transaction;
+  private final NotificationService notifications;
 
   public MissionArtisanService(
       MissionRepository missionRepository,
       AttributionService attributionService,
       ProfilArtisanService profilArtisanService,
       ProfilService profilService,
-      Transaction transaction) {
+      Transaction transaction,
+      NotificationService notifications) {
     this.missionRepository = missionRepository;
     this.attributionService = attributionService;
     this.profilArtisanService = profilArtisanService;
     this.profilService = profilService;
     this.transaction = transaction;
+    this.notifications = notifications;
   }
 
   public PageResultat<Mission> listerSiennes(Long utilisateurId, PageRequete page) {
@@ -59,47 +65,61 @@ public class MissionArtisanService {
   }
 
   public Mission planifier(Long utilisateurId, Long missionId, Instant date) {
-    return transaction.executer(
-        () -> {
-          Mission mission = trouverSienne(utilisateurId, missionId).mission();
-          mission.planifier(date, Instant.now());
-          return missionRepository.sauvegarder(mission);
-        });
+    return agir(
+        utilisateurId,
+        missionId,
+        TypeNotification.MISSION_PLANIFIEE,
+        (sienne, maintenant) -> sienne.mission().planifier(date, maintenant));
   }
 
   public Mission demarrer(Long utilisateurId, Long missionId) {
-    return transaction.executer(
-        () -> {
-          Mission mission = trouverSienne(utilisateurId, missionId).mission();
-          mission.demarrer(Instant.now());
-          return missionRepository.sauvegarder(mission);
-        });
+    return agir(
+        utilisateurId,
+        missionId,
+        TypeNotification.MISSION_DEMARREE,
+        (sienne, maintenant) -> sienne.mission().demarrer(maintenant));
   }
 
   /** La demande passe TERMINEE dans la meme transaction. */
   public Mission terminer(Long utilisateurId, Long missionId) {
-    return transaction.executer(
-        () -> {
-          MissionAttribuee sienne = trouverSienne(utilisateurId, missionId);
-          Instant maintenant = Instant.now();
+    return agir(
+        utilisateurId,
+        missionId,
+        TypeNotification.MISSION_TERMINEE,
+        (sienne, maintenant) -> {
           sienne.mission().terminer(maintenant);
-          Mission terminee = missionRepository.sauvegarder(sienne.mission());
           attributionService.terminerDemande(sienne.attribution().demandeId(), maintenant);
-          return terminee;
         });
   }
 
   /** La demande passe ANNULEE dans la meme transaction, sans etre rouverte. */
   public Mission annuler(Long utilisateurId, Long missionId) {
-    return transaction.executer(
-        () -> {
-          MissionAttribuee sienne = trouverSienne(utilisateurId, missionId);
-          Instant maintenant = Instant.now();
+    return agir(
+        utilisateurId,
+        missionId,
+        TypeNotification.MISSION_ANNULEE,
+        (sienne, maintenant) -> {
           sienne.mission().annuler(maintenant);
-          Mission annulee = missionRepository.sauvegarder(sienne.mission());
           attributionService.annulerDemande(sienne.attribution().demandeId(), maintenant);
-          return annulee;
         });
+  }
+
+  /** Une action de l'artisan, en une transaction ; le client est prevenu apres. */
+  private Mission agir(
+      Long utilisateurId,
+      Long missionId,
+      TypeNotification evenement,
+      BiConsumer<MissionAttribuee, Instant> action) {
+    MissionAttribuee faite =
+        transaction.executer(
+            () -> {
+              MissionAttribuee sienne = trouverSienne(utilisateurId, missionId);
+              action.accept(sienne, Instant.now());
+              return new MissionAttribuee(
+                  missionRepository.sauvegarder(sienne.mission()), sienne.attribution());
+            });
+    notifications.missionModifiee(faite.attribution().clientId(), evenement, missionId);
+    return faite.mission();
   }
 
   /** Mission absente ou d'un autre artisan : meme reponse, son existence n'est pas revelee. */

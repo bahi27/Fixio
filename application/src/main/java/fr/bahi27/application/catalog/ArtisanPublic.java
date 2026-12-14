@@ -10,5 +10,6 @@ public record ArtisanPublic(
     Long profilId,
     String nomAffichage,
     double noteMoyenne,
+    int nombreAvis,
     Long tarifHoraireIndicatifCentimes,
     String villeIntervention) {}

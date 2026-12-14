@@ -16,4 +16,5 @@ public record DonneesPersonnelles(
     Optional<ProfilArtisan> profilArtisan,
     List<Demande> demandes,
     List<Offre> offres,
-    List<Mission> missions) {}
+    List<Mission> missions,
+    EchangesPersonnels.Export echanges) {}

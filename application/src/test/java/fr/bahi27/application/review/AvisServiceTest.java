@@ -35,7 +35,12 @@ class AvisServiceTest {
     avis = new FakeAvisRepository();
     audit = new FakeAudit();
     service =
-        new AvisService(avis, scenario.profils, scenario.participation(), scenario.transaction);
+        new AvisService(
+            avis,
+            scenario.profils,
+            scenario.participation(),
+            scenario.transaction,
+            scenario.notifications);
     moderation = new ModerationAvisService(avis, service, audit, scenario.transaction);
     missionId = scenario.accepter();
   }

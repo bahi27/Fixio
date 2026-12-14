@@ -5,7 +5,9 @@ import fr.bahi27.application.catalog.FakeCategorieMetierRepository;
 import fr.bahi27.application.catalog.FakeProfilArtisanRepository;
 import fr.bahi27.application.catalog.FakeSpecialiteRepository;
 import fr.bahi27.application.catalog.ProfilArtisanService;
+import fr.bahi27.application.notification.FakeNotificationRepository;
 import fr.bahi27.application.notification.FauxCourriel;
+import fr.bahi27.application.notification.NotificationService;
 import fr.bahi27.application.notification.NotificationsDeTest;
 import fr.bahi27.application.request.AttributionService;
 import fr.bahi27.application.request.DemandeCommand;
@@ -36,6 +38,7 @@ public final class ScenarioMission {
   public final FakeUtilisateurRepository utilisateurs = new FakeUtilisateurRepository();
   public final FakeProfilArtisanRepository profils = new FakeProfilArtisanRepository();
   public final FauxCourriel courriel = new FauxCourriel();
+  public final FakeNotificationRepository notificationsEnBase = new FakeNotificationRepository();
   public final FakeDemandeRepository demandes = new FakeDemandeRepository();
   public final FakeOffreRepository offres = new FakeOffreRepository();
   public final FakeMissionRepository missions = new FakeMissionRepository(this::participe);
@@ -47,6 +50,7 @@ public final class ScenarioMission {
   public final MissionService missionService;
   public final MissionClientService clientService;
   public final MissionArtisanService artisanService;
+  public final NotificationService notifications;
   public final Utilisateur client =
       creerUtilisateur("client@exemple.fr", "Lea", "0600000001", Role.CLIENT);
   public final Utilisateur artisan =
@@ -70,20 +74,18 @@ public final class ScenarioMission {
     demandeService = new DemandeService(demandes, offres, adresseService, catalogue, transaction);
     OffreClientService offreClientService =
         new OffreClientService(demandeService, demandes, offres, profilService, transaction);
+    notifications = NotificationsDeTest.avec(utilisateurs, profils, courriel, notificationsEnBase);
     missionService =
         new MissionService(
-            missions,
-            offreClientService,
-            adresseService,
-            transaction,
-            NotificationsDeTest.avec(utilisateurs, profils, courriel));
+            missions, offreClientService, adresseService, transaction, notifications);
     AttributionService attributionService = new AttributionService(demandes, offres);
     ProfilService comptes = new ProfilService(utilisateurs, new FakeJetonRepository());
     clientService =
-        new MissionClientService(missions, attributionService, profilService, comptes, transaction);
+        new MissionClientService(
+            missions, attributionService, profilService, comptes, transaction, notifications);
     artisanService =
         new MissionArtisanService(
-            missions, attributionService, profilService, comptes, transaction);
+            missions, attributionService, profilService, comptes, transaction, notifications);
     adresseId =
         adresseService
             .ajouter(

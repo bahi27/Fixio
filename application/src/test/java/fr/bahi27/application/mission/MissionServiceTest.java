@@ -51,7 +51,7 @@ class MissionServiceTest {
     assertEquals("artisan@exemple.fr", scenario.courriel.dernier().destinataire());
     assertEquals(1, scenario.courriel.envoyes().size());
     assertTrue(
-        scenario.courriel.dernier().corps().endsWith("/artisan/missions/" + missionId + "\n"));
+        scenario.courriel.dernier().corps().contains("/artisan/missions/" + missionId + "\n"));
   }
 
   @Test

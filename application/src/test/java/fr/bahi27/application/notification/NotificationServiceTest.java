@@ -9,6 +9,7 @@ import fr.bahi27.application.catalog.FakeProfilArtisanRepository;
 import fr.bahi27.application.user.FakeUtilisateurRepository;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.notification.TypeNotification;
 import fr.bahi27.domain.user.Role;
 import fr.bahi27.domain.user.Utilisateur;
 import java.time.Instant;
@@ -29,7 +30,8 @@ class NotificationServiceTest {
     service.nouvelleOffre(client.getId(), 42L);
 
     assertEquals("client@exemple.fr", courriel.dernier().destinataire());
-    assertEquals(NotificationService.SUJET_NOUVELLE_OFFRE, courriel.dernier().sujet());
+    assertEquals(
+        TextesNotification.sujet(TypeNotification.NOUVELLE_OFFRE), courriel.dernier().sujet());
     assertTrue(courriel.dernier().corps().contains("https://fixio.test/demandes/42"));
     assertFalse(courriel.dernier().corps().contains("0600000000"));
   }
