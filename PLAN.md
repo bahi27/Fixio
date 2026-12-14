@@ -295,6 +295,17 @@ Spécification : `docs/phase-12.md`.
 - [x] 4. Conteneurs (serveur, site, compose dev et prod avec Caddy), sauvegarde et restauration
 - [x] 5. Mise en production documentée, README, rapport ; fin de phase ; rapport final
 
+## Phase 13 : Stripe Connect (versement aux artisans)
+
+Spécification : `docs/phase-13.md`.
+
+- [ ] 1. Domaine et base : comptes de versement, transferts, commission, port Paiement étendu
+- [ ] 2. Application : onboarding, transfert à la libération, relance, annulation, webhooks, audit
+- [ ] 3. Adaptateurs Stripe, simulation et inactif ; configuration ; relance planifiée
+- [ ] 4. Endpoints artisan et administration, réponses des paiements
+- [ ] 5. Site : versements de l'artisan, bloc de paiement, administration des versements
+- [ ] 6. Documentation, rapport ; fin de phase
+
 ## Phase 5 : consolidation du MVP
 
 - [ ] Revue de sécurité : accès, validation, secrets, messages d'erreur
