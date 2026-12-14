@@ -72,6 +72,9 @@ bahi27:
     # inactif (defaut : aucun paiement en ligne), stripe (cles obligatoires) ou simulation
     # (profil dev seulement). Voir docs/paiement.md.
     mode: ${BAHI27_PAIEMENT_MODE:inactif}
+    # Part gardee par la plateforme sur chaque versement a l'artisan : pourcentage entier de 0 a
+    # 99, arrondi au centime inferieur (au profit de l'artisan). Voir docs/paiement.md.
+    commission-pourcentage: ${BAHI27_COMMISSION_POURCENTAGE:10}
   stripe:
     api: ${BAHI27_STRIPE_API:https://api.stripe.com}
     # Cle secrete (sk_test_... en mode test) et secret de signature du webhook (whsec_...).
