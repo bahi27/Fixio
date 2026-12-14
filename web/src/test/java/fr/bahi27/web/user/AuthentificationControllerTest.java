@@ -117,7 +117,7 @@ class AuthentificationControllerTest {
     private InscriptionCommand commandeRecue;
 
     private InscriptionServiceFixe() {
-      super(null, null);
+      super(null, null, null);
     }
 
     @Override

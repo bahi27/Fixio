@@ -27,6 +27,7 @@ import fr.bahi27.web.common.FakeCategorieMetierRepository;
 import fr.bahi27.web.common.FakeProfilArtisanRepository;
 import fr.bahi27.web.common.FakeSpecialiteRepository;
 import fr.bahi27.web.common.FakeUtilisateurRepository;
+import fr.bahi27.web.common.NotificationsMuettes;
 import fr.bahi27.web.common.PageReponse;
 import fr.bahi27.web.common.UtilisateurCourant;
 import java.time.Duration;
@@ -84,7 +85,11 @@ class ArtisanControllersTest {
                 transaction));
     offreArtisanController =
         new OffreArtisanController(
-            new OffreArtisanService(demandeArtisanService, offres, transaction));
+            new OffreArtisanService(
+                demandeArtisanService,
+                offres,
+                transaction,
+                NotificationsMuettes.pour(utilisateurs, profils)));
     offreClientController =
         new OffreClientController(
             new OffreClientService(demandeService, demandes, offres, profilService, transaction));
