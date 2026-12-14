@@ -2,6 +2,7 @@ package fr.bahi27.app.configuration;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import org.springframework.boot.context.event.ApplicationEnvironmentPreparedEvent;
 import org.springframework.context.ApplicationListener;
 import org.springframework.core.Ordered;
@@ -29,6 +30,11 @@ public class VerificationVariablesObligatoires
           "BAHI27_ADMIN_MOT_DE_PASSE",
           "BAHI27_STOCKAGE_DOSSIER");
 
+  static final String COURRIEL_MODE = "BAHI27_COURRIEL_MODE";
+
+  static final List<String> COURRIEL_SMTP =
+      List.of("BAHI27_SMTP_HOTE", "BAHI27_COURRIEL_EXPEDITEUR");
+
   private static final Profiles DEVELOPPEMENT = Profiles.of("dev & !prod");
 
   @Override
@@ -40,12 +46,8 @@ public class VerificationVariablesObligatoires
     if (environnement.acceptsProfiles(DEVELOPPEMENT)) {
       return;
     }
-    List<String> problemes = new ArrayList<>();
-    for (String variable : OBLIGATOIRES) {
-      if (valeur(environnement, variable).isBlank()) {
-        problemes.add("la variable d'environnement " + variable + " est obligatoire");
-      }
-    }
+    List<String> problemes = new ArrayList<>(variablesManquantes(environnement));
+    problemes.addAll(problemesCourriel(environnement));
     if (!OriginesAutorisees.sontSures(valeur(environnement, ORIGINES))) {
       problemes.add(
           ORIGINES + " n'accepte que des adresses https://domaine, separees par des virgules");
@@ -53,6 +55,29 @@ public class VerificationVariablesObligatoires
     if (!problemes.isEmpty()) {
       throw new ConfigurationInvalideException(problemes);
     }
+  }
+
+  private static List<String> variablesManquantes(Environment environnement) {
+    return OBLIGATOIRES.stream()
+        .filter(variable -> valeur(environnement, variable).isBlank())
+        .map(variable -> "la variable d'environnement " + variable + " est obligatoire")
+        .toList();
+  }
+
+  /** Le mode journal ecrit les liens a usage unique dans les journaux : jamais en production. */
+  static List<String> problemesCourriel(Environment environnement) {
+    String mode = valeur(environnement, COURRIEL_MODE).strip().toLowerCase(Locale.ROOT);
+    if (mode.equals("journal")) {
+      return List.of(COURRIEL_MODE + "=journal est reserve au profil dev");
+    }
+    if (!mode.isEmpty() && !mode.equals("smtp")) {
+      return List.of();
+    }
+    return COURRIEL_SMTP.stream()
+        .filter(variable -> valeur(environnement, variable).isBlank())
+        .map(
+            variable -> "la variable d'environnement " + variable + " est obligatoire en mode smtp")
+        .toList();
   }
 
   private static String valeur(Environment environnement, String variable) {

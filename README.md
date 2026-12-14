@@ -137,6 +137,7 @@ celles qui manquent (liste complète : `docs/mise-en-production.md`).
 | `BAHI27_ORIGINES_AUTORISEES` | `http://localhost:5173,http://localhost:8080` | origines web autorisées |
 | `BAHI27_ADMIN_EMAIL`, `BAHI27_ADMIN_MOT_DE_PASSE` | vides (aucun ADMIN créé) | premier compte ADMIN |
 | `BAHI27_STOCKAGE_DOSSIER` | `donnees/pieces-jointes` | dossier des photos jointes aux demandes (jamais servi directement ; ignoré par Git) |
+| `BAHI27_COURRIEL_MODE` | `journal` | en `dev`, les e-mails (liens de confirmation, mot de passe oublié) sont écrits dans les logs au lieu d'être envoyés ; en production `smtp` avec `BAHI27_SMTP_*` |
 
 `docker-compose.yml` lit le fichier `.env` (créé à partir de `.env.example`).
 Aucun secret n'est stocké dans le dépôt : `.env` est ignoré par Git.
@@ -211,6 +212,7 @@ seulement tant que la mission est PLANIFIEE ou EN_COURS.
 | --- | --- | --- |
 | Connexion | 5 essais par minute et par adresse IP | 429 |
 | Inscription | 5 par heure et par adresse IP | 429 |
+| E-mails (mot de passe oublié, réinitialisation, confirmation d'adresse, renvoi) | 5 par heure et par adresse IP, toutes ces routes ensemble | 429 |
 | Reste de l'API | 120 requêtes par minute et par utilisateur (par adresse IP sans jeton) | 429 |
 | Demandes ouvertes (brouillon ou publiée) | 20 par client | 429 |
 | Offres en attente | 50 par artisan | 429 |

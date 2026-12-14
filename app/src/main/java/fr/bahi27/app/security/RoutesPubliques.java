@@ -17,6 +17,10 @@ public final class RoutesPubliques {
       List.of(
           "/api/auth/inscription",
           "/api/auth/connexion",
+          // Liens recus par email : le jeton du corps fait foi (phase 8, demande du proprietaire).
+          "/api/auth/mot-de-passe-oublie",
+          "/api/auth/reinitialisation",
+          "/api/auth/confirmation-email",
           "/actuator/health",
           "/actuator/health/**",
           "/api/categories",

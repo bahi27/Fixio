@@ -4,6 +4,7 @@ import fr.bahi27.application.user.AdminInitialService;
 import fr.bahi27.application.user.AdministrationUtilisateurService;
 import fr.bahi27.application.user.AdresseService;
 import fr.bahi27.application.user.AuthentificationService;
+import fr.bahi27.application.user.ConfirmationEmailService;
 import fr.bahi27.application.user.ConnexionService;
 import fr.bahi27.application.user.InscriptionService;
 import fr.bahi27.application.user.MotDePasseService;
@@ -37,8 +38,10 @@ public class UserConfiguration {
 
   @Bean
   public InscriptionService inscriptionService(
-      UtilisateurRepository utilisateurRepository, PasswordHasher passwordHasher) {
-    return new InscriptionService(utilisateurRepository, passwordHasher);
+      UtilisateurRepository utilisateurRepository,
+      PasswordHasher passwordHasher,
+      ConfirmationEmailService confirmationEmailService) {
+    return new InscriptionService(utilisateurRepository, passwordHasher, confirmationEmailService);
   }
 
   @Bean

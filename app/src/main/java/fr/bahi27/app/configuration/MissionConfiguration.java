@@ -5,6 +5,7 @@ import fr.bahi27.application.mission.AdministrationMissionService;
 import fr.bahi27.application.mission.MissionArtisanService;
 import fr.bahi27.application.mission.MissionClientService;
 import fr.bahi27.application.mission.MissionService;
+import fr.bahi27.application.notification.NotificationService;
 import fr.bahi27.application.request.AttributionService;
 import fr.bahi27.application.request.OffreClientService;
 import fr.bahi27.application.user.AdresseService;
@@ -24,8 +25,10 @@ public class MissionConfiguration {
       MissionRepository missionRepository,
       OffreClientService offreClientService,
       AdresseService adresseService,
-      Transaction transaction) {
-    return new MissionService(missionRepository, offreClientService, adresseService, transaction);
+      Transaction transaction,
+      NotificationService notificationService) {
+    return new MissionService(
+        missionRepository, offreClientService, adresseService, transaction, notificationService);
   }
 
   @Bean

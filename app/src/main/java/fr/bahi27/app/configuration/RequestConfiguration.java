@@ -2,6 +2,7 @@ package fr.bahi27.app.configuration;
 
 import fr.bahi27.application.catalog.CatalogueService;
 import fr.bahi27.application.catalog.ProfilArtisanService;
+import fr.bahi27.application.notification.NotificationService;
 import fr.bahi27.application.request.AttributionService;
 import fr.bahi27.application.request.DemandeArtisanService;
 import fr.bahi27.application.request.DemandeService;
@@ -58,8 +59,10 @@ public class RequestConfiguration {
   public OffreArtisanService offreArtisanService(
       DemandeArtisanService demandeArtisanService,
       OffreRepository offreRepository,
-      Transaction transaction) {
-    return new OffreArtisanService(demandeArtisanService, offreRepository, transaction);
+      Transaction transaction,
+      NotificationService notificationService) {
+    return new OffreArtisanService(
+        demandeArtisanService, offreRepository, transaction, notificationService);
   }
 
   @Bean

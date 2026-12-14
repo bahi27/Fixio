@@ -52,6 +52,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
+        <!-- Envoi SMTP (Apache-2.0 ; Angus Mail : EPL-2.0 / BSD-3). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
@@ -110,6 +115,8 @@
                         <BAHI27_ADMIN_EMAIL>Admin.Demarrage@Exemple.fr</BAHI27_ADMIN_EMAIL>
                         <BAHI27_ADMIN_MOT_DE_PASSE>mot-de-passe-factice-de-test</BAHI27_ADMIN_MOT_DE_PASSE>
                         <BAHI27_STOCKAGE_DOSSIER>${project.build.directory}/pieces-jointes</BAHI27_STOCKAGE_DOSSIER>
+                        <BAHI27_SMTP_HOTE>smtp.fixio.test</BAHI27_SMTP_HOTE>
+                        <BAHI27_COURRIEL_EXPEDITEUR>ne-pas-repondre@fixio.test</BAHI27_COURRIEL_EXPEDITEUR>
                     </environmentVariables>
                 </configuration>
             </plugin>
