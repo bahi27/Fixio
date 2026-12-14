@@ -299,7 +299,7 @@ Spécification : `docs/phase-12.md`.
 
 Spécification : `docs/phase-13.md`.
 
-- [ ] 1. Domaine et base : comptes de versement, transferts, commission, port Paiement étendu
+- [x] 1. Domaine et base : comptes de versement, transferts, commission, port Paiement étendu
 - [ ] 2. Application : onboarding, transfert à la libération, relance, annulation, webhooks, audit
 - [ ] 3. Adaptateurs Stripe, simulation et inactif ; configuration ; relance planifiée
 - [ ] 4. Endpoints artisan et administration, réponses des paiements
