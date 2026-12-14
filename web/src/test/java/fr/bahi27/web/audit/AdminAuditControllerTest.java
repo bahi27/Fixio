@@ -47,6 +47,11 @@ class AdminAuditControllerTest {
                       DATE)),
               1);
         }
+
+        @Override
+        public int oublierAdressesIp(Instant limite) {
+          throw new UnsupportedOperationException();
+        }
       };
 
   private final AdminAuditController controller =

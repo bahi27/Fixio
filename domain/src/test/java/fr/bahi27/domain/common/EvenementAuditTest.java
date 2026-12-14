@@ -77,4 +77,19 @@ class EvenementAuditTest {
     assertEquals(
         MAINTENANT, new FiltreAudit(null, null, null, null, MAINTENANT, MAINTENANT).depuis());
   }
+
+  @Test
+  void un_motif_libre_n_est_jamais_journalise_en_clair() {
+    Acteur acteur = new Acteur(7L, null);
+    Instant date = Instant.parse("2026-12-14T10:00:00Z");
+
+    EvenementAudit avec =
+        EvenementAudit.avecMotif(
+            acteur, ActionAudit.MISSION_ANNULEE, 1L, "Client injoignable", date);
+    EvenementAudit sans =
+        EvenementAudit.avecMotif(acteur, ActionAudit.MISSION_ANNULEE, 1L, " ", date);
+
+    assertEquals(EvenementAudit.MOTIF_FOURNI, avec.detail());
+    assertNull(sans.detail());
+  }
 }

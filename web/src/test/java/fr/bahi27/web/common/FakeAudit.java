@@ -5,6 +5,7 @@ import fr.bahi27.domain.common.EvenementAudit;
 import fr.bahi27.domain.common.FiltreAudit;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,5 +34,10 @@ public class FakeAudit implements Audit {
 
   public List<EvenementAudit> evenements() {
     return List.copyOf(evenements);
+  }
+
+  @Override
+  public int oublierAdressesIp(Instant limite) {
+    return 0;
   }
 }

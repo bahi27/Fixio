@@ -54,7 +54,7 @@ public class AdministrationMissionService {
           Long demandeId = attributionService.consulter(mission.getOffreId()).demandeId();
           attributionService.annulerDemande(demandeId, maintenant);
           audit.enregistrer(
-              EvenementAudit.nouveau(
+              EvenementAudit.avecMotif(
                   administrateur,
                   ActionAudit.MISSION_ANNULEE,
                   missionId,

@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import fr.bahi27.application.user.AdministrationUtilisateurService;
 import fr.bahi27.domain.common.ActionAudit;
+import fr.bahi27.domain.common.EvenementAudit;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.user.Jeton;
@@ -102,7 +103,7 @@ class AdminUtilisateurControllerTest {
     assertEquals(0, jetons.taille());
     assertEquals(ActionAudit.UTILISATEUR_SUSPENDU, audit.evenements().getFirst().action());
     assertEquals("192.0.2.1", audit.evenements().getFirst().adresseIp());
-    assertEquals("Abus", audit.evenements().getFirst().detail());
+    assertEquals(EvenementAudit.MOTIF_FOURNI, audit.evenements().getFirst().detail());
   }
 
   @Test
