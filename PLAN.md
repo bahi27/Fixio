@@ -241,6 +241,20 @@ Spécification : `docs/phase-7.md`.
 - [x] 7. Écrans d'administration et de vérification côté site
 - [x] 8. Playwright (artisan → document → admin approuve → offre) et axe ; fin de phase
 
+## Phase 8 : comptes et RGPD
+
+Spécification : `docs/phase-8.md`.
+
+- [ ] 1. Port `Courriel` et adaptateurs SMTP, journal (dev) et inactif
+- [ ] 2. Jetons de courriel hachés, à usage unique
+- [ ] 3. Confirmation de l'adresse email
+- [ ] 4. Mot de passe oublié (lien d'une heure, mêmes réponses)
+- [ ] 5. Courriels : nouvelle offre au client, offre acceptée à l'artisan
+- [ ] 6. Limitation de débit des routes de courriel
+- [ ] 7. RGPD : export, suppression du compte, pages légales modèles
+- [ ] 8. Journal d'audit : purge des IP, motifs jamais en clair
+- [ ] 9. Site : écrans, Playwright, axe ; fin de phase
+
 ## Phase 5 : consolidation du MVP
 
 - [ ] Revue de sécurité : accès, validation, secrets, messages d'erreur
