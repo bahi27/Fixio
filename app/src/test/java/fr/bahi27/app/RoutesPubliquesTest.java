@@ -21,7 +21,8 @@ class RoutesPubliquesTest {
             "/actuator/health",
             "/actuator/health/**",
             "/api/categories",
-            "/api/specialites");
+            "/api/specialites",
+            "/api/paiements/webhook");
   }
 
   @Test
@@ -37,6 +38,7 @@ class RoutesPubliquesTest {
             "/actuator/health/**",
             "/api/categories",
             "/api/specialites",
+            "/api/paiements/webhook",
             "/v3/api-docs/**",
             "/swagger-ui.html",
             "/swagger-ui/**");

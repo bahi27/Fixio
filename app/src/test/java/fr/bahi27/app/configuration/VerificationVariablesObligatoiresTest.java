@@ -65,6 +65,27 @@ class VerificationVariablesObligatoiresTest {
   }
 
   @Test
+  void le_paiement_simule_est_refuse_hors_developpement_et_stripe_exige_ses_cles() {
+    MockEnvironment simulation = complet();
+    simulation.setProperty(VerificationVariablesObligatoires.PAIEMENT_MODE, "Simulation");
+    MockEnvironment stripe = complet();
+    stripe.setProperty(VerificationVariablesObligatoires.PAIEMENT_MODE, "stripe");
+    stripe.setProperty("BAHI27_STRIPE_CLE_SECRETE", "sk_test_x");
+    MockEnvironment stripeComplet = complet();
+    stripeComplet.setProperty(VerificationVariablesObligatoires.PAIEMENT_MODE, "stripe");
+    VerificationVariablesObligatoires.PAIEMENT_STRIPE.forEach(
+        v -> stripeComplet.setProperty(v, "x"));
+
+    assertThatThrownBy(() -> VerificationVariablesObligatoires.verifier(simulation))
+        .hasMessageContaining("BAHI27_PAIEMENT_MODE=simulation est reserve au profil dev");
+    assertThatThrownBy(() -> VerificationVariablesObligatoires.verifier(stripe))
+        .hasMessageContaining("BAHI27_STRIPE_SECRET_WEBHOOK est obligatoire en mode stripe")
+        .hasMessageNotContaining("BAHI27_STRIPE_CLE_SECRETE");
+    assertThatCode(() -> VerificationVariablesObligatoires.verifier(stripeComplet))
+        .doesNotThrowAnyException();
+  }
+
+  @Test
   void l_analyse_renvoie_vers_la_documentation() {
     FailureAnalysis analyse =
         new AnalyseConfigurationManquante()

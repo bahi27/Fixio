@@ -24,7 +24,9 @@ public final class RoutesPubliques {
           "/actuator/health",
           "/actuator/health/**",
           "/api/categories",
-          "/api/specialites");
+          "/api/specialites",
+          // Webhook du prestataire de paiement : authentifie par sa signature (phase 11).
+          "/api/paiements/webhook");
 
   // Documentation interactive : jamais ouverte en production.
   private static final List<String> DOCUMENTATION =

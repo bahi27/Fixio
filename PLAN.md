@@ -280,8 +280,8 @@ Spécification : `docs/phase-10.md`.
 Spécification : `docs/phase-11.md`.
 
 - [x] 1. Paiement : domaine, base, application (séquestre)
-- [ ] 2. Adaptateurs Stripe (mode test), simulation et inactif
-- [ ] 3. Endpoints client, artisan, administration et webhook signé
+- [x] 2. Adaptateurs Stripe (mode test), simulation et inactif
+- [x] 3. Endpoints client, artisan, administration et webhook signé
 - [ ] 4. Site : paiement de la mission, paiements de l'artisan, tableau de bord admin
 - [ ] 5. docs/paiement.md, README, rapport ; fin de phase
 

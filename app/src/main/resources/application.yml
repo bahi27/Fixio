@@ -47,6 +47,17 @@ bahi27:
     # Messages envoyes dans les conversations de mission, par compte.
     messages-par-heure: 30
     requetes-par-minute: 120
+  paiement:
+    # inactif (defaut : aucun paiement en ligne), stripe (cles obligatoires) ou simulation
+    # (profil dev seulement). Voir docs/paiement.md.
+    mode: ${BAHI27_PAIEMENT_MODE:inactif}
+  stripe:
+    api: ${BAHI27_STRIPE_API:https://api.stripe.com}
+    # Cle secrete (sk_test_... en mode test) et secret de signature du webhook (whsec_...).
+    cle-secrete: ${BAHI27_STRIPE_CLE_SECRETE:}
+    secret-webhook: ${BAHI27_STRIPE_SECRET_WEBHOOK:}
+    # Une cle live (sk_live_...) est refusee sans ce choix explicite.
+    live: ${BAHI27_STRIPE_LIVE:false}
   courriel:
     # smtp (defaut, production), journal (profil dev seulement : l'email est ecrit dans les
     # journaux) ou inactif (aucun envoi).
