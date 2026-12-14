@@ -12,7 +12,7 @@ public class Mission {
   private final Long id;
   private final Long offreId;
   private final Long prixFinalCentimes;
-  private final AdresseIntervention adresse;
+  private AdresseIntervention adresse;
   private Instant datePlanifiee;
   private Instant dateDebut;
   private Instant dateFin;
@@ -105,6 +105,22 @@ public class Mission {
   }
 
   /** Fixe ou deplace la date d'intervention, tant que la mission n'a pas demarre. */
+  public static final String RUE_SUPPRIMEE = "Adresse supprimee";
+
+  /**
+   * Suppression du compte d'un participant : la rue disparait, code postal et ville restent. Une
+   * mission planifiee ou en cours bloque la suppression du compte.
+   */
+  public void anonymiserAdresse(Instant maintenant) {
+    if (statut == StatutMission.PLANIFIEE || statut == StatutMission.EN_COURS) {
+      throw new RegleMetierException("Une mission en cours ne peut pas etre anonymisee");
+    }
+    adresse =
+        new AdresseIntervention(
+            RUE_SUPPRIMEE, adresse.codePostal(), adresse.ville(), adresse.pays());
+    modifieLe = maintenant;
+  }
+
   public void planifier(Instant date, Instant maintenant) {
     exigerStatut(StatutMission.PLANIFIEE, "Seule une mission planifiee peut changer de date");
     if (date == null || !date.isAfter(maintenant)) {

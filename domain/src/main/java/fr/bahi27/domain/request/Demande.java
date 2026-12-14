@@ -193,6 +193,24 @@ public class Demande {
     changerStatut(StatutDemande.ANNULEE, maintenant);
   }
 
+  public static final String TITRE_SUPPRIME = "Demande supprimee";
+  public static final String CONTENU_SUPPRIME = "Contenu supprime a la demande de son auteur.";
+
+  /**
+   * Suppression du compte du client : le texte libre disparait, le reste (statut, lieu sans rue,
+   * budget) reste pour l'historique de l'artisan. Une demande encore ouverte doit etre annulee
+   * avant.
+   */
+  public void anonymiser(Instant maintenant) {
+    if (statut == StatutDemande.BROUILLON || statut == StatutDemande.PUBLIEE) {
+      throw new RegleMetierException(
+          "Une demande ouverte doit etre annulee avant d'etre anonymisee");
+    }
+    titre = TITRE_SUPPRIME;
+    description = CONTENU_SUPPRIME;
+    modifieLe = maintenant;
+  }
+
   public boolean peutRecevoirOffre() {
     return statut == StatutDemande.PUBLIEE && !estMasquee();
   }

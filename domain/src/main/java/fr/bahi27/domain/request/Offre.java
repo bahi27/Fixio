@@ -179,6 +179,12 @@ public class Offre {
     }
   }
 
+  /** Suppression du compte de l'artisan : le texte libre disparait, prix et statut restent. */
+  public void anonymiser(Instant maintenant) {
+    description = null;
+    modifieLe = maintenant;
+  }
+
   private static String normaliserDescription(String description) {
     if (description == null || description.isBlank()) {
       return null;
