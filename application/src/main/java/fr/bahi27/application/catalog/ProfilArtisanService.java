@@ -7,6 +7,7 @@ import fr.bahi27.domain.catalog.ProfilArtisanRepository;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.catalog.SpecialiteRepository;
 import fr.bahi27.domain.catalog.StatutVerification;
+import fr.bahi27.domain.catalog.VerificationEntreprise;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RegleMetierException;
@@ -23,11 +24,15 @@ public class ProfilArtisanService {
 
   private final ProfilArtisanRepository profilRepository;
   private final SpecialiteRepository specialiteRepository;
+  private final VerificationEntreprise verificationEntreprise;
 
   public ProfilArtisanService(
-      ProfilArtisanRepository profilRepository, SpecialiteRepository specialiteRepository) {
+      ProfilArtisanRepository profilRepository,
+      SpecialiteRepository specialiteRepository,
+      VerificationEntreprise verificationEntreprise) {
     this.profilRepository = profilRepository;
     this.specialiteRepository = specialiteRepository;
+    this.verificationEntreprise = verificationEntreprise;
   }
 
   public ProfilArtisan creer(Long utilisateurId, CreationProfilCommand commande) {
@@ -43,6 +48,7 @@ public class ProfilArtisanService {
             siret,
             commande.villeIntervention(),
             commande.description());
+    profil.noterResultatAnnuaire(verificationEntreprise.verifier(siret));
     return profilRepository.sauvegarder(profil);
   }
 
@@ -113,6 +119,7 @@ public class ProfilArtisanService {
     ProfilArtisan profil = consulter(utilisateurId);
     String siret = NumeroSiret.valider(numeroSiret);
     verifierSiretDisponible(siret, profil.getId());
+    profil.noterResultatAnnuaire(verificationEntreprise.verifier(siret));
     profil.changerSiret(siret);
     return profilRepository.sauvegarder(profil);
   }
@@ -133,23 +140,6 @@ public class ProfilArtisanService {
   /** ADMIN : file des profils a verifier, ou deja traites. */
   public PageResultat<ProfilArtisan> listerParStatut(StatutVerification statut, PageRequete page) {
     return profilRepository.trouverParStatut(statut, page);
-  }
-
-  /** ADMIN : seul un profil en attente peut devenir verifie ou refuse. */
-  public ProfilArtisan verifier(Long profilId, StatutVerification statutCible) {
-    ProfilArtisan profil =
-        profilRepository
-            .trouverParId(profilId)
-            .orElseThrow(() -> new RessourceIntrouvableException("Profil artisan introuvable"));
-    if (statutCible == null || statutCible == StatutVerification.EN_ATTENTE) {
-      throw new RegleMetierException("Le statut cible doit etre VERIFIE ou REFUSE");
-    }
-    if (statutCible == StatutVerification.VERIFIE) {
-      profil.verifier();
-    } else {
-      profil.refuser();
-    }
-    return profilRepository.sauvegarder(profil);
   }
 
   /** Recherche publique des artisans verifies par specialite et ville, toujours paginee. */

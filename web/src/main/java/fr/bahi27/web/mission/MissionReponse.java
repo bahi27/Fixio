@@ -4,7 +4,10 @@ import fr.bahi27.domain.mission.Mission;
 import fr.bahi27.domain.mission.StatutMission;
 import java.time.Instant;
 
-/** Resume d'une mission, identique pour ses deux participants : ni rue, ni coordonnees. */
+/**
+ * Resume d'une mission, identique pour ses deux participants et pour l'ADMIN : ni rue, ni
+ * coordonnees. Le motif d'annulation n'existe que si l'ADMIN a annule la mission.
+ */
 public record MissionReponse(
     Long id,
     Long offreId,
@@ -14,7 +17,8 @@ public record MissionReponse(
     Instant datePlanifiee,
     Instant dateDebut,
     Instant dateFin,
-    Instant creeLe) {
+    Instant creeLe,
+    String motifAnnulation) {
 
   public static MissionReponse depuis(Mission mission) {
     return new MissionReponse(
@@ -26,6 +30,7 @@ public record MissionReponse(
         mission.getDatePlanifiee(),
         mission.getDateDebut(),
         mission.getDateFin(),
-        mission.getCreeLe());
+        mission.getCreeLe(),
+        mission.getMotifAnnulation());
   }
 }

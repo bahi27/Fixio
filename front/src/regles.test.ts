@@ -26,6 +26,24 @@ describe('règles de saisie', () => {
     ['mot de passe court', regles.nouveauMotDePasse, 'court', erreurs.motDePasseCourt],
     ['mot de passe long', regles.nouveauMotDePasse, 'é'.repeat(40), erreurs.motDePasseLong],
     ['espace final', regles.nouveauMotDePasse, 'assez long ici ', erreurs.motDePasseEspace],
+    [
+      'aucun document',
+      regles.documentVerification,
+      [new File([], 'vide.pdf')],
+      erreurs.documentManquant,
+    ],
+    [
+      'document trop gros',
+      regles.documentVerification,
+      [new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'gros.pdf', { type: 'application/pdf' })],
+      erreurs.documentTropGros,
+    ],
+    [
+      'document au mauvais format',
+      regles.documentVerification,
+      [new File(['x'], 'note.txt', { type: 'text/plain' })],
+      erreurs.documentFormat,
+    ],
   ])('refuse : %s', (_, regle, valeur, attendu) => expect(message(regle, valeur)).toBe(attendu));
 
   it('ignore un champ photo vide et refuse une photo trop lourde', () => {

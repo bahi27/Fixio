@@ -1,6 +1,7 @@
 package fr.bahi27.web.catalog;
 
 import fr.bahi27.domain.catalog.ProfilArtisan;
+import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.StatutVerification;
 import java.time.Instant;
 
@@ -12,6 +13,7 @@ public record ArtisanAVerifierReponse(
     String villeIntervention,
     String description,
     StatutVerification statutVerification,
+    ResultatAnnuaire resultatAnnuaire,
     Instant creeLe) {
 
   public static ArtisanAVerifierReponse depuis(ProfilArtisan profil) {
@@ -22,6 +24,7 @@ public record ArtisanAVerifierReponse(
         profil.getVilleIntervention(),
         profil.getDescription(),
         profil.getStatutVerification(),
+        profil.getSuivi().annuaire(),
         profil.getCreeLe());
   }
 }

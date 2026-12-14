@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import fr.bahi27.application.catalog.ProfilArtisanService;
 import fr.bahi27.domain.catalog.ArtisanSpecialite;
 import fr.bahi27.domain.catalog.ProfilArtisan;
+import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.catalog.StatutVerification;
 import fr.bahi27.domain.common.RegleMetierException;
@@ -34,7 +35,8 @@ class RechercheArtisanControllerTest {
     specialiteRepository = new FakeSpecialiteRepository();
     controller =
         new RechercheArtisanController(
-            new ProfilArtisanService(profilRepository, specialiteRepository));
+            new ProfilArtisanService(
+                profilRepository, specialiteRepository, numeroSiret -> ResultatAnnuaire.ACTIF));
     plomberieId = specialiteRepository.sauvegarder(new Specialite(1L, "Fuite d'eau", null)).getId();
   }
 

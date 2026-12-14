@@ -4,9 +4,11 @@ import fr.bahi27.domain.common.ConflitDeConcurrenceException;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.request.FiltreOffres;
 import fr.bahi27.domain.request.Offre;
 import fr.bahi27.domain.request.OffreRepository;
 import fr.bahi27.domain.request.StatutOffre;
+import fr.bahi27.persistence.common.FiltresJpa;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -16,6 +18,7 @@ import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -77,6 +80,16 @@ public class OffreRepositoryJpa implements OffreRepository {
         .stream()
         .map(OffreMapper::versDomaine)
         .toList();
+  }
+
+  @Override
+  public PageResultat<Offre> rechercher(FiltreOffres filtre, PageRequete page) {
+    Specification<OffreEntity> criteres =
+        FiltresJpa.<OffreEntity>egal(
+                "statut", filtre.statut() == null ? null : filtre.statut().name())
+            .and(FiltresJpa.egal("demandeId", filtre.demandeId()))
+            .and(FiltresJpa.egal("artisanId", filtre.artisanId()));
+    return versPageResultat(springData.findAll(criteres, versPageable(page)));
   }
 
   private static PageRequest versPageable(PageRequete page) {

@@ -138,10 +138,12 @@ it('explique un conflit en haut de la page et relit la liste', async () => {
     villeIntervention: 'Lyon',
     description: null,
     statutVerification: 'EN_ATTENTE',
+    resultatAnnuaire: 'ACTIF',
     creeLe: date,
   };
   fauxServeur({
     [SESSION]: connecte('ADMIN'),
+    'GET /api/admin/artisans/9/documents': [200, []],
     'GET /api/admin/artisans?statut=EN_ATTENTE&page=0': [
       [200, pageDe(artisan)],
       [200, pageDe()],

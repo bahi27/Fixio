@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import fr.bahi27.application.catalog.ProfilArtisanService;
+import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.catalog.StatutVerification;
 import fr.bahi27.domain.common.RegleMetierException;
@@ -33,7 +34,9 @@ class ProfilArtisanControllerTest {
   void preparer() {
     profilRepository = new FakeProfilArtisanRepository();
     specialiteRepository = new FakeSpecialiteRepository();
-    service = new ProfilArtisanService(profilRepository, specialiteRepository);
+    service =
+        new ProfilArtisanService(
+            profilRepository, specialiteRepository, numeroSiret -> ResultatAnnuaire.ACTIF);
     controller = new ProfilArtisanController(service);
     Utilisateur artisan =
         new FakeUtilisateurRepository()
@@ -78,7 +81,7 @@ class ProfilArtisanControllerTest {
   @Test
   void un_profil_verifie_repasse_en_attente_apres_un_changement_de_siret() {
     ProfilArtisanReponse creee = controller.creer(requete, creation(SIRET, "Marseille"));
-    service.verifier(creee.id(), StatutVerification.VERIFIE);
+    profilRepository.marquerVerifie(creee.id());
 
     ProfilArtisanReponse modifiee =
         controller.changerSiret(requete, new ChangementSiretRequete("10000000000016"));

@@ -1,13 +1,90 @@
 import { z } from 'zod';
 import { appeler } from './client';
-import { pageDe, schemaArtisanAVerifier } from './schemas';
+import {
+  pageDe,
+  schemaArtisanAVerifier,
+  schemaCompte,
+  schemaDemandeAdmin,
+  schemaDocument,
+  schemaEvenementAudit,
+  schemaMission,
+  schemaOffreAdmin,
+} from './schemas';
 
-const RACINE = '/api/admin/artisans';
+const RACINE = '/api/admin';
+const ARTISANS = `${RACINE}/artisans`;
+
+/** Filtres lus dans l'adresse : seuls les critères renseignés partent au serveur. */
+export type Filtres = Record<string, string>;
+
+const chemin = (racine: string, filtres: Filtres, page: number) =>
+  `${racine}?${new URLSearchParams({ ...filtres, page: String(page) }).toString()}`;
 
 export const lireArtisansAVerifier = (page: number) =>
-  appeler('GET', `${RACINE}?statut=EN_ATTENTE&page=${page}`, {
+  appeler('GET', `${ARTISANS}?statut=EN_ATTENTE&page=${page}`, {
     schema: pageDe(schemaArtisanAVerifier),
   });
 
-export const verifierArtisan = (profilId: number, statut: 'VERIFIE' | 'REFUSE') =>
-  appeler('PUT', `${RACINE}/${profilId}/verification`, { schema: z.unknown(), corps: { statut } });
+export const approuverArtisan = (profilId: number) =>
+  appeler('PUT', `${ARTISANS}/${profilId}/verification`, {
+    schema: z.unknown(),
+    corps: { statut: 'VERIFIE' },
+  });
+
+export const refuserArtisan = (profilId: number, motif: string) =>
+  appeler('PUT', `${ARTISANS}/${profilId}/verification`, {
+    schema: z.unknown(),
+    corps: { statut: 'REFUSE', motif },
+  });
+
+export const lireDocumentsArtisan = (profilId: number) =>
+  appeler('GET', `${ARTISANS}/${profilId}/documents`, { schema: z.array(schemaDocument) });
+
+/** Lien de téléchargement : le cookie de session part avec, le fichier arrive en pièce jointe. */
+export const cheminDocument = (profilId: number, documentId: number) =>
+  `${ARTISANS}/${profilId}/documents/${documentId}/contenu`;
+
+export const lireComptes = (filtres: Filtres, page: number) =>
+  appeler('GET', chemin(`${RACINE}/utilisateurs`, filtres, page), {
+    schema: pageDe(schemaCompte),
+  });
+
+export const suspendreCompte = (id: number, motif: string | null) =>
+  appeler('POST', `${RACINE}/utilisateurs/${id}/suspension`, {
+    schema: schemaCompte,
+    corps: { motif },
+  });
+
+export const reactiverCompte = (id: number) =>
+  appeler('POST', `${RACINE}/utilisateurs/${id}/reactivation`, { schema: schemaCompte });
+
+export const lireDemandesAdmin = (filtres: Filtres, page: number) =>
+  appeler('GET', chemin(`${RACINE}/demandes`, filtres, page), {
+    schema: pageDe(schemaDemandeAdmin),
+  });
+
+export const masquerDemande = (id: number, motif: string | null) =>
+  appeler('POST', `${RACINE}/demandes/${id}/masquage`, {
+    schema: schemaDemandeAdmin,
+    corps: { motif },
+  });
+
+export const demasquerDemande = (id: number) =>
+  appeler('POST', `${RACINE}/demandes/${id}/demasquage`, { schema: schemaDemandeAdmin });
+
+export const lireOffresAdmin = (filtres: Filtres, page: number) =>
+  appeler('GET', chemin(`${RACINE}/offres`, filtres, page), { schema: pageDe(schemaOffreAdmin) });
+
+export const lireMissionsAdmin = (filtres: Filtres, page: number) =>
+  appeler('GET', chemin(`${RACINE}/missions`, filtres, page), { schema: pageDe(schemaMission) });
+
+export const annulerMissionAdmin = (id: number, motif: string) =>
+  appeler('POST', `${RACINE}/missions/${id}/annulation`, {
+    schema: schemaMission,
+    corps: { motif },
+  });
+
+export const lireJournal = (filtres: Filtres, page: number) =>
+  appeler('GET', chemin(`${RACINE}/audit`, filtres, page), {
+    schema: pageDe(schemaEvenementAudit),
+  });

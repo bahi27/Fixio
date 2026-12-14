@@ -3,6 +3,7 @@ package fr.bahi27.app;
 import static com.tngtech.archunit.base.DescribedPredicate.alwaysTrue;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 import com.tngtech.archunit.core.importer.ImportOption;
@@ -76,4 +77,26 @@ class ArchitectureTest {
           .dependOnClassesThat()
           .resideInAPackage("fr.bahi27.*.mission..")
           .because("mission depend de request, jamais l'inverse, dans toutes les couches");
+
+  @ArchTest
+  static final ArchRule auditEnAjoutSeulement =
+      noMethods()
+          .that()
+          .areDeclaredInClassesThat()
+          .resideInAPackage("fr.bahi27.persistence.audit..")
+          .or()
+          .areDeclaredIn(fr.bahi27.domain.common.Audit.class)
+          .should()
+          .haveNameMatching("(?i).*(delete|update|supprim|modifi|effac|vider).*")
+          .because("le journal d'audit est en ajout seulement");
+
+  @ArchTest
+  static final ArchRule journalEcritParLeSeulAdaptateur =
+      noClasses()
+          .that()
+          .resideOutsideOfPackage("fr.bahi27.persistence.audit..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAPackage("fr.bahi27.persistence.audit..")
+          .because("le journal ne s'atteint que par le port Audit");
 }

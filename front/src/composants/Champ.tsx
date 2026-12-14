@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import type {
   InputHTMLAttributes,
   ReactNode,
@@ -6,6 +6,7 @@ import type {
   TextareaHTMLAttributes,
 } from 'react';
 import { textes } from '../textes';
+import { Icone } from './Icone';
 import { ContexteErreurs } from './useFormulaire';
 
 interface Base {
@@ -26,6 +27,56 @@ export function Champ({ nom, etiquette, aide, facultatif, ...autres }: Saisie) {
       <input {...attributs} {...autres} />
     </Enveloppe>
   );
+}
+
+/**
+ * Mot de passe masqué par défaut. Le bouton « œil » l'affiche ou le masque ; son nom reste le
+ * même et `aria-pressed` dit son état. Le champ redevient masqué à l'envoi du formulaire.
+ */
+export function ChampMotDePasse({ nom, etiquette, aide, facultatif, ...autres }: Saisie) {
+  const attributs = useAttributs({ nom, aide, facultatif });
+  const [visible, setVisible] = useState(false);
+  const champ = useMasquerALEnvoi(setVisible);
+  return (
+    <Enveloppe {...{ nom, etiquette, aide, facultatif }}>
+      <div className="saisie-mot-de-passe">
+        <input ref={champ} {...attributs} {...autres} type={visible ? 'text' : 'password'} />
+        <BoutonOeil nom={nom} visible={visible} basculer={() => setVisible(!visible)} />
+      </div>
+    </Enveloppe>
+  );
+}
+
+interface Oeil {
+  nom: string;
+  visible: boolean;
+  basculer: () => void;
+}
+
+function BoutonOeil({ nom, visible, basculer }: Oeil) {
+  return (
+    <button
+      type="button"
+      className="bouton-oeil"
+      aria-label={textes.commun.afficherMotDePasse}
+      aria-pressed={visible}
+      aria-controls={nom}
+      onClick={basculer}
+    >
+      <Icone nom={visible ? 'oeilBarre' : 'oeil'} />
+    </button>
+  );
+}
+
+function useMasquerALEnvoi(setVisible: (visible: boolean) => void) {
+  const champ = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const formulaire = champ.current?.form;
+    const masquer = () => setVisible(false);
+    formulaire?.addEventListener('submit', masquer);
+    return () => formulaire?.removeEventListener('submit', masquer);
+  }, [setVisible]);
+  return champ;
 }
 
 export function ChampLong({ nom, etiquette, aide, facultatif, ...autres }: SaisieLongue) {

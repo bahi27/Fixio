@@ -29,6 +29,7 @@ public class ProfilArtisan {
   private final Instant creeLe;
   private Instant modifieLe;
   private final List<ArtisanSpecialite> specialites = new ArrayList<>();
+  private SuiviVerification suivi;
 
   public ProfilArtisan(
       Long utilisateurId,
@@ -67,6 +68,39 @@ public class ProfilArtisan {
       Instant creeLe,
       Instant modifieLe,
       List<ArtisanSpecialite> specialites) {
+    this(
+        id,
+        utilisateurId,
+        nomAffichage,
+        numeroSiret,
+        villeIntervention,
+        description,
+        disponible,
+        statutVerification,
+        noteMoyenne,
+        nombreAvis,
+        creeLe,
+        modifieLe,
+        specialites,
+        SuiviVerification.initial());
+  }
+
+  /** Reconstitue un profil avec le suivi de sa verification (annuaire, motif, decision). */
+  public ProfilArtisan(
+      Long id,
+      Long utilisateurId,
+      String nomAffichage,
+      String numeroSiret,
+      String villeIntervention,
+      String description,
+      boolean disponible,
+      StatutVerification statutVerification,
+      double noteMoyenne,
+      int nombreAvis,
+      Instant creeLe,
+      Instant modifieLe,
+      List<ArtisanSpecialite> specialites,
+      SuiviVerification suivi) {
     if (utilisateurId == null) {
       throw new RegleMetierException("Le profil doit etre rattache a un utilisateur");
     }
@@ -93,6 +127,7 @@ public class ProfilArtisan {
     this.creeLe = creeLe;
     this.modifieLe = modifieLe;
     this.specialites.addAll(specialites);
+    this.suivi = suivi == null ? SuiviVerification.initial() : suivi;
   }
 
   /**
@@ -105,6 +140,22 @@ public class ProfilArtisan {
       statutVerification = StatutVerification.EN_ATTENTE;
     }
     modifieLe = Instant.now();
+  }
+
+  /**
+   * Resultat du controle du SIRET dans l'annuaire. Un etablissement ferme ne peut pas etre
+   * enregistre : le profil serait refuse de toute facon.
+   */
+  public void noterResultatAnnuaire(ResultatAnnuaire resultat) {
+    if (resultat == ResultatAnnuaire.FERME) {
+      throw new RegleMetierException(
+          "Cet etablissement est ferme selon l'Annuaire des entreprises");
+    }
+    suivi =
+        new SuiviVerification(
+            resultat == null ? ResultatAnnuaire.NON_CONTROLE : resultat,
+            suivi.motifRefus(),
+            suivi.decideLe());
   }
 
   /** Le nom d'affichage est public : il ne doit jamais contenir de coordonnees. */
@@ -130,22 +181,58 @@ public class ProfilArtisan {
     modifieLe = Instant.now();
   }
 
+  /** Le motif d'un refus est lu par l'artisan : il doit lui dire quoi corriger. */
+  public static final int LONGUEUR_MIN_MOTIF = 5;
+
+  public static final int LONGUEUR_MAX_MOTIF = 500;
+
   /** Seul un profil en attente peut etre verifie. */
   public void verifier() {
+    verifier(Instant.now());
+  }
+
+  /** Decision de l'administrateur : l'ancien motif de refus disparait. */
+  public void verifier(Instant maintenant) {
     if (statutVerification != StatutVerification.EN_ATTENTE) {
       throw new RegleMetierException("Seul un profil en attente peut etre verifie");
     }
     statutVerification = StatutVerification.VERIFIE;
-    modifieLe = Instant.now();
+    suivi = new SuiviVerification(suivi.annuaire(), null, maintenant);
+    modifieLe = maintenant;
   }
 
-  /** Seul un profil en attente peut etre refuse. */
-  public void refuser() {
+  /** Seul un profil en attente peut etre refuse, et toujours avec un motif. */
+  public void refuser(String motif, Instant maintenant) {
     if (statutVerification != StatutVerification.EN_ATTENTE) {
       throw new RegleMetierException("Seul un profil en attente peut etre refuse");
     }
+    String motifNettoye = exigerMotif(motif);
     statutVerification = StatutVerification.REFUSE;
-    modifieLe = Instant.now();
+    suivi = new SuiviVerification(suivi.annuaire(), motifNettoye, maintenant);
+    modifieLe = maintenant;
+  }
+
+  /** Apres un refus, l'artisan corrige son dossier puis demande un nouvel examen. */
+  public void demanderReexamen(Instant maintenant) {
+    if (statutVerification != StatutVerification.REFUSE) {
+      throw new RegleMetierException("Seul un profil refuse peut demander un nouvel examen");
+    }
+    statutVerification = StatutVerification.EN_ATTENTE;
+    suivi = new SuiviVerification(suivi.annuaire(), null, null);
+    modifieLe = maintenant;
+  }
+
+  private static String exigerMotif(String motif) {
+    String nettoye = motif == null ? "" : motif.trim().replaceAll("\\s+", " ");
+    if (nettoye.length() < LONGUEUR_MIN_MOTIF || nettoye.length() > LONGUEUR_MAX_MOTIF) {
+      throw new RegleMetierException(
+          "Le motif du refus doit contenir de "
+              + LONGUEUR_MIN_MOTIF
+              + " a "
+              + LONGUEUR_MAX_MOTIF
+              + " caracteres");
+    }
+    return nettoye;
   }
 
   public void ajouterSpecialite(
@@ -289,6 +376,10 @@ public class ProfilArtisan {
 
   public Instant getModifieLe() {
     return modifieLe;
+  }
+
+  public SuiviVerification getSuivi() {
+    return suivi;
   }
 
   public List<ArtisanSpecialite> getSpecialites() {

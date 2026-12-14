@@ -24,10 +24,17 @@ final class DemandeMapper {
         entity.getDateInterventionSouhaitee(),
         StatutDemande.valueOf(entity.getStatut()),
         entity.getCreeLe(),
-        entity.getModifieLe());
+        entity.getModifieLe(),
+        entity.getMasqueeLe());
   }
 
   static DemandeEntity versEntite(Demande demande) {
+    DemandeEntity entite = nouvelleEntite(demande);
+    entite.definirMasquage(demande.getMasqueeLe());
+    return entite;
+  }
+
+  private static DemandeEntity nouvelleEntite(Demande demande) {
     return new DemandeEntity(
         demande.getId(),
         demande.getClientId(),

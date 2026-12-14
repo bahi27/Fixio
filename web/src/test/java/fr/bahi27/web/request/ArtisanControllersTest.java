@@ -13,8 +13,8 @@ import fr.bahi27.application.request.OffreClientService;
 import fr.bahi27.application.request.PieceJointeService;
 import fr.bahi27.application.user.AdresseService;
 import fr.bahi27.domain.catalog.ProfilArtisan;
+import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
-import fr.bahi27.domain.catalog.StatutVerification;
 import fr.bahi27.domain.common.AccesInterditException;
 import fr.bahi27.domain.request.NiveauUrgence;
 import fr.bahi27.domain.request.StatutDemande;
@@ -59,7 +59,8 @@ class ArtisanControllersTest {
     FakeDemandeRepository demandes = new FakeDemandeRepository();
     FakeOffreRepository offres = new FakeOffreRepository();
     FakeProfilArtisanRepository profils = new FakeProfilArtisanRepository();
-    ProfilArtisanService profilService = new ProfilArtisanService(profils, specialites);
+    ProfilArtisanService profilService =
+        new ProfilArtisanService(profils, specialites, numeroSiret -> ResultatAnnuaire.ACTIF);
     creerProfil(profils, profilService, artisan.getId(), "10000000000008", specialiteId, true);
     creerProfil(profils, profilService, nonVerifie.getId(), "10000000000016", specialiteId, false);
     TransactionDirecte transaction = new TransactionDirecte();
@@ -142,7 +143,7 @@ class ArtisanControllersTest {
     profil.ajouterSpecialite(specialiteId, 4000L, 2);
     Long profilId = profils.sauvegarder(profil).getId();
     if (verifie) {
-      service.verifier(profilId, StatutVerification.VERIFIE);
+      profils.marquerVerifie(profilId);
     }
   }
 

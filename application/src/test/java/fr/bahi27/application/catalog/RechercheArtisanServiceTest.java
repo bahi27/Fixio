@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import fr.bahi27.domain.catalog.ArtisanSpecialite;
 import fr.bahi27.domain.catalog.ProfilArtisan;
+import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.catalog.StatutVerification;
 import fr.bahi27.domain.common.PageRequete;
@@ -28,7 +29,9 @@ class RechercheArtisanServiceTest {
   void preparer() {
     profilRepository = new FakeProfilArtisanRepository();
     specialiteRepository = new FakeSpecialiteRepository();
-    service = new ProfilArtisanService(profilRepository, specialiteRepository);
+    service =
+        new ProfilArtisanService(
+            profilRepository, specialiteRepository, numeroSiret -> ResultatAnnuaire.ACTIF);
     plomberieId = specialiteRepository.sauvegarder(new Specialite(1L, "Fuite d'eau", null)).getId();
     specialiteRepository.sauvegarder(new Specialite(1L, "Debouchage", null));
   }

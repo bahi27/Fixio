@@ -193,7 +193,9 @@ class AdminArtisanIntegrationTest {
 
   private HttpResponse<String> verifier(String jeton, Long profilId, String statut)
       throws Exception {
-    String corps = statut == null ? "{}" : "{\"statut\":\"%s\"}".formatted(statut);
+    // Un refus exige un motif depuis la phase 7 : il est lu par l'artisan.
+    String motif = "REFUSE".equals(statut) ? ",\"motif\":\"Kbis illisible\"" : "";
+    String corps = statut == null ? "{}" : "{\"statut\":\"%s\"%s}".formatted(statut, motif);
     return requetes.envoyer(
         "PUT", "/api/admin/artisans/" + profilId + "/verification", corps, jeton);
   }

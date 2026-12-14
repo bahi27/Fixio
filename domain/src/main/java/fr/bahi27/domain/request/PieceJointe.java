@@ -1,5 +1,6 @@
 package fr.bahi27.domain.request;
 
+import fr.bahi27.domain.common.NomFichier;
 import fr.bahi27.domain.common.RegleMetierException;
 import java.time.Instant;
 import java.util.UUID;
@@ -11,7 +12,7 @@ import java.util.UUID;
 public class PieceJointe {
 
   public static final long TAILLE_MAX_OCTETS = 5L * 1024 * 1024;
-  public static final int LONGUEUR_MAX_NOM = 100;
+  public static final int LONGUEUR_MAX_NOM = NomFichier.LONGUEUR_MAX;
   private static final String NOM_PAR_DEFAUT = "image";
 
   private final Long id;
@@ -74,47 +75,9 @@ public class PieceJointe {
     }
   }
 
-  /**
-   * Garde le dernier segment du nom et remplace tout caractere hors lettres, chiffres, espace,
-   * point, tiret et souligne : le nom est affiche, il ne doit rien pouvoir injecter.
-   */
+  /** Nom d'affichage nettoye (voir {@link NomFichier}). */
   public static String nettoyerNom(String nomOrigine) {
-    if (nomOrigine == null) {
-      return NOM_PAR_DEFAUT;
-    }
-    String dernierSegment = nomOrigine.substring(dernierSeparateur(nomOrigine) + 1);
-    StringBuilder nom = new StringBuilder();
-    for (char caractere : dernierSegment.toCharArray()) {
-      nom.append(estAutorise(caractere) ? caractere : '_');
-    }
-    String nomNettoye = retirerPointsDeTete(nom.toString().trim());
-    if (nomNettoye.isEmpty()) {
-      return NOM_PAR_DEFAUT;
-    }
-    if (nomNettoye.length() > LONGUEUR_MAX_NOM) {
-      return nomNettoye.substring(nomNettoye.length() - LONGUEUR_MAX_NOM);
-    }
-    return nomNettoye;
-  }
-
-  private static int dernierSeparateur(String nom) {
-    return Math.max(nom.lastIndexOf('/'), nom.lastIndexOf('\\'));
-  }
-
-  private static boolean estAutorise(char caractere) {
-    return Character.isLetterOrDigit(caractere)
-        || caractere == ' '
-        || caractere == '.'
-        || caractere == '-'
-        || caractere == '_';
-  }
-
-  private static String retirerPointsDeTete(String nom) {
-    int debut = 0;
-    while (debut < nom.length() && nom.charAt(debut) == '.') {
-      debut++;
-    }
-    return nom.substring(debut).trim();
+    return NomFichier.nettoyer(nomOrigine, NOM_PAR_DEFAUT);
   }
 
   private static FormatImage exigerFormat(FormatImage format) {

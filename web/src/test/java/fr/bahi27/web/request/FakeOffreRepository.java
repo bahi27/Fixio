@@ -3,6 +3,7 @@ package fr.bahi27.web.request;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.request.FiltreOffres;
 import fr.bahi27.domain.request.Offre;
 import fr.bahi27.domain.request.OffreRepository;
 import java.time.Instant;
@@ -90,6 +91,18 @@ public class FakeOffreRepository implements OffreRepository {
     Offre enregistree = copier(offre, id);
     offres.put(id, enregistree);
     return copier(enregistree);
+  }
+
+  @Override
+  public PageResultat<Offre> rechercher(FiltreOffres filtre, PageRequete page) {
+    List<Offre> trouvees =
+        offres.values().stream()
+            .filter(o -> filtre.statut() == null || o.getStatut() == filtre.statut())
+            .filter(o -> filtre.demandeId() == null || o.getDemandeId().equals(filtre.demandeId()))
+            .filter(o -> filtre.artisanId() == null || o.getArtisanId().equals(filtre.artisanId()))
+            .toList()
+            .reversed();
+    return paginer(trouvees, page);
   }
 
   static PageResultat<Offre> paginer(List<Offre> toutes, PageRequete page) {

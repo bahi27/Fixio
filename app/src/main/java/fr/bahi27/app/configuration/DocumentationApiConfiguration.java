@@ -264,10 +264,11 @@ public class DocumentationApiConfiguration {
           openApi,
           "/api/admin/artisans/{profilId}/verification",
           PathItem::getPut,
-          "Verifier un artisan, VERIFIE ou REFUSE (role ADMIN)",
+          "Verifier un artisan, VERIFIE ou REFUSE avec un motif lu par l'artisan (role ADMIN)",
           Map.of(
-              "200", "Statut de verification mis a jour",
-              "400", "Statut cible invalide ou transition interdite",
+              "200",
+                  "Statut mis a jour, documents a supprimer apres le delai, decision journalisee",
+              "400", "Statut cible invalide, refus sans motif ou transition interdite",
               "404", "Profil artisan introuvable",
               "401", "Jeton absent ou invalide",
               "403", "Role ADMIN requis"));

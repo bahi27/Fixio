@@ -64,6 +64,9 @@ public class DemandeEntity {
   @Column(name = "modifie_le", nullable = false)
   private Instant modifieLe;
 
+  @Column(name = "masquee_le")
+  private Instant masqueeLe;
+
   protected DemandeEntity() {
     // requis par JPA
   }
@@ -115,6 +118,16 @@ public class DemandeEntity {
     this.dateInterventionSouhaitee = source.dateInterventionSouhaitee;
     this.statut = source.statut;
     this.modifieLe = source.modifieLe;
+    this.masqueeLe = source.masqueeLe;
+  }
+
+  /** Date du masquage par la moderation, ou null pour une demande visible. */
+  void definirMasquage(Instant masqueeLe) {
+    this.masqueeLe = masqueeLe;
+  }
+
+  public Instant getMasqueeLe() {
+    return masqueeLe;
   }
 
   public Long getId() {

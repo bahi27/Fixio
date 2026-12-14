@@ -12,6 +12,7 @@ import fr.bahi27.application.user.AdresseCommand;
 import fr.bahi27.application.user.AdresseService;
 import fr.bahi27.application.user.FakeAdresseRepository;
 import fr.bahi27.domain.catalog.ProfilArtisan;
+import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
@@ -61,7 +62,8 @@ class OffreClientServiceTest {
             demandeService,
             demandeRepository,
             offreRepository,
-            new ProfilArtisanService(profilRepository, specialites),
+            new ProfilArtisanService(
+                profilRepository, specialites, numeroSiret -> ResultatAnnuaire.ACTIF),
             transaction);
     Long adresseId =
         adresseService

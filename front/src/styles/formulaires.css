@@ -191,3 +191,31 @@ fieldset > .champ:last-child {
     padding: var(--espace-2);
   }
 }
+
+/* Mot de passe : le bouton « œil » se place dans le champ, à droite, sans couvrir le texte. */
+.saisie-mot-de-passe {
+  position: relative;
+}
+
+.champ .saisie-mot-de-passe input {
+  padding-right: calc(var(--hauteur-bouton) + 0.25rem);
+}
+
+.bouton-oeil {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: var(--hauteur-bouton);
+  height: var(--hauteur-bouton);
+  border: 0;
+  border-radius: var(--rayon);
+  background: transparent;
+  color: var(--texte);
+  cursor: pointer;
+}
+
+.bouton-oeil:hover {
+  background: var(--fond-doux);
+}

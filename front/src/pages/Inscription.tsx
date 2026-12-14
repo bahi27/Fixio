@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { inscrire } from '../api/compte';
 import { ACCUEILS, useActionsSession, useSession } from '../auth/session';
 import { useAnnoncer } from '../composants/annonce';
-import { Champ } from '../composants/Champ';
+import { Champ, ChampMotDePasse } from '../composants/Champ';
 import { Etape } from '../composants/Etape';
 import { Formulaire } from '../composants/Formulaire';
 import { Icone } from '../composants/Icone';
@@ -71,9 +71,8 @@ function Identifiants() {
   return (
     <>
       <Champ nom="email" type="email" etiquette={inscription.email} autoComplete="username" />
-      <Champ
+      <ChampMotDePasse
         nom="motDePasse"
-        type="password"
         etiquette={inscription.motDePasse}
         aide={inscription.motDePasseAide}
         autoComplete="new-password"

@@ -61,6 +61,7 @@ function Contenu({ demande }: { demande: Demande }) {
 
 /** Ce qu'il reste à faire, selon l'état de la demande. */
 function Suite({ demande }: { demande: Demande }) {
+  if (demande.masquee) return <p className="information">{t.masquee}</p>;
   if (demande.statut === 'ATTRIBUEE') {
     return (
       <p className="information">

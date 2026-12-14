@@ -152,6 +152,36 @@ public class Utilisateur {
     modifieLe = Instant.now();
   }
 
+  /**
+   * Suspension par un administrateur : le compte ne peut plus se connecter. Un compte ADMIN n'est
+   * jamais suspendu, sinon un administrateur pourrait en bloquer un autre, ou lui-meme.
+   */
+  public void suspendre(Instant maintenant) {
+    if (role == Role.ADMIN) {
+      throw new RegleMetierException("Un compte administrateur ne peut pas etre suspendu");
+    }
+    if (statut != StatutUtilisateur.ACTIF) {
+      throw new RegleMetierException("Seul un compte actif peut etre suspendu");
+    }
+    statut = StatutUtilisateur.SUSPENDU;
+    modifieLe = maintenant;
+  }
+
+  /** Seule une suspension se leve : un compte desactive par son titulaire le reste. */
+  public void reactiver(Instant maintenant) {
+    if (statut != StatutUtilisateur.SUSPENDU) {
+      throw new RegleMetierException("Seul un compte suspendu peut etre reactive");
+    }
+    statut = StatutUtilisateur.ACTIF;
+    modifieLe = maintenant;
+  }
+
+  /** Email lisible par l'administrateur sans etre recopiable : premiere lettre et domaine. */
+  public String emailMasque() {
+    int arobase = email.indexOf('@');
+    return email.charAt(0) + "***" + email.substring(arobase);
+  }
+
   public void desactiver() {
     this.statut = StatutUtilisateur.DESACTIVE;
     this.modifieLe = Instant.now();

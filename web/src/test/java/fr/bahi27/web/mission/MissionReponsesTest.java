@@ -21,7 +21,8 @@ class MissionReponsesTest {
             "datePlanifiee",
             "dateDebut",
             "dateFin",
-            "creeLe");
+            "creeLe",
+            "motifAnnulation");
   }
 
   @Test

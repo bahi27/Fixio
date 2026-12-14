@@ -51,6 +51,15 @@ public class ProfilArtisanEntity {
   @Column(name = "modifie_le", nullable = false)
   private Instant modifieLe;
 
+  @Column(name = "resultat_annuaire", nullable = false)
+  private String resultatAnnuaire = "NON_CONTROLE";
+
+  @Column(name = "motif_refus")
+  private String motifRefus;
+
+  @Column(name = "decide_le")
+  private Instant decideLe;
+
   protected ProfilArtisanEntity() {
     // requis par JPA
   }
@@ -134,5 +143,23 @@ public class ProfilArtisanEntity {
 
   public Instant getModifieLe() {
     return modifieLe;
+  }
+
+  void definirSuivi(String resultatAnnuaire, String motifRefus, Instant decideLe) {
+    this.resultatAnnuaire = resultatAnnuaire;
+    this.motifRefus = motifRefus;
+    this.decideLe = decideLe;
+  }
+
+  public String getResultatAnnuaire() {
+    return resultatAnnuaire;
+  }
+
+  public String getMotifRefus() {
+    return motifRefus;
+  }
+
+  public Instant getDecideLe() {
+    return decideLe;
   }
 }

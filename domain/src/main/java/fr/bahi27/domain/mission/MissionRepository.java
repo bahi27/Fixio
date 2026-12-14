@@ -13,5 +13,8 @@ public interface MissionRepository {
   /** Missions dont l'utilisateur est le client de la demande ou l'artisan de l'offre acceptee. */
   PageResultat<Mission> trouverParUtilisateur(Long utilisateurId, PageRequete page);
 
+  /** ADMIN : toutes les missions, filtrees, les plus recentes d'abord. */
+  PageResultat<Mission> rechercher(FiltreMissions filtre, PageRequete page);
+
   Mission sauvegarder(Mission mission);
 }
