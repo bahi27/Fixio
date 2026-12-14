@@ -291,7 +291,7 @@ Spécification : `docs/phase-12.md`.
 
 - [x] 1. Tâches planifiées : verrou en base, expiration des demandes, fichiers orphelins
 - [x] 2. Antivirus des envois (port, ClamAV, faux adaptateur)
-- [ ] 3. Surveillance : journaux JSON, santé, métriques protégées, alertes, mesure des index
+- [x] 3. Surveillance : journaux JSON, santé, métriques protégées, alertes, mesure des index
 - [ ] 4. Conteneurs (serveur, site, compose dev et prod avec Caddy), sauvegarde et restauration
 - [ ] 5. Mise en production documentée, README, rapport ; fin de phase ; rapport final
 
