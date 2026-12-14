@@ -70,7 +70,7 @@ class ExpirationOffrePlanifieeIntegrationTest {
   @Test
   void la_tache_est_planifiee_avec_un_delai_configurable() throws Exception {
     Scheduled planification =
-        ExpirationOffrePlanifiee.class.getMethod("expirer").getAnnotation(Scheduled.class);
+        ExpirationOffrePlanifiee.class.getMethod("declencher").getAnnotation(Scheduled.class);
 
     assertThat(planification.fixedDelayString())
         .isEqualTo("${bahi27.offres.expiration-delai-ms:600000}");

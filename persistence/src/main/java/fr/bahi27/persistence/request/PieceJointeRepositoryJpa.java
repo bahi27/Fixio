@@ -33,6 +33,11 @@ public class PieceJointeRepositoryJpa implements PieceJointeRepository {
   }
 
   @Override
+  public boolean existeCle(String cleStockage) {
+    return springData.existsByCleStockage(cleStockage);
+  }
+
+  @Override
   public void supprimer(Long id) {
     springData.deleteById(id);
   }

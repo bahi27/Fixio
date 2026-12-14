@@ -1,0 +1,13 @@
+# Le contexte de construction du serveur : sources et pom seulement.
+**/target/
+.git/
+.github/
+.idea/
+.vscode/
+.env
+.env.*
+donnees/
+docs/
+deploiement/
+front/
+*.log

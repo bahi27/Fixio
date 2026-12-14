@@ -10,7 +10,6 @@ import fr.bahi27.domain.common.Transaction;
 import fr.bahi27.domain.request.Demande;
 import fr.bahi27.domain.request.DemandeRepository;
 import fr.bahi27.domain.request.LieuDemande;
-import fr.bahi27.domain.request.Offre;
 import fr.bahi27.domain.request.OffreRepository;
 import fr.bahi27.domain.request.StatutDemande;
 import java.time.Instant;
@@ -125,11 +124,6 @@ public class DemandeService {
   }
 
   private void refuserOffresEnAttente(Long demandeId, Instant maintenant) {
-    for (Offre offre : offreRepository.trouverParDemande(demandeId)) {
-      if (offre.estEnAttente()) {
-        offre.refuser(maintenant);
-        offreRepository.sauvegarder(offre);
-      }
-    }
+    OffresEnAttente.refuser(offreRepository, demandeId, maintenant);
   }
 }

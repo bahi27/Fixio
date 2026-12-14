@@ -12,6 +12,7 @@ import fr.bahi27.application.request.OffreArtisanService;
 import fr.bahi27.application.request.OffreClientService;
 import fr.bahi27.application.request.PieceJointeService;
 import fr.bahi27.application.user.AdresseService;
+import fr.bahi27.domain.common.Antivirus;
 import fr.bahi27.domain.common.Audit;
 import fr.bahi27.domain.common.Transaction;
 import fr.bahi27.domain.request.DemandeRepository;
@@ -50,9 +51,15 @@ public class RequestConfiguration {
       DemandeArtisanService demandeArtisanService,
       PieceJointeRepository pieceJointeRepository,
       FileStorage fileStorage,
-      Transaction transaction) {
+      Transaction transaction,
+      Antivirus antivirus) {
     return new PieceJointeService(
-        demandeService, demandeArtisanService, pieceJointeRepository, fileStorage, transaction);
+        demandeService,
+        demandeArtisanService,
+        pieceJointeRepository,
+        fileStorage,
+        transaction,
+        antivirus);
   }
 
   @Bean

@@ -102,7 +102,7 @@ public class SecurityConfiguration {
         .hasRole("CLIENT")
         .requestMatchers("/api/artisans/moi", "/api/artisans/moi/**")
         .hasRole("ARTISAN")
-        .requestMatchers("/api/admin/**")
+        .requestMatchers("/api/admin/**", "/actuator/metrics", "/actuator/metrics/**")
         .hasRole("ADMIN")
         .anyRequest()
         .authenticated();

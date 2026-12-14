@@ -30,7 +30,15 @@ management:
   endpoints:
     web:
       exposure:
-        include: health
+        # health est public (sonde du reverse proxy et de l'orchestrateur, sans detail) ;
+        # metrics (Micrometer) est reserve au role ADMIN et jamais transmis par le reverse proxy.
+        include: health,metrics
+  endpoint:
+    health:
+      group:
+        # Pret a recevoir du trafic seulement si la base repond.
+        readiness:
+          include: readinessState,db
 springdoc:
   api-docs:
     path: /v3/api-docs
@@ -47,6 +55,19 @@ bahi27:
     # Messages envoyes dans les conversations de mission, par compte.
     messages-par-heure: 30
     requetes-par-minute: 120
+  antivirus:
+    # inactif (defaut) ou clamav : chaque photo et chaque document est analyse par clamd avant
+    # d'etre stocke. Infecte : refus 400 ; clamd injoignable : refus 503 (dans le doute, on refuse).
+    mode: ${BAHI27_ANTIVIRUS_MODE:inactif}
+  clamav:
+    # Obligatoire en mode clamav (ex : clamav dans docker-compose).
+    hote: ${BAHI27_CLAMAV_HOTE:}
+    port: ${BAHI27_CLAMAV_PORT:3310}
+    delai: 15s
+  demandes:
+    # Une demande publiee sans changement depuis cette duree (ou dont la date souhaitee est
+    # passee) est annulee automatiquement ; ses offres en attente sont refusees.
+    expiration: ${BAHI27_DEMANDES_EXPIRATION:60d}
   paiement:
     # inactif (defaut : aucun paiement en ligne), stripe (cles obligatoires) ou simulation
     # (profil dev seulement). Voir docs/paiement.md.

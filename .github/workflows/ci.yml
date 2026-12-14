@@ -39,6 +39,25 @@ jobs:
       - name: Scan de l'historique Git avec gitleaks
         run: docker run --rm -v "$PWD:/depot:ro" zricethezav/gitleaks:v8.28.0 git /depot --no-banner --redact
 
+  images:
+    name: Images Docker (serveur et site)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Image du serveur
+        run: docker build -t fixio-serveur:ci .
+
+      - name: Image du site
+        run: docker build -t fixio-site:ci front
+
+      - name: Les deux images tournent sans root
+        run: |
+          test "$(docker inspect -f '{{.Config.User}}' fixio-serveur:ci)" = "nonroot"
+          test "$(docker run --rm --entrypoint id fixio-site:ci -u)" != "0"
+
   front:
     name: Site (format, types, tests, build)
     runs-on: ubuntu-latest

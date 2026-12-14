@@ -1,5 +1,6 @@
 package fr.bahi27.application.request;
 
+import fr.bahi27.domain.common.Antivirus;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.common.Transaction;
 import fr.bahi27.domain.request.Demande;
@@ -20,30 +21,34 @@ public class PieceJointeService {
   private final PieceJointeRepository pieceJointeRepository;
   private final FileStorage fileStorage;
   private final Transaction transaction;
+  private final Antivirus antivirus;
 
   public PieceJointeService(
       DemandeService demandeService,
       DemandeArtisanService demandeArtisanService,
       PieceJointeRepository pieceJointeRepository,
       FileStorage fileStorage,
-      Transaction transaction) {
+      Transaction transaction,
+      Antivirus antivirus) {
     this.demandeService = demandeService;
     this.demandeArtisanService = demandeArtisanService;
     this.pieceJointeRepository = pieceJointeRepository;
     this.fileStorage = fileStorage;
     this.transaction = transaction;
+    this.antivirus = antivirus;
   }
 
   /**
-   * L'image est controlee et nettoyee avant d'ouvrir la transaction : ce travail est long et ne
-   * doit pas retenir une connexion a la base. Le fichier est ecrit en dernier : s'il echoue,
-   * l'enregistrement est annule avec lui.
+   * L'image est controlee, analysee par l'antivirus et nettoyee avant d'ouvrir la transaction : ce
+   * travail est long et ne doit pas retenir une connexion a la base. Le fichier est ecrit en
+   * dernier : s'il echoue, l'enregistrement est annule avec lui.
    */
   public PieceJointe ajouter(Long clientId, Long demandeId, String nomOrigine, byte[] contenu) {
     verifierPeutAjouter(clientId, demandeId);
     byte[] octets = contenu == null ? new byte[0] : contenu;
     PieceJointe.verifierTaille((long) octets.length);
     FormatImage format = FormatImage.detecter(debut(octets));
+    antivirus.verifier(octets);
     byte[] propre = NettoyeurImage.nettoyer(octets, format);
     return transaction.executer(
         () -> {

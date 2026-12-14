@@ -86,6 +86,24 @@ class VerificationVariablesObligatoiresTest {
   }
 
   @Test
+  void l_antivirus_clamav_exige_son_hote_et_une_valeur_inconnue_est_refusee() {
+    MockEnvironment sansHote = complet();
+    sansHote.setProperty(VerificationVariablesObligatoires.ANTIVIRUS_MODE, "ClamAV");
+    MockEnvironment inconnu = complet();
+    inconnu.setProperty(VerificationVariablesObligatoires.ANTIVIRUS_MODE, "clamd");
+    MockEnvironment avecHote = complet();
+    avecHote.setProperty(VerificationVariablesObligatoires.ANTIVIRUS_MODE, "clamav");
+    avecHote.setProperty(VerificationVariablesObligatoires.CLAMAV_HOTE, "clamav");
+
+    assertThatThrownBy(() -> VerificationVariablesObligatoires.verifier(sansHote))
+        .hasMessageContaining("BAHI27_CLAMAV_HOTE est obligatoire en mode clamav");
+    assertThatThrownBy(() -> VerificationVariablesObligatoires.verifier(inconnu))
+        .hasMessageContaining("BAHI27_ANTIVIRUS_MODE vaut clamav ou inactif");
+    assertThatCode(() -> VerificationVariablesObligatoires.verifier(avecHote))
+        .doesNotThrowAnyException();
+  }
+
+  @Test
   void l_analyse_renvoie_vers_la_documentation() {
     FailureAnalysis analyse =
         new AnalyseConfigurationManquante()

@@ -13,14 +13,18 @@ interface MissionSpringData
 
   Optional<MissionEntity> findByOffreId(Long offreId);
 
-  /** Le client se deduit de la demande, l'artisan de l'offre : la mission ne les recopie pas. */
+  /**
+   * Le client se deduit de la demande, l'artisan de l'offre : la mission ne les recopie pas. Une
+   * seule sous-requete en "union all" passe par l'index unique de mission.offre_id ; deux "in"
+   * relies par "or" parcouraient toute la table (mesure : docs/index-postgresql.md).
+   */
   @Query(
       """
       select m from MissionEntity m
       where m.offreId in (
           select o.id from OffreEntity o, DemandeEntity d
-          where d.id = o.demandeId and d.clientId = :utilisateurId)
-        or m.offreId in (
+          where d.id = o.demandeId and d.clientId = :utilisateurId
+          union all
           select o.id from OffreEntity o, ProfilArtisanEntity p
           where p.id = o.artisanId and p.utilisateurId = :utilisateurId)
       """)

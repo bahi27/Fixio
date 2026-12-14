@@ -82,7 +82,8 @@ class ArtisanControllersTest {
                 demandeArtisanService,
                 new FakePieceJointeRepository(),
                 new FakeFileStorage(),
-                transaction));
+                transaction,
+                contenu -> {}));
     offreArtisanController =
         new OffreArtisanController(
             new OffreArtisanService(

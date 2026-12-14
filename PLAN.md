@@ -289,16 +289,17 @@ Spécification : `docs/phase-11.md`.
 
 Spécification : `docs/phase-12.md`.
 
-- [ ] 1. Tâches planifiées : verrou en base, expiration des demandes, fichiers orphelins
-- [ ] 2. Antivirus des envois (port, ClamAV, faux adaptateur)
-- [ ] 3. Surveillance : journaux JSON, santé, métriques protégées, alertes, mesure des index
-- [ ] 4. Conteneurs (serveur, site, compose dev et prod avec Caddy), sauvegarde et restauration
-- [ ] 5. Mise en production documentée, README, rapport ; fin de phase ; rapport final
+- [x] 1. Tâches planifiées : verrou en base, expiration des demandes, fichiers orphelins
+- [x] 2. Antivirus des envois (port, ClamAV, faux adaptateur)
+- [x] 3. Surveillance : journaux JSON, santé, métriques protégées, alertes, mesure des index
+- [x] 4. Conteneurs (serveur, site, compose dev et prod avec Caddy), sauvegarde et restauration
+- [x] 5. Mise en production documentée, README, rapport ; fin de phase ; rapport final
 
 ## Phase 5 : consolidation du MVP
 
 - [ ] Revue de sécurité : accès, validation, secrets, messages d'erreur
-- [ ] Revue des index et des requêtes lentes avec un jeu de données volumineux
+- [x] Revue des index et des requêtes lentes avec un jeu de données volumineux (phase 12,
+      `docs/index-postgresql.md`)
 - [x] Test de bout en bout : inscription -> demande -> offre -> acceptation -> mission terminée
       (Playwright, `front/e2e`, phase 6)
 - [ ] Accents dans les noms du catalogue (« Electricite », « Maconnerie »...) : nouvelle migration
@@ -319,20 +320,22 @@ Spécification : `docs/phase-12.md`.
 - [x] Dossier de stockage des pièces jointes : aucune valeur par défaut en production (échec
       au démarrage si `BAHI27_STOCKAGE_DOSSIER` manque) ; volume persistant à la charge de l'hébergement
 - [ ] Limite de 5 pièces jointes garantie même sous envois simultanés sur une même demande
-- [ ] Mesurer l'index de recherche des demandes (`statut, specialite_id, cree_le`) sur un gros volume
+- [x] Mesurer l'index de recherche des demandes (`statut, specialite_id, cree_le`) sur un gros volume
+      (phase 12 : index partiel V21)
 - [ ] Quotas de pièces jointes par utilisateur
-- [ ] Analyse antivirus des fichiers envoyés
-- [ ] Nettoyage des fichiers orphelins (fichier écrit puis transaction annulée, suppression interrompue)
+- [x] Analyse antivirus des fichiers envoyés (phase 12, ClamAV)
+- [x] Nettoyage des fichiers orphelins (fichier écrit puis transaction annulée, suppression interrompue)
+      (phase 12)
 - [x] Limitation du débit des requêtes (envois de fichiers, offres)
-- [ ] Expiration automatique des demandes dont la date d'intervention souhaitée est passée
+- [x] Expiration automatique des demandes dont la date d'intervention souhaitée est passée (phase 12)
 - [ ] Première photo dans les listes de demandes et cache HTTP des photos : une grille de 20 cartes
       coûte jusqu'à 41 requêtes, pour une limite de 120 par minute (refonte du 2026-12-06)
 - [ ] Quotas de demandes et d'offres exacts même sous requêtes simultanées (aujourd'hui, quelques
       envois au même instant peuvent dépasser d'autant)
 - [ ] Arrêt propre de la JVM de test : supprimer le message « Surefire is going to kill self
       fork JVM » (un thread non démon survit à la fin des tests)
-- [ ] Tâche d'expiration des offres avec plusieurs instances de l'application (un seul
-      passage à la fois, ou verrou partagé)
+- [x] Tâche d'expiration des offres avec plusieurs instances de l'application (un seul
+      passage à la fois, ou verrou partagé) (phase 12 : bail en base, V20)
 
 **Validation attendue :** le parcours complet fonctionne et je peux le démontrer.
 
@@ -482,3 +485,9 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-12-14 | Phase 11 : séquestre simple EN_ATTENTE → PAYE → LIBERE (dû à l'artisan) ou REMBOURSE ; paiement proposé dans le détail de mission après l'acceptation, exigé avant le démarrage (400) ; annulation = remboursement intégral, un échec de Stripe laisse PAYE et l'admin relance | L'acceptation ne change pas ; aucun virement automatique (Stripe Connect est une décision humaine, `docs/paiement.md`) |
 | 2026-12-14 | Phase 11 : `BAHI27_PAIEMENT_MODE` = `inactif` par défaut, `stripe` (clés obligatoires, clé live refusée sans `BAHI27_STRIPE_LIVE=true`), `simulation` refusé hors `dev` ; adaptateur Stripe en HTTP sans bibliothèque | Aucune dépendance ajoutée ; un déploiement existant ne change pas de comportement |
 | 2026-12-14 | Phase 11 : route publique `POST /api/paiements/webhook` (exigée par la consigne « webhooks signés ») : signature HMAC-SHA256 avec 5 min de tolérance, sans CSRF, idempotente par identifiant d'événement ; litige Stripe = drapeau qui bloque la confirmation du client, l'admin tranche | Seule route publique nouvelle de la phase |
+| 2026-12-14 | Phase 12 : verrou maison des tâches planifiées (table `verrou_tache`, V20, `INSERT … ON CONFLICT DO UPDATE … WHERE jusqua <= maintenant`), bail un peu plus court que la période, jamais rendu | Aucune dépendance (pas de ShedLock) ; une seule exécution par période à plusieurs instances |
+| 2026-12-14 | Phase 12 : demandes publiées annulées si la date souhaitée est passée ou sans changement depuis 60 jours (`BAHI27_DEMANDES_EXPIRATION`), offres en attente refusées ; pas de notification (nouveau type = contrainte V18 et site à changer) | Statut ANNULEE existant, aucune contrainte modifiée |
+| 2026-12-14 | Phase 12 : port `Antivirus` (demandé par la consigne), ClamAV en TCP sans bibliothèque ; `inactif` par défaut, `clamav` dans le compose de production ; infecté 400, injoignable 503 | Dans le doute on refuse ; un déploiement existant ne change pas |
+| 2026-12-14 | Phase 12 : `/actuator/metrics` réservé à l'ADMIN, jamais transmis par le proxy ; Prometheus proposé (micrometer-registry-prometheus, Apache 2.0) mais non ajouté ; journaux JSON par `LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs` (Spring Boot) | Aucune dépendance ajoutée |
+| 2026-12-14 | Phase 12 : index partiel V21 des demandes publiées (18,8 → 0,3 ms) et missions d'un utilisateur en `union all` (9 → 0,2 ms), mesurés sur 200 000 demandes | `docs/index-postgresql.md` |
+| 2026-12-14 | Phase 12 : images distroless (serveur) et nginx-unprivileged (site), Caddy en reverse proxy ; limiteur de débit laissé en mémoire, options à plusieurs instances documentées | `docs/mise-en-production.md` |

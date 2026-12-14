@@ -17,7 +17,8 @@ class NettoyageJetonPlanifieTest {
 
   private final DepotJetonEnMemoire depot = new DepotJetonEnMemoire();
   private final NettoyageJetonPlanifie tache =
-      new NettoyageJetonPlanifie(new NettoyageJetonService(depot));
+      new NettoyageJetonPlanifie(
+          new NettoyageJetonService(depot), new ExecutionUnique((nom, bail) -> true));
 
   @Test
   void efface_les_jetons_perimes_quand_la_tache_s_execute() {
@@ -32,7 +33,7 @@ class NettoyageJetonPlanifieTest {
   @Test
   void la_tache_est_bien_planifiee() throws Exception {
     Scheduled planification =
-        NettoyageJetonPlanifie.class.getMethod("nettoyer").getAnnotation(Scheduled.class);
+        NettoyageJetonPlanifie.class.getMethod("declencher").getAnnotation(Scheduled.class);
 
     assertEquals("${bahi27.jetons.nettoyage-delai-ms:3600000}", planification.fixedDelayString());
   }

@@ -1,6 +1,7 @@
 package fr.bahi27.web.common;
 
 import fr.bahi27.domain.common.AccesInterditException;
+import fr.bahi27.domain.common.AntivirusIndisponibleException;
 import fr.bahi27.domain.common.ConflitDeConcurrenceException;
 import fr.bahi27.domain.common.QuotaAtteintException;
 import fr.bahi27.domain.common.RegleMetierException;
@@ -77,6 +78,17 @@ public class GlobalExceptionHandler {
     return reponse(
         HttpStatus.SERVICE_UNAVAILABLE,
         "Le service de paiement ne répond pas : réessayez dans quelques minutes",
+        request);
+  }
+
+  /** L'envoi est refuse sans rien stocker : le client peut le reprendre plus tard. */
+  @ExceptionHandler(AntivirusIndisponibleException.class)
+  public ResponseEntity<ErrorResponse> handleAntivirusIndisponible(
+      AntivirusIndisponibleException ex, HttpServletRequest request) {
+    log.warn("Analyse antivirus impossible sur {}: {}", request.getRequestURI(), ex.getMessage());
+    return reponse(
+        HttpStatus.SERVICE_UNAVAILABLE,
+        "L'analyse antivirus ne répond pas : réessayez dans quelques minutes",
         request);
   }
 
