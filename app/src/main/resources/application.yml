@@ -30,7 +30,15 @@ management:
   endpoints:
     web:
       exposure:
-        include: health
+        # health est public (sonde du reverse proxy et de l'orchestrateur, sans detail) ;
+        # metrics (Micrometer) est reserve au role ADMIN et jamais transmis par le reverse proxy.
+        include: health,metrics
+  endpoint:
+    health:
+      group:
+        # Pret a recevoir du trafic seulement si la base repond.
+        readiness:
+          include: readinessState,db
 springdoc:
   api-docs:
     path: /v3/api-docs
