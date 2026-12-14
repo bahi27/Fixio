@@ -30,15 +30,44 @@ final class LectureEvenementStripe {
 
   private static EvenementPaiement traduire(String id, String type, JsonNode objet) {
     String paiementExterne = texte(objet, "payment_intent");
-    return switch (type == null ? "" : type) {
+    String nom = type == null ? "" : type;
+    if (nom.startsWith("charge.dispute.")) {
+      return new EvenementPaiement(id, TypeEvenementPaiement.LITIGE, null, paiementExterne);
+    }
+    return switch (nom) {
       case "checkout.session.completed", "checkout.session.async_payment_succeeded" ->
           sessionPayee(id, objet, paiementExterne);
       case "charge.refunded" ->
           new EvenementPaiement(id, TypeEvenementPaiement.REMBOURSE, null, paiementExterne);
-      case "charge.dispute.created" ->
-          new EvenementPaiement(id, TypeEvenementPaiement.LITIGE, null, paiementExterne);
+      case "account.updated" -> compte(id, objet);
+      case "transfer.created" -> transfert(id, TypeEvenementPaiement.TRANSFERT_CREE, objet);
+      case "transfer.reversed" -> transfert(id, TypeEvenementPaiement.TRANSFERT_ANNULE, objet);
       default -> ignore(id);
     };
+  }
+
+  /** Compte connecte d'un artisan : son etat est relu sur l'objet de l'evenement. */
+  private static EvenementPaiement compte(String id, JsonNode compte) {
+    EvenementPaiement.Connect connect =
+        new EvenementPaiement.Connect(
+            texte(compte, "id"), EtatCompteStripe.lire(compte), null, null);
+    return new EvenementPaiement(id, TypeEvenementPaiement.COMPTE_MIS_A_JOUR, null, null, connect);
+  }
+
+  /** Transfert : notre identifiant est dans ses metadonnees, s'il vient de nous. */
+  private static EvenementPaiement transfert(
+      String id, TypeEvenementPaiement type, JsonNode transfert) {
+    Long transfertId;
+    try {
+      String reference = texte(transfert.path("metadata"), "transfert_id");
+      transfertId = reference == null ? null : Long.valueOf(reference);
+    } catch (NumberFormatException etrangere) {
+      transfertId = null;
+    }
+    EvenementPaiement.Connect connect =
+        new EvenementPaiement.Connect(
+            texte(transfert, "destination"), null, texte(transfert, "id"), transfertId);
+    return new EvenementPaiement(id, type, null, null, connect);
   }
 
   /** Une session terminee par un moyen differe (virement) n'est pas encore payee. */

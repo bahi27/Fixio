@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.payment.DemandePaiement;
+import fr.bahi27.domain.payment.DemandeTransfert;
+import fr.bahi27.domain.payment.EtatCompteVersement;
 import fr.bahi27.domain.payment.Paiement;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.env.MockEnvironment;
@@ -60,5 +62,43 @@ class PaiementConfigurationTest {
     simule.rembourser("pi", 1, "k");
     assertThatThrownBy(() -> simule.lireEvenement("{}", "s"))
         .isInstanceOf(RegleMetierException.class);
+  }
+
+  @Test
+  void l_adaptateur_inactif_refuse_aussi_tout_versement() {
+    Paiement inactif = new PaiementInactif();
+    DemandeTransfert transfert = new DemandeTransfert(1L, 2L, "acct", "pi", 100);
+    assertThatThrownBy(() -> inactif.creerCompteVersement(1L, "k"))
+        .isInstanceOf(RegleMetierException.class);
+    assertThatThrownBy(() -> inactif.lienActivation("acct", "r", "f"))
+        .isInstanceOf(RegleMetierException.class);
+    assertThatThrownBy(() -> inactif.etatCompte("acct")).isInstanceOf(RegleMetierException.class);
+    assertThatThrownBy(() -> inactif.transferer(transfert, "k"))
+        .isInstanceOf(RegleMetierException.class);
+    assertThatThrownBy(() -> inactif.annulerTransfert("tr", 1, "k"))
+        .isInstanceOf(RegleMetierException.class);
+  }
+
+  @Test
+  void la_simulation_active_le_compte_tout_de_suite_et_accepte_le_transfert() {
+    Paiement simule = new PaiementSimule();
+    assertThat(simule.creerCompteVersement(9L, "k")).isEqualTo("acct_simulation_9");
+    assertThat(simule.lienActivation("acct", "https://retour", "https://encore"))
+        .isEqualTo("https://retour");
+    assertThat(simule.etatCompte("acct")).isEqualTo(EtatCompteVersement.ACTIF);
+    assertThat(simule.transferer(new DemandeTransfert(5L, 2L, "acct", "pi", 100), "k"))
+        .isEqualTo("tr_simulation_5");
+    simule.annulerTransfert("tr", 1, "k");
+  }
+
+  @Test
+  void le_secret_des_comptes_connectes_est_facultatif() {
+    MockEnvironment env = new MockEnvironment();
+    env.setProperty("bahi27.stripe.secret-webhook", "whsec_x");
+    assertThat(PaiementConfiguration.signatures(env)).hasSize(1);
+    env.setProperty("bahi27.stripe.secret-webhook-connect", " ");
+    assertThat(PaiementConfiguration.signatures(env)).hasSize(1);
+    env.setProperty("bahi27.stripe.secret-webhook-connect", "whsec_connect");
+    assertThat(PaiementConfiguration.signatures(env)).hasSize(2);
   }
 }
