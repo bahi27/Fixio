@@ -273,7 +273,7 @@ Spécification : `docs/phase-10.md`.
 - [x] 4. Messagerie : endpoints, signalement, limitation de débit
 - [x] 5. Notifications dans l'interface et par email, préférences
 - [x] 6. RGPD : export et suppression étendus
-- [ ] 7. Site : avis, messagerie, notifications ; fin de phase
+- [x] 7. Site : avis, messagerie, notifications ; fin de phase
 
 ## Phase 5 : consolidation du MVP
 
