@@ -16,6 +16,8 @@ import fr.bahi27.application.user.FakeAdresseRepository;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
+import fr.bahi27.domain.common.Antivirus;
+import fr.bahi27.domain.common.AntivirusIndisponibleException;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.request.Demande;
@@ -43,6 +45,7 @@ class PieceJointeServiceTest {
   private FakeOffreRepository offreRepository;
   private FakePieceJointeRepository pieceRepository;
   private FakeFileStorage stockage;
+  private final FakeAntivirus antivirus = new FakeAntivirus();
   private FakeProfilArtisanRepository profilRepository;
   private DemandeService demandeService;
   private ProfilArtisanService profilArtisanService;
@@ -78,7 +81,8 @@ class PieceJointeServiceTest {
             new DemandeArtisanService(demandeRepository, offreRepository, profilArtisanService),
             pieceRepository,
             stockage,
-            transaction);
+            transaction,
+            antivirus);
     Long adresseId =
         adresseService
             .ajouter(CLIENT, new AdresseCommand("1 rue A", "69001", "Lyon", "France", true))
@@ -95,6 +99,31 @@ class PieceJointeServiceTest {
     FichierTelecharge fichier = service.telechargerPourClient(CLIENT, demandeId, piece.getId());
     assertArrayEquals(PNG, fichier.contenu().readAllBytes());
     assertEquals(1, service.lister(CLIENT, demandeId).size());
+  }
+
+  @Test
+  void une_image_infectee_est_refusee_et_rien_n_est_stocke() {
+    antivirus.infecter();
+
+    RegleMetierException refus =
+        assertThrows(
+            RegleMetierException.class, () -> service.ajouter(CLIENT, demandeId, "photo.png", PNG));
+
+    assertEquals(Antivirus.REFUSE, refus.getMessage());
+    assertEquals(0, stockage.nombreFichiers());
+    assertEquals(0, service.lister(CLIENT, demandeId).size());
+  }
+
+  @Test
+  void un_antivirus_injoignable_refuse_l_envoi_sans_rien_stocker() {
+    antivirus.mettreEnPanne();
+
+    assertThrows(
+        AntivirusIndisponibleException.class,
+        () -> service.ajouter(CLIENT, demandeId, "photo.png", PNG));
+
+    assertEquals(1, antivirus.analyses());
+    assertEquals(0, stockage.nombreFichiers());
   }
 
   @Test

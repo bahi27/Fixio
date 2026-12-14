@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.bahi27.application.audit.FakeAudit;
+import fr.bahi27.application.request.FakeAntivirus;
 import fr.bahi27.application.request.FakeFileStorage;
 import fr.bahi27.application.request.TransactionDirecte;
 import fr.bahi27.domain.catalog.DocumentVerification;
@@ -36,6 +37,7 @@ class DocumentVerificationServiceTest {
   private FakeProfilArtisanRepository profils;
   private FakeDocumentVerificationRepository documents;
   private FakeFileStorage stockage;
+  private final FakeAntivirus antivirus = new FakeAntivirus();
   private FakeAudit audit;
   private DocumentVerificationService service;
   private Long profilId;
@@ -48,7 +50,7 @@ class DocumentVerificationServiceTest {
     audit = new FakeAudit();
     service =
         new DocumentVerificationService(
-            profils, documents, stockage, audit, new TransactionDirecte());
+            profils, documents, stockage, audit, new TransactionDirecte(), antivirus);
     profilId =
         new ProfilArtisanService(
                 profils, new FakeSpecialiteRepository(), s -> ResultatAnnuaire.ACTIF)
@@ -70,6 +72,16 @@ class DocumentVerificationServiceTest {
         java.util.List.of(ActionAudit.DOCUMENT_ENVOYE, ActionAudit.DOCUMENT_CONSULTE),
         audit.evenements().stream().map(EvenementAudit::action).toList());
     assertEquals("203.0.113.4", audit.evenements().getFirst().adresseIp());
+  }
+
+  @Test
+  void un_document_infecte_est_refuse_sans_rien_stocker_ni_journaliser() {
+    antivirus.infecter();
+
+    assertThrows(RegleMetierException.class, () -> service.envoyer(ACTEUR, "kbis.pdf", PDF));
+
+    assertEquals(0, stockage.nombreFichiers());
+    assertTrue(audit.evenements().isEmpty());
   }
 
   @Test

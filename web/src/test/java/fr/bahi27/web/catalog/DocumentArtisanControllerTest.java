@@ -51,7 +51,7 @@ class DocumentArtisanControllerTest {
     controller =
         new DocumentArtisanController(
             new DocumentVerificationService(
-                profils, depot, new FakeFileStorage(), audit, transaction),
+                profils, depot, new FakeFileStorage(), audit, transaction, contenu -> {}),
             verification);
     profilId =
         new ProfilArtisanService(

@@ -78,7 +78,8 @@ class PieceJointeControllerTest {
                     numeroSiret -> ResultatAnnuaire.ACTIF)),
             new FakePieceJointeRepository(),
             new FakeFileStorage(),
-            transaction);
+            transaction,
+            contenu -> {});
     clientController = new PieceJointeClientController(service);
     artisanController = new PieceJointeArtisanController(service);
     requeteClient = requetePour(client);

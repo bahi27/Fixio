@@ -8,6 +8,7 @@ import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ProfilArtisanRepository;
 import fr.bahi27.domain.common.Acteur;
 import fr.bahi27.domain.common.ActionAudit;
+import fr.bahi27.domain.common.Antivirus;
 import fr.bahi27.domain.common.Audit;
 import fr.bahi27.domain.common.EvenementAudit;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
@@ -33,23 +34,27 @@ public class DocumentVerificationService {
   private final FileStorage stockagePrive;
   private final Audit audit;
   private final Transaction transaction;
+  private final Antivirus antivirus;
 
   public DocumentVerificationService(
       ProfilArtisanRepository profilRepository,
       DocumentVerificationRepository documentRepository,
       FileStorage stockagePrive,
       Audit audit,
-      Transaction transaction) {
+      Transaction transaction,
+      Antivirus antivirus) {
     this.profilRepository = profilRepository;
     this.documentRepository = documentRepository;
     this.stockagePrive = stockagePrive;
     this.audit = audit;
     this.transaction = transaction;
+    this.antivirus = antivirus;
   }
 
   /**
-   * Le contenu est controle, et une image est reconstruite sans ses metadonnees, avant d'ouvrir la
-   * transaction. Le fichier est ecrit en dernier : s'il echoue, l'enregistrement est annule.
+   * Le contenu est controle et analyse par l'antivirus, et une image est reconstruite sans ses
+   * metadonnees, avant d'ouvrir la transaction. Le fichier est ecrit en dernier : s'il echoue,
+   * l'enregistrement est annule.
    */
   public DocumentVerification envoyer(Acteur artisan, String nomOrigine, byte[] contenu) {
     ProfilArtisan profil = profilDe(artisan.utilisateurId());
@@ -57,6 +62,7 @@ public class DocumentVerificationService {
     byte[] octets = contenu == null ? new byte[0] : contenu;
     DocumentVerification.verifierTaille(octets.length);
     FormatDocument format = FormatDocument.detecter(debut(octets));
+    antivirus.verifier(octets);
     byte[] propre = nettoyer(octets, format);
     DocumentVerification.verifierTaille(propre.length);
     return transaction.executer(() -> enregistrer(artisan, nomOrigine, format, propre));

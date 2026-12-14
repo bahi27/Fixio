@@ -53,7 +53,8 @@ class AdminArtisanControllerTest {
         new ProfilArtisanService(
             profils, new FakeSpecialiteRepository(), numeroSiret -> ResultatAnnuaire.ACTIF);
     documents =
-        new DocumentVerificationService(profils, depot, new FakeFileStorage(), audit, transaction);
+        new DocumentVerificationService(
+            profils, depot, new FakeFileStorage(), audit, transaction, contenu -> {});
     controller =
         new AdminArtisanController(
             service,
