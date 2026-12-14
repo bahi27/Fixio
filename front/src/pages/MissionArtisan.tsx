@@ -10,7 +10,9 @@ import {
 import type { Mission, MissionArtisan as Detail } from '../api/schemas';
 import { Action, ActionConfirmee } from '../composants/Action';
 import { useAnnoncer } from '../composants/annonce';
+import { BlocPaiement } from '../composants/BlocPaiement';
 import { Champ } from '../composants/Champ';
+import { Conversation } from '../composants/Conversation';
 import { Donnees } from '../composants/Donnees';
 import { FicheMission } from '../composants/FicheMission';
 import { Formulaire } from '../composants/Formulaire';
@@ -43,7 +45,9 @@ function Contenu({ detail }: { detail: Detail }) {
         nom={detail.clientPrenom}
         telephone={detail.clientTelephone}
       >
+        <BlocPaiement cote="artisans" mission={detail.mission} />
         <Etapes mission={detail.mission} />
+        <Conversation cote="artisans" mission={detail.mission} autre={t.client} />
       </FicheMission>
     </>
   );

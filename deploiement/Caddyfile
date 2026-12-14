@@ -1,0 +1,36 @@
+# Reverse proxy de production pour docker-compose.prod.exemple.yml.
+# FIXIO_DOMAINE (ex : exemple.fr) : Caddy obtient et renouvelle seul le certificat TLS
+# (Let's Encrypt), a condition que le DNS du domaine pointe vers ce serveur et que les ports
+# 80 et 443 soient ouverts. HTTP est redirige vers HTTPS.
+{
+	email {$FIXIO_EMAIL_ACME}
+}
+
+(entetes) {
+	header {
+		Content-Security-Policy "default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		-Server
+	}
+}
+
+{$FIXIO_DOMAINE} {
+	encode zstd gzip
+
+	# Seule l'API est transmise au serveur : ni /actuator, ni Swagger ne sont exposes.
+	# Le corps du webhook Stripe passe tel quel (aucune reecriture), sa signature reste valide.
+	handle /api/* {
+		request_body {
+			max_size 6MB
+		}
+		reverse_proxy app:8080
+	}
+
+	handle {
+		import entetes
+		reverse_proxy site:8080
+	}
+}

@@ -6,6 +6,7 @@ import type { Role, Utilisateur } from '../api/schemas';
 import { useActionsSession, useSession } from '../auth/session';
 import { textes } from '../textes';
 import { Bouton } from './Bouton';
+import { Cloche } from './Cloche';
 import { Icone } from './Icone';
 import type { NomIcone } from './Icone';
 import { Recherche } from './Recherche';
@@ -23,6 +24,7 @@ const LIENS: Record<Role, Lien[]> = {
     ['/artisan/demandes', navigation.demandesDisponibles, 'demandes'],
     ['/artisan/offres', navigation.mesOffres, 'offres'],
     ['/artisan/missions', navigation.mesMissions, 'missions'],
+    ['/artisan/paiements', navigation.paiements, 'carte'],
     ['/artisan/profil', navigation.monProfil, 'profil'],
   ],
   ADMIN: [
@@ -31,6 +33,9 @@ const LIENS: Record<Role, Lien[]> = {
     ['/admin/demandes', navigation.moderation, 'demandes'],
     ['/admin/offres', navigation.offres, 'offres'],
     ['/admin/missions', navigation.missions, 'missions'],
+    ['/admin/paiements', navigation.paiements, 'carte'],
+    ['/admin/avis', navigation.avis, 'etoile'],
+    ['/admin/messages', navigation.messagesSignales, 'drapeau'],
     ['/admin/journal', navigation.journal, 'boite'],
   ],
 };
@@ -108,6 +113,7 @@ function Menu({ utilisateur, ouvert, fermer, bouton }: Volet) {
       {...useFermeture(ouvert, fermer, bouton)}
     >
       {utilisateur && <Navigation liens={LIENS[utilisateur.role]} />}
+      {utilisateur && utilisateur.role !== 'ADMIN' && <Cloche />}
       {utilisateur ? <Compte utilisateur={utilisateur} /> : <Visiteur />}
       {estClient(utilisateur) && <Deposer />}
     </div>
@@ -171,15 +177,28 @@ function Compte({ utilisateur }: { utilisateur: Utilisateur }) {
   });
   return (
     <div className="compte">
-      <span className="compte-nom">
-        <Icone nom="utilisateur" />
-        {navigation.connecteEnTantQue(utilisateur.prenom)}
-      </span>
+      <NomCompte utilisateur={utilisateur} />
       <Bouton apparence="discret" enCours={sortie.isPending} onClick={() => sortie.mutate()}>
         <Icone nom="sortie" />
         {navigation.deconnexion}
       </Bouton>
       {sortie.isError && <span role="alert">{textes.erreurs.reseau}</span>}
     </div>
+  );
+}
+
+/** Client et artisan gèrent leur compte (données, suppression) depuis leur nom. */
+function NomCompte({ utilisateur }: { utilisateur: Utilisateur }) {
+  const contenu = (
+    <>
+      <Icone nom="utilisateur" />
+      {navigation.connecteEnTantQue(utilisateur.prenom)}
+    </>
+  );
+  if (utilisateur.role === 'ADMIN') return <span className="compte-nom">{contenu}</span>;
+  return (
+    <NavLink to="/compte" className="compte-nom lien-menu" title={navigation.monCompte}>
+      {contenu}
+    </NavLink>
   );
 }

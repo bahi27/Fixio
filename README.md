@@ -118,6 +118,8 @@ mvn -pl app spring-boot:run -Dspring-boot.run.profiles=dev   # lancer l'applicat
 mvn -DskipTests install                 # construire sans les tests
 docker compose up -d --wait             # démarrer PostgreSQL et attendre qu'il soit prêt
 docker compose down                     # arrêter PostgreSQL
+docker compose --profile antivirus up -d                  # PostgreSQL et ClamAV (facultatif)
+docker build -t fixio-serveur . && docker build -t fixio-site front   # images de production
 ```
 
 `mvn clean verify` exige Docker : les tests d'intégration démarrent un
@@ -137,6 +139,9 @@ celles qui manquent (liste complète : `docs/mise-en-production.md`).
 | `BAHI27_ORIGINES_AUTORISEES` | `http://localhost:5173,http://localhost:8080` | origines web autorisées |
 | `BAHI27_ADMIN_EMAIL`, `BAHI27_ADMIN_MOT_DE_PASSE` | vides (aucun ADMIN créé) | premier compte ADMIN |
 | `BAHI27_STOCKAGE_DOSSIER` | `donnees/pieces-jointes` | dossier des photos jointes aux demandes (jamais servi directement ; ignoré par Git) |
+| `BAHI27_COURRIEL_MODE` | `journal` | en `dev`, les e-mails (liens de confirmation, mot de passe oublié) sont écrits dans les logs au lieu d'être envoyés ; en production `smtp` avec `BAHI27_SMTP_*` |
+| `BAHI27_ANTIVIRUS_MODE` | `inactif` | `clamav` avec `docker compose --profile antivirus up -d` (clamd sur `localhost:3310`) |
+| `BAHI27_PAIEMENT_MODE` | `simulation` | en `dev`, le paiement d'une mission est accepté sans prestataire ; en production `inactif` (défaut) ou `stripe` avec `BAHI27_STRIPE_*` (voir `docs/paiement.md`) |
 
 `docker-compose.yml` lit le fichier `.env` (créé à partir de `.env.example`).
 Aucun secret n'est stocké dans le dépôt : `.env` est ignoré par Git.
@@ -205,12 +210,70 @@ PLANIFIEE → EN_COURS → TERMINEE ; ANNULEE depuis PLANIFIEE ou EN_COURS.
 Le détail montre l'adresse complète et le téléphone de l'autre participant
 seulement tant que la mission est PLANIFIEE ou EN_COURS.
 
+## Avis, messagerie et notifications (phase 10)
+
+| Rôle | Route | Effet |
+| --- | --- | --- |
+| CLIENT | `GET`, `POST /api/clients/moi/missions/{id}/avis` | lire son avis ; noter l'artisan de 1 à 5 après une mission TERMINEE, une seule fois |
+| ARTISAN | `GET /api/artisans/moi/avis` | avis visibles reçus, sans rien sur le client |
+| CLIENT, ARTISAN | `GET`, `POST /api/{clients,artisans}/moi/missions/{id}/messages` | conversation de la mission ; écriture pendant PLANIFIEE et EN_COURS ; tout e-mail ou numéro de téléphone est refusé (400) |
+| CLIENT, ARTISAN | `POST …/messages/{messageId}/signalement` | signaler un message de l'autre participant |
+| CLIENT, ARTISAN | `/api/utilisateurs/moi/notifications` (`GET`, `/non-lues`, `/{id}/lue`, `/lues`) | notifications du site |
+| CLIENT, ARTISAN | `GET`, `PUT /api/utilisateurs/moi/preferences-notification` | e-mails acceptés : offres, messages, missions |
+| ADMIN | `/api/admin/avis` et `/{id}/masquer` | masquer un avis : il sort de la note de l'artisan (journalisé) |
+| ADMIN | `/api/admin/messages/signales`, `/{id}/masquer`, `/{id}/classer` | modérer les messages signalés (journalisé) |
+
+Les offres reçues montrent la note moyenne et le nombre d'avis de l'artisan. Un e-mail
+part seulement vers une adresse confirmée, pour une catégorie acceptée, et un seul tant
+qu'un message de la mission reste non lu.
+
+## Paiement (phase 11)
+
+| Rôle | Route | Effet |
+| --- | --- | --- |
+| CLIENT | `GET`, `POST /api/clients/moi/missions/{id}/paiement` | lire l'état ; payer une mission PLANIFIEE ou EN_COURS (renvoie l'adresse de la page de paiement Stripe) |
+| CLIENT | `POST /api/clients/moi/missions/{id}/paiement/fin` | confirmer la fin d'une mission TERMINEE : le paiement devient dû à l'artisan (refusé en litige) |
+| ARTISAN | `GET /api/artisans/moi/missions/{id}/paiement`, `GET /api/artisans/moi/paiements` | état du paiement de ses missions |
+| ADMIN | `GET /api/admin/paiements?statut&litige`, `POST /{id}/liberation`, `POST /{id}/remboursement` | paiements et litiges ; verser ou rembourser (journalisé) |
+| Public | `POST /api/paiements/webhook` | événements Stripe, authentifiés par leur signature (400 sinon), idempotents |
+
+Quand le paiement en ligne est actif, l'artisan ne peut pas commencer l'intervention
+avant le paiement (400), et une annulation rembourse le client. Aucune donnée de carte
+ne passe par Fixio. Ce que l'humain doit faire (compte Stripe, mode live, validation
+juridique) : `docs/paiement.md`.
+
+## Exploitation (phase 12)
+
+- **Images** :
+  - `Dockerfile` : serveur, image distroless, utilisateur non root ;
+  - `front/Dockerfile` : site, nginx sans root.
+- **Production** : `deploiement/docker-compose.prod.exemple.yml`, avec Caddy (HTTPS
+  automatique), PostgreSQL et ClamAV. Procédure : `docs/mise-en-production.md`.
+- **Tâches planifiées** : un bail en base (`verrou_tache`) garantit une seule exécution
+  par période, même à plusieurs instances. Elles couvrent :
+  - l'expiration des offres et des demandes périmées ;
+  - les fichiers orphelins ;
+  - les jetons ;
+  - les documents des artisans ;
+  - les adresses IP du journal.
+- **Antivirus** : `BAHI27_ANTIVIRUS_MODE=clamav` analyse chaque photo et chaque document
+  avant stockage. Fichier infecté : 400 ; clamd injoignable : 503.
+- **Surveillance** :
+  - `/actuator/health`, avec `liveness` et `readiness` ;
+  - `/actuator/metrics`, réservé à l'ADMIN ;
+  - journaux JSON avec `LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs`.
+  - Alertes : `docs/surveillance.md`.
+- **Sauvegardes** : `deploiement/sauvegarde.sh` et `deploiement/restauration.sh`. Un
+  aller-retour a été testé : 22 tables et fichiers identiques.
+
 ## Limites
 
 | Règle | Valeur | Réponse |
 | --- | --- | --- |
 | Connexion | 5 essais par minute et par adresse IP | 429 |
 | Inscription | 5 par heure et par adresse IP | 429 |
+| E-mails (mot de passe oublié, réinitialisation, confirmation d'adresse, renvoi) | 5 par heure et par adresse IP, toutes ces routes ensemble | 429 |
+| Messages de mission | 30 par heure et par compte | 429 |
 | Reste de l'API | 120 requêtes par minute et par utilisateur (par adresse IP sans jeton) | 429 |
 | Demandes ouvertes (brouillon ou publiée) | 20 par client | 429 |
 | Offres en attente | 50 par artisan | 429 |
@@ -231,6 +294,10 @@ seul `health` est exposé sous `/actuator`.
 
 - `AGENTS.md` : règles de code et de collaboration (fait foi)
 - `PLAN.md` : feuille de route par phases et journal des décisions
-- `docs/mise-en-production.md` : variables, ordre de démarrage, tâches manuelles
+- `docs/mise-en-production.md` : étapes manuelles de mise en production dans l'ordre, variables, sauvegardes, plusieurs instances
+- `docs/surveillance.md` : journaux, santé, métriques, alertes à mettre en place
+- `docs/index-postgresql.md` : mesure des index sur un gros volume
+- `deploiement/` : compose de production (Caddy, site, serveur, PostgreSQL, ClamAV), scripts de sauvegarde et de restauration
+- `docs/paiement.md` : paiement en ligne, étapes manuelles (Stripe, mode live, validation juridique)
 - `docs/partie-1.puml` : modèle de données de référence
 - `docs/vision-complete.puml` : vue d'ensemble du projet (pas un support de code)

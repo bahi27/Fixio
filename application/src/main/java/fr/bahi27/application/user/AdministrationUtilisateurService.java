@@ -74,6 +74,6 @@ public class AdministrationUtilisateurService {
   }
 
   private void journaliser(Acteur acteur, ActionAudit action, Long cibleId, String detail) {
-    audit.enregistrer(EvenementAudit.nouveau(acteur, action, cibleId, detail, Instant.now()));
+    audit.enregistrer(EvenementAudit.avecMotif(acteur, action, cibleId, detail, Instant.now()));
   }
 }

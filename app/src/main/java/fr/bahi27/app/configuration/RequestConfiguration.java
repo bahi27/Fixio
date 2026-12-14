@@ -2,6 +2,7 @@ package fr.bahi27.app.configuration;
 
 import fr.bahi27.application.catalog.CatalogueService;
 import fr.bahi27.application.catalog.ProfilArtisanService;
+import fr.bahi27.application.notification.NotificationService;
 import fr.bahi27.application.request.AttributionService;
 import fr.bahi27.application.request.DemandeArtisanService;
 import fr.bahi27.application.request.DemandeService;
@@ -11,6 +12,7 @@ import fr.bahi27.application.request.OffreArtisanService;
 import fr.bahi27.application.request.OffreClientService;
 import fr.bahi27.application.request.PieceJointeService;
 import fr.bahi27.application.user.AdresseService;
+import fr.bahi27.domain.common.Antivirus;
 import fr.bahi27.domain.common.Audit;
 import fr.bahi27.domain.common.Transaction;
 import fr.bahi27.domain.request.DemandeRepository;
@@ -49,17 +51,25 @@ public class RequestConfiguration {
       DemandeArtisanService demandeArtisanService,
       PieceJointeRepository pieceJointeRepository,
       FileStorage fileStorage,
-      Transaction transaction) {
+      Transaction transaction,
+      Antivirus antivirus) {
     return new PieceJointeService(
-        demandeService, demandeArtisanService, pieceJointeRepository, fileStorage, transaction);
+        demandeService,
+        demandeArtisanService,
+        pieceJointeRepository,
+        fileStorage,
+        transaction,
+        antivirus);
   }
 
   @Bean
   public OffreArtisanService offreArtisanService(
       DemandeArtisanService demandeArtisanService,
       OffreRepository offreRepository,
-      Transaction transaction) {
-    return new OffreArtisanService(demandeArtisanService, offreRepository, transaction);
+      Transaction transaction,
+      NotificationService notificationService) {
+    return new OffreArtisanService(
+        demandeArtisanService, offreRepository, transaction, notificationService);
   }
 
   @Bean

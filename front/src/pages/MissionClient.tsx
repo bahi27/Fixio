@@ -2,6 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { annulerMissionClient, lireMissionClient } from '../api/missions';
 import type { Mission, MissionClient as Detail } from '../api/schemas';
 import { ActionConfirmee } from '../composants/Action';
+import { AvisMission } from '../composants/AvisMission';
+import { BlocPaiement } from '../composants/BlocPaiement';
+import { Conversation } from '../composants/Conversation';
 import { Donnees } from '../composants/Donnees';
 import { FicheMission } from '../composants/FicheMission';
 import { Page } from '../composants/Page';
@@ -30,7 +33,10 @@ function Contenu({ detail }: { detail: Detail }) {
         nom={detail.artisanNomAffichage}
         telephone={detail.artisanTelephone}
       >
+        <BlocPaiement cote="clients" mission={detail.mission} />
         <Annulation mission={detail.mission} />
+        {detail.mission.statut === 'TERMINEE' && <AvisMission missionId={detail.mission.id} />}
+        <Conversation cote="clients" mission={detail.mission} autre={t.artisan} />
       </FicheMission>
     </>
   );

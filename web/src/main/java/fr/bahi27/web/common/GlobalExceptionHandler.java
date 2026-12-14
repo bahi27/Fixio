@@ -1,10 +1,12 @@
 package fr.bahi27.web.common;
 
 import fr.bahi27.domain.common.AccesInterditException;
+import fr.bahi27.domain.common.AntivirusIndisponibleException;
 import fr.bahi27.domain.common.ConflitDeConcurrenceException;
 import fr.bahi27.domain.common.QuotaAtteintException;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
+import fr.bahi27.domain.payment.PrestataireIndisponibleException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import org.slf4j.Logger;
@@ -63,6 +65,31 @@ public class GlobalExceptionHandler {
       ConflitDeConcurrenceException ex, HttpServletRequest request) {
     log.warn("Conflit de concurrence sur {}: {}", request.getRequestURI(), ex.getMessage());
     return reponse(HttpStatus.CONFLICT, ex.getMessage(), request);
+  }
+
+  /** Rien n'a change chez nous : le client peut reessayer plus tard. */
+  @ExceptionHandler(PrestataireIndisponibleException.class)
+  public ResponseEntity<ErrorResponse> handlePrestataireIndisponible(
+      PrestataireIndisponibleException ex, HttpServletRequest request) {
+    log.warn(
+        "Prestataire de paiement indisponible sur {}: {}",
+        request.getRequestURI(),
+        ex.getMessage());
+    return reponse(
+        HttpStatus.SERVICE_UNAVAILABLE,
+        "Le service de paiement ne répond pas : réessayez dans quelques minutes",
+        request);
+  }
+
+  /** L'envoi est refuse sans rien stocker : le client peut le reprendre plus tard. */
+  @ExceptionHandler(AntivirusIndisponibleException.class)
+  public ResponseEntity<ErrorResponse> handleAntivirusIndisponible(
+      AntivirusIndisponibleException ex, HttpServletRequest request) {
+    log.warn("Analyse antivirus impossible sur {}: {}", request.getRequestURI(), ex.getMessage());
+    return reponse(
+        HttpStatus.SERVICE_UNAVAILABLE,
+        "L'analyse antivirus ne répond pas : réessayez dans quelques minutes",
+        request);
   }
 
   @ExceptionHandler(QuotaAtteintException.class)

@@ -21,6 +21,7 @@ public record OffreRecueReponse(
   public record ArtisanOffreReponse(
       String nomAffichage,
       double noteMoyenne,
+      int nombreAvis,
       Long tarifHoraireIndicatifCentimes,
       String villeIntervention) {}
 
@@ -44,6 +45,7 @@ public record OffreRecueReponse(
     return new ArtisanOffreReponse(
         artisan.nomAffichage(),
         artisan.noteMoyenne(),
+        artisan.nombreAvis(),
         artisan.tarifHoraireIndicatifCentimes(),
         artisan.villeIntervention());
   }

@@ -37,7 +37,9 @@ class AdministrationMissionServiceTest {
             scenario.missions,
             new AttributionService(scenario.demandes, scenario.offres),
             audit,
-            scenario.transaction);
+            scenario.transaction,
+            scenario.notifications,
+            ReglesPaiement.AUCUNE);
     missionId = scenario.accepter();
   }
 
@@ -56,7 +58,7 @@ class AdministrationMissionServiceTest {
     EvenementAudit evenement = audit.evenements().getFirst();
     assertEquals(ActionAudit.MISSION_ANNULEE, evenement.action());
     assertEquals(missionId, evenement.cibleId());
-    assertEquals("Litige entre les parties", evenement.detail());
+    assertEquals(EvenementAudit.MOTIF_FOURNI, evenement.detail());
   }
 
   @Test

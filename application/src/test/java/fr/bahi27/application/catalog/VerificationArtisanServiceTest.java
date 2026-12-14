@@ -79,7 +79,7 @@ class VerificationArtisanServiceTest {
     assertEquals(StatutVerification.REFUSE, refuse.getStatutVerification());
     assertEquals("Kbis de plus de trois mois", refuse.getSuivi().motifRefus());
     assertEquals(ActionAudit.ARTISAN_REFUSE, audit.evenements().getFirst().action());
-    assertEquals("Kbis de plus de trois mois", audit.evenements().getFirst().detail());
+    assertEquals(EvenementAudit.MOTIF_FOURNI, audit.evenements().getFirst().detail());
   }
 
   @Test

@@ -30,7 +30,10 @@ public class FakeUtilisateurRepository implements UtilisateurRepository {
             utilisateur.getRole(),
             utilisateur.getStatut(),
             utilisateur.getCreeLe(),
-            utilisateur.getModifieLe());
+            utilisateur.getModifieLe(),
+            utilisateur.getNbEchecsConnexion(),
+            utilisateur.getVerrouilleJusqua(),
+            utilisateur.getEmailConfirmeLe());
     utilisateurs.put(id, enregistre);
     return enregistre;
   }

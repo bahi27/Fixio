@@ -15,6 +15,13 @@ public class FakeAdresseRepository implements AdresseRepository {
   private long prochainId = 1L;
 
   @Override
+  public List<Adresse> trouverToutesParUtilisateur(Long utilisateurId) {
+    return adresses.values().stream()
+        .filter(adresse -> adresse.getUtilisateurId().equals(utilisateurId))
+        .toList();
+  }
+
+  @Override
   public List<Adresse> trouverParUtilisateur(Long utilisateurId) {
     List<Adresse> resultat = new ArrayList<>();
     for (Adresse adresse : adresses.values()) {

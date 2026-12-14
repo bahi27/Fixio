@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import fr.bahi27.application.catalog.FakeProfilArtisanRepository;
 import fr.bahi27.application.catalog.FakeSpecialiteRepository;
 import fr.bahi27.application.catalog.ProfilArtisanService;
+import fr.bahi27.application.notification.FauxCourriel;
+import fr.bahi27.application.notification.NotificationsDeTest;
+import fr.bahi27.application.user.FakeUtilisateurRepository;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
@@ -21,6 +24,9 @@ import fr.bahi27.domain.request.NiveauUrgence;
 import fr.bahi27.domain.request.Offre;
 import fr.bahi27.domain.request.StatutDemande;
 import fr.bahi27.domain.request.StatutOffre;
+import fr.bahi27.domain.user.Role;
+import fr.bahi27.domain.user.StatutUtilisateur;
+import fr.bahi27.domain.user.Utilisateur;
 import java.time.Duration;
 import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,6 +44,8 @@ class OffreArtisanServiceTest {
   private ProfilArtisanService profilArtisanService;
   private TransactionDirecte transaction;
   private OffreArtisanService service;
+  private final FakeUtilisateurRepository utilisateurs = new FakeUtilisateurRepository();
+  private final FauxCourriel courriel = new FauxCourriel();
 
   @BeforeEach
   void preparer() {
@@ -55,7 +63,8 @@ class OffreArtisanServiceTest {
         new OffreArtisanService(
             new DemandeArtisanService(demandeRepository, offreRepository, profilArtisanService),
             offreRepository,
-            transaction);
+            transaction,
+            NotificationsDeTest.avec(utilisateurs, profilRepository, courriel));
   }
 
   @Test
@@ -69,6 +78,32 @@ class OffreArtisanServiceTest {
     assertEquals(profilId, offre.getArtisanId());
     assertEquals(demandeId, offre.getDemandeId());
     assertEquals(1, transaction.nombreAppels());
+  }
+
+  @Test
+  void le_client_a_l_adresse_confirmee_est_prevenu_de_l_offre() {
+    Instant maintenant = Instant.now();
+    utilisateurs.sauvegarder(
+        new Utilisateur(
+            5L,
+            "client@exemple.fr",
+            "hash",
+            "Nom",
+            "Prenom",
+            null,
+            Role.CLIENT,
+            StatutUtilisateur.ACTIF,
+            maintenant,
+            maintenant,
+            0,
+            null,
+            maintenant));
+    creerArtisan(ARTISAN, true);
+    Long demandeId = demande(StatutDemande.PUBLIEE);
+
+    service.proposer(ARTISAN, demandeId, commande(45_000L));
+
+    assertEquals("client@exemple.fr", courriel.dernier().destinataire());
   }
 
   @Test

@@ -54,6 +54,9 @@ public class UtilisateurEntity {
   @Column(name = "verrouille_jusqua")
   private Instant verrouilleJusqua;
 
+  @Column(name = "email_confirme_le")
+  private Instant emailConfirmeLe;
+
   protected UtilisateurEntity() {
     // requis par JPA
   }
@@ -70,7 +73,8 @@ public class UtilisateurEntity {
       Instant creeLe,
       Instant modifieLe,
       int nbEchecsConnexion,
-      Instant verrouilleJusqua) {
+      Instant verrouilleJusqua,
+      Instant emailConfirmeLe) {
     this.id = id;
     this.email = email;
     this.motDePasseHash = motDePasseHash;
@@ -83,6 +87,7 @@ public class UtilisateurEntity {
     this.modifieLe = modifieLe;
     this.nbEchecsConnexion = nbEchecsConnexion;
     this.verrouilleJusqua = verrouilleJusqua;
+    this.emailConfirmeLe = emailConfirmeLe;
   }
 
   public Long getId() {
@@ -131,5 +136,9 @@ public class UtilisateurEntity {
 
   public Instant getVerrouilleJusqua() {
     return verrouilleJusqua;
+  }
+
+  public Instant getEmailConfirmeLe() {
+    return emailConfirmeLe;
   }
 }

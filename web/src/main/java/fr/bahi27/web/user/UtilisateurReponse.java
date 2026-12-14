@@ -14,6 +14,7 @@ public record UtilisateurReponse(
     String telephone,
     Role role,
     StatutUtilisateur statut,
+    boolean emailConfirme,
     Instant creeLe) {
 
   public static UtilisateurReponse depuis(Utilisateur utilisateur) {
@@ -25,6 +26,7 @@ public record UtilisateurReponse(
         utilisateur.getTelephone(),
         utilisateur.getRole(),
         utilisateur.getStatut(),
+        utilisateur.estEmailConfirme(),
         utilisateur.getCreeLe());
   }
 }

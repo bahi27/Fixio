@@ -5,6 +5,10 @@ import fr.bahi27.application.catalog.FakeCategorieMetierRepository;
 import fr.bahi27.application.catalog.FakeProfilArtisanRepository;
 import fr.bahi27.application.catalog.FakeSpecialiteRepository;
 import fr.bahi27.application.catalog.ProfilArtisanService;
+import fr.bahi27.application.notification.FakeNotificationRepository;
+import fr.bahi27.application.notification.FauxCourriel;
+import fr.bahi27.application.notification.NotificationService;
+import fr.bahi27.application.notification.NotificationsDeTest;
 import fr.bahi27.application.request.AttributionService;
 import fr.bahi27.application.request.DemandeCommand;
 import fr.bahi27.application.request.DemandeService;
@@ -29,34 +33,38 @@ import java.time.Duration;
 import java.time.Instant;
 
 /** Une demande publiee, deux artisans et une offre de chacun, avec de faux depots en memoire. */
-final class ScenarioMission {
+public final class ScenarioMission {
 
-  final FakeUtilisateurRepository utilisateurs = new FakeUtilisateurRepository();
-  final FakeProfilArtisanRepository profils = new FakeProfilArtisanRepository();
-  final FakeDemandeRepository demandes = new FakeDemandeRepository();
-  final FakeOffreRepository offres = new FakeOffreRepository();
-  final FakeMissionRepository missions = new FakeMissionRepository(this::participe);
-  final TransactionDirecte transaction = new TransactionDirecte();
-  final AdresseService adresseService = new AdresseService(new FakeAdresseRepository());
-  final ProfilArtisanService profilService;
-  final DemandeService demandeService;
-  final MissionService missionService;
-  final MissionClientService clientService;
-  final MissionArtisanService artisanService;
-  final Utilisateur client =
+  public final FakeUtilisateurRepository utilisateurs = new FakeUtilisateurRepository();
+  public final FakeProfilArtisanRepository profils = new FakeProfilArtisanRepository();
+  public final FauxCourriel courriel = new FauxCourriel();
+  public final FakeNotificationRepository notificationsEnBase = new FakeNotificationRepository();
+  public final FakeDemandeRepository demandes = new FakeDemandeRepository();
+  public final FakeOffreRepository offres = new FakeOffreRepository();
+  public final FakeMissionRepository missions = new FakeMissionRepository(this::participe);
+  public final TransactionDirecte transaction = new TransactionDirecte();
+  public final FakeAdresseRepository adresses = new FakeAdresseRepository();
+  public final AdresseService adresseService = new AdresseService(adresses);
+  public final ProfilArtisanService profilService;
+  public final DemandeService demandeService;
+  public final MissionService missionService;
+  public final MissionClientService clientService;
+  public final MissionArtisanService artisanService;
+  public final NotificationService notifications;
+  public final Utilisateur client =
       creerUtilisateur("client@exemple.fr", "Lea", "0600000001", Role.CLIENT);
-  final Utilisateur artisan =
+  public final Utilisateur artisan =
       creerUtilisateur("artisan@exemple.fr", "Hortense", "0600000002", Role.ARTISAN);
-  final Utilisateur autreArtisan =
+  public final Utilisateur autreArtisan =
       creerUtilisateur("autre@exemple.fr", "Paul", "0600000003", Role.ARTISAN);
-  final Utilisateur autreClient =
+  public final Utilisateur autreClient =
       creerUtilisateur("intrus@exemple.fr", "Max", "0600000004", Role.CLIENT);
-  final Long adresseId;
-  final Long demandeId;
-  final Long offreId;
-  final Long autreOffreId;
+  public final Long adresseId;
+  public final Long demandeId;
+  public final Long offreId;
+  public final Long autreOffreId;
 
-  ScenarioMission() {
+  public ScenarioMission() {
     FakeSpecialiteRepository specialites = new FakeSpecialiteRepository();
     Long specialiteId = specialites.sauvegarder(new Specialite(1L, "Fuite", null)).getId();
     CatalogueService catalogue =
@@ -66,14 +74,30 @@ final class ScenarioMission {
     demandeService = new DemandeService(demandes, offres, adresseService, catalogue, transaction);
     OffreClientService offreClientService =
         new OffreClientService(demandeService, demandes, offres, profilService, transaction);
-    missionService = new MissionService(missions, offreClientService, adresseService, transaction);
+    notifications = NotificationsDeTest.avec(utilisateurs, profils, courriel, notificationsEnBase);
+    missionService =
+        new MissionService(
+            missions, offreClientService, adresseService, transaction, notifications);
     AttributionService attributionService = new AttributionService(demandes, offres);
     ProfilService comptes = new ProfilService(utilisateurs, new FakeJetonRepository());
     clientService =
-        new MissionClientService(missions, attributionService, profilService, comptes, transaction);
+        new MissionClientService(
+            missions,
+            attributionService,
+            profilService,
+            comptes,
+            transaction,
+            notifications,
+            ReglesPaiement.AUCUNE);
     artisanService =
         new MissionArtisanService(
-            missions, attributionService, profilService, comptes, transaction);
+            missions,
+            attributionService,
+            profilService,
+            comptes,
+            transaction,
+            notifications,
+            ReglesPaiement.AUCUNE);
     adresseId =
         adresseService
             .ajouter(
@@ -87,11 +111,40 @@ final class ScenarioMission {
   }
 
   /** Accepte l'offre et rend l'identifiant de la mission creee. */
-  Long accepter() {
+  public Long accepter() {
     return missionService
         .creerDepuisAcceptation(client.getId(), demandeId, offreId)
         .mission()
         .getId();
+  }
+
+  /** Services de mission soumis aux regles d'un prestataire de paiement. */
+  public MissionArtisanService artisanAvec(ReglesPaiement regles) {
+    return new MissionArtisanService(
+        missions,
+        new AttributionService(demandes, offres),
+        profilService,
+        new ProfilService(utilisateurs, new FakeJetonRepository()),
+        transaction,
+        notifications,
+        regles);
+  }
+
+  public MissionClientService clientAvec(ReglesPaiement regles) {
+    return new MissionClientService(
+        missions,
+        new AttributionService(demandes, offres),
+        profilService,
+        new ProfilService(utilisateurs, new FakeJetonRepository()),
+        transaction,
+        notifications,
+        regles);
+  }
+
+  /** Participants des missions de ce scenario. */
+  public ParticipationMission participation() {
+    return new ParticipationMission(
+        missions, new AttributionService(demandes, offres), profilService);
   }
 
   private boolean participe(Long idOffre, Long utilisateurId) {

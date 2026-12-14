@@ -2,6 +2,7 @@ package fr.bahi27.domain.request;
 
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,4 +22,7 @@ public interface DemandeRepository {
   PageResultat<Demande> rechercher(FiltreDemandes filtre, PageRequete page);
 
   Demande sauvegarder(Demande demande);
+
+  /** Identifiants des demandes publiees a expirer (voir Demande.estAExpirer), par lots. */
+  List<Long> trouverIdsAExpirer(Instant maintenant, Instant inchangeeDepuis, int limite);
 }

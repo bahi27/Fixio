@@ -241,10 +241,65 @@ Spécification : `docs/phase-7.md`.
 - [x] 7. Écrans d'administration et de vérification côté site
 - [x] 8. Playwright (artisan → document → admin approuve → offre) et axe ; fin de phase
 
+## Phase 8 : comptes et RGPD
+
+Spécification : `docs/phase-8.md`.
+
+- [x] 1. Port `Courriel` et adaptateurs SMTP, journal (dev) et inactif
+- [x] 2. Jetons de courriel hachés, à usage unique
+- [x] 3. Confirmation de l'adresse email
+- [x] 4. Mot de passe oublié (lien d'une heure, mêmes réponses)
+- [x] 5. Courriels : nouvelle offre au client, offre acceptée à l'artisan
+- [x] 6. Limitation de débit des routes de courriel
+- [x] 7. RGPD : export, suppression du compte, pages légales modèles
+- [x] 8. Journal d'audit : purge des IP, motifs jamais en clair
+- [x] 9. Site : écrans, Playwright, axe ; fin de phase
+
+## Phase 9 : refonte visuelle
+
+Spécification : `docs/phase-9.md`.
+
+- [x] 1. Captures reproductibles, captures « avant »
+- [x] 2. Audit écran par écran et corrections de présentation
+- [x] 3. Captures « après » ; fin de phase
+
+## Phase 10 : confiance et échanges
+
+Spécification : `docs/phase-10.md`.
+
+- [x] 1. Avis : domaine, base, application
+- [x] 2. Avis : endpoints, note sur les offres, modération
+- [x] 3. Messagerie : domaine, base, application
+- [x] 4. Messagerie : endpoints, signalement, limitation de débit
+- [x] 5. Notifications dans l'interface et par email, préférences
+- [x] 6. RGPD : export et suppression étendus
+- [x] 7. Site : avis, messagerie, notifications ; fin de phase
+
+## Phase 11 : paiement
+
+Spécification : `docs/phase-11.md`.
+
+- [x] 1. Paiement : domaine, base, application (séquestre)
+- [x] 2. Adaptateurs Stripe (mode test), simulation et inactif
+- [x] 3. Endpoints client, artisan, administration et webhook signé
+- [x] 4. Site : paiement de la mission, paiements de l'artisan, tableau de bord admin
+- [x] 5. docs/paiement.md, README, rapport ; fin de phase
+
+## Phase 12 : exploitation
+
+Spécification : `docs/phase-12.md`.
+
+- [x] 1. Tâches planifiées : verrou en base, expiration des demandes, fichiers orphelins
+- [x] 2. Antivirus des envois (port, ClamAV, faux adaptateur)
+- [x] 3. Surveillance : journaux JSON, santé, métriques protégées, alertes, mesure des index
+- [x] 4. Conteneurs (serveur, site, compose dev et prod avec Caddy), sauvegarde et restauration
+- [x] 5. Mise en production documentée, README, rapport ; fin de phase ; rapport final
+
 ## Phase 5 : consolidation du MVP
 
 - [ ] Revue de sécurité : accès, validation, secrets, messages d'erreur
-- [ ] Revue des index et des requêtes lentes avec un jeu de données volumineux
+- [x] Revue des index et des requêtes lentes avec un jeu de données volumineux (phase 12,
+      `docs/index-postgresql.md`)
 - [x] Test de bout en bout : inscription -> demande -> offre -> acceptation -> mission terminée
       (Playwright, `front/e2e`, phase 6)
 - [ ] Accents dans les noms du catalogue (« Electricite », « Maconnerie »...) : nouvelle migration
@@ -265,20 +320,22 @@ Spécification : `docs/phase-7.md`.
 - [x] Dossier de stockage des pièces jointes : aucune valeur par défaut en production (échec
       au démarrage si `BAHI27_STOCKAGE_DOSSIER` manque) ; volume persistant à la charge de l'hébergement
 - [ ] Limite de 5 pièces jointes garantie même sous envois simultanés sur une même demande
-- [ ] Mesurer l'index de recherche des demandes (`statut, specialite_id, cree_le`) sur un gros volume
+- [x] Mesurer l'index de recherche des demandes (`statut, specialite_id, cree_le`) sur un gros volume
+      (phase 12 : index partiel V21)
 - [ ] Quotas de pièces jointes par utilisateur
-- [ ] Analyse antivirus des fichiers envoyés
-- [ ] Nettoyage des fichiers orphelins (fichier écrit puis transaction annulée, suppression interrompue)
+- [x] Analyse antivirus des fichiers envoyés (phase 12, ClamAV)
+- [x] Nettoyage des fichiers orphelins (fichier écrit puis transaction annulée, suppression interrompue)
+      (phase 12)
 - [x] Limitation du débit des requêtes (envois de fichiers, offres)
-- [ ] Expiration automatique des demandes dont la date d'intervention souhaitée est passée
+- [x] Expiration automatique des demandes dont la date d'intervention souhaitée est passée (phase 12)
 - [ ] Première photo dans les listes de demandes et cache HTTP des photos : une grille de 20 cartes
       coûte jusqu'à 41 requêtes, pour une limite de 120 par minute (refonte du 2026-12-06)
 - [ ] Quotas de demandes et d'offres exacts même sous requêtes simultanées (aujourd'hui, quelques
       envois au même instant peuvent dépasser d'autant)
 - [ ] Arrêt propre de la JVM de test : supprimer le message « Surefire is going to kill self
       fork JVM » (un thread non démon survit à la fin des tests)
-- [ ] Tâche d'expiration des offres avec plusieurs instances de l'application (un seul
-      passage à la fois, ou verrou partagé)
+- [x] Tâche d'expiration des offres avec plusieurs instances de l'application (un seul
+      passage à la fois, ou verrou partagé) (phase 12 : bail en base, V20)
 
 **Validation attendue :** le parcours complet fonctionne et je peux le démontrer.
 
@@ -416,3 +473,21 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-12-13 | Masquage : seule une demande PUBLIEE se masque ; masquée, elle disparaît pour les artisans (404), ne reçoit ni n'accepte plus d'offre, reste visible du client avec un bandeau | Modération sans perte de données pour le client |
 | 2026-12-13 | Annulation d'une mission par l'admin (planifiée ou en cours) avec motif obligatoire lu par les deux participants ; la demande passe ANNULEE comme pour une annulation par un participant | Même effet que le flux existant, motif en plus |
 | 2026-12-13 | Modèle de données : V10 (journal), V11 (suivi de vérification), V12 (documents), V13 (masquage, motif d'annulation) | Autonomie accordée pour la phase 7 ; aucune migration appliquée n'est modifiée |
+| 2026-12-14 | Phase 8 : port `Courriel` (SMTP en tache de fond, journal en `dev` seulement, inactif sur choix explicite) ; liens `#jeton=` haches en base, usage unique, 48 h (confirmation) et 1 h (reinitialisation) ; memes reponses 202 que l'email existe ou non | Le jeton ne part jamais au serveur dans l'URL ni le Referer ; une panne SMTP n'echoue jamais l'action et ne change pas la duree de reponse |
+| 2026-12-14 | Phase 8 : suppression du compte = anonymisation (email `compte-supprime-{id}@supprime.invalid`, SIRET nul, rues effacees, statut DESACTIVE), refusee (400) si une mission est planifiee ou en cours ; fichiers effaces apres la transaction | L'historique des missions terminees reste coherent pour l'autre participant, sans donnee personnelle |
+| 2026-12-14 | Phase 8 : motifs libres journalises « motif fourni » ; adresses IP du journal effacees apres `BAHI27_AUDIT_CONSERVATION_IP` (90 jours par defaut), seule modification admise par le declencheur (V15) | Le journal reste en ajout seul pour tout le reste |
+| 2026-12-14 | Phase 9 : la refonte de la phase 6 couvrait déjà la consigne ; audit sur captures, trois écarts corrigés (exemple de recherche coupé, pied de page, bouton de suppression du compte) | Aucune logique touchée ; accueil visiteur sans grille des dernières demandes (route publique nouvelle interdite sans accord) |
+| 2026-12-14 | Phase 10 : une seule branche `feature/mission-confiance-echanges` pour avis, messagerie et notifications (écart à « une branche par tâche ») | Les trois tâches modifient les mêmes services de mission et la même configuration ; des branches séparées auraient produit des fusions croisées |
+| 2026-12-14 | Phase 10 : avis seulement après une mission TERMINEE, un par mission (contrainte unique V16) ; masqué par l'admin, il sort de la moyenne ; l'artisan ne voit jamais l'identité du client | Moyenne recalculée dans la transaction du dépôt et du masquage |
+| 2026-12-14 | Phase 10 : messagerie ouverte de l'acceptation à la fin ou l'annulation (close ensuite, 400) ; texte seul, 1000 caractères ; tout email ou numéro de 9 chiffres ou plus est refusé (400) pendant toute la mission, pas seulement avant la planification ; 30 messages par heure et par compte | Règle la plus simple et la plus sûre : les coordonnées passent par le détail de mission, jamais par les messages |
+| 2026-12-14 | Phase 10 : notifications dans le site pour tout événement ; email seulement si l'adresse est confirmée et la catégorie (offres, messages, missions) acceptée ; un seul email tant qu'un message de la mission reste non lu | Évite les rafales ; les notifications restent visibles même sans email |
+| 2026-12-14 | Phase 10 : suppression du compte = notifications et préférences effacées, texte des messages remplacé par « Message supprime », commentaire des avis retiré en gardant la note | La moyenne de l'artisan et l'historique de la conversation restent cohérents |
+| 2026-12-14 | Phase 11 : séquestre simple EN_ATTENTE → PAYE → LIBERE (dû à l'artisan) ou REMBOURSE ; paiement proposé dans le détail de mission après l'acceptation, exigé avant le démarrage (400) ; annulation = remboursement intégral, un échec de Stripe laisse PAYE et l'admin relance | L'acceptation ne change pas ; aucun virement automatique (Stripe Connect est une décision humaine, `docs/paiement.md`) |
+| 2026-12-14 | Phase 11 : `BAHI27_PAIEMENT_MODE` = `inactif` par défaut, `stripe` (clés obligatoires, clé live refusée sans `BAHI27_STRIPE_LIVE=true`), `simulation` refusé hors `dev` ; adaptateur Stripe en HTTP sans bibliothèque | Aucune dépendance ajoutée ; un déploiement existant ne change pas de comportement |
+| 2026-12-14 | Phase 11 : route publique `POST /api/paiements/webhook` (exigée par la consigne « webhooks signés ») : signature HMAC-SHA256 avec 5 min de tolérance, sans CSRF, idempotente par identifiant d'événement ; litige Stripe = drapeau qui bloque la confirmation du client, l'admin tranche | Seule route publique nouvelle de la phase |
+| 2026-12-14 | Phase 12 : verrou maison des tâches planifiées (table `verrou_tache`, V20, `INSERT … ON CONFLICT DO UPDATE … WHERE jusqua <= maintenant`), bail un peu plus court que la période, jamais rendu | Aucune dépendance (pas de ShedLock) ; une seule exécution par période à plusieurs instances |
+| 2026-12-14 | Phase 12 : demandes publiées annulées si la date souhaitée est passée ou sans changement depuis 60 jours (`BAHI27_DEMANDES_EXPIRATION`), offres en attente refusées ; pas de notification (nouveau type = contrainte V18 et site à changer) | Statut ANNULEE existant, aucune contrainte modifiée |
+| 2026-12-14 | Phase 12 : port `Antivirus` (demandé par la consigne), ClamAV en TCP sans bibliothèque ; `inactif` par défaut, `clamav` dans le compose de production ; infecté 400, injoignable 503 | Dans le doute on refuse ; un déploiement existant ne change pas |
+| 2026-12-14 | Phase 12 : `/actuator/metrics` réservé à l'ADMIN, jamais transmis par le proxy ; Prometheus proposé (micrometer-registry-prometheus, Apache 2.0) mais non ajouté ; journaux JSON par `LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs` (Spring Boot) | Aucune dépendance ajoutée |
+| 2026-12-14 | Phase 12 : index partiel V21 des demandes publiées (18,8 → 0,3 ms) et missions d'un utilisateur en `union all` (9 → 0,2 ms), mesurés sur 200 000 demandes | `docs/index-postgresql.md` |
+| 2026-12-14 | Phase 12 : images distroless (serveur) et nginx-unprivileged (site), Caddy en reverse proxy ; limiteur de débit laissé en mémoire, options à plusieurs instances documentées | `docs/mise-en-production.md` |

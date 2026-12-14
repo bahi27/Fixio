@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import fr.bahi27.application.audit.FakeAudit;
 import fr.bahi27.domain.common.Acteur;
 import fr.bahi27.domain.common.ActionAudit;
+import fr.bahi27.domain.common.EvenementAudit;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
@@ -68,7 +69,7 @@ class ModerationDemandeServiceTest {
     assertTrue(masquee.estMasquee());
     assertTrue(demandes.trouverPubliees(List.of(7L), PAGE).elements().isEmpty());
     assertEquals(ActionAudit.DEMANDE_MASQUEE, audit.evenements().getFirst().action());
-    assertEquals("Annonce frauduleuse", audit.evenements().getFirst().detail());
+    assertEquals(EvenementAudit.MOTIF_FOURNI, audit.evenements().getFirst().detail());
     assertEquals(
         1, service.listerDemandes(new FiltreDemandes(null, null, null, true), PAGE).total());
   }

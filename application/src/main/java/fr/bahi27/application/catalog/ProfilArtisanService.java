@@ -76,6 +76,7 @@ public class ProfilArtisanService {
               profil.getId(),
               profil.getNomAffichage(),
               profil.getNoteMoyenne(),
+              profil.getNombreAvis(),
               tarifPour(profil, specialiteId),
               profil.getVilleIntervention()));
     }

@@ -5,6 +5,8 @@ import fr.bahi27.application.mission.AdministrationMissionService;
 import fr.bahi27.application.mission.MissionArtisanService;
 import fr.bahi27.application.mission.MissionClientService;
 import fr.bahi27.application.mission.MissionService;
+import fr.bahi27.application.mission.ReglesPaiement;
+import fr.bahi27.application.notification.NotificationService;
 import fr.bahi27.application.request.AttributionService;
 import fr.bahi27.application.request.OffreClientService;
 import fr.bahi27.application.user.AdresseService;
@@ -24,8 +26,10 @@ public class MissionConfiguration {
       MissionRepository missionRepository,
       OffreClientService offreClientService,
       AdresseService adresseService,
-      Transaction transaction) {
-    return new MissionService(missionRepository, offreClientService, adresseService, transaction);
+      Transaction transaction,
+      NotificationService notificationService) {
+    return new MissionService(
+        missionRepository, offreClientService, adresseService, transaction, notificationService);
   }
 
   @Bean
@@ -34,9 +38,17 @@ public class MissionConfiguration {
       AttributionService attributionService,
       ProfilArtisanService profilArtisanService,
       ProfilService profilService,
-      Transaction transaction) {
+      Transaction transaction,
+      NotificationService notificationService,
+      ReglesPaiement reglesPaiement) {
     return new MissionClientService(
-        missionRepository, attributionService, profilArtisanService, profilService, transaction);
+        missionRepository,
+        attributionService,
+        profilArtisanService,
+        profilService,
+        transaction,
+        notificationService,
+        reglesPaiement);
   }
 
   @Bean
@@ -45,9 +57,17 @@ public class MissionConfiguration {
       AttributionService attributionService,
       ProfilArtisanService profilArtisanService,
       ProfilService profilService,
-      Transaction transaction) {
+      Transaction transaction,
+      NotificationService notificationService,
+      ReglesPaiement reglesPaiement) {
     return new MissionArtisanService(
-        missionRepository, attributionService, profilArtisanService, profilService, transaction);
+        missionRepository,
+        attributionService,
+        profilArtisanService,
+        profilService,
+        transaction,
+        notificationService,
+        reglesPaiement);
   }
 
   @Bean
@@ -55,8 +75,15 @@ public class MissionConfiguration {
       MissionRepository missionRepository,
       AttributionService attributionService,
       Audit audit,
-      Transaction transaction) {
+      Transaction transaction,
+      NotificationService notificationService,
+      ReglesPaiement reglesPaiement) {
     return new AdministrationMissionService(
-        missionRepository, attributionService, audit, transaction);
+        missionRepository,
+        attributionService,
+        audit,
+        transaction,
+        notificationService,
+        reglesPaiement);
   }
 }

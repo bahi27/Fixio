@@ -2,12 +2,16 @@ import type { RouteObject } from 'react-router-dom';
 import { Garde } from './auth/Garde';
 import { Gabarit } from './composants/Gabarit';
 import { Accueil } from './pages/Accueil';
+import { AdminAvis } from './pages/AdminAvis';
 import { AdminComptes } from './pages/AdminComptes';
 import { AdminDemandes } from './pages/AdminDemandes';
 import { AdminJournal } from './pages/AdminJournal';
+import { AdminMessages } from './pages/AdminMessages';
+import { AdminPaiements } from './pages/AdminPaiements';
 import { AdminMissions } from './pages/AdminMissions';
 import { AdminOffres } from './pages/AdminOffres';
 import { ArtisansAVerifier } from './pages/ArtisansAVerifier';
+import { ConfirmationEmail } from './pages/ConfirmationEmail';
 import { Connexion } from './pages/Connexion';
 import { DemandeArtisan } from './pages/DemandeArtisan';
 import { DemandeClient } from './pages/DemandeClient';
@@ -15,15 +19,21 @@ import { DemandesDisponibles } from './pages/DemandesDisponibles';
 import { Inscription } from './pages/Inscription';
 import { MesDemandes } from './pages/MesDemandes';
 import { MesOffres } from './pages/MesOffres';
+import { MesPaiements } from './pages/MesPaiements';
+import { MonCompte } from './pages/MonCompte';
+import { MotDePasseOublie } from './pages/MotDePasseOublie';
 import { MissionArtisan } from './pages/MissionArtisan';
 import { MissionClient } from './pages/MissionClient';
 import { MissionsArtisan } from './pages/MissionsArtisan';
 import { MissionsClient } from './pages/MissionsClient';
+import { Notifications } from './pages/Notifications';
 import { NouvelleDemande } from './pages/NouvelleDemande';
 import { PageEnErreur } from './pages/PageEnErreur';
 import { PageIntrouvable } from './pages/PageIntrouvable';
+import { Cgu, Confidentialite, MentionsLegales } from './pages/PagesLegales';
 import { ProfilArtisan } from './pages/ProfilArtisan';
 import { Recherche } from './pages/Recherche';
+import { Reinitialisation } from './pages/Reinitialisation';
 
 const client: RouteObject[] = [
   { path: '/demandes', element: <MesDemandes /> },
@@ -40,6 +50,9 @@ const admin: RouteObject[] = [
   { path: '/admin/offres', element: <AdminOffres /> },
   { path: '/admin/missions', element: <AdminMissions /> },
   { path: '/admin/journal', element: <AdminJournal /> },
+  { path: '/admin/avis', element: <AdminAvis /> },
+  { path: '/admin/messages', element: <AdminMessages /> },
+  { path: '/admin/paiements', element: <AdminPaiements /> },
 ];
 
 const artisan: RouteObject[] = [
@@ -49,6 +62,22 @@ const artisan: RouteObject[] = [
   { path: '/artisan/offres', element: <MesOffres /> },
   { path: '/artisan/missions', element: <MissionsArtisan /> },
   { path: '/artisan/missions/:id', element: <MissionArtisan /> },
+  { path: '/artisan/paiements', element: <MesPaiements /> },
+];
+
+/** Liens reçus par e-mail et pages légales : ouverts à tous. */
+const publiques: RouteObject[] = [
+  { path: '/mot-de-passe-oublie', element: <MotDePasseOublie /> },
+  { path: '/reinitialisation', element: <Reinitialisation /> },
+  { path: '/confirmation-email', element: <ConfirmationEmail /> },
+  { path: '/cgu', element: <Cgu /> },
+  { path: '/confidentialite', element: <Confidentialite /> },
+  { path: '/mentions-legales', element: <MentionsLegales /> },
+];
+
+const compte: RouteObject[] = [
+  { path: '/compte', element: <MonCompte /> },
+  { path: '/notifications', element: <Notifications /> },
 ];
 
 export const routes: RouteObject[] = [
@@ -60,6 +89,8 @@ export const routes: RouteObject[] = [
       { path: '/connexion', element: <Connexion /> },
       { path: '/inscription', element: <Inscription /> },
       { path: '/recherche', element: <Recherche /> },
+      ...publiques,
+      { element: <Garde role={['CLIENT', 'ARTISAN']} />, children: compte },
       { element: <Garde role="CLIENT" />, children: client },
       { element: <Garde role="ARTISAN" />, children: artisan },
       { element: <Garde role="ADMIN" />, children: admin },

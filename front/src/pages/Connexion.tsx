@@ -28,6 +28,9 @@ export function Connexion() {
       {retour && <p className="information">{textes.erreurs.sessionExpiree}</p>}
       <FormulaireConnexion />
       <p className="lien-bas">
+        <Link to="/mot-de-passe-oublie">{connexion.oublie}</Link>
+      </p>
+      <p className="lien-bas">
         {connexion.pasDeCompte} <Link to="/inscription">{textes.navigation.inscription}</Link>
       </p>
     </Page>

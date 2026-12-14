@@ -6,7 +6,9 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.time.Instant;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /** Stockage en memoire ; peut simuler une panne d'ecriture. */
@@ -39,6 +41,12 @@ public class FakeFileStorage implements FileStorage {
   @Override
   public void supprimer(String cle) {
     fichiers.remove(cle);
+  }
+
+  /** En memoire, tous les fichiers sont consideres comme anciens. */
+  @Override
+  public List<String> clesAnterieuresA(Instant limite, int maximum) {
+    return fichiers.keySet().stream().sorted().limit(maximum).toList();
   }
 
   public void mettreEnPanne() {

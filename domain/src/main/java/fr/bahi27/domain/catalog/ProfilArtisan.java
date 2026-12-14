@@ -24,8 +24,8 @@ public class ProfilArtisan {
   private String description;
   private boolean disponible;
   private StatutVerification statutVerification;
-  private final double noteMoyenne;
-  private final int nombreAvis;
+  private double noteMoyenne;
+  private int nombreAvis;
   private final Instant creeLe;
   private Instant modifieLe;
   private final List<ArtisanSpecialite> specialites = new ArrayList<>();
@@ -41,7 +41,7 @@ public class ProfilArtisan {
         null,
         utilisateurId,
         nomAffichage,
-        numeroSiret,
+        NumeroSiret.valider(numeroSiret),
         villeIntervention,
         description,
         true,
@@ -116,7 +116,8 @@ public class ProfilArtisan {
     this.id = id;
     this.utilisateurId = utilisateurId;
     this.nomAffichage = exigerNomAffichage(nomAffichage);
-    this.numeroSiret = NumeroSiret.valider(numeroSiret);
+    // Nul seulement pour un compte supprime (anonymise) : voir anonymiser.
+    this.numeroSiret = numeroSiret == null ? null : NumeroSiret.valider(numeroSiret);
     this.villeIntervention = exigerVille(villeIntervention);
     this.villeNormalisee = normaliserVille(villeIntervention);
     this.description = normaliserDescription(description);
@@ -209,6 +210,32 @@ public class ProfilArtisan {
     String motifNettoye = exigerMotif(motif);
     statutVerification = StatutVerification.REFUSE;
     suivi = new SuiviVerification(suivi.annuaire(), motifNettoye, maintenant);
+    modifieLe = maintenant;
+  }
+
+  public static final String NOM_COMPTE_SUPPRIME = "Compte supprime";
+
+  /**
+   * Suppression du compte (RGPD) : le SIRET, le nom et la description disparaissent ; le profil
+   * reste pour l'historique des offres et missions, hors de la recherche et des verifications.
+   */
+  public void anonymiser(Instant maintenant) {
+    nomAffichage = NOM_COMPTE_SUPPRIME;
+    numeroSiret = null;
+    description = null;
+    disponible = false;
+    statutVerification = StatutVerification.REFUSE;
+    suivi = new SuiviVerification(ResultatAnnuaire.NON_CONTROLE, NOM_COMPTE_SUPPRIME, maintenant);
+    modifieLe = maintenant;
+  }
+
+  /** Moyenne et nombre des avis visibles, recalcules a chaque avis depose ou masque. */
+  public void mettreAJourNotes(double moyenne, int nombre, Instant maintenant) {
+    if (moyenne < 0 || moyenne > 5 || nombre < 0 || (nombre == 0 && moyenne != 0)) {
+      throw new RegleMetierException("Note moyenne ou nombre d'avis invalide");
+    }
+    noteMoyenne = moyenne;
+    nombreAvis = nombre;
     modifieLe = maintenant;
   }
 

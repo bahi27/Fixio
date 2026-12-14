@@ -1,6 +1,7 @@
 package fr.bahi27.storage.request;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -13,6 +14,10 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -121,5 +126,29 @@ class LocalFileStorageTest {
         () ->
             stockage.sauvegarder(
                 UUID.randomUUID().toString(), new ByteArrayInputStream(CONTENU), "image/png"));
+  }
+
+  @Test
+  void seulsLesFichiersAnciensNommesParUneCleSontListes() throws IOException {
+    LocalFileStorage stockage = new LocalFileStorage(dossierTemporaire);
+    String ancien = UUID.randomUUID().toString();
+    String recent = UUID.randomUUID().toString();
+    stockage.sauvegarder(ancien, new ByteArrayInputStream(CONTENU), "image/png");
+    stockage.sauvegarder(recent, new ByteArrayInputStream(CONTENU), "image/png");
+    Instant limite = Instant.now().minus(Duration.ofHours(24));
+    Files.setLastModifiedTime(
+        dossierTemporaire.resolve(ancien), FileTime.from(limite.minusSeconds(60)));
+    Files.writeString(dossierTemporaire.resolve("lisez-moi.txt"), "pas une cle");
+    Files.createDirectory(dossierTemporaire.resolve(UUID.randomUUID().toString()));
+
+    assertEquals(List.of(ancien), stockage.clesAnterieuresA(limite, 10));
+    assertEquals(List.of(), stockage.clesAnterieuresA(limite, 0));
+  }
+
+  @Test
+  void unDossierAbsentNeContientAucunFichier() {
+    LocalFileStorage stockage = new LocalFileStorage(dossierTemporaire.resolve("absent"));
+
+    assertEquals(List.of(), stockage.clesAnterieuresA(Instant.now(), 10));
   }
 }

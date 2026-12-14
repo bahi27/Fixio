@@ -1,6 +1,7 @@
 package fr.bahi27.application.request;
 
 import fr.bahi27.application.catalog.HabilitationArtisan;
+import fr.bahi27.application.notification.NotificationService;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RegleMetierException;
@@ -18,27 +19,39 @@ public class OffreArtisanService {
   private final DemandeArtisanService demandeArtisanService;
   private final OffreRepository offreRepository;
   private final Transaction transaction;
+  private final NotificationService notificationService;
 
   public OffreArtisanService(
       DemandeArtisanService demandeArtisanService,
       OffreRepository offreRepository,
-      Transaction transaction) {
+      Transaction transaction,
+      NotificationService notificationService) {
     this.demandeArtisanService = demandeArtisanService;
     this.offreRepository = offreRepository;
     this.transaction = transaction;
+    this.notificationService = notificationService;
   }
 
   /** Une seule offre par demande, meme retiree : l'artisan ne peut pas la refaire. */
+  /** Le client est prevenu par email une fois l'offre enregistree. */
   public Offre proposer(Long artisanUtilisateurId, Long demandeId, OffreCommand commande) {
-    return transaction.executer(
-        () -> {
-          HabilitationArtisan habilitation =
-              demandeArtisanService.habilitationVerifiee(artisanUtilisateurId);
-          Demande demande = demandeArtisanService.consulter(artisanUtilisateurId, demandeId);
-          verifierPeutProposer(demande, habilitation.profilId());
-          return offreRepository.sauvegarder(nouvelleOffre(demandeId, habilitation, commande));
-        });
+    OffreProposee proposee =
+        transaction.executer(() -> enregistrer(artisanUtilisateurId, demandeId, commande));
+    notificationService.nouvelleOffre(proposee.clientId(), demandeId);
+    return proposee.offre();
   }
+
+  private OffreProposee enregistrer(
+      Long artisanUtilisateurId, Long demandeId, OffreCommand commande) {
+    HabilitationArtisan habilitation =
+        demandeArtisanService.habilitationVerifiee(artisanUtilisateurId);
+    Demande demande = demandeArtisanService.consulter(artisanUtilisateurId, demandeId);
+    verifierPeutProposer(demande, habilitation.profilId());
+    Offre offre = offreRepository.sauvegarder(nouvelleOffre(demandeId, habilitation, commande));
+    return new OffreProposee(offre, demande.getClientId());
+  }
+
+  private record OffreProposee(Offre offre, Long clientId) {}
 
   public Offre modifier(Long artisanUtilisateurId, Long offreId, OffreCommand commande) {
     return transaction.executer(

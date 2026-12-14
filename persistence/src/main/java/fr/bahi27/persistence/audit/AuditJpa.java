@@ -10,6 +10,7 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Repository;
@@ -86,5 +87,11 @@ public class AuditJpa implements Audit {
     if (valeur != null) {
       criteres.add(cb.equal(ligne.get(champ), valeur));
     }
+  }
+
+  @Override
+  @Transactional
+  public int oublierAdressesIp(Instant limite) {
+    return springData.oublierAdressesIp(limite);
   }
 }

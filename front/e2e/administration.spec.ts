@@ -32,6 +32,7 @@ for (const [lien, titre] of [
   ['Demandes', 'Demandes'],
   ['Offres', 'Offres'],
   ['Missions', 'Missions'],
+  ['Paiements', 'Paiements'],
   ['Journal', 'Journal d’audit'],
 ] as const) {
   test(`l’écran « ${titre} » est accessible`, async () => {
@@ -47,7 +48,8 @@ test('un compte se retrouve par son e-mail complet, la suspension demande confir
   await admin.getByRole('button', { name: 'Filtrer' }).click();
   await expect(admin).toHaveURL(/email=/);
   const masque = `${dominique.email[0]}***@exemple.fr`;
-  await expect(admin.getByRole('heading', { name: masque })).toBeVisible();
+  // Attendre la liste filtrée : la liste complète peut contenir d'autres comptes « d*** ».
+  await expect(admin.getByRole('heading', { name: masque })).toHaveCount(1);
   await expect(admin.getByText(dominique.email)).toHaveCount(0);
   await admin.getByRole('button', { name: `Suspendre ${masque}` }).click();
   const fenetre = admin.getByRole('dialog');

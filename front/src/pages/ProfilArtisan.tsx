@@ -5,6 +5,7 @@ import type { Metiers } from '../api/metiers';
 import type { MetierArtisan, ProfilArtisan as Profil } from '../api/schemas';
 import { Action } from '../composants/Action';
 import { Avatar } from '../composants/Avatar';
+import { AvisRecus } from '../composants/AvisRecus';
 import { Champ, ChampLong } from '../composants/Champ';
 import { ChampMetier } from '../composants/ChampMetier';
 import { Details } from '../composants/Details';
@@ -77,6 +78,7 @@ function Fiche({ profil }: { profil: Profil }) {
           {(liste) => <MesMetiers metiers={liste} choisis={profil.specialites} />}
         </Donnees>
       </section>
+      <AvisRecus />
     </>
   );
 }

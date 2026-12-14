@@ -25,6 +25,7 @@ public class Utilisateur {
   private Instant modifieLe;
   private int nbEchecsConnexion;
   private Instant verrouilleJusqua;
+  private Instant emailConfirmeLe;
   private final List<Adresse> adresses = new ArrayList<>();
 
   public Utilisateur(
@@ -69,7 +70,7 @@ public class Utilisateur {
         null);
   }
 
-  /** Reconstitue un utilisateur avec son etat de verrouillage. */
+  /** Reconstitue un utilisateur avec son etat de verrouillage, adresse non confirmee. */
   public Utilisateur(
       Long id,
       String email,
@@ -83,6 +84,37 @@ public class Utilisateur {
       Instant modifieLe,
       int nbEchecsConnexion,
       Instant verrouilleJusqua) {
+    this(
+        id,
+        email,
+        motDePasseHash,
+        nom,
+        prenom,
+        telephone,
+        role,
+        statut,
+        creeLe,
+        modifieLe,
+        nbEchecsConnexion,
+        verrouilleJusqua,
+        null);
+  }
+
+  /** Reconstitue un utilisateur complet, date de confirmation de l'adresse comprise. */
+  public Utilisateur(
+      Long id,
+      String email,
+      String motDePasseHash,
+      String nom,
+      String prenom,
+      String telephone,
+      Role role,
+      StatutUtilisateur statut,
+      Instant creeLe,
+      Instant modifieLe,
+      int nbEchecsConnexion,
+      Instant verrouilleJusqua,
+      Instant emailConfirmeLe) {
     this.id = id;
     this.email = normaliserEmail(email);
     this.motDePasseHash = motDePasseHash;
@@ -95,10 +127,16 @@ public class Utilisateur {
     this.modifieLe = modifieLe;
     this.nbEchecsConnexion = nbEchecsConnexion;
     this.verrouilleJusqua = verrouilleJusqua;
+    this.emailConfirmeLe = emailConfirmeLe;
   }
 
+  /** Une nouvelle adresse n'est pas encore confirmee. */
   public void changerEmail(String nouvelEmail) {
-    this.email = normaliserEmail(nouvelEmail);
+    String normalise = normaliserEmail(nouvelEmail);
+    if (!normalise.equals(email)) {
+      emailConfirmeLe = null;
+    }
+    this.email = normalise;
     this.modifieLe = Instant.now();
   }
 
@@ -173,6 +211,37 @@ public class Utilisateur {
       throw new RegleMetierException("Seul un compte suspendu peut etre reactive");
     }
     statut = StatutUtilisateur.ACTIF;
+    modifieLe = maintenant;
+  }
+
+  public void confirmerEmail(Instant maintenant) {
+    if (emailConfirmeLe == null) {
+      emailConfirmeLe = maintenant;
+      modifieLe = maintenant;
+    }
+  }
+
+  public boolean estEmailConfirme() {
+    return emailConfirmeLe != null;
+  }
+
+  public Instant getEmailConfirmeLe() {
+    return emailConfirmeLe;
+  }
+
+  /**
+   * Suppression du compte (RGPD) : plus rien ne designe la personne. Le compte reste, desactive,
+   * pour que les missions passees gardent leurs deux parties.
+   */
+  public void anonymiser(String empreinteInutilisable, Instant maintenant) {
+    email = "compte-supprime-" + id + "@supprime.invalid";
+    motDePasseHash = empreinteInutilisable;
+    nom = "Compte";
+    prenom = "supprime";
+    telephone = null;
+    statut = StatutUtilisateur.DESACTIVE;
+    emailConfirmeLe = null;
+    adresses.clear();
     modifieLe = maintenant;
   }
 

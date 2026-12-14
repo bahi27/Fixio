@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import fr.bahi27.application.request.ModerationDemandeService;
 import fr.bahi27.domain.common.ActionAudit;
+import fr.bahi27.domain.common.EvenementAudit;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.request.Demande;
@@ -75,7 +76,7 @@ class AdminDemandeControllerTest {
     assertThat(audit.evenements())
         .extracting(e -> e.action())
         .containsExactly(ActionAudit.DEMANDE_MASQUEE, ActionAudit.DEMANDE_DEMASQUEE);
-    assertThat(audit.evenements().getFirst().detail()).isEqualTo("Spam");
+    assertThat(audit.evenements().getFirst().detail()).isEqualTo(EvenementAudit.MOTIF_FOURNI);
   }
 
   @Test

@@ -5,8 +5,17 @@ spring:
     username: ${DATABASE_USERNAME:bahi27}
     password: ${DATABASE_PASSWORD:bahi27}
 bahi27:
+  courriel:
+    # Les emails (liens de confirmation, mot de passe oublie) s'affichent dans les journaux.
+    mode: ${BAHI27_COURRIEL_MODE:journal}
+  paiement:
+    # Paiement accepte sans prestataire : le parcours complet se teste sans compte Stripe.
+    mode: ${BAHI27_PAIEMENT_MODE:simulation}
   stockage:
     dossier: ${BAHI27_STOCKAGE_DOSSIER:donnees/pieces-jointes}
+  clamav:
+    # clamd du docker-compose de developpement (profil antivirus).
+    hote: ${BAHI27_CLAMAV_HOTE:localhost}
   securite:
     documentation-publique: true
     # Serveur de developpement du front (Vite) et Swagger.

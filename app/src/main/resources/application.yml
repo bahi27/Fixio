@@ -30,19 +30,70 @@ management:
   endpoints:
     web:
       exposure:
-        include: health
+        # health est public (sonde du reverse proxy et de l'orchestrateur, sans detail) ;
+        # metrics (Micrometer) est reserve au role ADMIN et jamais transmis par le reverse proxy.
+        include: health,metrics
+  endpoint:
+    health:
+      group:
+        # Pret a recevoir du trafic seulement si la base repond.
+        readiness:
+          include: readinessState,db
 springdoc:
   api-docs:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
 bahi27:
-  # Protection contre les abus : connexion et inscription par adresse IP, le reste par utilisateur
+  # Protection contre les abus : connexion, inscription et emails par adresse IP, le reste par utilisateur
   # (ou par adresse IP sans jeton). Au-dela : 429 avec Retry-After.
   limites:
     connexions-par-minute: 5
     inscriptions-par-heure: 5
+    # Mot de passe oublie, reinitialisation, confirmation d'adresse (envoi et lien), par IP.
+    courriels-par-heure: 5
+    # Messages envoyes dans les conversations de mission, par compte.
+    messages-par-heure: 30
     requetes-par-minute: 120
+  antivirus:
+    # inactif (defaut) ou clamav : chaque photo et chaque document est analyse par clamd avant
+    # d'etre stocke. Infecte : refus 400 ; clamd injoignable : refus 503 (dans le doute, on refuse).
+    mode: ${BAHI27_ANTIVIRUS_MODE:inactif}
+  clamav:
+    # Obligatoire en mode clamav (ex : clamav dans docker-compose).
+    hote: ${BAHI27_CLAMAV_HOTE:}
+    port: ${BAHI27_CLAMAV_PORT:3310}
+    delai: 15s
+  demandes:
+    # Une demande publiee sans changement depuis cette duree (ou dont la date souhaitee est
+    # passee) est annulee automatiquement ; ses offres en attente sont refusees.
+    expiration: ${BAHI27_DEMANDES_EXPIRATION:60d}
+  paiement:
+    # inactif (defaut : aucun paiement en ligne), stripe (cles obligatoires) ou simulation
+    # (profil dev seulement). Voir docs/paiement.md.
+    mode: ${BAHI27_PAIEMENT_MODE:inactif}
+  stripe:
+    api: ${BAHI27_STRIPE_API:https://api.stripe.com}
+    # Cle secrete (sk_test_... en mode test) et secret de signature du webhook (whsec_...).
+    cle-secrete: ${BAHI27_STRIPE_CLE_SECRETE:}
+    secret-webhook: ${BAHI27_STRIPE_SECRET_WEBHOOK:}
+    # Une cle live (sk_live_...) est refusee sans ce choix explicite.
+    live: ${BAHI27_STRIPE_LIVE:false}
+  courriel:
+    # smtp (defaut, production), journal (profil dev seulement : l'email est ecrit dans les
+    # journaux) ou inactif (aucun envoi).
+    mode: ${BAHI27_COURRIEL_MODE:smtp}
+    # Adresse d'expedition (ex : ne-pas-repondre@exemple.fr), obligatoire en mode smtp.
+    expediteur: ${BAHI27_COURRIEL_EXPEDITEUR:}
+  smtp:
+    # Serveur d'envoi : STARTTLS exige, delai de 10 s. Hote obligatoire en mode smtp.
+    hote: ${BAHI27_SMTP_HOTE:}
+    port: ${BAHI27_SMTP_PORT:587}
+    utilisateur: ${BAHI27_SMTP_UTILISATEUR:}
+    mot-de-passe: ${BAHI27_SMTP_MOT_DE_PASSE:}
+  audit:
+    # Duree de conservation des adresses IP du journal d'audit, puis oubli automatique (RGPD).
+    conservation-ip: ${BAHI27_AUDIT_CONSERVATION_IP:90d}
   annuaire:
     # Controle des SIRET dans l'API publique Annuaire des entreprises (sans cle). Une panne ou un
     # delai depasse ne bloque jamais l'artisan : le SIRET est alors marque NON_CONTROLE.

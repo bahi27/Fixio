@@ -10,6 +10,7 @@ import fr.bahi27.domain.mission.AdresseIntervention;
 import fr.bahi27.domain.mission.Mission;
 import fr.bahi27.domain.mission.StatutMission;
 import fr.bahi27.domain.request.StatutOffre;
+import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -38,6 +39,19 @@ class MissionServiceTest {
     assertEquals(
         StatutOffre.ACCEPTEE,
         scenario.offres.trouverParId(scenario.offreId).orElseThrow().getStatut());
+  }
+
+  @Test
+  void l_artisan_n_est_prevenu_que_si_son_adresse_est_confirmee() {
+    scenario.artisan.confirmerEmail(Instant.now());
+    scenario.utilisateurs.sauvegarder(scenario.artisan);
+
+    Long missionId = scenario.accepter();
+
+    assertEquals("artisan@exemple.fr", scenario.courriel.dernier().destinataire());
+    assertEquals(1, scenario.courriel.envoyes().size());
+    assertTrue(
+        scenario.courriel.dernier().corps().contains("/artisan/missions/" + missionId + "\n"));
   }
 
   @Test

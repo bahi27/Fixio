@@ -78,7 +78,9 @@ class AdminModerationIntegrationTest {
     assertThat(statut("POST", ADMIN_DEMANDES + demandeId + "/demasquage", null, admin))
         .isEqualTo(200);
     assertThat(statut("GET", VUE_ARTISAN + "/" + demandeId, null, artisan)).isEqualTo(200);
-    assertThat(journal("DEMANDE_MASQUEE")).contains("\"detail\":\"Spam\"");
+    assertThat(journal("DEMANDE_MASQUEE"))
+        .contains("\"detail\":\"motif fourni\"")
+        .doesNotContain("Spam");
   }
 
   @Test
@@ -118,7 +120,9 @@ class AdminModerationIntegrationTest {
     assertThat(requetes.envoyer("GET", "/api/admin/demandes?statut=ANNULEE", null, admin).body())
         .contains("\"id\":" + demandeId);
     assertThat(statut("POST", annulation, "{\"motif\":\"Encore une fois\"}", admin)).isEqualTo(400);
-    assertThat(journal("MISSION_ANNULEE")).contains("\"detail\":\"Litige ouvert\"");
+    assertThat(journal("MISSION_ANNULEE"))
+        .contains("\"detail\":\"motif fourni\"")
+        .doesNotContain("Litige ouvert");
   }
 
   @Test
