@@ -282,7 +282,7 @@ Spécification : `docs/phase-11.md`.
 - [x] 1. Paiement : domaine, base, application (séquestre)
 - [x] 2. Adaptateurs Stripe (mode test), simulation et inactif
 - [x] 3. Endpoints client, artisan, administration et webhook signé
-- [ ] 4. Site : paiement de la mission, paiements de l'artisan, tableau de bord admin
+- [x] 4. Site : paiement de la mission, paiements de l'artisan, tableau de bord admin
 - [ ] 5. docs/paiement.md, README, rapport ; fin de phase
 
 ## Phase 5 : consolidation du MVP
