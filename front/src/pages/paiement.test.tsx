@@ -1,0 +1,165 @@
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { oublierJetonCsrf } from '../api/client';
+import { formaterPrix } from '../format';
+import { fauxServeur, pageDe, utilisateur } from '../tests/serveur';
+import { ouvrirSite } from '../tests/site';
+import { textes } from '../textes';
+
+const SESSION = 'GET /api/auth/session';
+const CSRF: [number, unknown] = [200, { jetonCsrf: 'jeton' }];
+const NON_LUES = 'GET /api/utilisateurs/moi/notifications/non-lues';
+const CLIENT = '/api/clients/moi/missions/4';
+const date = '2030-06-15T10:00:00Z';
+const { paiement: t, paiementsAdmin: ta } = textes;
+const connecte = (role: 'CLIENT' | 'ARTISAN' | 'ADMIN'): [number, unknown] => [
+  200,
+  { utilisateur: utilisateur(role) },
+];
+const fenetre = (nom: string) => within(screen.getByRole('dialog', { name: nom, hidden: true }));
+
+beforeEach(oublierJetonCsrf);
+afterEach(cleanup);
+
+const mission = (statut: string) => ({
+  mission: {
+    id: 4,
+    statut,
+    prixFinalCentimes: 12000,
+    ville: 'Lyon',
+    datePlanifiee: date,
+    dateDebut: null,
+    dateFin: null,
+    creeLe: date,
+  },
+  titreDemande: 'Fuite',
+  adresse: null,
+  artisanNomAffichage: 'Plomberie Haute',
+  artisanTelephone: null,
+});
+
+const paiement = (statut: string, litige = false) => ({
+  missionId: 4,
+  statut,
+  montantCentimes: 12000,
+  litige,
+  creeLe: date,
+  payeLe: statut === 'EN_ATTENTE' ? null : date,
+  clotureLe: null,
+});
+
+const missionClient = (statut: string, etat: unknown) => ({
+  [SESSION]: connecte('CLIENT'),
+  [NON_LUES]: [200, { nombre: 0 }] as [number, unknown],
+  'GET /api/csrf': CSRF,
+  [`GET ${CLIENT}`]: [200, mission(statut)] as [number, unknown],
+  [`GET ${CLIENT}/messages?page=0`]: [200, pageDe()] as [number, unknown],
+  [`GET ${CLIENT}/avis`]: [200, { avis: null }] as [number, unknown],
+  [`GET ${CLIENT}/paiement`]: [200, etat] as [number, unknown],
+});
+
+describe('paiement du client', () => {
+  it('paie une mission planifiée ; en simulation, le paiement revient reçu', async () => {
+    const appels = fauxServeur({
+      ...missionClient('PLANIFIEE', { enLigne: true, paiement: null }),
+      [`POST ${CLIENT}/paiement`]: [201, { url: `/missions/4?paiement=retour`, payee: true }],
+    });
+    ouvrirSite('/missions/4');
+    fireEvent.click(await screen.findByRole('button', { name: t.payer(formaterPrix(12000)) }));
+    expect(await screen.findByText(t.recu)).toBeTruthy();
+    expect(appels.some((a) => a.methode === 'POST' && a.chemin === `${CLIENT}/paiement`)).toBe(
+      true,
+    );
+  });
+
+  it('confirme la fin d’une mission terminée et payée', async () => {
+    const appels = fauxServeur({
+      ...missionClient('TERMINEE', { enLigne: true, paiement: paiement('PAYE') }),
+      [`POST ${CLIENT}/paiement/fin`]: [200, paiement('LIBERE')],
+    });
+    ouvrirSite('/missions/4');
+    fireEvent.click(await screen.findByRole('button', { name: t.confirmer }));
+    fireEvent.click(fenetre(t.confirmerTitre).getByRole('button', { name: t.confirmer }));
+    await waitFor(() =>
+      expect(appels.some((a) => a.chemin === `${CLIENT}/paiement/fin`)).toBe(true),
+    );
+  });
+
+  it('en litige : ni confirmation, ni versement possible', async () => {
+    fauxServeur(missionClient('TERMINEE', { enLigne: true, paiement: paiement('PAYE', true) }));
+    ouvrirSite('/missions/4');
+    expect(await screen.findByText(t.litige)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t.confirmer })).toBeNull();
+  });
+
+  it('paiement en ligne désactivé et rien de payé : aucun bloc de paiement', async () => {
+    fauxServeur(missionClient('PLANIFIEE', { enLigne: false, paiement: null }));
+    ouvrirSite('/missions/4');
+    expect(await screen.findByRole('heading', { name: 'Fuite' })).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole('heading', { name: t.titre })).toBeNull());
+    expect(screen.queryByRole('button', { name: /Payer/ })).toBeNull();
+  });
+});
+
+describe('paiements de l’artisan', () => {
+  it('voit que le client n’a pas encore payé, sans bouton de paiement', async () => {
+    fauxServeur({
+      [SESSION]: connecte('ARTISAN'),
+      [NON_LUES]: [200, { nombre: 0 }],
+      'GET /api/artisans/moi/missions/4': [
+        200,
+        { ...mission('PLANIFIEE'), clientPrenom: 'Camille', clientTelephone: null },
+      ],
+      'GET /api/artisans/moi/missions/4/messages?page=0': [200, pageDe()],
+      'GET /api/artisans/moi/missions/4/paiement': [200, { enLigne: true, paiement: null }],
+    });
+    ouvrirSite('/artisan/missions/4');
+    expect(await screen.findByText(t.artisan.aPayer)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Payer/ })).toBeNull();
+  });
+
+  it('liste ses paiements avec un lien vers chaque mission', async () => {
+    fauxServeur({
+      [SESSION]: connecte('ARTISAN'),
+      [NON_LUES]: [200, { nombre: 0 }],
+      'GET /api/artisans/moi/paiements?page=0': [200, pageDe(paiement('LIBERE'))],
+    });
+    ouvrirSite('/artisan/paiements');
+    const lien = await screen.findByRole('link', { name: t.mission(4) });
+    expect(lien.getAttribute('href')).toBe('/artisan/missions/4');
+    expect(screen.getByText(textes.statuts.LIBERE)).toBeTruthy();
+  });
+});
+
+describe('paiements en administration', () => {
+  const recu = {
+    id: 9,
+    missionId: 4,
+    clientId: 2,
+    profilArtisanId: 3,
+    montantCentimes: 12000,
+    statut: 'PAYE',
+    sessionExterne: 'cs_test_1',
+    paiementExterne: 'pi_test_1',
+    creeLe: date,
+    payeLe: date,
+    litigeLe: date,
+    clotureLe: null,
+  };
+
+  it('tranche un litige en versant le paiement à l’artisan', async () => {
+    const appels = fauxServeur({
+      [SESSION]: connecte('ADMIN'),
+      [NON_LUES]: [200, { nombre: 0 }],
+      'GET /api/csrf': CSRF,
+      'GET /api/admin/paiements?page=0': [200, pageDe(recu)],
+      'POST /api/admin/paiements/9/liberation': [200, { ...recu, statut: 'LIBERE' }],
+    });
+    ouvrirSite('/admin/paiements');
+    expect(await screen.findByText(t.litige)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: ta.libererNom(9) }));
+    fireEvent.click(fenetre(ta.libererTitre(9)).getByRole('button', { name: ta.liberer }));
+    expect(await screen.findByText(ta.libere(9))).toBeTruthy();
+    expect(appels.some((a) => a.chemin === '/api/admin/paiements/9/liberation')).toBe(true);
+  });
+});

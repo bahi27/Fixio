@@ -24,6 +24,7 @@ const LIENS: Record<Role, Lien[]> = {
     ['/artisan/demandes', navigation.demandesDisponibles, 'demandes'],
     ['/artisan/offres', navigation.mesOffres, 'offres'],
     ['/artisan/missions', navigation.mesMissions, 'missions'],
+    ['/artisan/paiements', navigation.paiements, 'carte'],
     ['/artisan/profil', navigation.monProfil, 'profil'],
   ],
   ADMIN: [
@@ -32,6 +33,7 @@ const LIENS: Record<Role, Lien[]> = {
     ['/admin/demandes', navigation.moderation, 'demandes'],
     ['/admin/offres', navigation.offres, 'offres'],
     ['/admin/missions', navigation.missions, 'missions'],
+    ['/admin/paiements', navigation.paiements, 'carte'],
     ['/admin/avis', navigation.avis, 'etoile'],
     ['/admin/messages', navigation.messagesSignales, 'drapeau'],
     ['/admin/journal', navigation.journal, 'boite'],

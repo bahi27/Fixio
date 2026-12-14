@@ -9,6 +9,7 @@ import {
   schemaEvenementAudit,
   schemaMission,
   schemaOffreAdmin,
+  schemaPaiementAdmin,
 } from './schemas';
 
 const RACINE = '/api/admin';
@@ -88,3 +89,14 @@ export const lireJournal = (filtres: Filtres, page: number) =>
   appeler('GET', chemin(`${RACINE}/audit`, filtres, page), {
     schema: pageDe(schemaEvenementAudit),
   });
+
+export const lirePaiementsAdmin = (filtres: Filtres, page: number) =>
+  appeler('GET', chemin(`${RACINE}/paiements`, filtres, page), {
+    schema: pageDe(schemaPaiementAdmin),
+  });
+
+export const libererPaiement = (id: number) =>
+  appeler('POST', `${RACINE}/paiements/${id}/liberation`, { schema: schemaPaiementAdmin });
+
+export const rembourserPaiement = (id: number) =>
+  appeler('POST', `${RACINE}/paiements/${id}/remboursement`, { schema: schemaPaiementAdmin });
