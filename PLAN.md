@@ -259,7 +259,7 @@ Spécification : `docs/phase-8.md`.
 
 Spécification : `docs/phase-9.md`.
 
-- [ ] 1. Captures reproductibles, captures « avant »
+- [x] 1. Captures reproductibles, captures « avant »
 - [ ] 2. Audit écran par écran et corrections de présentation
 - [ ] 3. Captures « après » ; fin de phase
 
