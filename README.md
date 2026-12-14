@@ -118,6 +118,8 @@ mvn -pl app spring-boot:run -Dspring-boot.run.profiles=dev   # lancer l'applicat
 mvn -DskipTests install                 # construire sans les tests
 docker compose up -d --wait             # démarrer PostgreSQL et attendre qu'il soit prêt
 docker compose down                     # arrêter PostgreSQL
+docker compose --profile antivirus up -d                  # PostgreSQL et ClamAV (facultatif)
+docker build -t fixio-serveur . && docker build -t fixio-site front   # images de production
 ```
 
 `mvn clean verify` exige Docker : les tests d'intégration démarrent un
@@ -138,6 +140,7 @@ celles qui manquent (liste complète : `docs/mise-en-production.md`).
 | `BAHI27_ADMIN_EMAIL`, `BAHI27_ADMIN_MOT_DE_PASSE` | vides (aucun ADMIN créé) | premier compte ADMIN |
 | `BAHI27_STOCKAGE_DOSSIER` | `donnees/pieces-jointes` | dossier des photos jointes aux demandes (jamais servi directement ; ignoré par Git) |
 | `BAHI27_COURRIEL_MODE` | `journal` | en `dev`, les e-mails (liens de confirmation, mot de passe oublié) sont écrits dans les logs au lieu d'être envoyés ; en production `smtp` avec `BAHI27_SMTP_*` |
+| `BAHI27_ANTIVIRUS_MODE` | `inactif` | `clamav` avec `docker compose --profile antivirus up -d` (clamd sur `localhost:3310`) |
 | `BAHI27_PAIEMENT_MODE` | `simulation` | en `dev`, le paiement d'une mission est accepté sans prestataire ; en production `inactif` (défaut) ou `stripe` avec `BAHI27_STRIPE_*` (voir `docs/paiement.md`) |
 
 `docker-compose.yml` lit le fichier `.env` (créé à partir de `.env.example`).
@@ -239,6 +242,30 @@ avant le paiement (400), et une annulation rembourse le client. Aucune donnée d
 ne passe par Fixio. Ce que l'humain doit faire (compte Stripe, mode live, validation
 juridique) : `docs/paiement.md`.
 
+## Exploitation (phase 12)
+
+- **Images** :
+  - `Dockerfile` : serveur, image distroless, utilisateur non root ;
+  - `front/Dockerfile` : site, nginx sans root.
+- **Production** : `deploiement/docker-compose.prod.exemple.yml`, avec Caddy (HTTPS
+  automatique), PostgreSQL et ClamAV. Procédure : `docs/mise-en-production.md`.
+- **Tâches planifiées** : un bail en base (`verrou_tache`) garantit une seule exécution
+  par période, même à plusieurs instances. Elles couvrent :
+  - l'expiration des offres et des demandes périmées ;
+  - les fichiers orphelins ;
+  - les jetons ;
+  - les documents des artisans ;
+  - les adresses IP du journal.
+- **Antivirus** : `BAHI27_ANTIVIRUS_MODE=clamav` analyse chaque photo et chaque document
+  avant stockage. Fichier infecté : 400 ; clamd injoignable : 503.
+- **Surveillance** :
+  - `/actuator/health`, avec `liveness` et `readiness` ;
+  - `/actuator/metrics`, réservé à l'ADMIN ;
+  - journaux JSON avec `LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs`.
+  - Alertes : `docs/surveillance.md`.
+- **Sauvegardes** : `deploiement/sauvegarde.sh` et `deploiement/restauration.sh`. Un
+  aller-retour a été testé : 22 tables et fichiers identiques.
+
 ## Limites
 
 | Règle | Valeur | Réponse |
@@ -267,7 +294,10 @@ seul `health` est exposé sous `/actuator`.
 
 - `AGENTS.md` : règles de code et de collaboration (fait foi)
 - `PLAN.md` : feuille de route par phases et journal des décisions
-- `docs/mise-en-production.md` : variables, ordre de démarrage, tâches manuelles
+- `docs/mise-en-production.md` : étapes manuelles de mise en production dans l'ordre, variables, sauvegardes, plusieurs instances
+- `docs/surveillance.md` : journaux, santé, métriques, alertes à mettre en place
+- `docs/index-postgresql.md` : mesure des index sur un gros volume
+- `deploiement/` : compose de production (Caddy, site, serveur, PostgreSQL, ClamAV), scripts de sauvegarde et de restauration
 - `docs/paiement.md` : paiement en ligne, étapes manuelles (Stripe, mode live, validation juridique)
 - `docs/partie-1.puml` : modèle de données de référence
 - `docs/vision-complete.puml` : vue d'ensemble du projet (pas un support de code)
