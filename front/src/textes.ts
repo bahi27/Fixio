@@ -48,6 +48,8 @@ export const textes = {
   recherche: {
     etiquette: 'Rechercher un artisan',
     exemple: 'Plombier, serrurier, peintre…',
+    /** Version courte pour la barre étroite de l'en-tête. */
+    exempleCourt: 'Plombier, serrurier…',
     bouton: 'Rechercher',
     titre: 'Tous les métiers',
     resultats: (texte: string) => `Résultats pour « ${texte} »`,

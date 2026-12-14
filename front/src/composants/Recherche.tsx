@@ -16,7 +16,7 @@ export function Recherche({ grande = false }: { grande?: boolean }) {
         {t.etiquette}
       </label>
       <Icone nom="recherche" />
-      <Saisie id={id} />
+      <Saisie id={id} exemple={grande ? t.exemple : t.exempleCourt} />
       <button type="submit" className="bouton bouton-principal">
         {grande ? t.bouton : <Icone nom="fleche" titre={t.bouton} />}
       </button>
@@ -34,16 +34,9 @@ function useSoumission() {
 }
 
 /** Reprend la recherche en cours, et repart à neuf quand elle change. */
-function Saisie({ id }: { id: string }) {
+function Saisie({ id, exemple }: { id: string; exemple: string }) {
   const texte = useSearchParams()[0].get('q') ?? '';
   return (
-    <input
-      key={texte}
-      id={id}
-      name="q"
-      type="search"
-      placeholder={t.exemple}
-      defaultValue={texte}
-    />
+    <input key={texte} id={id} name="q" type="search" placeholder={exemple} defaultValue={texte} />
   );
 }
