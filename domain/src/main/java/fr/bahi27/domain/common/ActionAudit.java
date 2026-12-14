@@ -14,7 +14,9 @@ public enum ActionAudit {
   DEMANDE_MASQUEE(CibleAudit.DEMANDE),
   DEMANDE_DEMASQUEE(CibleAudit.DEMANDE),
   MISSION_ANNULEE(CibleAudit.MISSION),
-  AVIS_MASQUE(CibleAudit.AVIS);
+  AVIS_MASQUE(CibleAudit.AVIS),
+  MESSAGE_MASQUE(CibleAudit.MESSAGE),
+  SIGNALEMENT_CLASSE(CibleAudit.MESSAGE);
 
   private final CibleAudit cible;
 

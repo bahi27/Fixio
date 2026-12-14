@@ -7,5 +7,6 @@ public enum CibleAudit {
   DOCUMENT,
   DEMANDE,
   MISSION,
-  AVIS
+  AVIS,
+  MESSAGE
 }
