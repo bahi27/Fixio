@@ -7,7 +7,7 @@ public class Adresse {
 
   private final Long id;
   private final Long utilisateurId;
-  private final String rue;
+  private String rue;
   private final String codePostal;
   private final String ville;
   private final String pays;
@@ -90,6 +90,18 @@ public class Adresse {
     this.parDefaut = false;
     this.supprimeeLe = maintenant;
     this.modifieLe = maintenant;
+  }
+
+  public static final String RUE_SUPPRIMEE = "Adresse supprimee";
+
+  /** Suppression du compte : la rue est effacee et l'adresse supprimee si elle ne l'etait pas. */
+  public void anonymiser(Instant maintenant) {
+    rue = RUE_SUPPRIMEE;
+    parDefaut = false;
+    if (supprimeeLe == null) {
+      supprimeeLe = maintenant;
+    }
+    modifieLe = maintenant;
   }
 
   public boolean estSupprimee() {

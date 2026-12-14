@@ -22,7 +22,7 @@ public class ProfilArtisanEntity {
   @Column(name = "nom_affichage", nullable = false)
   private String nomAffichage;
 
-  @Column(name = "numero_siret", nullable = false)
+  @Column(name = "numero_siret")
   private String numeroSiret;
 
   @Column(name = "ville_intervention", nullable = false)

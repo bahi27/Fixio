@@ -1,7 +1,20 @@
 import { expect, test } from '@playwright/test';
 import { connecter, nouveauVisiteur, verifierAccessibilite } from './outils';
 
-for (const chemin of ['/', '/connexion', '/inscription', '/inconnue']) {
+const PAGES_PUBLIQUES = [
+  '/',
+  '/connexion',
+  '/inscription',
+  '/inconnue',
+  '/mot-de-passe-oublie',
+  '/reinitialisation',
+  '/confirmation-email',
+  '/cgu',
+  '/confidentialite',
+  '/mentions-legales',
+];
+
+for (const chemin of PAGES_PUBLIQUES) {
   test(`la page ${chemin} est accessible, sans erreur ni débordement`, async ({ page }) => {
     const refus: string[] = [];
     page.on('console', (ligne) => {

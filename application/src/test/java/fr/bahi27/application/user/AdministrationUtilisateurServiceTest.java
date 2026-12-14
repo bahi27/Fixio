@@ -55,7 +55,7 @@ class AdministrationUtilisateurServiceTest {
     EvenementAudit evenement = audit.evenements().getFirst();
     assertEquals(ActionAudit.UTILISATEUR_SUSPENDU, evenement.action());
     assertEquals(clientId, evenement.cibleId());
-    assertEquals("Abus signale", evenement.detail());
+    assertEquals(EvenementAudit.MOTIF_FOURNI, evenement.detail());
     assertEquals(1L, evenement.acteurId());
   }
 

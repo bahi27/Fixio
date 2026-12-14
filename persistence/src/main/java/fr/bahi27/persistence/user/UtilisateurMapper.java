@@ -20,7 +20,8 @@ final class UtilisateurMapper {
         entity.getCreeLe(),
         entity.getModifieLe(),
         entity.getNbEchecsConnexion(),
-        entity.getVerrouilleJusqua());
+        entity.getVerrouilleJusqua(),
+        entity.getEmailConfirmeLe());
   }
 
   static UtilisateurEntity versEntite(Utilisateur utilisateur) {
@@ -36,6 +37,7 @@ final class UtilisateurMapper {
         utilisateur.getCreeLe(),
         utilisateur.getModifieLe(),
         utilisateur.getNbEchecsConnexion(),
-        utilisateur.getVerrouilleJusqua());
+        utilisateur.getVerrouilleJusqua(),
+        utilisateur.getEmailConfirmeLe());
   }
 }

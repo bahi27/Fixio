@@ -12,14 +12,25 @@ public class InscriptionService {
 
   private final UtilisateurRepository utilisateurRepository;
   private final PasswordHasher passwordHasher;
+  private final ConfirmationEmailService confirmationEmailService;
 
   public InscriptionService(
-      UtilisateurRepository utilisateurRepository, PasswordHasher passwordHasher) {
+      UtilisateurRepository utilisateurRepository,
+      PasswordHasher passwordHasher,
+      ConfirmationEmailService confirmationEmailService) {
     this.utilisateurRepository = utilisateurRepository;
     this.passwordHasher = passwordHasher;
+    this.confirmationEmailService = confirmationEmailService;
   }
 
+  /** Le compte est cree puis le lien de confirmation part ; la connexion n'attend pas le clic. */
   public Utilisateur inscrire(InscriptionCommand commande) {
+    Utilisateur cree = creer(commande);
+    confirmationEmailService.envoyer(cree.getId());
+    return cree;
+  }
+
+  private Utilisateur creer(InscriptionCommand commande) {
     if (commande.role() != Role.CLIENT && commande.role() != Role.ARTISAN) {
       throw new RegleMetierException(
           "Seuls les roles CLIENT et ARTISAN sont accessibles a l'inscription");

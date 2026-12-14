@@ -19,12 +19,22 @@ par défaut et ne doivent jamais être écrites dans le dépôt.
 | `BAHI27_ADMIN_EMAIL` | email du premier administrateur | |
 | `BAHI27_ADMIN_MOT_DE_PASSE` | son mot de passe, 12 caractères au moins | long et aléatoire |
 | `BAHI27_STOCKAGE_DOSSIER` | dossier des photos, sur un disque persistant et sauvegardé | `/var/lib/fixio/pieces-jointes` |
+| `BAHI27_SMTP_HOTE` | serveur SMTP d'envoi (STARTTLS exigé), obligatoire en mode `smtp` | `smtp.fournisseur.fr` |
+| `BAHI27_COURRIEL_EXPEDITEUR` | adresse d'expédition des e-mails, obligatoire en mode `smtp` | `ne-pas-repondre@exemple.fr` |
 
-Une seule variable est facultative :
+Variables facultatives :
 
 | Variable | Contenu | Par défaut |
 | --- | --- | --- |
 | `BAHI27_ANNUAIRE_ACTIF` | contrôle du SIRET dans l'Annuaire des entreprises (`recherche-entreprises.api.gouv.fr`, délai 3 s). `false` : aucun appel, le résultat est « non contrôlé » | `true` |
+| `BAHI27_COURRIEL_MODE` | `smtp` (envoi réel), `inactif` (aucun e-mail : confirmation et mot de passe oublié inutilisables). `journal` est refusé hors du profil `dev` : il écrirait les liens dans les journaux | `smtp` |
+| `BAHI27_SMTP_PORT` | port SMTP (STARTTLS) | `587` |
+| `BAHI27_SMTP_UTILISATEUR` / `BAHI27_SMTP_MOT_DE_PASSE` | identifiants SMTP (secrets : coffre, jamais dans le dépôt) | aucun |
+| `BAHI27_AUDIT_CONSERVATION_IP` | durée de conservation des adresses IP du journal d'audit, puis oubli automatique chaque jour | `90d` |
+
+Les e-mails partent en tâche de fond : une panne SMTP n'échoue jamais une action,
+elle est journalisée sans l'adresse ni le lien. Les liens pointent vers la première
+origine de `BAHI27_ORIGINES_AUTORISEES`.
 
 Le serveur doit pouvoir joindre `https://recherche-entreprises.api.gouv.fr` en
 sortie. En cas de panne de ce service, l'inscription d'un artisan continue : le
@@ -80,9 +90,11 @@ autre proxy, reproduire ces points :
 - [ ] Sauvegardes quotidiennes de la base (`pg_dump`) **et** du dossier des photos,
       copiées hors du serveur. Les sauvegardes contiennent les documents des
       artisans : les chiffrer et limiter leur durée de conservation.
-- [ ] Durée de conservation du journal d'audit (adresses IP) à décider : la table
-      `journal_audit` refuse toute modification et tout effacement, une purge demandera
-      une migration dédiée.
+- [ ] Compte SMTP (fournisseur d'e-mails transactionnels), domaine d'expédition
+      authentifié (SPF, DKIM, DMARC), puis `BAHI27_SMTP_*` et `BAHI27_COURRIEL_EXPEDITEUR`.
+- [ ] Faire valider par un juriste les pages CGU, confidentialité et mentions légales
+      (textes MODÈLES dans `front/src/textesLegaux.ts`) et compléter les passages entre
+      crochets ; confirmer la durée de conservation des adresses IP (90 jours par défaut).
 - [ ] Restauration testée pour de vrai sur une autre machine : une sauvegarde jamais
       restaurée ne compte pas.
 - [ ] Mise à jour : sauvegarder, remplacer le jar et `front/dist` ensemble, contrôler la santé.

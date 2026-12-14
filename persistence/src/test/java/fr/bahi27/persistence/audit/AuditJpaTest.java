@@ -2,6 +2,7 @@ package fr.bahi27.persistence.audit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 import fr.bahi27.domain.common.Acteur;
 import fr.bahi27.domain.common.ActionAudit;
@@ -106,10 +107,53 @@ class AuditJpaTest {
         .isInstanceOf(DataAccessException.class);
   }
 
+  /** Seule exception a l'ajout seulement (V15) : l'oubli de l'adresse IP apres conservation. */
   @Test
-  void le_depot_spring_n_expose_que_l_insertion() {
+  void le_depot_spring_n_expose_que_l_insertion_et_l_oubli_des_adresses_ip() {
     assertThat(Arrays.stream(JournalAuditSpringData.class.getMethods()).map(Method::getName))
-        .containsExactly("save");
+        .containsExactlyInAnyOrder("save", "oublierAdressesIp");
+  }
+
+  @Test
+  void oublier_les_adresses_ip_ne_touche_que_l_ip_des_lignes_anciennes() {
+    Long cible = cibleUnique();
+    Instant ancien = Instant.parse("2020-01-01T00:00:00Z");
+    audit.enregistrer(
+        EvenementAudit.nouveau(
+            new Acteur(1L, "203.0.113.9"),
+            ActionAudit.UTILISATEUR_SUSPENDU,
+            cible,
+            "motif fourni",
+            ancien));
+    audit.enregistrer(
+        EvenementAudit.nouveau(
+            new Acteur(1L, "203.0.113.8"), ActionAudit.UTILISATEUR_REACTIVE, cible, null, DEBUT));
+
+    int oubliees = audit.oublierAdressesIp(ancien.plusSeconds(1));
+
+    assertThat(oubliees).isPositive();
+    assertThat(parCible(CibleAudit.UTILISATEUR, cible).elements())
+        .extracting(EvenementAudit::adresseIp, EvenementAudit::detail)
+        .containsExactly(tuple("203.0.113.8", null), tuple(null, "motif fourni"));
+  }
+
+  @Test
+  void la_base_refuse_d_effacer_l_ip_en_meme_temps_qu_autre_chose_ou_de_la_remplacer() {
+    Long cible = cibleUnique();
+    audit.enregistrer(
+        EvenementAudit.nouveau(
+            new Acteur(1L, "203.0.113.7"), ActionAudit.MISSION_ANNULEE, cible, null, DEBUT));
+    String condition = " WHERE cible_id = " + cible;
+
+    assertThatThrownBy(
+            () ->
+                jdbcTemplate.update(
+                    "UPDATE journal_audit SET adresse_ip = NULL, detail = 'x'" + condition))
+        .hasMessageContaining("ajout seulement");
+    assertThatThrownBy(
+            () ->
+                jdbcTemplate.update("UPDATE journal_audit SET adresse_ip = '1.1.1.1'" + condition))
+        .hasMessageContaining("ajout seulement");
   }
 
   private void enregistrer(ActionAudit action, Long acteur, Long cible, Instant date) {

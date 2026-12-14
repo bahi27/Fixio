@@ -62,7 +62,8 @@ public class FakeUtilisateurRepository implements UtilisateurRepository {
         utilisateur.getCreeLe(),
         utilisateur.getModifieLe(),
         utilisateur.getNbEchecsConnexion(),
-        utilisateur.getVerrouilleJusqua());
+        utilisateur.getVerrouilleJusqua(),
+        utilisateur.getEmailConfirmeLe());
   }
 
   @Override

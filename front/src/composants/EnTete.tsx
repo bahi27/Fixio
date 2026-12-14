@@ -171,15 +171,28 @@ function Compte({ utilisateur }: { utilisateur: Utilisateur }) {
   });
   return (
     <div className="compte">
-      <span className="compte-nom">
-        <Icone nom="utilisateur" />
-        {navigation.connecteEnTantQue(utilisateur.prenom)}
-      </span>
+      <NomCompte utilisateur={utilisateur} />
       <Bouton apparence="discret" enCours={sortie.isPending} onClick={() => sortie.mutate()}>
         <Icone nom="sortie" />
         {navigation.deconnexion}
       </Bouton>
       {sortie.isError && <span role="alert">{textes.erreurs.reseau}</span>}
     </div>
+  );
+}
+
+/** Client et artisan gèrent leur compte (données, suppression) depuis leur nom. */
+function NomCompte({ utilisateur }: { utilisateur: Utilisateur }) {
+  const contenu = (
+    <>
+      <Icone nom="utilisateur" />
+      {navigation.connecteEnTantQue(utilisateur.prenom)}
+    </>
+  );
+  if (utilisateur.role === 'ADMIN') return <span className="compte-nom">{contenu}</span>;
+  return (
+    <NavLink to="/compte" className="compte-nom lien-menu" title={navigation.monCompte}>
+      {contenu}
+    </NavLink>
   );
 }

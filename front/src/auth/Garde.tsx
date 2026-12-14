@@ -5,10 +5,11 @@ import { PageIntrouvable } from '../pages/PageIntrouvable';
 import { useSession } from './session';
 
 /**
- * Réserve des pages à un rôle. Ce n'est qu'un confort d'affichage : le serveur refuse de toute façon
+ * Réserve des pages à un ou plusieurs rôles. Ce n'est qu'un confort d'affichage : le serveur refuse de toute façon
  * chaque appel non autorisé.
  */
-export function Garde({ role }: { role: Role }) {
+export function Garde({ role }: { role: Role | readonly Role[] }) {
+  const roles: readonly Role[] = typeof role === 'string' ? [role] : role;
   const session = useSession();
   const { pathname, search } = useLocation();
   return (
@@ -18,7 +19,11 @@ export function Garde({ role }: { role: Role }) {
           return <Navigate to="/connexion" replace state={{ retour: pathname + search }} />;
         }
         // La clé remonte les pages à neuf si un autre compte s'est connecté entre-temps.
-        return utilisateur.role === role ? <Outlet key={utilisateur.id} /> : <PageIntrouvable />;
+        return roles.includes(utilisateur.role) ? (
+          <Outlet key={utilisateur.id} />
+        ) : (
+          <PageIntrouvable />
+        );
       }}
     </Donnees>
   );

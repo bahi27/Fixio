@@ -8,6 +8,7 @@ import { AdminJournal } from './pages/AdminJournal';
 import { AdminMissions } from './pages/AdminMissions';
 import { AdminOffres } from './pages/AdminOffres';
 import { ArtisansAVerifier } from './pages/ArtisansAVerifier';
+import { ConfirmationEmail } from './pages/ConfirmationEmail';
 import { Connexion } from './pages/Connexion';
 import { DemandeArtisan } from './pages/DemandeArtisan';
 import { DemandeClient } from './pages/DemandeClient';
@@ -15,6 +16,8 @@ import { DemandesDisponibles } from './pages/DemandesDisponibles';
 import { Inscription } from './pages/Inscription';
 import { MesDemandes } from './pages/MesDemandes';
 import { MesOffres } from './pages/MesOffres';
+import { MonCompte } from './pages/MonCompte';
+import { MotDePasseOublie } from './pages/MotDePasseOublie';
 import { MissionArtisan } from './pages/MissionArtisan';
 import { MissionClient } from './pages/MissionClient';
 import { MissionsArtisan } from './pages/MissionsArtisan';
@@ -22,8 +25,10 @@ import { MissionsClient } from './pages/MissionsClient';
 import { NouvelleDemande } from './pages/NouvelleDemande';
 import { PageEnErreur } from './pages/PageEnErreur';
 import { PageIntrouvable } from './pages/PageIntrouvable';
+import { Cgu, Confidentialite, MentionsLegales } from './pages/PagesLegales';
 import { ProfilArtisan } from './pages/ProfilArtisan';
 import { Recherche } from './pages/Recherche';
+import { Reinitialisation } from './pages/Reinitialisation';
 
 const client: RouteObject[] = [
   { path: '/demandes', element: <MesDemandes /> },
@@ -51,6 +56,18 @@ const artisan: RouteObject[] = [
   { path: '/artisan/missions/:id', element: <MissionArtisan /> },
 ];
 
+/** Liens reçus par e-mail et pages légales : ouverts à tous. */
+const publiques: RouteObject[] = [
+  { path: '/mot-de-passe-oublie', element: <MotDePasseOublie /> },
+  { path: '/reinitialisation', element: <Reinitialisation /> },
+  { path: '/confirmation-email', element: <ConfirmationEmail /> },
+  { path: '/cgu', element: <Cgu /> },
+  { path: '/confidentialite', element: <Confidentialite /> },
+  { path: '/mentions-legales', element: <MentionsLegales /> },
+];
+
+const compte: RouteObject[] = [{ path: '/compte', element: <MonCompte /> }];
+
 export const routes: RouteObject[] = [
   {
     element: <Gabarit />,
@@ -60,6 +77,8 @@ export const routes: RouteObject[] = [
       { path: '/connexion', element: <Connexion /> },
       { path: '/inscription', element: <Inscription /> },
       { path: '/recherche', element: <Recherche /> },
+      ...publiques,
+      { element: <Garde role={['CLIENT', 'ARTISAN']} />, children: compte },
       { element: <Garde role="CLIENT" />, children: client },
       { element: <Garde role="ARTISAN" />, children: artisan },
       { element: <Garde role="ADMIN" />, children: admin },

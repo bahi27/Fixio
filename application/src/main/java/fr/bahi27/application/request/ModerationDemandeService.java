@@ -76,7 +76,7 @@ public class ModerationDemandeService {
           effet.accept(demande);
           Demande enregistree = demandeRepository.sauvegarder(demande);
           audit.enregistrer(
-              EvenementAudit.nouveau(acteur, action, demandeId, motif, Instant.now()));
+              EvenementAudit.avecMotif(acteur, action, demandeId, motif, Instant.now()));
           return enregistree;
         });
   }

@@ -96,6 +96,8 @@ public class MissionEntity {
 
   /** Copie l'etat modifiable : l'offre, le prix et l'adresse sont figes a la creation. */
   void copierDepuis(MissionEntity source) {
+    // Seule la rue peut changer dans l'adresse : effacee a la suppression d'un compte (RGPD).
+    this.rue = source.rue;
     this.datePlanifiee = source.datePlanifiee;
     this.dateDebut = source.dateDebut;
     this.dateFin = source.dateFin;

@@ -36,7 +36,8 @@ class MigrationFlywayTest {
 
     assertThat(tables).isEqualTo(1);
     assertThat(versionsAppliquees)
-        .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13");
+        .containsExactly(
+            "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15");
   }
 
   @Test
@@ -75,7 +76,7 @@ class MigrationFlywayTest {
             "SELECT count(*) FROM information_schema.columns WHERE table_name = 'utilisateur'",
             Integer.class);
 
-    // 10 colonnes de V2 + nb_echecs_connexion et verrouille_jusqua ajoutees par V3.
-    assertThat(colonnes).isEqualTo(12);
+    // 10 colonnes de V2 + nb_echecs_connexion et verrouille_jusqua (V3) + email_confirme_le (V14).
+    assertThat(colonnes).isEqualTo(13);
   }
 }

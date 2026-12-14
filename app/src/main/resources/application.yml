@@ -37,12 +37,29 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
 bahi27:
-  # Protection contre les abus : connexion et inscription par adresse IP, le reste par utilisateur
+  # Protection contre les abus : connexion, inscription et emails par adresse IP, le reste par utilisateur
   # (ou par adresse IP sans jeton). Au-dela : 429 avec Retry-After.
   limites:
     connexions-par-minute: 5
     inscriptions-par-heure: 5
+    # Mot de passe oublie, reinitialisation, confirmation d'adresse (envoi et lien), par IP.
+    courriels-par-heure: 5
     requetes-par-minute: 120
+  courriel:
+    # smtp (defaut, production), journal (profil dev seulement : l'email est ecrit dans les
+    # journaux) ou inactif (aucun envoi).
+    mode: ${BAHI27_COURRIEL_MODE:smtp}
+    # Adresse d'expedition (ex : ne-pas-repondre@exemple.fr), obligatoire en mode smtp.
+    expediteur: ${BAHI27_COURRIEL_EXPEDITEUR:}
+  smtp:
+    # Serveur d'envoi : STARTTLS exige, delai de 10 s. Hote obligatoire en mode smtp.
+    hote: ${BAHI27_SMTP_HOTE:}
+    port: ${BAHI27_SMTP_PORT:587}
+    utilisateur: ${BAHI27_SMTP_UTILISATEUR:}
+    mot-de-passe: ${BAHI27_SMTP_MOT_DE_PASSE:}
+  audit:
+    # Duree de conservation des adresses IP du journal d'audit, puis oubli automatique (RGPD).
+    conservation-ip: ${BAHI27_AUDIT_CONSERVATION_IP:90d}
   annuaire:
     # Controle des SIRET dans l'API publique Annuaire des entreprises (sans cle). Une panne ou un
     # delai depasse ne bloque jamais l'artisan : le SIRET est alors marque NON_CONTROLE.

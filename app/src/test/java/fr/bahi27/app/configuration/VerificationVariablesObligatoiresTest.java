@@ -40,6 +40,31 @@ class VerificationVariablesObligatoiresTest {
   }
 
   @Test
+  void le_mode_smtp_par_defaut_exige_le_serveur_et_l_expediteur() {
+    MockEnvironment environnement = complet();
+    environnement.setProperty("BAHI27_SMTP_HOTE", "");
+
+    assertThatThrownBy(() -> VerificationVariablesObligatoires.verifier(environnement))
+        .hasMessageContaining("BAHI27_SMTP_HOTE est obligatoire en mode smtp")
+        .hasMessageNotContaining("BAHI27_COURRIEL_EXPEDITEUR");
+  }
+
+  @Test
+  void le_mode_journal_est_refuse_hors_developpement_et_le_mode_inactif_dispense_du_smtp() {
+    MockEnvironment journal = complet();
+    journal.setProperty(VerificationVariablesObligatoires.COURRIEL_MODE, "Journal");
+    MockEnvironment inactif = new MockEnvironment();
+    VerificationVariablesObligatoires.OBLIGATOIRES.forEach(v -> inactif.setProperty(v, "x"));
+    inactif.setProperty(VerificationVariablesObligatoires.ORIGINES, "https://a.fr");
+    inactif.setProperty(VerificationVariablesObligatoires.COURRIEL_MODE, "inactif");
+
+    assertThatThrownBy(() -> VerificationVariablesObligatoires.verifier(journal))
+        .hasMessageContaining("reserve au profil dev");
+    assertThatCode(() -> VerificationVariablesObligatoires.verifier(inactif))
+        .doesNotThrowAnyException();
+  }
+
+  @Test
   void l_analyse_renvoie_vers_la_documentation() {
     FailureAnalysis analyse =
         new AnalyseConfigurationManquante()
@@ -52,6 +77,8 @@ class VerificationVariablesObligatoiresTest {
   private static MockEnvironment complet() {
     MockEnvironment environnement = new MockEnvironment();
     VerificationVariablesObligatoires.OBLIGATOIRES.forEach(
+        variable -> environnement.setProperty(variable, "valeur"));
+    VerificationVariablesObligatoires.COURRIEL_SMTP.forEach(
         variable -> environnement.setProperty(variable, "valeur"));
     environnement.setProperty(
         VerificationVariablesObligatoires.ORIGINES, "https://a.fr, http://localhost:8443");

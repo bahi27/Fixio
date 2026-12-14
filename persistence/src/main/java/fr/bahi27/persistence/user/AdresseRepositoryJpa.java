@@ -16,6 +16,13 @@ public class AdresseRepositoryJpa implements AdresseRepository {
   }
 
   @Override
+  public List<Adresse> trouverToutesParUtilisateur(Long utilisateurId) {
+    return springData.findByUtilisateurId(utilisateurId).stream()
+        .map(AdresseMapper::versDomaine)
+        .toList();
+  }
+
+  @Override
   public List<Adresse> trouverParUtilisateur(Long utilisateurId) {
     return springData.findByUtilisateurIdAndSupprimeeLeIsNull(utilisateurId).stream()
         .map(AdresseMapper::versDomaine)

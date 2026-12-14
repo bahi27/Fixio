@@ -1,0 +1,179 @@
+package fr.bahi27.application.mission;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import fr.bahi27.application.audit.FakeAudit;
+import fr.bahi27.application.catalog.FakeDocumentVerificationRepository;
+import fr.bahi27.application.request.FakeFileStorage;
+import fr.bahi27.application.request.FakePieceJointeRepository;
+import fr.bahi27.application.rgpd.DonneesPersonnelles;
+import fr.bahi27.application.rgpd.ExportDonneesService;
+import fr.bahi27.application.rgpd.NettoyageDemandesClient;
+import fr.bahi27.application.rgpd.NettoyageMissions;
+import fr.bahi27.application.rgpd.NettoyageProfilArtisan;
+import fr.bahi27.application.rgpd.SuppressionCompteService;
+import fr.bahi27.application.user.FakeJetonCourrielRepository;
+import fr.bahi27.application.user.FakeJetonRepository;
+import fr.bahi27.application.user.FakePasswordHasher;
+import fr.bahi27.domain.catalog.ProfilArtisan;
+import fr.bahi27.domain.catalog.StatutVerification;
+import fr.bahi27.domain.common.Acteur;
+import fr.bahi27.domain.common.ActionAudit;
+import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.mission.Mission;
+import fr.bahi27.domain.request.Demande;
+import fr.bahi27.domain.request.FormatImage;
+import fr.bahi27.domain.request.PieceJointe;
+import fr.bahi27.domain.request.StatutDemande;
+import fr.bahi27.domain.request.StatutOffre;
+import fr.bahi27.domain.user.Jeton;
+import fr.bahi27.domain.user.StatutUtilisateur;
+import fr.bahi27.domain.user.Utilisateur;
+import java.io.ByteArrayInputStream;
+import java.time.Instant;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/** Suppression de compte (RGPD) et export, sur le scenario d'une demande et de deux offres. */
+class SuppressionCompteTest {
+
+  private static final String MOT_DE_PASSE = "motdepasse-solide";
+
+  private final ScenarioMission scenario = new ScenarioMission();
+  private final FakePieceJointeRepository pieces = new FakePieceJointeRepository();
+  private final FakeDocumentVerificationRepository documents =
+      new FakeDocumentVerificationRepository();
+  private final FakeFileStorage photos = new FakeFileStorage();
+  private final FakeJetonRepository sessions = new FakeJetonRepository();
+  private final FakeAudit audit = new FakeAudit();
+  private SuppressionCompteService service;
+
+  @BeforeEach
+  void preparer() {
+    FakePasswordHasher hasher = new FakePasswordHasher();
+    for (Utilisateur u : new Utilisateur[] {scenario.client, scenario.artisan}) {
+      u.changerMotDePasse(hasher.hacher(MOT_DE_PASSE));
+      scenario.utilisateurs.sauvegarder(u);
+    }
+    service =
+        new SuppressionCompteService(
+            scenario.utilisateurs,
+            hasher,
+            new SuppressionCompteService.ComptesEtJetons(
+                scenario.utilisateurs,
+                scenario.adresses,
+                sessions,
+                new FakeJetonCourrielRepository()),
+            new NettoyageMissions(scenario.missions),
+            new NettoyageDemandesClient(scenario.demandes, scenario.offres, pieces),
+            new NettoyageProfilArtisan(scenario.profils, scenario.offres, documents),
+            new SuppressionCompteService.FichiersSupprimes(photos, new FakeFileStorage()),
+            audit,
+            scenario.transaction);
+  }
+
+  @Test
+  void un_mauvais_mot_de_passe_ou_une_mission_planifiee_bloquent_tout() {
+    scenario.accepter();
+
+    RegleMetierException motDePasse =
+        assertThrows(RegleMetierException.class, () -> service.supprimer(client(), "faux"));
+    RegleMetierException mission =
+        assertThrows(RegleMetierException.class, () -> service.supprimer(client(), MOT_DE_PASSE));
+
+    assertEquals(SuppressionCompteService.MOT_DE_PASSE_INCORRECT, motDePasse.getMessage());
+    assertEquals(NettoyageMissions.MISSION_EN_COURS, mission.getMessage());
+    assertEquals(
+        "client@exemple.fr", scenario.utilisateurs.retrouver(scenario.client.getId()).getEmail());
+    assertTrue(audit.evenements().isEmpty());
+  }
+
+  @Test
+  void le_client_supprime_annule_sa_demande_ouverte_et_efface_ses_donnees() {
+    Long sessionClient = scenario.client.getId();
+    sessions.sauvegarder(
+        new Jeton(sessionClient, "s", Instant.now(), Instant.now().plusSeconds(60)));
+    PieceJointe photo = ajouterPhoto();
+
+    service.supprimer(client(), MOT_DE_PASSE);
+
+    Utilisateur compte = scenario.utilisateurs.retrouver(sessionClient);
+    assertEquals("compte-supprime-" + sessionClient + "@supprime.invalid", compte.getEmail());
+    assertNull(compte.getTelephone());
+    assertEquals(StatutUtilisateur.DESACTIVE, compte.getStatut());
+    Demande demande = scenario.demandes.trouverParId(scenario.demandeId).orElseThrow();
+    assertEquals(StatutDemande.ANNULEE, demande.getStatut());
+    assertEquals(Demande.TITRE_SUPPRIME, demande.getTitre());
+    assertEquals(
+        StatutOffre.REFUSEE,
+        scenario.offres.trouverParId(scenario.offreId).orElseThrow().getStatut());
+    assertTrue(
+        scenario.adresses.trouverToutesParUtilisateur(sessionClient).stream()
+            .allMatch(a -> a.getRue().equals("Adresse supprimee") && a.estSupprimee()));
+    assertTrue(pieces.trouverParId(photo.getId()).isEmpty());
+    assertEquals(0, photos.nombreFichiers());
+    assertTrue(sessions.trouverParEmpreinte("s").isEmpty());
+    assertEquals(ActionAudit.COMPTE_SUPPRIME, audit.evenements().getFirst().action());
+  }
+
+  @Test
+  void l_artisan_supprime_apres_une_mission_annulee_garde_l_historique_sans_identite() {
+    Long missionId = scenario.accepter();
+    Mission mission = scenario.missions.trouverParId(missionId).orElseThrow();
+    mission.annuler(Instant.now());
+    scenario.missions.sauvegarder(mission);
+
+    service.supprimer(new Acteur(scenario.artisan.getId(), "203.0.113.5"), MOT_DE_PASSE);
+
+    ProfilArtisan profil =
+        scenario.profils.trouverParUtilisateur(scenario.artisan.getId()).orElseThrow();
+    assertNull(profil.getNumeroSiret());
+    assertEquals(ProfilArtisan.NOM_COMPTE_SUPPRIME, profil.getNomAffichage());
+    assertEquals(StatutVerification.REFUSE, profil.getStatutVerification());
+    Mission relue = scenario.missions.trouverParId(missionId).orElseThrow();
+    assertEquals(Mission.RUE_SUPPRIMEE, relue.getAdresse().rue());
+    assertEquals(45_000L, relue.getPrixFinalCentimes());
+    assertEquals(
+        StatutOffre.ACCEPTEE,
+        scenario.offres.trouverParId(scenario.offreId).orElseThrow().getStatut());
+  }
+
+  @Test
+  void l_export_rend_les_donnees_du_seul_titulaire() {
+    ExportDonneesService export =
+        new ExportDonneesService(
+            scenario.utilisateurs,
+            scenario.adresses,
+            scenario.profils,
+            scenario.demandes,
+            scenario.offres,
+            scenario.missions,
+            scenario.transaction);
+
+    DonneesPersonnelles client = export.exporter(scenario.client.getId());
+    DonneesPersonnelles artisan = export.exporter(scenario.artisan.getId());
+
+    assertEquals("client@exemple.fr", client.compte().getEmail());
+    assertEquals(1, client.adresses().size());
+    assertEquals(1, client.demandes().size());
+    assertTrue(client.offres().isEmpty() && client.profilArtisan().isEmpty());
+    assertEquals(1, artisan.offres().size());
+    assertTrue(artisan.demandes().isEmpty() && artisan.profilArtisan().isPresent());
+  }
+
+  private Acteur client() {
+    return new Acteur(scenario.client.getId(), "203.0.113.4");
+  }
+
+  private PieceJointe ajouterPhoto() {
+    PieceJointe piece =
+        pieces.sauvegarder(
+            new PieceJointe(scenario.demandeId, "photo.png", FormatImage.PNG, 3, Instant.now()));
+    photos.sauvegarder(
+        piece.getCleStockage(), new ByteArrayInputStream(new byte[] {1, 2, 3}), "image/png");
+    return piece;
+  }
+}

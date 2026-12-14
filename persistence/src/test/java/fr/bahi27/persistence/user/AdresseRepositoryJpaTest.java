@@ -105,6 +105,26 @@ class AdresseRepositoryJpaTest {
         .isInstanceOf(DataIntegrityViolationException.class);
   }
 
+  @Test
+  void anonymiserUneAdresseSupprimeeEffaceSaRueEnBase() {
+    Long utilisateurId = creerUtilisateur();
+    Adresse supprimee = repository.sauvegarder(uneAdresse(utilisateurId, false));
+    supprimee.supprimer(Instant.now());
+    repository.sauvegarder(supprimee);
+    repository.sauvegarder(uneAdresse(utilisateurId, true));
+
+    for (Adresse adresse : repository.trouverToutesParUtilisateur(utilisateurId)) {
+      adresse.anonymiser(Instant.now());
+      repository.sauvegarder(adresse);
+    }
+
+    assertThat(repository.trouverParUtilisateur(utilisateurId)).isEmpty();
+    assertThat(
+            jdbcTemplate.queryForList(
+                "SELECT rue FROM adresse WHERE utilisateur_id = ?", String.class, utilisateurId))
+        .containsExactly(Adresse.RUE_SUPPRIMEE, Adresse.RUE_SUPPRIMEE);
+  }
+
   private Long creerUtilisateur() {
     Instant dateCreation = Instant.parse("2026-03-05T08:00:00.000001Z");
     Utilisateur utilisateur =

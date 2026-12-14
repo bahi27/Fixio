@@ -1,9 +1,10 @@
 import { Outlet } from 'react-router-dom';
 import { textes } from '../textes';
 import { EnTete } from './EnTete';
+import { PiedDePage } from './PiedDePage';
 import { ZoneAnnonce } from './ZoneAnnonce';
 
-/** Structure commune : lien d'évitement, en-tête, contenu. */
+/** Structure commune : lien d'évitement, en-tête, contenu, liens légaux. */
 export function Gabarit() {
   return (
     <>
@@ -16,6 +17,7 @@ export function Gabarit() {
           <Outlet />
         </ZoneAnnonce>
       </main>
+      <PiedDePage />
     </>
   );
 }

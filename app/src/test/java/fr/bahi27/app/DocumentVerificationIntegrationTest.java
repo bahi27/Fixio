@@ -167,7 +167,9 @@ class DocumentVerificationIntegrationTest {
     assertThat(requetes.envoyer("GET", PROFIL, null, artisan).body())
         .contains("\"statutVerification\":\"REFUSE\"", "\"motifRefus\":\"Kbis de plus de 3 mois\"");
     assertThat(envoyer(artisan, "nouveau.pdf", PDF).statusCode()).isEqualTo(400);
-    assertThat(journal(admin, "ARTISAN_REFUSE", profilId)).contains("Kbis de plus de 3 mois");
+    assertThat(journal(admin, "ARTISAN_REFUSE", profilId))
+        .contains("motif fourni")
+        .doesNotContain("Kbis de plus de 3 mois");
     HttpResponse<String> reexamen = requetes.envoyer("POST", PROFIL + "/reexamen", null, artisan);
     assertThat(reexamen.statusCode()).isEqualTo(200);
     assertThat(reexamen.body())

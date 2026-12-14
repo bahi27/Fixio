@@ -10,12 +10,14 @@ import org.junit.jupiter.api.Test;
 class RoutesPubliquesTest {
 
   @Test
-  void
-      hors_developpement_seuls_le_catalogue_l_inscription_la_connexion_et_la_sante_sont_publiques() {
+  void hors_developpement_seuls_le_catalogue_le_compte_par_email_et_la_sante_sont_publiques() {
     assertThat(RoutesPubliques.motifs(false))
         .containsExactly(
             "/api/auth/inscription",
             "/api/auth/connexion",
+            "/api/auth/mot-de-passe-oublie",
+            "/api/auth/reinitialisation",
+            "/api/auth/confirmation-email",
             "/actuator/health",
             "/actuator/health/**",
             "/api/categories",
@@ -28,6 +30,9 @@ class RoutesPubliquesTest {
         .containsExactly(
             "/api/auth/inscription",
             "/api/auth/connexion",
+            "/api/auth/mot-de-passe-oublie",
+            "/api/auth/reinitialisation",
+            "/api/auth/confirmation-email",
             "/actuator/health",
             "/actuator/health/**",
             "/api/categories",

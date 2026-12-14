@@ -41,7 +41,7 @@ public class ProfilArtisan {
         null,
         utilisateurId,
         nomAffichage,
-        numeroSiret,
+        NumeroSiret.valider(numeroSiret),
         villeIntervention,
         description,
         true,
@@ -116,7 +116,8 @@ public class ProfilArtisan {
     this.id = id;
     this.utilisateurId = utilisateurId;
     this.nomAffichage = exigerNomAffichage(nomAffichage);
-    this.numeroSiret = NumeroSiret.valider(numeroSiret);
+    // Nul seulement pour un compte supprime (anonymise) : voir anonymiser.
+    this.numeroSiret = numeroSiret == null ? null : NumeroSiret.valider(numeroSiret);
     this.villeIntervention = exigerVille(villeIntervention);
     this.villeNormalisee = normaliserVille(villeIntervention);
     this.description = normaliserDescription(description);
@@ -209,6 +210,22 @@ public class ProfilArtisan {
     String motifNettoye = exigerMotif(motif);
     statutVerification = StatutVerification.REFUSE;
     suivi = new SuiviVerification(suivi.annuaire(), motifNettoye, maintenant);
+    modifieLe = maintenant;
+  }
+
+  public static final String NOM_COMPTE_SUPPRIME = "Compte supprime";
+
+  /**
+   * Suppression du compte (RGPD) : le SIRET, le nom et la description disparaissent ; le profil
+   * reste pour l'historique des offres et missions, hors de la recherche et des verifications.
+   */
+  public void anonymiser(Instant maintenant) {
+    nomAffichage = NOM_COMPTE_SUPPRIME;
+    numeroSiret = null;
+    description = null;
+    disponible = false;
+    statutVerification = StatutVerification.REFUSE;
+    suivi = new SuiviVerification(ResultatAnnuaire.NON_CONTROLE, NOM_COMPTE_SUPPRIME, maintenant);
     modifieLe = maintenant;
   }
 

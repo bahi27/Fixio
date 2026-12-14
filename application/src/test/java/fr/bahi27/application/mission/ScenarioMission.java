@@ -5,6 +5,8 @@ import fr.bahi27.application.catalog.FakeCategorieMetierRepository;
 import fr.bahi27.application.catalog.FakeProfilArtisanRepository;
 import fr.bahi27.application.catalog.FakeSpecialiteRepository;
 import fr.bahi27.application.catalog.ProfilArtisanService;
+import fr.bahi27.application.notification.FauxCourriel;
+import fr.bahi27.application.notification.NotificationsDeTest;
 import fr.bahi27.application.request.AttributionService;
 import fr.bahi27.application.request.DemandeCommand;
 import fr.bahi27.application.request.DemandeService;
@@ -33,11 +35,13 @@ final class ScenarioMission {
 
   final FakeUtilisateurRepository utilisateurs = new FakeUtilisateurRepository();
   final FakeProfilArtisanRepository profils = new FakeProfilArtisanRepository();
+  final FauxCourriel courriel = new FauxCourriel();
   final FakeDemandeRepository demandes = new FakeDemandeRepository();
   final FakeOffreRepository offres = new FakeOffreRepository();
   final FakeMissionRepository missions = new FakeMissionRepository(this::participe);
   final TransactionDirecte transaction = new TransactionDirecte();
-  final AdresseService adresseService = new AdresseService(new FakeAdresseRepository());
+  final FakeAdresseRepository adresses = new FakeAdresseRepository();
+  final AdresseService adresseService = new AdresseService(adresses);
   final ProfilArtisanService profilService;
   final DemandeService demandeService;
   final MissionService missionService;
@@ -66,7 +70,13 @@ final class ScenarioMission {
     demandeService = new DemandeService(demandes, offres, adresseService, catalogue, transaction);
     OffreClientService offreClientService =
         new OffreClientService(demandeService, demandes, offres, profilService, transaction);
-    missionService = new MissionService(missions, offreClientService, adresseService, transaction);
+    missionService =
+        new MissionService(
+            missions,
+            offreClientService,
+            adresseService,
+            transaction,
+            NotificationsDeTest.avec(utilisateurs, profils, courriel));
     AttributionService attributionService = new AttributionService(demandes, offres);
     ProfilService comptes = new ProfilService(utilisateurs, new FakeJetonRepository());
     clientService =

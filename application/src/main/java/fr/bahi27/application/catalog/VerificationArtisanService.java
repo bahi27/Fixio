@@ -95,7 +95,7 @@ public class VerificationArtisanService {
   private void journaliser(Acteur administrateur, ProfilArtisan profil, Instant maintenant) {
     boolean verifie = profil.getStatutVerification() == StatutVerification.VERIFIE;
     audit.enregistrer(
-        EvenementAudit.nouveau(
+        EvenementAudit.avecMotif(
             administrateur,
             verifie ? ActionAudit.ARTISAN_VERIFIE : ActionAudit.ARTISAN_REFUSE,
             profil.getId(),

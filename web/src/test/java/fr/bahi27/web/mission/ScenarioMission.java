@@ -25,6 +25,7 @@ import fr.bahi27.web.common.FakeJetonRepository;
 import fr.bahi27.web.common.FakeProfilArtisanRepository;
 import fr.bahi27.web.common.FakeSpecialiteRepository;
 import fr.bahi27.web.common.FakeUtilisateurRepository;
+import fr.bahi27.web.common.NotificationsMuettes;
 import fr.bahi27.web.request.FakeDemandeRepository;
 import fr.bahi27.web.request.FakeOffreRepository;
 import fr.bahi27.web.request.TransactionDirecte;
@@ -69,7 +70,13 @@ final class ScenarioMission {
     demandeService = new DemandeService(demandes, offres, adresseService, catalogue, transaction);
     OffreClientService offreClientService =
         new OffreClientService(demandeService, demandes, offres, profilService, transaction);
-    missionService = new MissionService(missions, offreClientService, adresseService, transaction);
+    missionService =
+        new MissionService(
+            missions,
+            offreClientService,
+            adresseService,
+            transaction,
+            NotificationsMuettes.pour(utilisateurs, profils));
     AttributionService attributionService = new AttributionService(demandes, offres);
     ProfilService comptes = new ProfilService(utilisateurs, new FakeJetonRepository());
     clientService =

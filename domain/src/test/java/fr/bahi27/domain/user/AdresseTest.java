@@ -115,4 +115,18 @@ class AdresseTest {
     assertTrue(adresse.appartientA(1L));
     assertFalse(adresse.appartientA(2L));
   }
+
+  @Test
+  void anonymiser_efface_la_rue_et_supprime_l_adresse() {
+    Adresse adresse = new Adresse(1L, "12 rue des Lilas", "75011", "Paris", "France", true);
+    Instant maintenant = Instant.parse("2026-06-01T10:00:00Z");
+
+    adresse.anonymiser(maintenant);
+
+    assertEquals(Adresse.RUE_SUPPRIMEE, adresse.getRue());
+    assertEquals(maintenant, adresse.getSupprimeeLe());
+    assertFalse(adresse.estParDefaut());
+    adresse.anonymiser(maintenant.plusSeconds(5));
+    assertEquals(maintenant, adresse.getSupprimeeLe());
+  }
 }
