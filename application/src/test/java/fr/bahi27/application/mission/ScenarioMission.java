@@ -40,7 +40,8 @@ final class ScenarioMission {
   final FakeOffreRepository offres = new FakeOffreRepository();
   final FakeMissionRepository missions = new FakeMissionRepository(this::participe);
   final TransactionDirecte transaction = new TransactionDirecte();
-  final AdresseService adresseService = new AdresseService(new FakeAdresseRepository());
+  final FakeAdresseRepository adresses = new FakeAdresseRepository();
+  final AdresseService adresseService = new AdresseService(adresses);
   final ProfilArtisanService profilService;
   final DemandeService demandeService;
   final MissionService missionService;
