@@ -8,6 +8,8 @@ import type { Etat } from './donnees';
  * Les pages sont ouvertes par leur adresse, sans dépendre d'aucun libellé.
  */
 const DOSSIER = `../docs/captures/${process.env.CAPTURES ?? 'apres'}`;
+/** Adresse du site construit : 5173 par défaut, une autre si ce port est déjà pris. */
+const SITE = process.env.CAPTURES_SITE ?? 'http://localhost:5173';
 const ORDINATEUR = { width: 1280, height: 860 };
 const TELEPHONE = { width: 390, height: 844 };
 
@@ -16,7 +18,7 @@ let etat: Etat;
 test.beforeAll(async ({ playwright, browser }) => {
   const email = process.env.BAHI27_ADMIN_EMAIL ?? '';
   const motDePasse = process.env.BAHI27_ADMIN_MOT_DE_PASSE ?? '';
-  const api = await playwright.request.newContext({ baseURL: 'http://localhost:5173' });
+  const api = await playwright.request.newContext({ baseURL: SITE });
   etat = await preparer(api, browser, [email, motDePasse]);
   await api.dispose();
 });
@@ -34,7 +36,7 @@ async function ouvrir(page: Page, email: string | null) {
     },
     headers: {
       'X-Fixio-Client': 'web',
-      Origin: 'http://localhost:5173',
+      Origin: SITE,
       'X-Forwarded-For': `198.19.1.${(visiteur += 1)}`,
     },
   });
@@ -85,6 +87,10 @@ const ecrans = (e: Etat): [string, string | null, string, boolean?][] => [
   ['14-mission-artisan', COMPTES.artisan, `/artisan/missions/${e.mission}`],
   ['15-profil-artisan', COMPTES.artisan, '/artisan/profil'],
   ['16-artisans-a-verifier', process.env.BAHI27_ADMIN_EMAIL ?? '', '/admin/artisans'],
+  ['17-mon-compte', COMPTES.client, '/compte'],
+  ['17-mon-compte', COMPTES.client, '/compte', true],
+  ['18-mot-de-passe-oublie', null, '/mot-de-passe-oublie'],
+  ['19-mentions-legales', null, '/mentions-legales'],
 ];
 
 test('captures de chaque écran', async ({ browser }) => {

@@ -255,6 +255,14 @@ Spécification : `docs/phase-8.md`.
 - [x] 8. Journal d'audit : purge des IP, motifs jamais en clair
 - [x] 9. Site : écrans, Playwright, axe ; fin de phase
 
+## Phase 9 : refonte visuelle
+
+Spécification : `docs/phase-9.md`.
+
+- [x] 1. Captures reproductibles, captures « avant »
+- [x] 2. Audit écran par écran et corrections de présentation
+- [x] 3. Captures « après » ; fin de phase
+
 ## Phase 5 : consolidation du MVP
 
 - [ ] Revue de sécurité : accès, validation, secrets, messages d'erreur
@@ -433,3 +441,4 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-12-14 | Phase 8 : port `Courriel` (SMTP en tache de fond, journal en `dev` seulement, inactif sur choix explicite) ; liens `#jeton=` haches en base, usage unique, 48 h (confirmation) et 1 h (reinitialisation) ; memes reponses 202 que l'email existe ou non | Le jeton ne part jamais au serveur dans l'URL ni le Referer ; une panne SMTP n'echoue jamais l'action et ne change pas la duree de reponse |
 | 2026-12-14 | Phase 8 : suppression du compte = anonymisation (email `compte-supprime-{id}@supprime.invalid`, SIRET nul, rues effacees, statut DESACTIVE), refusee (400) si une mission est planifiee ou en cours ; fichiers effaces apres la transaction | L'historique des missions terminees reste coherent pour l'autre participant, sans donnee personnelle |
 | 2026-12-14 | Phase 8 : motifs libres journalises « motif fourni » ; adresses IP du journal effacees apres `BAHI27_AUDIT_CONSERVATION_IP` (90 jours par defaut), seule modification admise par le declencheur (V15) | Le journal reste en ajout seul pour tout le reste |
+| 2026-12-14 | Phase 9 : la refonte de la phase 6 couvrait déjà la consigne ; audit sur captures, trois écarts corrigés (exemple de recherche coupé, pied de page, bouton de suppression du compte) | Aucune logique touchée ; accueil visiteur sans grille des dernières demandes (route publique nouvelle interdite sans accord) |

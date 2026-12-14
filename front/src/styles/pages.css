@@ -387,6 +387,17 @@
   border-radius: var(--rayon);
 }
 
+/* Une action sans retour se distingue de l'accent : rouge plein, texte blanc (6,5:1). */
+.zone-danger .bouton-principal {
+  border-color: var(--erreur);
+  background: var(--erreur);
+}
+
+.zone-danger .bouton-principal:hover {
+  border-color: var(--erreur);
+  background: var(--erreur-fonce);
+}
+
 /* Pages legales : l'avertissement "modele" ne peut pas passer inapercu. */
 .avertissement-modele {
   color: var(--attente);

@@ -79,7 +79,15 @@ main:focus,
   padding: 0 var(--espace-3);
 }
 
+/* Le pied de page reste en bas de l'écran, même quand la page est courte. */
+#racine {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
 main.largeur {
+  flex: 1 0 auto;
   padding-top: var(--espace-4);
   padding-bottom: var(--espace-5);
 }
