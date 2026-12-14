@@ -34,7 +34,12 @@ des demandes, des offres et une mission (voir « Tester le site » dans le READM
 cd front
 CAPTURES=apres npm run captures            # toutes les pages, dans docs/captures/apres
 CAPTURES=essai ECRANS=05 npm run captures  # seulement les écrans dont le nom contient « 05 »
+CAPTURES_SITE=http://localhost:5174 FIXIO_API=http://localhost:8091 npm run captures
+                                           # autre port, si 5173 est pris par npm run dev
 ```
+
+Les captures de la phase 9 (écarts corrigés après la première refonte) sont dans
+[`phase-9/`](phase-9/README.md).
 
 Le script attend 8 secondes entre deux pages d'un même compte : le serveur accepte 120 requêtes
 par minute et par compte.
