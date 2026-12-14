@@ -16,7 +16,6 @@ class CommissionConfigurationTest {
     assertThat(configuration.commission(0).sur(45_000)).isZero();
     assertThatThrownBy(() -> configuration.commission(100))
         .isInstanceOf(RegleMetierException.class);
-    assertThatThrownBy(() -> configuration.commission(-5))
-        .isInstanceOf(RegleMetierException.class);
+    assertThatThrownBy(() -> configuration.commission(-5)).isInstanceOf(RegleMetierException.class);
   }
 }

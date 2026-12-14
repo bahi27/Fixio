@@ -302,7 +302,7 @@ Spécification : `docs/phase-13.md`.
 - [x] 1. Domaine et base : comptes de versement, transferts, commission, port Paiement étendu
 - [x] 2. Application : onboarding, transfert à la libération, relance, annulation, webhooks, audit
 - [x] 3. Adaptateurs Stripe, simulation et inactif ; configuration ; relance planifiée
-- [ ] 4. Endpoints artisan et administration, réponses des paiements
+- [x] 4. Endpoints artisan et administration, réponses des paiements
 - [ ] 5. Site : versements de l'artisan, bloc de paiement, administration des versements
 - [ ] 6. Documentation, rapport ; fin de phase
 

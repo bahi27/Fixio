@@ -25,12 +25,8 @@ public class PaiementArtisanController {
   @GetMapping("/missions/{missionId}/paiement")
   public PaiementDeLaMissionReponse consulter(
       HttpServletRequest requete, @PathVariable Long missionId) {
-    return new PaiementDeLaMissionReponse(
-        service.estActif(),
-        service
-            .consulterPourArtisan(utilisateurId(requete), missionId)
-            .map(PaiementReponse::depuis)
-            .orElse(null));
+    return PaiementDeLaMissionReponse.depuis(
+        service.estActif(), service.consulterPourArtisan(utilisateurId(requete), missionId));
   }
 
   @GetMapping("/paiements")
@@ -43,6 +39,19 @@ public class PaiementArtisanController {
         service.listerPourArtisan(utilisateurId(requete), pageRequete),
         pageRequete,
         PaiementReponse::depuis);
+  }
+
+  /** Versements recus ou attendus, avec la commission retenue. */
+  @GetMapping("/versements")
+  public PageReponse<VersementReponse> listerVersements(
+      HttpServletRequest requete,
+      @RequestParam(defaultValue = "0") int page,
+      @RequestParam(defaultValue = "20") int taille) {
+    PageRequete pageRequete = PaginationRequete.versPageRequete(page, taille);
+    return PageReponse.depuis(
+        service.listerVersementsPourArtisan(utilisateurId(requete), pageRequete),
+        pageRequete,
+        VersementReponse::depuis);
   }
 
   private static Long utilisateurId(HttpServletRequest requete) {
