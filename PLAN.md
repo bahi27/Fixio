@@ -285,6 +285,16 @@ Spécification : `docs/phase-11.md`.
 - [x] 4. Site : paiement de la mission, paiements de l'artisan, tableau de bord admin
 - [x] 5. docs/paiement.md, README, rapport ; fin de phase
 
+## Phase 12 : exploitation
+
+Spécification : `docs/phase-12.md`.
+
+- [ ] 1. Tâches planifiées : verrou en base, expiration des demandes, fichiers orphelins
+- [ ] 2. Antivirus des envois (port, ClamAV, faux adaptateur)
+- [ ] 3. Surveillance : journaux JSON, santé, métriques protégées, alertes, mesure des index
+- [ ] 4. Conteneurs (serveur, site, compose dev et prod avec Caddy), sauvegarde et restauration
+- [ ] 5. Mise en production documentée, README, rapport ; fin de phase ; rapport final
+
 ## Phase 5 : consolidation du MVP
 
 - [ ] Revue de sécurité : accès, validation, secrets, messages d'erreur
