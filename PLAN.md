@@ -263,6 +263,18 @@ Spécification : `docs/phase-9.md`.
 - [x] 2. Audit écran par écran et corrections de présentation
 - [x] 3. Captures « après » ; fin de phase
 
+## Phase 10 : confiance et échanges
+
+Spécification : `docs/phase-10.md`.
+
+- [x] 1. Avis : domaine, base, application
+- [x] 2. Avis : endpoints, note sur les offres, modération
+- [x] 3. Messagerie : domaine, base, application
+- [x] 4. Messagerie : endpoints, signalement, limitation de débit
+- [x] 5. Notifications dans l'interface et par email, préférences
+- [x] 6. RGPD : export et suppression étendus
+- [x] 7. Site : avis, messagerie, notifications ; fin de phase
+
 ## Phase 5 : consolidation du MVP
 
 - [ ] Revue de sécurité : accès, validation, secrets, messages d'erreur
@@ -442,3 +454,8 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-12-14 | Phase 8 : suppression du compte = anonymisation (email `compte-supprime-{id}@supprime.invalid`, SIRET nul, rues effacees, statut DESACTIVE), refusee (400) si une mission est planifiee ou en cours ; fichiers effaces apres la transaction | L'historique des missions terminees reste coherent pour l'autre participant, sans donnee personnelle |
 | 2026-12-14 | Phase 8 : motifs libres journalises « motif fourni » ; adresses IP du journal effacees apres `BAHI27_AUDIT_CONSERVATION_IP` (90 jours par defaut), seule modification admise par le declencheur (V15) | Le journal reste en ajout seul pour tout le reste |
 | 2026-12-14 | Phase 9 : la refonte de la phase 6 couvrait déjà la consigne ; audit sur captures, trois écarts corrigés (exemple de recherche coupé, pied de page, bouton de suppression du compte) | Aucune logique touchée ; accueil visiteur sans grille des dernières demandes (route publique nouvelle interdite sans accord) |
+| 2026-12-14 | Phase 10 : une seule branche `feature/mission-confiance-echanges` pour avis, messagerie et notifications (écart à « une branche par tâche ») | Les trois tâches modifient les mêmes services de mission et la même configuration ; des branches séparées auraient produit des fusions croisées |
+| 2026-12-14 | Phase 10 : avis seulement après une mission TERMINEE, un par mission (contrainte unique V16) ; masqué par l'admin, il sort de la moyenne ; l'artisan ne voit jamais l'identité du client | Moyenne recalculée dans la transaction du dépôt et du masquage |
+| 2026-12-14 | Phase 10 : messagerie ouverte de l'acceptation à la fin ou l'annulation (close ensuite, 400) ; texte seul, 1000 caractères ; tout email ou numéro de 9 chiffres ou plus est refusé (400) pendant toute la mission, pas seulement avant la planification ; 30 messages par heure et par compte | Règle la plus simple et la plus sûre : les coordonnées passent par le détail de mission, jamais par les messages |
+| 2026-12-14 | Phase 10 : notifications dans le site pour tout événement ; email seulement si l'adresse est confirmée et la catégorie (offres, messages, missions) acceptée ; un seul email tant qu'un message de la mission reste non lu | Évite les rafales ; les notifications restent visibles même sans email |
+| 2026-12-14 | Phase 10 : suppression du compte = notifications et préférences effacées, texte des messages remplacé par « Message supprime », commentaire des avis retiré en gardant la note | La moyenne de l'artisan et l'historique de la conversation restent cohérents |

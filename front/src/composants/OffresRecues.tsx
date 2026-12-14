@@ -9,6 +9,7 @@ import { Avatar } from './Avatar';
 import { useAnnoncer } from './annonce';
 import { Icone } from './Icone';
 import { Liste } from './Liste';
+import { Note } from './Note';
 import { usePage } from './parametres';
 import { Statut } from './Statut';
 
@@ -53,10 +54,13 @@ function Artisan({ offre: { artisan } }: { offre: OffreRecue }) {
       <div>
         <h3>{nom}</h3>
         {artisan && (
-          <span className="badge-verifie">
-            <Icone nom="verifie" />
-            {t.verifie}
-          </span>
+          <>
+            <span className="badge-verifie">
+              <Icone nom="verifie" />
+              {t.verifie}
+            </span>
+            <Note moyenne={artisan.noteMoyenne} nombre={artisan.nombreAvis} />
+          </>
         )}
       </div>
     </div>

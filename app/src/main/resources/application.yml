@@ -44,6 +44,8 @@ bahi27:
     inscriptions-par-heure: 5
     # Mot de passe oublie, reinitialisation, confirmation d'adresse (envoi et lien), par IP.
     courriels-par-heure: 5
+    # Messages envoyes dans les conversations de mission, par compte.
+    messages-par-heure: 30
     requetes-par-minute: 120
   courriel:
     # smtp (defaut, production), journal (profil dev seulement : l'email est ecrit dans les

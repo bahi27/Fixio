@@ -1,15 +1,20 @@
 package fr.bahi27.application.mission;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.bahi27.application.audit.FakeAudit;
 import fr.bahi27.application.catalog.FakeDocumentVerificationRepository;
+import fr.bahi27.application.messaging.FakeMessageMissionRepository;
+import fr.bahi27.application.notification.FakePreferencesNotificationRepository;
 import fr.bahi27.application.request.FakeFileStorage;
 import fr.bahi27.application.request.FakePieceJointeRepository;
+import fr.bahi27.application.review.FakeAvisRepository;
 import fr.bahi27.application.rgpd.DonneesPersonnelles;
+import fr.bahi27.application.rgpd.EchangesPersonnels;
 import fr.bahi27.application.rgpd.ExportDonneesService;
 import fr.bahi27.application.rgpd.NettoyageDemandesClient;
 import fr.bahi27.application.rgpd.NettoyageMissions;
@@ -23,12 +28,15 @@ import fr.bahi27.domain.catalog.StatutVerification;
 import fr.bahi27.domain.common.Acteur;
 import fr.bahi27.domain.common.ActionAudit;
 import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.messaging.MessageMission;
 import fr.bahi27.domain.mission.Mission;
+import fr.bahi27.domain.notification.PreferencesNotification;
 import fr.bahi27.domain.request.Demande;
 import fr.bahi27.domain.request.FormatImage;
 import fr.bahi27.domain.request.PieceJointe;
 import fr.bahi27.domain.request.StatutDemande;
 import fr.bahi27.domain.request.StatutOffre;
+import fr.bahi27.domain.review.Avis;
 import fr.bahi27.domain.user.Jeton;
 import fr.bahi27.domain.user.StatutUtilisateur;
 import fr.bahi27.domain.user.Utilisateur;
@@ -49,6 +57,12 @@ class SuppressionCompteTest {
   private final FakeFileStorage photos = new FakeFileStorage();
   private final FakeJetonRepository sessions = new FakeJetonRepository();
   private final FakeAudit audit = new FakeAudit();
+  private final FakeAvisRepository avis = new FakeAvisRepository();
+  private final FakeMessageMissionRepository messages = new FakeMessageMissionRepository();
+  private final FakePreferencesNotificationRepository preferences =
+      new FakePreferencesNotificationRepository();
+  private final EchangesPersonnels echanges =
+      new EchangesPersonnels(avis, messages, scenario.notificationsEnBase, preferences);
   private SuppressionCompteService service;
 
   @BeforeEach
@@ -70,6 +84,7 @@ class SuppressionCompteTest {
             new NettoyageMissions(scenario.missions),
             new NettoyageDemandesClient(scenario.demandes, scenario.offres, pieces),
             new NettoyageProfilArtisan(scenario.profils, scenario.offres, documents),
+            echanges,
             new SuppressionCompteService.FichiersSupprimes(photos, new FakeFileStorage()),
             audit,
             scenario.transaction);
@@ -142,16 +157,64 @@ class SuppressionCompteTest {
   }
 
   @Test
+  void l_export_contient_les_avis_les_messages_et_les_choix_d_emails() {
+    echangesTermines();
+    Long client = scenario.client.getId();
+
+    EchangesPersonnels.Export exporte = export().exporter(client).echanges();
+
+    assertEquals(1, exporte.avisDonnes().size());
+    assertEquals(1, exporte.messages().size());
+    assertFalse(exporte.preferences().isCourrielOffres());
+    assertEquals(1, export().exporter(scenario.artisan.getId()).echanges().avisRecus().size());
+  }
+
+  @Test
+  void la_suppression_efface_les_echanges_et_garde_la_note() {
+    Avis donne = echangesTermines();
+    Long client = scenario.client.getId();
+    assertFalse(scenario.notificationsEnBase.pour(client).isEmpty());
+
+    service.supprimer(new Acteur(client, "203.0.113.5"), MOT_DE_PASSE);
+
+    Avis anonyme = avis.trouverParId(donne.getId()).orElseThrow();
+    assertNull(anonyme.getCommentaire());
+    assertEquals(5, anonyme.getNote());
+    assertEquals(
+        MessageMission.CONTENU_SUPPRIME, messages.trouverParAuteur(client).getFirst().getContenu());
+    assertTrue(scenario.notificationsEnBase.pour(client).isEmpty());
+    assertTrue(preferences.trouverParUtilisateur(client).isEmpty());
+  }
+
+  private Avis echangesTermines() {
+    Long missionId = scenario.accepter();
+    Long client = scenario.client.getId();
+    Long artisan = scenario.artisan.getId();
+    Instant maintenant = Instant.now();
+    messages.sauvegarder(MessageMission.ecrire(missionId, client, "Portail bleu", maintenant));
+    scenario.artisanService.planifier(artisan, missionId, maintenant.plusSeconds(86400));
+    scenario.artisanService.demarrer(artisan, missionId);
+    scenario.artisanService.terminer(artisan, missionId);
+    Long profil = scenario.profils.trouverParUtilisateur(artisan).orElseThrow().getId();
+    preferences.sauvegarder(new PreferencesNotification(client, false, true, true, maintenant));
+    return avis.sauvegarder(Avis.deposer(missionId, profil, client, 5, "Merci", maintenant));
+  }
+
+  private ExportDonneesService export() {
+    return new ExportDonneesService(
+        scenario.utilisateurs,
+        scenario.adresses,
+        scenario.profils,
+        scenario.demandes,
+        scenario.offres,
+        scenario.missions,
+        echanges,
+        scenario.transaction);
+  }
+
+  @Test
   void l_export_rend_les_donnees_du_seul_titulaire() {
-    ExportDonneesService export =
-        new ExportDonneesService(
-            scenario.utilisateurs,
-            scenario.adresses,
-            scenario.profils,
-            scenario.demandes,
-            scenario.offres,
-            scenario.missions,
-            scenario.transaction);
+    ExportDonneesService export = export();
 
     DonneesPersonnelles client = export.exporter(scenario.client.getId());
     DonneesPersonnelles artisan = export.exporter(scenario.artisan.getId());

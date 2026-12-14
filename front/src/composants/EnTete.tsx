@@ -6,6 +6,7 @@ import type { Role, Utilisateur } from '../api/schemas';
 import { useActionsSession, useSession } from '../auth/session';
 import { textes } from '../textes';
 import { Bouton } from './Bouton';
+import { Cloche } from './Cloche';
 import { Icone } from './Icone';
 import type { NomIcone } from './Icone';
 import { Recherche } from './Recherche';
@@ -31,6 +32,8 @@ const LIENS: Record<Role, Lien[]> = {
     ['/admin/demandes', navigation.moderation, 'demandes'],
     ['/admin/offres', navigation.offres, 'offres'],
     ['/admin/missions', navigation.missions, 'missions'],
+    ['/admin/avis', navigation.avis, 'etoile'],
+    ['/admin/messages', navigation.messagesSignales, 'drapeau'],
     ['/admin/journal', navigation.journal, 'boite'],
   ],
 };
@@ -108,6 +111,7 @@ function Menu({ utilisateur, ouvert, fermer, bouton }: Volet) {
       {...useFermeture(ouvert, fermer, bouton)}
     >
       {utilisateur && <Navigation liens={LIENS[utilisateur.role]} />}
+      {utilisateur && utilisateur.role !== 'ADMIN' && <Cloche />}
       {utilisateur ? <Compte utilisateur={utilisateur} /> : <Visiteur />}
       {estClient(utilisateur) && <Deposer />}
     </div>

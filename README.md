@@ -206,6 +206,23 @@ PLANIFIEE → EN_COURS → TERMINEE ; ANNULEE depuis PLANIFIEE ou EN_COURS.
 Le détail montre l'adresse complète et le téléphone de l'autre participant
 seulement tant que la mission est PLANIFIEE ou EN_COURS.
 
+## Avis, messagerie et notifications (phase 10)
+
+| Rôle | Route | Effet |
+| --- | --- | --- |
+| CLIENT | `GET`, `POST /api/clients/moi/missions/{id}/avis` | lire son avis ; noter l'artisan de 1 à 5 après une mission TERMINEE, une seule fois |
+| ARTISAN | `GET /api/artisans/moi/avis` | avis visibles reçus, sans rien sur le client |
+| CLIENT, ARTISAN | `GET`, `POST /api/{clients,artisans}/moi/missions/{id}/messages` | conversation de la mission ; écriture pendant PLANIFIEE et EN_COURS ; tout e-mail ou numéro de téléphone est refusé (400) |
+| CLIENT, ARTISAN | `POST …/messages/{messageId}/signalement` | signaler un message de l'autre participant |
+| CLIENT, ARTISAN | `/api/utilisateurs/moi/notifications` (`GET`, `/non-lues`, `/{id}/lue`, `/lues`) | notifications du site |
+| CLIENT, ARTISAN | `GET`, `PUT /api/utilisateurs/moi/preferences-notification` | e-mails acceptés : offres, messages, missions |
+| ADMIN | `/api/admin/avis` et `/{id}/masquer` | masquer un avis : il sort de la note de l'artisan (journalisé) |
+| ADMIN | `/api/admin/messages/signales`, `/{id}/masquer`, `/{id}/classer` | modérer les messages signalés (journalisé) |
+
+Les offres reçues montrent la note moyenne et le nombre d'avis de l'artisan. Un e-mail
+part seulement vers une adresse confirmée, pour une catégorie acceptée, et un seul tant
+qu'un message de la mission reste non lu.
+
 ## Limites
 
 | Règle | Valeur | Réponse |
@@ -213,6 +230,7 @@ seulement tant que la mission est PLANIFIEE ou EN_COURS.
 | Connexion | 5 essais par minute et par adresse IP | 429 |
 | Inscription | 5 par heure et par adresse IP | 429 |
 | E-mails (mot de passe oublié, réinitialisation, confirmation d'adresse, renvoi) | 5 par heure et par adresse IP, toutes ces routes ensemble | 429 |
+| Messages de mission | 30 par heure et par compte | 429 |
 | Reste de l'API | 120 requêtes par minute et par utilisateur (par adresse IP sans jeton) | 429 |
 | Demandes ouvertes (brouillon ou publiée) | 20 par client | 429 |
 | Offres en attente | 50 par artisan | 429 |

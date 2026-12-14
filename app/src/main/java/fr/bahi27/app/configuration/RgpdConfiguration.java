@@ -1,5 +1,6 @@
 package fr.bahi27.app.configuration;
 
+import fr.bahi27.application.rgpd.EchangesPersonnels;
 import fr.bahi27.application.rgpd.ExportDonneesService;
 import fr.bahi27.application.rgpd.NettoyageDemandesClient;
 import fr.bahi27.application.rgpd.NettoyageMissions;
@@ -11,11 +12,15 @@ import fr.bahi27.domain.catalog.DocumentVerificationRepository;
 import fr.bahi27.domain.catalog.ProfilArtisanRepository;
 import fr.bahi27.domain.common.Audit;
 import fr.bahi27.domain.common.Transaction;
+import fr.bahi27.domain.messaging.MessageMissionRepository;
 import fr.bahi27.domain.mission.MissionRepository;
+import fr.bahi27.domain.notification.NotificationRepository;
+import fr.bahi27.domain.notification.PreferencesNotificationRepository;
 import fr.bahi27.domain.request.DemandeRepository;
 import fr.bahi27.domain.request.FileStorage;
 import fr.bahi27.domain.request.OffreRepository;
 import fr.bahi27.domain.request.PieceJointeRepository;
+import fr.bahi27.domain.review.AvisRepository;
 import fr.bahi27.domain.user.AdresseRepository;
 import fr.bahi27.domain.user.JetonCourrielRepository;
 import fr.bahi27.domain.user.JetonRepository;
@@ -39,9 +44,19 @@ public class RgpdConfiguration {
       DemandeRepository demandes,
       OffreRepository offres,
       MissionRepository missions,
+      EchangesPersonnels echanges,
       Transaction transaction) {
     return new ExportDonneesService(
-        utilisateurs, adresses, profils, demandes, offres, missions, transaction);
+        utilisateurs, adresses, profils, demandes, offres, missions, echanges, transaction);
+  }
+
+  @Bean
+  public EchangesPersonnels echangesPersonnels(
+      AvisRepository avis,
+      MessageMissionRepository messages,
+      NotificationRepository notifications,
+      PreferencesNotificationRepository preferences) {
+    return new EchangesPersonnels(avis, messages, notifications, preferences);
   }
 
   @Bean
@@ -52,6 +67,7 @@ public class RgpdConfiguration {
       NettoyageMissions missions,
       NettoyageDemandesClient demandes,
       NettoyageProfilArtisan profils,
+      EchangesPersonnels echanges,
       FichiersSupprimes fichiers,
       Audit audit,
       Transaction transaction) {
@@ -62,6 +78,7 @@ public class RgpdConfiguration {
         missions,
         demandes,
         profils,
+        echanges,
         fichiers,
         audit,
         transaction);

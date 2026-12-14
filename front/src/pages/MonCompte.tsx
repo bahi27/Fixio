@@ -11,6 +11,7 @@ import { ChampMotDePasse } from '../composants/Champ';
 import { Donnees } from '../composants/Donnees';
 import { Formulaire } from '../composants/Formulaire';
 import { Page } from '../composants/Page';
+import { PreferencesEmails } from '../composants/PreferencesEmails';
 import { useFormulaire } from '../composants/useFormulaire';
 import { textes } from '../textes';
 
@@ -29,6 +30,7 @@ export function MonCompte() {
           {t.exporter}
         </a>
       </section>
+      <PreferencesEmails />
       <Suppression />
     </Page>
   );

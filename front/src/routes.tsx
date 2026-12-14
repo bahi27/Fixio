@@ -2,9 +2,11 @@ import type { RouteObject } from 'react-router-dom';
 import { Garde } from './auth/Garde';
 import { Gabarit } from './composants/Gabarit';
 import { Accueil } from './pages/Accueil';
+import { AdminAvis } from './pages/AdminAvis';
 import { AdminComptes } from './pages/AdminComptes';
 import { AdminDemandes } from './pages/AdminDemandes';
 import { AdminJournal } from './pages/AdminJournal';
+import { AdminMessages } from './pages/AdminMessages';
 import { AdminMissions } from './pages/AdminMissions';
 import { AdminOffres } from './pages/AdminOffres';
 import { ArtisansAVerifier } from './pages/ArtisansAVerifier';
@@ -22,6 +24,7 @@ import { MissionArtisan } from './pages/MissionArtisan';
 import { MissionClient } from './pages/MissionClient';
 import { MissionsArtisan } from './pages/MissionsArtisan';
 import { MissionsClient } from './pages/MissionsClient';
+import { Notifications } from './pages/Notifications';
 import { NouvelleDemande } from './pages/NouvelleDemande';
 import { PageEnErreur } from './pages/PageEnErreur';
 import { PageIntrouvable } from './pages/PageIntrouvable';
@@ -45,6 +48,8 @@ const admin: RouteObject[] = [
   { path: '/admin/offres', element: <AdminOffres /> },
   { path: '/admin/missions', element: <AdminMissions /> },
   { path: '/admin/journal', element: <AdminJournal /> },
+  { path: '/admin/avis', element: <AdminAvis /> },
+  { path: '/admin/messages', element: <AdminMessages /> },
 ];
 
 const artisan: RouteObject[] = [
@@ -66,7 +71,10 @@ const publiques: RouteObject[] = [
   { path: '/mentions-legales', element: <MentionsLegales /> },
 ];
 
-const compte: RouteObject[] = [{ path: '/compte', element: <MonCompte /> }];
+const compte: RouteObject[] = [
+  { path: '/compte', element: <MonCompte /> },
+  { path: '/notifications', element: <Notifications /> },
+];
 
 export const routes: RouteObject[] = [
   {

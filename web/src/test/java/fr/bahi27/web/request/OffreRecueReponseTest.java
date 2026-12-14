@@ -18,7 +18,11 @@ class OffreRecueReponseTest {
   void l_artisan_n_expose_que_ses_champs_publics() {
     assertThat(noms(OffreRecueReponse.ArtisanOffreReponse.class))
         .containsExactly(
-            "nomAffichage", "noteMoyenne", "tarifHoraireIndicatifCentimes", "villeIntervention");
+            "nomAffichage",
+            "noteMoyenne",
+            "nombreAvis",
+            "tarifHoraireIndicatifCentimes",
+            "villeIntervention");
     assertThat(noms(OffreRecueReponse.class))
         .containsExactly(
             "id",
@@ -35,13 +39,14 @@ class OffreRecueReponseTest {
   void la_conversion_reprend_l_offre_et_l_artisan_ou_rien_s_il_manque() {
     Offre offre =
         new Offre(1L, 2L, 300L, "Desc", 1.5, Instant.now().plus(Duration.ofDays(2)), Instant.now());
-    ArtisanPublic artisan = new ArtisanPublic(2L, "Plomberie Durand", 4.5, 4000L, "Lyon");
+    ArtisanPublic artisan = new ArtisanPublic(2L, "Plomberie Durand", 4.5, 3, 4000L, "Lyon");
 
     OffreRecueReponse avec = OffreRecueReponse.depuis(new OffreRecue(offre, artisan));
     OffreRecueReponse sans = OffreRecueReponse.depuis(new OffreRecue(offre, null));
 
     assertThat(avec.prixProposeCentimes()).isEqualTo(300L);
     assertThat(avec.artisan().nomAffichage()).isEqualTo("Plomberie Durand");
+    assertThat(avec.artisan().nombreAvis()).isEqualTo(3);
     assertThat(sans.artisan()).isNull();
   }
 

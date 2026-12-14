@@ -6,5 +6,7 @@ public enum CibleAudit {
   PROFIL_ARTISAN,
   DOCUMENT,
   DEMANDE,
-  MISSION
+  MISSION,
+  AVIS,
+  MESSAGE
 }

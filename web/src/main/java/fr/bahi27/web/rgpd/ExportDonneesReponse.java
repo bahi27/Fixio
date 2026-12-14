@@ -1,10 +1,14 @@
 package fr.bahi27.web.rgpd;
 
 import fr.bahi27.application.rgpd.DonneesPersonnelles;
+import fr.bahi27.application.rgpd.EchangesPersonnels;
 import fr.bahi27.domain.catalog.ProfilArtisan;
+import fr.bahi27.domain.messaging.MessageMission;
 import fr.bahi27.domain.mission.Mission;
+import fr.bahi27.domain.notification.PreferencesNotification;
 import fr.bahi27.domain.request.Demande;
 import fr.bahi27.domain.request.Offre;
+import fr.bahi27.domain.review.Avis;
 import fr.bahi27.domain.user.Adresse;
 import fr.bahi27.domain.user.Utilisateur;
 import java.time.Instant;
@@ -12,7 +16,8 @@ import java.util.List;
 
 /**
  * Export RGPD du titulaire : ses propres donnees seulement. Les missions ne donnent que la ville :
- * pour un artisan, la rue est celle du client.
+ * pour un artisan, la rue est celle du client. Les avis et messages n'exposent jamais l'identite de
+ * l'autre participant.
  */
 public record ExportDonneesReponse(
     Instant exporteLe,
@@ -21,7 +26,8 @@ public record ExportDonneesReponse(
     ProfilExporte profilArtisan,
     List<DemandeExportee> demandes,
     List<OffreExportee> offres,
-    List<MissionExportee> missions) {
+    List<MissionExportee> missions,
+    Echanges echanges) {
 
   public static ExportDonneesReponse depuis(DonneesPersonnelles donnees, Instant maintenant) {
     return new ExportDonneesReponse(
@@ -31,7 +37,49 @@ public record ExportDonneesReponse(
         donnees.profilArtisan().map(ProfilExporte::depuis).orElse(null),
         donnees.demandes().stream().map(DemandeExportee::depuis).toList(),
         donnees.offres().stream().map(OffreExportee::depuis).toList(),
-        donnees.missions().stream().map(MissionExportee::depuis).toList());
+        donnees.missions().stream().map(MissionExportee::depuis).toList(),
+        Echanges.depuis(donnees.echanges()));
+  }
+
+  public record Echanges(
+      List<AvisExporte> avisDonnes,
+      List<AvisExporte> avisRecus,
+      List<MessageExporte> messages,
+      PreferencesExportees preferences) {
+    static Echanges depuis(EchangesPersonnels.Export e) {
+      return new Echanges(
+          e.avisDonnes().stream().map(AvisExporte::depuis).toList(),
+          e.avisRecus().stream().map(AvisExporte::depuis).toList(),
+          e.messages().stream().map(MessageExporte::depuis).toList(),
+          PreferencesExportees.depuis(e.preferences()));
+    }
+  }
+
+  public record AvisExporte(
+      Long id, Long missionId, int note, String commentaire, boolean masque, Instant creeLe) {
+    static AvisExporte depuis(Avis a) {
+      return new AvisExporte(
+          a.getId(),
+          a.getMissionId(),
+          a.getNote(),
+          a.getCommentaire(),
+          !a.estVisible(),
+          a.getCreeLe());
+    }
+  }
+
+  public record MessageExporte(Long id, Long missionId, String contenu, Instant creeLe) {
+    static MessageExporte depuis(MessageMission m) {
+      return new MessageExporte(m.getId(), m.getMissionId(), m.getContenu(), m.getCreeLe());
+    }
+  }
+
+  public record PreferencesExportees(
+      boolean courrielOffres, boolean courrielMessages, boolean courrielMissions) {
+    static PreferencesExportees depuis(PreferencesNotification p) {
+      return new PreferencesExportees(
+          p.isCourrielOffres(), p.isCourrielMessages(), p.isCourrielMissions());
+    }
   }
 
   public record Compte(

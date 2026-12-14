@@ -37,9 +37,15 @@ public class MissionConfiguration {
       AttributionService attributionService,
       ProfilArtisanService profilArtisanService,
       ProfilService profilService,
-      Transaction transaction) {
+      Transaction transaction,
+      NotificationService notificationService) {
     return new MissionClientService(
-        missionRepository, attributionService, profilArtisanService, profilService, transaction);
+        missionRepository,
+        attributionService,
+        profilArtisanService,
+        profilService,
+        transaction,
+        notificationService);
   }
 
   @Bean
@@ -48,9 +54,15 @@ public class MissionConfiguration {
       AttributionService attributionService,
       ProfilArtisanService profilArtisanService,
       ProfilService profilService,
-      Transaction transaction) {
+      Transaction transaction,
+      NotificationService notificationService) {
     return new MissionArtisanService(
-        missionRepository, attributionService, profilArtisanService, profilService, transaction);
+        missionRepository,
+        attributionService,
+        profilArtisanService,
+        profilService,
+        transaction,
+        notificationService);
   }
 
   @Bean
@@ -58,8 +70,9 @@ public class MissionConfiguration {
       MissionRepository missionRepository,
       AttributionService attributionService,
       Audit audit,
-      Transaction transaction) {
+      Transaction transaction,
+      NotificationService notificationService) {
     return new AdministrationMissionService(
-        missionRepository, attributionService, audit, transaction);
+        missionRepository, attributionService, audit, transaction, notificationService);
   }
 }

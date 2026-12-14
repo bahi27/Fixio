@@ -24,8 +24,8 @@ public class ProfilArtisan {
   private String description;
   private boolean disponible;
   private StatutVerification statutVerification;
-  private final double noteMoyenne;
-  private final int nombreAvis;
+  private double noteMoyenne;
+  private int nombreAvis;
   private final Instant creeLe;
   private Instant modifieLe;
   private final List<ArtisanSpecialite> specialites = new ArrayList<>();
@@ -226,6 +226,16 @@ public class ProfilArtisan {
     disponible = false;
     statutVerification = StatutVerification.REFUSE;
     suivi = new SuiviVerification(ResultatAnnuaire.NON_CONTROLE, NOM_COMPTE_SUPPRIME, maintenant);
+    modifieLe = maintenant;
+  }
+
+  /** Moyenne et nombre des avis visibles, recalcules a chaque avis depose ou masque. */
+  public void mettreAJourNotes(double moyenne, int nombre, Instant maintenant) {
+    if (moyenne < 0 || moyenne > 5 || nombre < 0 || (nombre == 0 && moyenne != 0)) {
+      throw new RegleMetierException("Note moyenne ou nombre d'avis invalide");
+    }
+    noteMoyenne = moyenne;
+    nombreAvis = nombre;
     modifieLe = maintenant;
   }
 

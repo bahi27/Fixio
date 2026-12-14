@@ -21,6 +21,9 @@ const alex = personne('Alex', '0605060708');
 const entreprise = `Plomberie ${Date.now()}`;
 const titreDemande = `Fuite sous l’évier ${Date.now()}`;
 const RUE = '12 rue des Essais';
+// Suffixe en base 36 : une suite de chiffres passerait pour un numéro de téléphone.
+const MESSAGE = `Je passe jeudi matin ${Date.now().toString(36)}`;
+const COMMENTAIRE = `Travail soigné ${Date.now().toString(36)}`;
 
 let client: Page;
 let artisan: Page;
@@ -210,6 +213,31 @@ test('la mission et les coordonnées sont visibles des deux côtés', async () =
   await verifierAccessibilite(artisan);
 });
 
+test('client et artisan échangent des messages, jamais des coordonnées', async () => {
+  const champ = artisan.getByLabel('Votre message');
+  await champ.fill(MESSAGE);
+  await artisan.getByRole('button', { name: 'Envoyer' }).click();
+  await expect(artisan.getByText(MESSAGE)).toBeVisible();
+  await expect(champ).toHaveValue('');
+  await champ.fill('Appelez-moi au 06 11 22 33 44');
+  await artisan.getByRole('button', { name: 'Envoyer' }).click();
+  await expect(artisan.getByRole('alert').filter({ hasText: /Pas de telephone/ })).toBeVisible();
+  await verifierAccessibilite(artisan);
+
+  await client.reload();
+  await client.getByRole('link', { name: /Notifications\s*\(\d+ non lue/ }).click();
+  await expect(titre(client, 'Notifications')).toBeVisible();
+  await verifierAccessibilite(client);
+  await client
+    .getByRole('link', { name: /Nouveau message sur la mission/ })
+    .first()
+    .click();
+  await expect(client.getByText(MESSAGE)).toBeVisible();
+  await client.getByRole('button', { name: /Signaler le message du/ }).click();
+  await confirmer(client, 'Signaler');
+  await expect(client.getByText('Message signalé à l’administration.')).toBeVisible();
+});
+
 test('un autre client ne voit ni la demande ni la mission', async ({ browser }) => {
   const intrus = await nouveauVisiteur(browser);
   await inscrire(intrus, personne('Dominique', '0609101112'), 'client');
@@ -239,6 +267,43 @@ test('l’artisan mène la mission à son terme', async () => {
 
   await client.goto(cheminMission);
   await expect(client.getByText('Terminée', { exact: true })).toBeVisible();
+});
+
+test('le client note l’artisan une seule fois et l’artisan lit l’avis', async () => {
+  await expect(
+    client.getByText('La mission est close : la conversation se lit seulement.'),
+  ).toBeVisible();
+  await client.getByLabel('Note').selectOption('5');
+  await client.getByLabel(/Commentaire/).fill(COMMENTAIRE);
+  await client.getByRole('button', { name: 'Publier mon avis' }).click();
+  await expect(client.getByText('Vous avez donné 5 sur 5.')).toBeVisible();
+  await expect(client.getByRole('button', { name: 'Publier mon avis' })).toHaveCount(0);
+  await verifierAccessibilite(client);
+
+  await artisan.goto('/artisan/profil');
+  await expect(artisan.getByText(COMMENTAIRE)).toBeVisible();
+  await expect(artisan.getByText(camille.prenom)).toHaveCount(0);
+  await verifierAccessibilite(artisan);
+});
+
+test('l’administrateur masque le message signalé puis l’avis', async ({ browser }) => {
+  const admin = await nouveauVisiteur(browser);
+  const { email, motDePasse } = administrateur();
+  await connecter(admin, email, motDePasse);
+  await admin.getByRole('link', { name: 'Messages signalés' }).click();
+  const signale = admin.getByRole('listitem').filter({ hasText: MESSAGE });
+  await verifierAccessibilite(admin);
+  await signale.getByRole('button', { name: /Masquer le message/ }).click();
+  await confirmer(admin, 'Masquer');
+  await expect(admin.getByText('Le message est masqué.')).toBeVisible();
+
+  await admin.getByRole('link', { name: 'Avis', exact: true }).click();
+  const avis = admin.getByRole('listitem').filter({ hasText: COMMENTAIRE });
+  await verifierAccessibilite(admin);
+  await avis.getByRole('button', { name: /Masquer l’avis/ }).click();
+  await confirmer(admin, 'Masquer');
+  await expect(avis.getByText('Masqué : hors de la note de l’artisan.')).toBeVisible();
+  await admin.context().close();
 });
 
 test('après la déconnexion, le retour arrière ne montre plus rien', async () => {

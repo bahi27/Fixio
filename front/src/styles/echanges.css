@@ -1,0 +1,119 @@
+/* Avis, messagerie et notifications. */
+
+.note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: var(--espace-1);
+  font-size: var(--taille-petit);
+  color: var(--texte-secondaire);
+}
+
+.note .icone {
+  color: var(--attente);
+}
+
+.etoiles {
+  font-size: 1.25rem;
+  letter-spacing: 0.1em;
+}
+
+.etoiles .pleine {
+  color: var(--attente);
+}
+
+.etoiles .vide {
+  color: var(--bordure-champ);
+}
+
+.cloche {
+  position: relative;
+}
+
+.pastille {
+  min-width: 1.4rem;
+  padding: 0 0.35rem;
+  border-radius: var(--rayon-pilule);
+  background: var(--erreur);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4rem;
+  text-align: center;
+}
+
+.pastille-texte {
+  display: inline-block;
+  padding: 0 var(--espace-1);
+  border-radius: var(--rayon-pilule);
+  background: var(--bleu-pale);
+  color: var(--bleu-fonce);
+  font-size: var(--taille-petit);
+  font-weight: 600;
+}
+
+.notification {
+  padding: var(--espace-2);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-grand);
+  background: var(--surface);
+}
+
+.notification.non-lue {
+  border-left: 4px solid var(--bleu);
+}
+
+.fil-messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+  margin: 0 0 var(--espace-2);
+  padding: 0;
+  list-style: none;
+}
+
+.message {
+  max-width: 85%;
+  padding: var(--espace-1) var(--espace-2);
+  border-radius: var(--rayon-grand);
+  background: var(--fond-doux);
+}
+
+.message-moi {
+  align-self: flex-end;
+  background: var(--bleu-pale);
+}
+
+.message p {
+  margin: 0.25rem 0;
+}
+
+.message-entete {
+  font-size: var(--taille-petit);
+  color: var(--texte-secondaire);
+}
+
+.cases {
+  display: grid;
+  gap: var(--espace-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.case {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-1);
+  min-height: 44px;
+}
+
+.case input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--bleu);
+}
+
+.avis {
+  margin-bottom: var(--espace-2);
+}

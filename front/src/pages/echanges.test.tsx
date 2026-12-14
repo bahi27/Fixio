@@ -1,0 +1,171 @@
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { oublierJetonCsrf } from '../api/client';
+import type { Notification } from '../api/schemas';
+import { formaterNote } from '../composants/Note';
+import { fauxServeur, pageDe, utilisateur } from '../tests/serveur';
+import { ouvrirSite } from '../tests/site';
+import { textes } from '../textes';
+import { lienDe } from './Notifications';
+
+const SESSION = 'GET /api/auth/session';
+const CSRF: [number, unknown] = [200, { jetonCsrf: 'jeton' }];
+const NON_LUES = 'GET /api/utilisateurs/moi/notifications/non-lues';
+const date = '2030-06-15T10:00:00Z';
+const { avis: ta, conversation: tc, notifications: tn, monCompte } = textes;
+const connecte = (role: 'CLIENT' | 'ARTISAN'): [number, unknown] => [
+  200,
+  { utilisateur: utilisateur(role) },
+];
+
+beforeEach(oublierJetonCsrf);
+afterEach(cleanup);
+
+const mission = (statut: string) => ({
+  mission: {
+    id: 4,
+    statut,
+    prixFinalCentimes: 12000,
+    ville: 'Lyon',
+    datePlanifiee: date,
+    dateDebut: null,
+    dateFin: null,
+    creeLe: date,
+  },
+  titreDemande: 'Fuite',
+  adresse: null,
+  artisanNomAffichage: 'Plomberie Haute',
+  artisanTelephone: null,
+});
+
+const message = (id: number, deMoi: boolean, contenu: string) => ({
+  id,
+  deMoi,
+  contenu,
+  creeLe: date,
+  masque: false,
+  signaleParMoi: false,
+});
+
+describe('mission du client', () => {
+  it('terminée : propose l’avis et laisse la conversation en lecture', async () => {
+    const appels = fauxServeur({
+      [SESSION]: connecte('CLIENT'),
+      [NON_LUES]: [200, { nombre: 0 }],
+      'GET /api/csrf': CSRF,
+      'GET /api/clients/moi/missions/4': [200, mission('TERMINEE')],
+      'GET /api/clients/moi/missions/4/avis': [200, { avis: null }],
+      'GET /api/clients/moi/missions/4/messages?page=0': [200, pageDe()],
+      'POST /api/clients/moi/missions/4/avis': [
+        201,
+        { id: 1, note: 4, commentaire: 'Soigné', creeLe: date },
+      ],
+    });
+    ouvrirSite('/missions/4');
+    fireEvent.change(await screen.findByLabelText(ta.champNote), { target: { value: '4' } });
+    fireEvent.change(screen.getByLabelText(/Commentaire/), { target: { value: 'Soigné' } });
+    fireEvent.click(screen.getByRole('button', { name: ta.envoyer }));
+    await waitFor(() => expect(appels.at(-1)?.methode).not.toBe('GET'));
+    const depot = appels.find((appel) => appel.methode === 'POST');
+    expect(depot?.corps).toEqual({ note: 4, commentaire: 'Soigné' });
+    expect(screen.getByText(tc.close)).toBeTruthy();
+  });
+
+  it('planifiée : les messages vont du plus ancien au plus récent et le formulaire se vide', async () => {
+    const appels = fauxServeur({
+      [SESSION]: connecte('CLIENT'),
+      [NON_LUES]: [200, { nombre: 2 }],
+      'GET /api/csrf': CSRF,
+      'GET /api/clients/moi/missions/4': [200, mission('PLANIFIEE')],
+      'GET /api/clients/moi/missions/4/messages?page=0': [
+        200,
+        pageDe(message(2, true, 'Second'), message(1, false, 'Premier')),
+      ],
+      'POST /api/clients/moi/missions/4/messages': [201, message(3, true, 'Merci')],
+    });
+    ouvrirSite('/missions/4');
+    await screen.findByText('Premier');
+    const textesFil = [...document.querySelectorAll('.fil-messages .texte-libre')].map(
+      (element) => element.textContent,
+    );
+    expect(textesFil).toEqual(['Premier', 'Second']);
+    expect(screen.getAllByRole('button', { name: /Signaler le message/ })).toHaveLength(1);
+    expect(screen.getByRole('link', { name: /^Notifications\s*\(2 non lues\)$/ })).toBeTruthy();
+    const champ = screen.getByLabelText(tc.champ) as HTMLTextAreaElement;
+    fireEvent.change(champ, { target: { value: 'Merci' } });
+    fireEvent.click(screen.getByRole('button', { name: tc.envoyer }));
+    await waitFor(() =>
+      expect((screen.getByLabelText(tc.champ) as HTMLTextAreaElement).value).toBe(''),
+    );
+    expect(appels.find((appel) => appel.methode === 'POST')?.corps).toEqual({ contenu: 'Merci' });
+  });
+});
+
+describe('notifications', () => {
+  const notification = (type: Notification['type']): Notification => ({
+    id: 1,
+    type,
+    cibleId: 7,
+    creeLe: date,
+    lue: false,
+  });
+
+  it('mène chaque participant vers ses propres pages', () => {
+    expect(lienDe(notification('NOUVELLE_OFFRE'), 'CLIENT')).toBe('/demandes/7');
+    expect(lienDe(notification('NOUVEAU_MESSAGE'), 'CLIENT')).toBe('/missions/7');
+    expect(lienDe(notification('NOUVEAU_MESSAGE'), 'ARTISAN')).toBe('/artisan/missions/7');
+    expect(lienDe(notification('NOUVEL_AVIS'), 'ARTISAN')).toBe('/artisan/profil');
+  });
+
+  it('liste les notifications et marque une notification comme lue', async () => {
+    const appels = fauxServeur({
+      [SESSION]: connecte('ARTISAN'),
+      [NON_LUES]: [200, { nombre: 1 }],
+      'GET /api/csrf': CSRF,
+      'GET /api/utilisateurs/moi/notifications?page=0': [
+        200,
+        pageDe(notification('OFFRE_ACCEPTEE')),
+      ],
+      'POST /api/utilisateurs/moi/notifications/1/lue': [
+        200,
+        { ...notification('OFFRE_ACCEPTEE'), lue: true },
+      ],
+    });
+    ouvrirSite('/notifications');
+    const phrase = tn.phrases.OFFRE_ACCEPTEE(7);
+    const lien = await screen.findByRole('link', { name: phrase });
+    expect(lien.getAttribute('href')).toBe('/artisan/missions/7');
+    fireEvent.click(screen.getByRole('button', { name: tn.marquerLueNom(phrase) }));
+    await waitFor(() => expect(appels.some((appel) => appel.methode === 'POST')).toBe(true));
+  });
+
+  it('enregistre les e-mails choisis, une case décochée valant non', async () => {
+    const appels = fauxServeur({
+      [SESSION]: connecte('CLIENT'),
+      [NON_LUES]: [200, { nombre: 0 }],
+      'GET /api/csrf': CSRF,
+      'GET /api/utilisateurs/moi': [200, { ...utilisateur('CLIENT'), emailConfirme: true }],
+      'GET /api/utilisateurs/moi/preferences-notification': [
+        200,
+        { offres: true, messages: true, missions: true },
+      ],
+      'PUT /api/utilisateurs/moi/preferences-notification': [
+        200,
+        { offres: true, messages: false, missions: true },
+      ],
+    });
+    ouvrirSite('/compte');
+    fireEvent.click(await screen.findByLabelText(monCompte.emailsMessages));
+    fireEvent.click(screen.getByRole('button', { name: monCompte.enregistrer }));
+    await waitFor(() => expect(appels.some((appel) => appel.methode === 'PUT')).toBe(true));
+    const choix = appels.find((appel) => appel.methode === 'PUT')?.corps;
+    expect(choix).toEqual({ offres: true, messages: false, missions: true });
+  });
+});
+
+describe('note', () => {
+  it('s’écrit à la française avec une décimale', () => {
+    expect(formaterNote(4.5)).toBe('4,5');
+    expect(formaterNote(4)).toBe('4,0');
+  });
+});
