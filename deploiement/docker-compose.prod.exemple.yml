@@ -1,0 +1,100 @@
+# Exemple de production sur un seul serveur. A copier et adapter, jamais a utiliser tel quel :
+#   cp deploiement/docker-compose.prod.exemple.yml docker-compose.prod.yml
+#   cp deploiement/prod.env.exemple prod.env   # puis remplir, hors du depot (chmod 600)
+#   docker compose -f docker-compose.prod.yml --env-file prod.env up -d --build
+# Etapes completes : docs/mise-en-production.md.
+name: fixio
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      FIXIO_DOMAINE: ${FIXIO_DOMAINE:?FIXIO_DOMAINE obligatoire}
+      FIXIO_EMAIL_ACME: ${FIXIO_EMAIL_ACME:?FIXIO_EMAIL_ACME obligatoire}
+    volumes:
+      - ./deploiement/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+      - site
+
+  site:
+    build: ./front
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+  app:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:?POSTGRES_DB obligatoire}
+      DATABASE_USERNAME: ${POSTGRES_USER:?POSTGRES_USER obligatoire}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD obligatoire}
+      BAHI27_ORIGINES_AUTORISEES: https://${FIXIO_DOMAINE}
+      BAHI27_ADMIN_EMAIL: ${BAHI27_ADMIN_EMAIL:?BAHI27_ADMIN_EMAIL obligatoire}
+      BAHI27_ADMIN_MOT_DE_PASSE: ${BAHI27_ADMIN_MOT_DE_PASSE:?BAHI27_ADMIN_MOT_DE_PASSE obligatoire}
+      BAHI27_COURRIEL_MODE: ${BAHI27_COURRIEL_MODE:-smtp}
+      BAHI27_SMTP_HOTE: ${BAHI27_SMTP_HOTE:-}
+      BAHI27_SMTP_PORT: ${BAHI27_SMTP_PORT:-587}
+      BAHI27_SMTP_UTILISATEUR: ${BAHI27_SMTP_UTILISATEUR:-}
+      BAHI27_SMTP_MOT_DE_PASSE: ${BAHI27_SMTP_MOT_DE_PASSE:-}
+      BAHI27_COURRIEL_EXPEDITEUR: ${BAHI27_COURRIEL_EXPEDITEUR:-}
+      BAHI27_PAIEMENT_MODE: ${BAHI27_PAIEMENT_MODE:-inactif}
+      BAHI27_STRIPE_CLE_SECRETE: ${BAHI27_STRIPE_CLE_SECRETE:-}
+      BAHI27_STRIPE_SECRET_WEBHOOK: ${BAHI27_STRIPE_SECRET_WEBHOOK:-}
+      BAHI27_STRIPE_LIVE: ${BAHI27_STRIPE_LIVE:-false}
+      BAHI27_ANTIVIRUS_MODE: clamav
+      BAHI27_CLAMAV_HOTE: clamav
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ecs
+    volumes:
+      - fichiers:/var/lib/fixio
+    depends_on:
+      postgres:
+        condition: service_healthy
+      clamav:
+        condition: service_started
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # Antivirus des envois. Au premier demarrage, clamd telecharge ses signatures (plusieurs
+  # minutes) : pendant ce temps, les envois de fichiers repondent 503.
+  clamav:
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    volumes:
+      - clamav:/var/lib/clamav
+
+volumes:
+  caddy_data:
+  caddy_config:
+  fichiers:
+  pgdata:
+  clamav:

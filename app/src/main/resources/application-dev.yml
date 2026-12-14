@@ -13,6 +13,9 @@ bahi27:
     mode: ${BAHI27_PAIEMENT_MODE:simulation}
   stockage:
     dossier: ${BAHI27_STOCKAGE_DOSSIER:donnees/pieces-jointes}
+  clamav:
+    # clamd du docker-compose de developpement (profil antivirus).
+    hote: ${BAHI27_CLAMAV_HOTE:localhost}
   securite:
     documentation-publique: true
     # Serveur de developpement du front (Vite) et Swagger.
