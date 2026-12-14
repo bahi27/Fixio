@@ -51,6 +51,11 @@ public class SequestreService {
     this.liens = liens;
   }
 
+  /** Faux sans prestataire configure : le site ne propose alors pas de payer. */
+  public boolean estActif() {
+    return prestataire.actif();
+  }
+
   /** Ouvre une session de paiement et donne la page ou envoyer le client. */
   public SessionPaiement payer(Long clientId, Long missionId) {
     if (!prestataire.actif()) {

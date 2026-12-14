@@ -6,6 +6,7 @@ import fr.bahi27.application.mission.MissionArtisanService;
 import fr.bahi27.application.mission.MissionClientService;
 import fr.bahi27.application.mission.MissionService;
 import fr.bahi27.application.mission.ParticipationMission;
+import fr.bahi27.application.mission.ReglesPaiement;
 import fr.bahi27.application.request.AttributionService;
 import fr.bahi27.application.request.DemandeCommand;
 import fr.bahi27.application.request.DemandeService;
@@ -87,7 +88,8 @@ public final class ScenarioMission {
             profilService,
             comptes,
             transaction,
-            NotificationsMuettes.pour(utilisateurs, profils));
+            NotificationsMuettes.pour(utilisateurs, profils),
+            ReglesPaiement.AUCUNE);
     artisanService =
         new MissionArtisanService(
             missions,
@@ -95,7 +97,8 @@ public final class ScenarioMission {
             profilService,
             comptes,
             transaction,
-            NotificationsMuettes.pour(utilisateurs, profils));
+            NotificationsMuettes.pour(utilisateurs, profils),
+            ReglesPaiement.AUCUNE);
     adresseId =
         adresseService
             .ajouter(
