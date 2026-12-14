@@ -263,6 +263,18 @@ Spécification : `docs/phase-9.md`.
 - [x] 2. Audit écran par écran et corrections de présentation
 - [x] 3. Captures « après » ; fin de phase
 
+## Phase 10 : confiance et échanges
+
+Spécification : `docs/phase-10.md`.
+
+- [ ] 1. Avis : domaine, base, application
+- [ ] 2. Avis : endpoints, note sur les offres, modération
+- [ ] 3. Messagerie : domaine, base, application
+- [ ] 4. Messagerie : endpoints, signalement, limitation de débit
+- [ ] 5. Notifications dans l'interface et par email, préférences
+- [ ] 6. RGPD : export et suppression étendus
+- [ ] 7. Site : avis, messagerie, notifications ; fin de phase
+
 ## Phase 5 : consolidation du MVP
 
 - [ ] Revue de sécurité : accès, validation, secrets, messages d'erreur
