@@ -31,36 +31,36 @@ import java.time.Duration;
 import java.time.Instant;
 
 /** Une demande publiee, deux artisans et une offre de chacun, avec de faux depots en memoire. */
-final class ScenarioMission {
+public final class ScenarioMission {
 
-  final FakeUtilisateurRepository utilisateurs = new FakeUtilisateurRepository();
-  final FakeProfilArtisanRepository profils = new FakeProfilArtisanRepository();
-  final FauxCourriel courriel = new FauxCourriel();
-  final FakeDemandeRepository demandes = new FakeDemandeRepository();
-  final FakeOffreRepository offres = new FakeOffreRepository();
-  final FakeMissionRepository missions = new FakeMissionRepository(this::participe);
-  final TransactionDirecte transaction = new TransactionDirecte();
-  final FakeAdresseRepository adresses = new FakeAdresseRepository();
-  final AdresseService adresseService = new AdresseService(adresses);
-  final ProfilArtisanService profilService;
-  final DemandeService demandeService;
-  final MissionService missionService;
-  final MissionClientService clientService;
-  final MissionArtisanService artisanService;
-  final Utilisateur client =
+  public final FakeUtilisateurRepository utilisateurs = new FakeUtilisateurRepository();
+  public final FakeProfilArtisanRepository profils = new FakeProfilArtisanRepository();
+  public final FauxCourriel courriel = new FauxCourriel();
+  public final FakeDemandeRepository demandes = new FakeDemandeRepository();
+  public final FakeOffreRepository offres = new FakeOffreRepository();
+  public final FakeMissionRepository missions = new FakeMissionRepository(this::participe);
+  public final TransactionDirecte transaction = new TransactionDirecte();
+  public final FakeAdresseRepository adresses = new FakeAdresseRepository();
+  public final AdresseService adresseService = new AdresseService(adresses);
+  public final ProfilArtisanService profilService;
+  public final DemandeService demandeService;
+  public final MissionService missionService;
+  public final MissionClientService clientService;
+  public final MissionArtisanService artisanService;
+  public final Utilisateur client =
       creerUtilisateur("client@exemple.fr", "Lea", "0600000001", Role.CLIENT);
-  final Utilisateur artisan =
+  public final Utilisateur artisan =
       creerUtilisateur("artisan@exemple.fr", "Hortense", "0600000002", Role.ARTISAN);
-  final Utilisateur autreArtisan =
+  public final Utilisateur autreArtisan =
       creerUtilisateur("autre@exemple.fr", "Paul", "0600000003", Role.ARTISAN);
-  final Utilisateur autreClient =
+  public final Utilisateur autreClient =
       creerUtilisateur("intrus@exemple.fr", "Max", "0600000004", Role.CLIENT);
-  final Long adresseId;
-  final Long demandeId;
-  final Long offreId;
-  final Long autreOffreId;
+  public final Long adresseId;
+  public final Long demandeId;
+  public final Long offreId;
+  public final Long autreOffreId;
 
-  ScenarioMission() {
+  public ScenarioMission() {
     FakeSpecialiteRepository specialites = new FakeSpecialiteRepository();
     Long specialiteId = specialites.sauvegarder(new Specialite(1L, "Fuite", null)).getId();
     CatalogueService catalogue =
@@ -97,11 +97,17 @@ final class ScenarioMission {
   }
 
   /** Accepte l'offre et rend l'identifiant de la mission creee. */
-  Long accepter() {
+  public Long accepter() {
     return missionService
         .creerDepuisAcceptation(client.getId(), demandeId, offreId)
         .mission()
         .getId();
+  }
+
+  /** Participants des missions de ce scenario. */
+  public ParticipationMission participation() {
+    return new ParticipationMission(
+        missions, new AttributionService(demandes, offres), profilService);
   }
 
   private boolean participe(Long idOffre, Long utilisateurId) {

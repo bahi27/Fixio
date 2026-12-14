@@ -267,7 +267,7 @@ Spécification : `docs/phase-9.md`.
 
 Spécification : `docs/phase-10.md`.
 
-- [ ] 1. Avis : domaine, base, application
+- [x] 1. Avis : domaine, base, application
 - [ ] 2. Avis : endpoints, note sur les offres, modération
 - [ ] 3. Messagerie : domaine, base, application
 - [ ] 4. Messagerie : endpoints, signalement, limitation de débit
