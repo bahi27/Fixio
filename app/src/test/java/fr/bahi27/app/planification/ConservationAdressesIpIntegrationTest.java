@@ -41,7 +41,9 @@ class ConservationAdressesIpIntegrationTest {
   @Test
   void la_tache_tourne_une_fois_par_jour() throws Exception {
     Scheduled planification =
-        ConservationAdressesIpPlanifiee.class.getMethod("appliquer").getAnnotation(Scheduled.class);
+        ConservationAdressesIpPlanifiee.class
+            .getMethod("declencher")
+            .getAnnotation(Scheduled.class);
 
     assertThat(planification.fixedDelayString())
         .isEqualTo("${bahi27.audit.purge-ip-delai-ms:86400000}");

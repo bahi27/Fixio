@@ -47,6 +47,10 @@ bahi27:
     # Messages envoyes dans les conversations de mission, par compte.
     messages-par-heure: 30
     requetes-par-minute: 120
+  demandes:
+    # Une demande publiee sans changement depuis cette duree (ou dont la date souhaitee est
+    # passee) est annulee automatiquement ; ses offres en attente sont refusees.
+    expiration: ${BAHI27_DEMANDES_EXPIRATION:60d}
   paiement:
     # inactif (defaut : aucun paiement en ligne), stripe (cles obligatoires) ou simulation
     # (profil dev seulement). Voir docs/paiement.md.
