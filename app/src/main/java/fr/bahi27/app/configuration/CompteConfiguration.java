@@ -8,6 +8,8 @@ import fr.bahi27.application.user.MotDePasseOublieService;
 import fr.bahi27.domain.catalog.ProfilArtisanRepository;
 import fr.bahi27.domain.common.Courriel;
 import fr.bahi27.domain.common.Transaction;
+import fr.bahi27.domain.notification.NotificationRepository;
+import fr.bahi27.domain.notification.PreferencesNotificationRepository;
 import fr.bahi27.domain.user.JetonCourrielRepository;
 import fr.bahi27.domain.user.JetonRepository;
 import fr.bahi27.domain.user.JetonService;
@@ -68,8 +70,16 @@ public class CompteConfiguration {
   public NotificationService notificationService(
       UtilisateurRepository utilisateurRepository,
       ProfilArtisanRepository profilArtisanRepository,
+      NotificationRepository notificationRepository,
+      PreferencesNotificationRepository preferencesRepository,
       Courriel courriel,
       LiensApplication liens) {
-    return new NotificationService(utilisateurRepository, profilArtisanRepository, courriel, liens);
+    return new NotificationService(
+        utilisateurRepository,
+        profilArtisanRepository,
+        notificationRepository,
+        preferencesRepository,
+        courriel,
+        liens);
   }
 }
