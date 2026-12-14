@@ -59,7 +59,8 @@ class NotificationsMissionTest {
             new AttributionService(scenario.demandes, scenario.offres),
             new FakeAudit(),
             scenario.transaction,
-            scenario.notifications)
+            scenario.notifications,
+            ReglesPaiement.AUCUNE)
         .annuler(new Acteur(99L, "203.0.113.9"), missionId, "Litige ouvert");
 
     assertEquals(TypeNotification.MISSION_ANNULEE, types(client).getFirst());

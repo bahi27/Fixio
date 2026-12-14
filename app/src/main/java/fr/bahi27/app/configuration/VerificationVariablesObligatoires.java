@@ -35,6 +35,11 @@ public class VerificationVariablesObligatoires
   static final List<String> COURRIEL_SMTP =
       List.of("BAHI27_SMTP_HOTE", "BAHI27_COURRIEL_EXPEDITEUR");
 
+  static final String PAIEMENT_MODE = "BAHI27_PAIEMENT_MODE";
+
+  static final List<String> PAIEMENT_STRIPE =
+      List.of("BAHI27_STRIPE_CLE_SECRETE", "BAHI27_STRIPE_SECRET_WEBHOOK");
+
   private static final Profiles DEVELOPPEMENT = Profiles.of("dev & !prod");
 
   @Override
@@ -48,6 +53,7 @@ public class VerificationVariablesObligatoires
     }
     List<String> problemes = new ArrayList<>(variablesManquantes(environnement));
     problemes.addAll(problemesCourriel(environnement));
+    problemes.addAll(problemesPaiement(environnement));
     if (!OriginesAutorisees.sontSures(valeur(environnement, ORIGINES))) {
       problemes.add(
           ORIGINES + " n'accepte que des adresses https://domaine, separees par des virgules");
@@ -77,6 +83,23 @@ public class VerificationVariablesObligatoires
         .filter(variable -> valeur(environnement, variable).isBlank())
         .map(
             variable -> "la variable d'environnement " + variable + " est obligatoire en mode smtp")
+        .toList();
+  }
+
+  /** La simulation accepte tout paiement : jamais hors developpement. */
+  static List<String> problemesPaiement(Environment environnement) {
+    String mode = valeur(environnement, PAIEMENT_MODE).strip().toLowerCase(Locale.ROOT);
+    if (mode.equals("simulation")) {
+      return List.of(PAIEMENT_MODE + "=simulation est reserve au profil dev");
+    }
+    if (!mode.equals("stripe")) {
+      return List.of();
+    }
+    return PAIEMENT_STRIPE.stream()
+        .filter(variable -> valeur(environnement, variable).isBlank())
+        .map(
+            variable ->
+                "la variable d'environnement " + variable + " est obligatoire en mode stripe")
         .toList();
   }
 

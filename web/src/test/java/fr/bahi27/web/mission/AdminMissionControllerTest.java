@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import fr.bahi27.application.mission.AdministrationMissionService;
+import fr.bahi27.application.mission.ReglesPaiement;
 import fr.bahi27.application.request.AttributionService;
 import fr.bahi27.domain.common.ActionAudit;
 import fr.bahi27.domain.common.RegleMetierException;
@@ -38,7 +39,8 @@ class AdminMissionControllerTest {
                 new AttributionService(scenario.demandes, scenario.offres),
                 audit,
                 scenario.transaction,
-                NotificationsMuettes.pour(scenario.utilisateurs, scenario.profils)));
+                NotificationsMuettes.pour(scenario.utilisateurs, scenario.profils),
+                ReglesPaiement.AUCUNE));
     requeteAdmin = RequetesDeTest.de(1L, Role.ADMIN);
     missionId = scenario.accepter();
   }

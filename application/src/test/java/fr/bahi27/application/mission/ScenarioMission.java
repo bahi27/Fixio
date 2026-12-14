@@ -82,10 +82,22 @@ public final class ScenarioMission {
     ProfilService comptes = new ProfilService(utilisateurs, new FakeJetonRepository());
     clientService =
         new MissionClientService(
-            missions, attributionService, profilService, comptes, transaction, notifications);
+            missions,
+            attributionService,
+            profilService,
+            comptes,
+            transaction,
+            notifications,
+            ReglesPaiement.AUCUNE);
     artisanService =
         new MissionArtisanService(
-            missions, attributionService, profilService, comptes, transaction, notifications);
+            missions,
+            attributionService,
+            profilService,
+            comptes,
+            transaction,
+            notifications,
+            ReglesPaiement.AUCUNE);
     adresseId =
         adresseService
             .ajouter(
@@ -104,6 +116,29 @@ public final class ScenarioMission {
         .creerDepuisAcceptation(client.getId(), demandeId, offreId)
         .mission()
         .getId();
+  }
+
+  /** Services de mission soumis aux regles d'un prestataire de paiement. */
+  public MissionArtisanService artisanAvec(ReglesPaiement regles) {
+    return new MissionArtisanService(
+        missions,
+        new AttributionService(demandes, offres),
+        profilService,
+        new ProfilService(utilisateurs, new FakeJetonRepository()),
+        transaction,
+        notifications,
+        regles);
+  }
+
+  public MissionClientService clientAvec(ReglesPaiement regles) {
+    return new MissionClientService(
+        missions,
+        new AttributionService(demandes, offres),
+        profilService,
+        new ProfilService(utilisateurs, new FakeJetonRepository()),
+        transaction,
+        notifications,
+        regles);
   }
 
   /** Participants des missions de ce scenario. */

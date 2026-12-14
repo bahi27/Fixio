@@ -253,6 +253,17 @@ test('un autre client ne voit ni la demande ni la mission', async ({ browser }) 
   await intrus.context().close();
 });
 
+test('le client paie la mission avant l’intervention (paiement simulé en dev)', async () => {
+  await client.goto(cheminMission);
+  await client.getByRole('button', { name: /^Payer / }).click();
+  await expect(client.getByText('Paiement reçu. L’artisan peut commencer.')).toBeVisible();
+  await expect(client.getByText('Payé', { exact: true })).toBeVisible();
+  await verifierAccessibilite(client);
+
+  await artisan.reload();
+  await expect(artisan.getByText(/Le client a payé/)).toBeVisible();
+});
+
 test('l’artisan mène la mission à son terme', async () => {
   await artisan.getByLabel('Date et heure de l’intervention').fill(`${dans(3)}T09:30`);
   await artisan.getByRole('button', { name: 'Fixer la date' }).click();
@@ -267,6 +278,18 @@ test('l’artisan mène la mission à son terme', async () => {
 
   await client.goto(cheminMission);
   await expect(client.getByText('Terminée', { exact: true })).toBeVisible();
+});
+
+test('le client confirme la fin et le paiement devient dû à l’artisan', async () => {
+  await client.getByRole('button', { name: 'Confirmer la fin et verser le paiement' }).click();
+  await confirmer(client, 'Confirmer la fin et verser le paiement');
+  await expect(client.getByText('Merci, le paiement est dû à l’artisan.')).toBeVisible();
+  await verifierAccessibilite(client);
+
+  await artisan.getByRole('link', { name: 'Paiements' }).click();
+  await expect(titre(artisan, 'Mes paiements')).toBeVisible();
+  await expect(artisan.getByText('Versé', { exact: true })).toBeVisible();
+  await verifierAccessibilite(artisan);
 });
 
 test('le client note l’artisan une seule fois et l’artisan lit l’avis', async () => {

@@ -279,11 +279,11 @@ Spécification : `docs/phase-10.md`.
 
 Spécification : `docs/phase-11.md`.
 
-- [ ] 1. Paiement : domaine, base, application (séquestre)
-- [ ] 2. Adaptateurs Stripe (mode test), simulation et inactif
-- [ ] 3. Endpoints client, artisan, administration et webhook signé
-- [ ] 4. Site : paiement de la mission, paiements de l'artisan, tableau de bord admin
-- [ ] 5. docs/paiement.md, README, rapport ; fin de phase
+- [x] 1. Paiement : domaine, base, application (séquestre)
+- [x] 2. Adaptateurs Stripe (mode test), simulation et inactif
+- [x] 3. Endpoints client, artisan, administration et webhook signé
+- [x] 4. Site : paiement de la mission, paiements de l'artisan, tableau de bord admin
+- [x] 5. docs/paiement.md, README, rapport ; fin de phase
 
 ## Phase 5 : consolidation du MVP
 
@@ -469,3 +469,6 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-12-14 | Phase 10 : messagerie ouverte de l'acceptation à la fin ou l'annulation (close ensuite, 400) ; texte seul, 1000 caractères ; tout email ou numéro de 9 chiffres ou plus est refusé (400) pendant toute la mission, pas seulement avant la planification ; 30 messages par heure et par compte | Règle la plus simple et la plus sûre : les coordonnées passent par le détail de mission, jamais par les messages |
 | 2026-12-14 | Phase 10 : notifications dans le site pour tout événement ; email seulement si l'adresse est confirmée et la catégorie (offres, messages, missions) acceptée ; un seul email tant qu'un message de la mission reste non lu | Évite les rafales ; les notifications restent visibles même sans email |
 | 2026-12-14 | Phase 10 : suppression du compte = notifications et préférences effacées, texte des messages remplacé par « Message supprime », commentaire des avis retiré en gardant la note | La moyenne de l'artisan et l'historique de la conversation restent cohérents |
+| 2026-12-14 | Phase 11 : séquestre simple EN_ATTENTE → PAYE → LIBERE (dû à l'artisan) ou REMBOURSE ; paiement proposé dans le détail de mission après l'acceptation, exigé avant le démarrage (400) ; annulation = remboursement intégral, un échec de Stripe laisse PAYE et l'admin relance | L'acceptation ne change pas ; aucun virement automatique (Stripe Connect est une décision humaine, `docs/paiement.md`) |
+| 2026-12-14 | Phase 11 : `BAHI27_PAIEMENT_MODE` = `inactif` par défaut, `stripe` (clés obligatoires, clé live refusée sans `BAHI27_STRIPE_LIVE=true`), `simulation` refusé hors `dev` ; adaptateur Stripe en HTTP sans bibliothèque | Aucune dépendance ajoutée ; un déploiement existant ne change pas de comportement |
+| 2026-12-14 | Phase 11 : route publique `POST /api/paiements/webhook` (exigée par la consigne « webhooks signés ») : signature HMAC-SHA256 avec 5 min de tolérance, sans CSRF, idempotente par identifiant d'événement ; litige Stripe = drapeau qui bloque la confirmation du client, l'admin tranche | Seule route publique nouvelle de la phase |

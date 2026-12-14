@@ -296,6 +296,43 @@ export const schemaPreferences = z.object({
   missions: z.boolean(),
 });
 
+const statutPaiement = z.enum(['EN_ATTENTE', 'PAYE', 'LIBERE', 'REMBOURSE']);
+
+/** Paiement vu par un participant : ni référence du prestataire, ni donnée de carte. */
+export const schemaPaiement = z.object({
+  missionId: identifiant,
+  statut: statutPaiement,
+  montantCentimes: centimes,
+  litige: z.boolean(),
+  creeLe: date,
+  payeLe: date.nullable(),
+  clotureLe: date.nullable(),
+});
+
+export const schemaPaiementDeLaMission = z.object({
+  enLigne: z.boolean(),
+  paiement: schemaPaiement.nullable(),
+});
+
+export const schemaSessionPaiement = z.object({ url: z.string(), payee: z.boolean() });
+
+export const schemaPaiementAdmin = z.object({
+  id: identifiant,
+  missionId: identifiant,
+  clientId: identifiant,
+  profilArtisanId: identifiant,
+  montantCentimes: centimes,
+  statut: statutPaiement,
+  sessionExterne: z.string().nullable(),
+  paiementExterne: z.string().nullable(),
+  creeLe: date,
+  payeLe: date.nullable(),
+  litigeLe: date.nullable(),
+  clotureLe: date.nullable(),
+});
+
+export type Paiement = z.infer<typeof schemaPaiement>;
+export type PaiementAdmin = z.infer<typeof schemaPaiementAdmin>;
 export type Avis = z.infer<typeof schemaAvis>;
 export type AvisAdmin = z.infer<typeof schemaAvisAdmin>;
 export type Message = z.infer<typeof schemaMessage>;

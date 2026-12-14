@@ -26,6 +26,7 @@ public class MissionClientService {
   private final ProfilService profilService;
   private final Transaction transaction;
   private final NotificationService notifications;
+  private final ReglesPaiement reglesPaiement;
 
   public MissionClientService(
       MissionRepository missionRepository,
@@ -33,13 +34,15 @@ public class MissionClientService {
       ProfilArtisanService profilArtisanService,
       ProfilService profilService,
       Transaction transaction,
-      NotificationService notifications) {
+      NotificationService notifications,
+      ReglesPaiement reglesPaiement) {
     this.missionRepository = missionRepository;
     this.attributionService = attributionService;
     this.profilArtisanService = profilArtisanService;
     this.profilService = profilService;
     this.transaction = transaction;
     this.notifications = notifications;
+    this.reglesPaiement = reglesPaiement;
   }
 
   public PageResultat<Mission> listerSiennes(Long clientId, PageRequete page) {
@@ -65,24 +68,23 @@ public class MissionClientService {
 
   /** Une fois le travail commence, seul l'artisan peut encore annuler ; il est prevenu apres. */
   public Mission annuler(Long clientId, Long missionId) {
-    MissionAttribuee annulee =
-        transaction.executer(
-            () -> {
-              MissionAttribuee sienne = trouverSienne(clientId, missionId);
-              Mission mission = sienne.mission();
-              if (mission.getStatut() != StatutMission.PLANIFIEE) {
-                throw new RegleMetierException(
-                    "Vous ne pouvez annuler qu'une mission qui n'a pas commence");
-              }
-              Instant maintenant = Instant.now();
-              mission.annuler(maintenant);
-              attributionService.annulerDemande(sienne.attribution().demandeId(), maintenant);
-              return new MissionAttribuee(
-                  missionRepository.sauvegarder(mission), sienne.attribution());
-            });
+    MissionAttribuee annulee = transaction.executer(() -> annulerSienne(clientId, missionId));
     notifications.missionModifieePourArtisan(
         annulee.attribution().artisanId(), TypeNotification.MISSION_ANNULEE, missionId);
+    reglesPaiement.apresAnnulation(missionId);
     return annulee.mission();
+  }
+
+  private MissionAttribuee annulerSienne(Long clientId, Long missionId) {
+    MissionAttribuee sienne = trouverSienne(clientId, missionId);
+    Mission mission = sienne.mission();
+    if (mission.getStatut() != StatutMission.PLANIFIEE) {
+      throw new RegleMetierException("Vous ne pouvez annuler qu'une mission qui n'a pas commence");
+    }
+    Instant maintenant = Instant.now();
+    mission.annuler(maintenant);
+    attributionService.annulerDemande(sienne.attribution().demandeId(), maintenant);
+    return new MissionAttribuee(missionRepository.sauvegarder(mission), sienne.attribution());
   }
 
   /** Mission absente ou d'un autre client : meme reponse, son existence n'est pas revelee. */

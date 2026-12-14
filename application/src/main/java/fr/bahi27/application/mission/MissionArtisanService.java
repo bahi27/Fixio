@@ -28,6 +28,7 @@ public class MissionArtisanService {
   private final ProfilService profilService;
   private final Transaction transaction;
   private final NotificationService notifications;
+  private final ReglesPaiement reglesPaiement;
 
   public MissionArtisanService(
       MissionRepository missionRepository,
@@ -35,13 +36,15 @@ public class MissionArtisanService {
       ProfilArtisanService profilArtisanService,
       ProfilService profilService,
       Transaction transaction,
-      NotificationService notifications) {
+      NotificationService notifications,
+      ReglesPaiement reglesPaiement) {
     this.missionRepository = missionRepository;
     this.attributionService = attributionService;
     this.profilArtisanService = profilArtisanService;
     this.profilService = profilService;
     this.transaction = transaction;
     this.notifications = notifications;
+    this.reglesPaiement = reglesPaiement;
   }
 
   public PageResultat<Mission> listerSiennes(Long utilisateurId, PageRequete page) {
@@ -72,12 +75,16 @@ public class MissionArtisanService {
         (sienne, maintenant) -> sienne.mission().planifier(date, maintenant));
   }
 
+  /** Avec un prestataire de paiement, la mission doit etre payee avant de commencer. */
   public Mission demarrer(Long utilisateurId, Long missionId) {
     return agir(
         utilisateurId,
         missionId,
         TypeNotification.MISSION_DEMARREE,
-        (sienne, maintenant) -> sienne.mission().demarrer(maintenant));
+        (sienne, maintenant) -> {
+          reglesPaiement.avantDemarrage(missionId);
+          sienne.mission().demarrer(maintenant);
+        });
   }
 
   /** La demande passe TERMINEE dans la meme transaction. */
@@ -92,8 +99,16 @@ public class MissionArtisanService {
         });
   }
 
-  /** La demande passe ANNULEE dans la meme transaction, sans etre rouverte. */
+  /**
+   * La demande passe ANNULEE dans la meme transaction, sans etre rouverte ; le client rembourse.
+   */
   public Mission annuler(Long utilisateurId, Long missionId) {
+    Mission annulee = annulerSienne(utilisateurId, missionId);
+    reglesPaiement.apresAnnulation(missionId);
+    return annulee;
+  }
+
+  private Mission annulerSienne(Long utilisateurId, Long missionId) {
     return agir(
         utilisateurId,
         missionId,

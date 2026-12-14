@@ -8,5 +8,6 @@ public enum CibleAudit {
   DEMANDE,
   MISSION,
   AVIS,
-  MESSAGE
+  MESSAGE,
+  PAIEMENT
 }

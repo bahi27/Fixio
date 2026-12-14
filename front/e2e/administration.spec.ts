@@ -32,6 +32,7 @@ for (const [lien, titre] of [
   ['Demandes', 'Demandes'],
   ['Offres', 'Offres'],
   ['Missions', 'Missions'],
+  ['Paiements', 'Paiements'],
   ['Journal', 'Journal d’audit'],
 ] as const) {
   test(`l’écran « ${titre} » est accessible`, async () => {
