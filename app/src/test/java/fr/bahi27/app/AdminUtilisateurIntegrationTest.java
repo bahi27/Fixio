@@ -61,7 +61,7 @@ class AdminUtilisateurIntegrationTest {
     assertThat(statut("POST", UTILISATEURS + "/" + id + "/reactivation", admin)).isEqualTo(200);
     assertThat(connexion("suspendu@exemple.fr")).isEqualTo(200);
     assertThat(requetes.envoyer("GET", "/api/admin/audit?cibleId=" + id, null, admin).body())
-        .contains("UTILISATEUR_SUSPENDU", "UTILISATEUR_REACTIVE", "\"detail\":\"Abus\"");
+        .contains("UTILISATEUR_SUSPENDU", "UTILISATEUR_REACTIVE", "\"detail\":\"motif fourni\"");
   }
 
   @Test
