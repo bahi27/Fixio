@@ -12,6 +12,7 @@ import fr.bahi27.domain.mission.StatutMission;
 import fr.bahi27.domain.request.StatutDemande;
 import fr.bahi27.domain.user.Role;
 import fr.bahi27.web.common.FakeAudit;
+import fr.bahi27.web.common.NotificationsMuettes;
 import fr.bahi27.web.common.RequetesDeTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,7 +37,8 @@ class AdminMissionControllerTest {
                 scenario.missions,
                 new AttributionService(scenario.demandes, scenario.offres),
                 audit,
-                scenario.transaction));
+                scenario.transaction,
+                NotificationsMuettes.pour(scenario.utilisateurs, scenario.profils)));
     requeteAdmin = RequetesDeTest.de(1L, Role.ADMIN);
     missionId = scenario.accepter();
   }

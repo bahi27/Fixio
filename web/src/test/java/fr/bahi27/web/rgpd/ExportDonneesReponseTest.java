@@ -3,9 +3,11 @@ package fr.bahi27.web.rgpd;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import fr.bahi27.application.rgpd.DonneesPersonnelles;
+import fr.bahi27.application.rgpd.EchangesPersonnels;
 import fr.bahi27.domain.mission.AdresseIntervention;
 import fr.bahi27.domain.mission.Mission;
 import fr.bahi27.domain.mission.StatutMission;
+import fr.bahi27.domain.notification.PreferencesNotification;
 import fr.bahi27.domain.user.Adresse;
 import fr.bahi27.domain.user.Role;
 import fr.bahi27.domain.user.StatutUtilisateur;
@@ -28,6 +30,14 @@ class ExportDonneesReponseTest {
         .containsExactly(
             "id", "statut", "prixFinalCentimes", "codePostal", "ville", "datePlanifiee", "creeLe");
     assertThat(noms(ExportDonneesReponse.Compte.class)).doesNotContain("motDePasseHash", "id");
+  }
+
+  @Test
+  void avis_et_messages_exportes_ne_nomment_jamais_l_autre_participant() {
+    assertThat(noms(ExportDonneesReponse.AvisExporte.class))
+        .containsExactly("id", "missionId", "note", "commentaire", "masque", "creeLe");
+    assertThat(noms(ExportDonneesReponse.MessageExporte.class))
+        .containsExactly("id", "missionId", "contenu", "creeLe");
   }
 
   @Test
@@ -71,7 +81,12 @@ class ExportDonneesReponseTest {
                         Optional.empty(),
                         List.of(),
                         List.of(),
-                        List.of(mission)),
+                        List.of(mission),
+                        new EchangesPersonnels.Export(
+                            List.of(),
+                            List.of(),
+                            List.of(),
+                            PreferencesNotification.parDefaut(compte.getId()))),
                     MAINTENANT));
 
     assertThat(json)
