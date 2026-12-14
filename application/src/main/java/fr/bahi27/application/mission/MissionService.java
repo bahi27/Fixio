@@ -1,5 +1,6 @@
 package fr.bahi27.application.mission;
 
+import fr.bahi27.application.notification.NotificationService;
 import fr.bahi27.application.request.OffreAcceptee;
 import fr.bahi27.application.request.OffreClientService;
 import fr.bahi27.application.user.AdresseComplete;
@@ -17,36 +18,39 @@ public class MissionService {
   private final OffreClientService offreClientService;
   private final AdresseService adresseService;
   private final Transaction transaction;
+  private final NotificationService notificationService;
 
   public MissionService(
       MissionRepository missionRepository,
       OffreClientService offreClientService,
       AdresseService adresseService,
-      Transaction transaction) {
+      Transaction transaction,
+      NotificationService notificationService) {
     this.missionRepository = missionRepository;
     this.offreClientService = offreClientService;
     this.adresseService = adresseService;
     this.transaction = transaction;
+    this.notificationService = notificationService;
+  }
+
+  /** L'artisan est prevenu par email une fois la mission enregistree. */
+  public MissionCreee creerDepuisAcceptation(Long clientId, Long demandeId, Long offreId) {
+    MissionCreee creee = transaction.executer(() -> creer(clientId, demandeId, offreId));
+    notificationService.offreAcceptee(creee.offre().artisanId(), creee.mission().getId());
+    return creee;
   }
 
   /**
    * Une seule transaction : si la mission ne peut pas etre creee, l'acceptation est annulee en
    * entier (offres et demande reprennent leur etat).
    */
-  public MissionCreee creerDepuisAcceptation(Long clientId, Long demandeId, Long offreId) {
-    return transaction.executer(
-        () -> {
-          OffreAcceptee acceptee = offreClientService.accepter(clientId, demandeId, offreId);
-          AdresseComplete adresse =
-              adresseService.trouverAdresseComplete(clientId, acceptee.adresseId());
-          Mission mission =
-              new Mission(
-                  offreId,
-                  acceptee.prixCentimes(),
-                  versAdresseIntervention(adresse),
-                  Instant.now());
-          return new MissionCreee(acceptee, missionRepository.sauvegarder(mission));
-        });
+  private MissionCreee creer(Long clientId, Long demandeId, Long offreId) {
+    OffreAcceptee acceptee = offreClientService.accepter(clientId, demandeId, offreId);
+    AdresseComplete adresse = adresseService.trouverAdresseComplete(clientId, acceptee.adresseId());
+    Mission mission =
+        new Mission(
+            offreId, acceptee.prixCentimes(), versAdresseIntervention(adresse), Instant.now());
+    return new MissionCreee(acceptee, missionRepository.sauvegarder(mission));
   }
 
   private static AdresseIntervention versAdresseIntervention(AdresseComplete adresse) {

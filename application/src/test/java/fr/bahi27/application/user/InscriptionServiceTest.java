@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import fr.bahi27.application.notification.FauxCourriel;
+import fr.bahi27.application.notification.NotificationsDeTest;
+import fr.bahi27.application.request.TransactionDirecte;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.user.Role;
 import fr.bahi27.domain.user.Utilisateur;
@@ -14,11 +17,21 @@ class InscriptionServiceTest {
 
   private FakeUtilisateurRepository utilisateurRepository;
   private InscriptionService inscriptionService;
+  private final FauxCourriel courriel = new FauxCourriel();
 
   @BeforeEach
   void preparer() {
     utilisateurRepository = new FakeUtilisateurRepository();
-    inscriptionService = new InscriptionService(utilisateurRepository, new FakePasswordHasher());
+    FakeJetonRepository jetons = new FakeJetonRepository();
+    ConfirmationEmailService confirmation =
+        new ConfirmationEmailService(
+            utilisateurRepository,
+            new EmissionJetonCourriel(new FakeJetonCourrielRepository(), jetons),
+            courriel,
+            NotificationsDeTest.LIENS,
+            new TransactionDirecte());
+    inscriptionService =
+        new InscriptionService(utilisateurRepository, new FakePasswordHasher(), confirmation);
   }
 
   @Test
@@ -34,6 +47,7 @@ class InscriptionServiceTest {
                 Role.CLIENT));
 
     assertEquals("jean.dupont@exemple.fr", cree.getEmail());
+    assertEquals("jean.dupont@exemple.fr", courriel.dernier().destinataire());
     assertEquals(Role.CLIENT, cree.getRole());
     assertEquals("hache:motdepasse-solide", cree.getMotDePasseHash());
     assertNotEquals("motdepasse-solide", cree.getMotDePasseHash());
