@@ -97,6 +97,20 @@ class MissionRepositoryJpaTest {
   }
 
   @Test
+  void laRueAnonymiseeDUneMissionTermineeEstEnregistree() {
+    Mission mission = repository.sauvegarder(mission(offres.creerOffre(client, artisan)));
+    mission.annulerAvecMotif("Compte supprime", MAINTENANT.plusSeconds(1));
+    repository.sauvegarder(mission);
+    mission.anonymiserAdresse(MAINTENANT.plusSeconds(2));
+    repository.sauvegarder(mission);
+
+    Mission relue = repository.trouverParId(mission.getId()).orElseThrow();
+
+    assertThat(relue.getAdresse().rue()).isEqualTo(Mission.RUE_SUPPRIMEE);
+    assertThat(relue.getAdresse().ville()).isEqualTo(ADRESSE.ville());
+  }
+
+  @Test
   void lAdministrateurFiltreLesMissionsParStatutEtOffre() {
     Long offre1 = offres.creerOffre(client, artisan);
     Mission annulee = repository.sauvegarder(mission(offre1));
