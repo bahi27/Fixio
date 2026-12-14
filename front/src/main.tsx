@@ -11,6 +11,7 @@ import './styles/formulaires.css';
 import './styles/cartes.css';
 import './styles/entete.css';
 import './styles/pages.css';
+import './styles/echanges.css';
 
 const requetes = creerRequetes();
 surSessionPerdue(() => requetes.setQueryData(CLE_SESSION, null));

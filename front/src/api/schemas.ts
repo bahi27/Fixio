@@ -105,6 +105,8 @@ export const schemaOffreRecue = offre.extend({
   artisan: z
     .object({
       nomAffichage: z.string(),
+      noteMoyenne: z.number(),
+      nombreAvis: z.number().int(),
       tarifHoraireIndicatifCentimes: centimes.nullable(),
       villeIntervention: z.string(),
     })
@@ -232,6 +234,75 @@ export const schemaEvenementAudit = z.object({
   creeLe: date,
 });
 
+export const schemaAvis = z.object({
+  id: identifiant,
+  note: z.number().int(),
+  commentaire: z.string().nullable(),
+  creeLe: date,
+});
+
+export const schemaAvisDeLaMission = z.object({ avis: schemaAvis.nullable() });
+
+export const schemaAvisAdmin = schemaAvis.extend({
+  missionId: identifiant,
+  profilArtisanId: identifiant,
+  masque: z.boolean(),
+});
+
+/** Message vu par un participant : jamais le nom ni l'identifiant de l'autre. */
+export const schemaMessage = z.object({
+  id: identifiant,
+  deMoi: z.boolean(),
+  contenu: z.string().nullable(),
+  creeLe: date,
+  masque: z.boolean(),
+  signaleParMoi: z.boolean(),
+});
+
+export const schemaMessageSignale = z.object({
+  id: identifiant,
+  missionId: identifiant,
+  auteurId: identifiant,
+  contenu: z.string().nullable(),
+  creeLe: date,
+  signaleLe: date.nullable(),
+  masque: z.boolean(),
+});
+
+export const schemaTypeNotification = z.enum([
+  'NOUVELLE_OFFRE',
+  'OFFRE_ACCEPTEE',
+  'NOUVEAU_MESSAGE',
+  'MISSION_PLANIFIEE',
+  'MISSION_DEMARREE',
+  'MISSION_TERMINEE',
+  'MISSION_ANNULEE',
+  'NOUVEL_AVIS',
+]);
+
+export const schemaNotification = z.object({
+  id: identifiant,
+  type: schemaTypeNotification,
+  cibleId: identifiant,
+  creeLe: date,
+  lue: z.boolean(),
+});
+
+export const schemaNonLues = z.object({ nombre: z.number().int() });
+
+export const schemaPreferences = z.object({
+  offres: z.boolean(),
+  messages: z.boolean(),
+  missions: z.boolean(),
+});
+
+export type Avis = z.infer<typeof schemaAvis>;
+export type AvisAdmin = z.infer<typeof schemaAvisAdmin>;
+export type Message = z.infer<typeof schemaMessage>;
+export type MessageSignale = z.infer<typeof schemaMessageSignale>;
+export type TypeNotification = z.infer<typeof schemaTypeNotification>;
+export type Notification = z.infer<typeof schemaNotification>;
+export type Preferences = z.infer<typeof schemaPreferences>;
 export type Role = z.infer<typeof schemaRole>;
 export type Urgence = z.infer<typeof schemaUrgence>;
 export type Utilisateur = z.infer<typeof schemaUtilisateur>;
