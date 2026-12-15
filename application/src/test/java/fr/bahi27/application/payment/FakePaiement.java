@@ -100,8 +100,8 @@ public class FakePaiement implements Paiement {
 
   @Override
   public String transferer(DemandeTransfert demande, String cleIdempotence) {
-    panne(transfertEnPanne);
     cles.add(cleIdempotence);
+    panne(transfertEnPanne);
     transferts.add(demande);
     return "tr_" + demande.transfertId();
   }

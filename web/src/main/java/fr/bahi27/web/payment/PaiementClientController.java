@@ -2,6 +2,7 @@ package fr.bahi27.web.payment;
 
 import fr.bahi27.application.payment.SequestreService;
 import fr.bahi27.domain.payment.SessionPaiement;
+import fr.bahi27.web.common.ActeurCourant;
 import fr.bahi27.web.common.UtilisateurCourant;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
@@ -25,12 +26,8 @@ public class PaiementClientController {
   @GetMapping
   public PaiementDeLaMissionReponse consulter(
       HttpServletRequest requete, @PathVariable Long missionId) {
-    return new PaiementDeLaMissionReponse(
-        service.estActif(),
-        service
-            .consulterPourClient(clientId(requete), missionId)
-            .map(PaiementReponse::depuis)
-            .orElse(null));
+    return PaiementDeLaMissionReponse.depuis(
+        service.estActif(), service.consulterPourClient(clientId(requete), missionId));
   }
 
   @PostMapping
@@ -42,7 +39,7 @@ public class PaiementClientController {
 
   @PostMapping("/fin")
   public PaiementReponse confirmerFin(HttpServletRequest requete, @PathVariable Long missionId) {
-    return PaiementReponse.depuis(service.confirmerFin(clientId(requete), missionId));
+    return PaiementReponse.depuis(service.confirmerFin(ActeurCourant.depuis(requete), missionId));
   }
 
   private static Long clientId(HttpServletRequest requete) {

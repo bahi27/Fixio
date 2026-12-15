@@ -42,4 +42,14 @@ public record LiensApplication(String base) {
   public String preferences() {
     return base + "/compte";
   }
+
+  /** Retour de l'inscription de l'artisan chez le prestataire de paiement. */
+  public String versementsRetour() {
+    return base + "/artisan/versements?retour=1";
+  }
+
+  /** Lien d'inscription expire : la page en demande un nouveau. */
+  public String versementsRafraichir() {
+    return base + "/artisan/versements?rafraichir=1";
+  }
 }

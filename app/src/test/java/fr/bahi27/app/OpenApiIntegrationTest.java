@@ -179,6 +179,20 @@ class OpenApiIntegrationTest {
   }
 
   @Test
+  void chaqueEndpointDesVersementsEstDocumenteAvecSonRole() throws Exception {
+    assertThat(obtenir("/v3/api-docs").body())
+        .contains("Etat de son compte de versement, null avant la demande (role ARTISAN)")
+        .contains("Recevoir ses paiements : cree le compte Express au besoin")
+        .contains("Relire l'etat de son compte chez le prestataire, au retour de l'inscription")
+        .contains("Lister ses versements : brut, commission, net et statut (role ARTISAN, pagine)")
+        .contains("Lister les comptes de versement des artisans, filtres par etat (role ADMIN)")
+        .contains("Lister les versements, filtres par statut, echecs compris (role ADMIN)")
+        .contains("Relancer un versement tout de suite ; journalise (role ADMIN)")
+        .contains("Annuler chez le prestataire un versement deja fait ; journalise (role ADMIN)")
+        .contains("Role ARTISAN et profil verifie requis");
+  }
+
+  @Test
   void chaque_route_annonce_la_limitation_de_debit() throws Exception {
     JsonNode chemins = new ObjectMapper().readTree(obtenir("/v3/api-docs").body()).get("paths");
 

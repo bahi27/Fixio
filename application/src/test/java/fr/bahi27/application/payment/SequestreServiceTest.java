@@ -10,7 +10,6 @@ import fr.bahi27.application.mission.MissionArtisanService;
 import fr.bahi27.application.mission.MissionClientService;
 import fr.bahi27.application.mission.ReglesPaiement;
 import fr.bahi27.application.mission.ScenarioMission;
-import fr.bahi27.application.notification.NotificationsDeTest;
 import fr.bahi27.domain.common.Acteur;
 import fr.bahi27.domain.common.ActionAudit;
 import fr.bahi27.domain.common.PageRequete;
@@ -28,39 +27,28 @@ import org.junit.jupiter.api.Test;
 
 class SequestreServiceTest {
 
-  private final ScenarioMission scenario = new ScenarioMission();
-  private final FakePaiementMissionRepository paiements = new FakePaiementMissionRepository();
-  private final FakePaiement prestataire = new FakePaiement();
-  private final FakeAudit audit = new FakeAudit();
-  private final RemboursementPaiements remboursements =
-      new RemboursementPaiements(paiements, prestataire, scenario.transaction);
-  private final ReceptionEvenementsPaiement reception =
-      new ReceptionEvenementsPaiement(
-          paiements, new FakeEvenementPaiementRepository(), prestataire, scenario.transaction);
-  private final AdministrationPaiementsService administration =
-      new AdministrationPaiementsService(paiements, remboursements, audit, scenario.transaction);
-  private SequestreService sequestre;
+  private final MontagePaiement montage = new MontagePaiement();
+  private final ScenarioMission scenario = montage.scenario;
+  private final FakePaiementMissionRepository paiements = montage.paiements;
+  private final FakePaiement prestataire = montage.prestataire;
+  private final FakeAudit audit = montage.audit;
+  private final RemboursementPaiements remboursements = montage.remboursements;
+  private final ReceptionEvenementsPaiement reception = montage.reception;
+  private final AdministrationPaiementsService administration = montage.administration;
+  private final SequestreService sequestre = montage.sequestre;
   private Long client;
   private Long artisan;
   private Long missionId;
 
   @BeforeEach
   void preparer() {
-    sequestre =
-        new SequestreService(
-            paiements,
-            scenario.participation(),
-            scenario.profilService,
-            prestataire,
-            scenario.transaction,
-            NotificationsDeTest.LIENS);
     client = scenario.client.getId();
     artisan = scenario.artisan.getId();
     missionId = scenario.accepter();
   }
 
   private ReglesPaiement regles() {
-    return new ReglesPaiement(sequestre::exigerPaye, remboursements::apresAnnulation);
+    return montage.regles();
   }
 
   private Long paye() {
@@ -79,7 +67,7 @@ class SequestreServiceTest {
     assertEquals(
         "https://fixio.test/missions/" + missionId + "?paiement=retour",
         prestataire.ouvertures.getFirst().urlRetour());
-    PaiementMission enAttente = sequestre.consulterPourClient(client, missionId).orElseThrow();
+    PaiementMission enAttente = sequestre.consulterPourClient(client, missionId).paiement();
     assertEquals(StatutPaiement.EN_ATTENTE, enAttente.getStatut());
     assertEquals("cs_1", enAttente.getSessionExterne());
     sequestre.payer(client, missionId);
@@ -95,8 +83,18 @@ class SequestreServiceTest {
         () -> sequestre.consulterPourArtisan(scenario.autreArtisan.getId(), missionId));
     paye();
     assertThrows(RegleMetierException.class, () -> sequestre.payer(client, missionId));
-    assertTrue(sequestre.consulterPourArtisan(artisan, missionId).orElseThrow().estPaye());
+    assertTrue(sequestre.consulterPourArtisan(artisan, missionId).paiement().estPaye());
     assertEquals(1, sequestre.listerPourArtisan(artisan, new PageRequete(0, 20)).total());
+  }
+
+  @Test
+  void avant_tout_paiement_le_suivi_dit_seulement_si_l_artisan_peut_recevoir_des_fonds() {
+    SuiviPaiement suivi = sequestre.consulterPourClient(client, missionId);
+    assertEquals(null, suivi.paiement());
+    assertEquals(null, suivi.versement());
+    assertFalse(suivi.compteArtisanActif());
+    assertEquals(0, sequestre.listerVersementsPourArtisan(artisan, new PageRequete(0, 20)).total());
+    assertEquals(0, sequestre.listerVersementsPourArtisan(client, new PageRequete(0, 20)).total());
   }
 
   @Test
@@ -116,20 +114,26 @@ class SequestreServiceTest {
     artisanService.demarrer(artisan, missionId);
     artisanService.terminer(artisan, missionId);
 
-    PaiementMission libere = sequestre.confirmerFin(client, missionId);
+    PaiementMission libere = sequestre.confirmerFin(new Acteur(client, null), missionId);
 
     assertEquals(StatutPaiement.LIBERE, libere.getStatut());
-    assertThrows(RegleMetierException.class, () -> sequestre.confirmerFin(client, missionId));
+    assertThrows(
+        RegleMetierException.class,
+        () -> sequestre.confirmerFin(new Acteur(client, null), missionId));
   }
 
   @Test
   void la_fin_ne_se_confirme_ni_avant_la_fin_ni_sans_paiement() {
-    assertThrows(RegleMetierException.class, () -> sequestre.confirmerFin(client, missionId));
+    assertThrows(
+        RegleMetierException.class,
+        () -> sequestre.confirmerFin(new Acteur(client, null), missionId));
     MissionArtisanService artisanService = scenario.artisanAvec(ReglesPaiement.AUCUNE);
     artisanService.planifier(artisan, missionId, Instant.now().plus(1, ChronoUnit.DAYS));
     artisanService.demarrer(artisan, missionId);
     artisanService.terminer(artisan, missionId);
-    assertThrows(RegleMetierException.class, () -> sequestre.confirmerFin(client, missionId));
+    assertThrows(
+        RegleMetierException.class,
+        () -> sequestre.confirmerFin(new Acteur(client, null), missionId));
   }
 
   @Test
@@ -159,7 +163,8 @@ class SequestreServiceTest {
     administration.rembourser(admin, id);
 
     assertEquals(StatutPaiement.REMBOURSE, paiements.trouverParId(id).orElseThrow().getStatut());
-    assertEquals(ActionAudit.PAIEMENT_REMBOURSE, audit.evenements().getFirst().action());
+    assertEquals(ActionAudit.PAIEMENT_REMBOURSE, audit.evenements().getLast().action());
+    assertEquals(99L, audit.evenements().getLast().acteurId());
     assertThrows(RegleMetierException.class, () -> administration.rembourser(admin, id));
   }
 
@@ -179,7 +184,8 @@ class SequestreServiceTest {
     PaiementMission libere = administration.liberer(new Acteur(99L, null), id);
 
     assertEquals(StatutPaiement.LIBERE, libere.getStatut());
-    assertEquals(ActionAudit.PAIEMENT_LIBERE, audit.evenements().getFirst().action());
+    assertTrue(
+        audit.evenements().stream().anyMatch(e -> e.action() == ActionAudit.PAIEMENT_LIBERE));
     assertThrows(
         RessourceIntrouvableException.class,
         () -> administration.liberer(new Acteur(99L, null), 999L));
