@@ -187,11 +187,38 @@ docker run --rm --network fixio_default --env-file /opt/fixio/sauvegarde.env \
 - [ ] Registre des traitements, liste des sous-traitants (hébergeur, SMTP, Stripe,
       stockage des sauvegardes).
 
-### 12. Paiement en ligne (plus tard)
+### 12. Paiement en ligne et versement aux artisans (plus tard)
 
-Suivre `docs/paiement.md` dans l'ordre : Stripe en test, recette, versement aux artisans,
-validation juridique et fiscale, puis passage en live. D'ici là, garder
-`BAHI27_PAIEMENT_MODE=inactif`.
+D'ici là, garder `BAHI27_PAIEMENT_MODE=inactif`. Le détail de chaque point est dans
+`docs/paiement.md`.
+
+En **mode test**, sur une installation de recette accessible en HTTPS :
+
+- [ ] Créer le compte Stripe au nom de la société, puis **activer Connect** dans le
+      tableau de bord : remplir le profil de la plateforme, choisir les comptes Express,
+      renseigner le nom et le logo que verront les artisans.
+- [ ] **Déclarer les deux webhooks** vers `https://<domaine>/api/paiements/webhook` : un
+      pour « Votre compte », un pour « Comptes connectés ».
+- [ ] Poser les clés et les deux secrets dans `prod.env`, choisir
+      `BAHI27_COMMISSION_POURCENTAGE`, mettre `BAHI27_PAIEMENT_MODE=stripe`, redémarrer.
+- [ ] Faire toute la recette de `docs/paiement.md`. Premier point : vérifier que Stripe
+      accepte de créer le compte d'un artisan.
+- [ ] Obtenir la validation du juriste et de l'expert-comptable.
+
+**Passage du mode test au mode live** :
+
+- [ ] **Partir d'une base qui n'a jamais servi à la recette.** Un compte d'artisan créé en
+      mode test (`acct_…`) n'existe pas en live : son versement échouerait toujours.
+- [ ] Activer le compte Stripe live et Connect en live.
+- [ ] Recréer en live la clé et les **deux** webhooks, remplacer les trois secrets, mettre
+      `BAHI27_STRIPE_LIVE=true`, redémarrer.
+- [ ] **Tester avec un vrai petit paiement** (quelques euros), avec un artisan réel et
+      d'accord :
+      1. il active son compte ;
+      2. un client paie, la mission se termine, le client confirme ;
+      3. le versement apparaît « Versé » dans Administration → Versements, et dans Stripe ;
+      4. annuler ce versement puis rembourser le client, et vérifier les deux dans Stripe.
+- [ ] Mettre en place les alertes de versement (`docs/surveillance.md`).
 
 ### 13. Ouverture
 
@@ -211,42 +238,9 @@ après une migration demande de restaurer la sauvegarde faite avant la mise à j
 
 ## Variables d'environnement
 
-Obligatoires, avec le profil `prod` comme sans profil. S'il en manque une,
+La liste complète est dans `docs/configuration.md`. S'il manque une variable obligatoire,
 l'application s'arrête et la nomme. Le compose d'exemple les remplit à partir de
 `prod.env`.
-
-| Variable | Contenu | Exemple |
-| --- | --- | --- |
-| `DATABASE_URL` | adresse JDBC de PostgreSQL 17 | `jdbc:postgresql://postgres:5432/fixio` |
-| `DATABASE_USERNAME` | compte de la base, propre à Fixio | `fixio` |
-| `DATABASE_PASSWORD` | mot de passe de ce compte | long et aléatoire |
-| `BAHI27_ORIGINES_AUTORISEES` | origines du site, séparées par des virgules ; `https://` obligatoire, joker `*` refusé | `https://exemple.fr` |
-| `BAHI27_ADMIN_EMAIL` | e-mail du premier administrateur | |
-| `BAHI27_ADMIN_MOT_DE_PASSE` | son mot de passe, 12 caractères au moins | long et aléatoire |
-| `BAHI27_STOCKAGE_DOSSIER` | dossier des fichiers, sur un volume persistant et sauvegardé (fixé par l'image Docker) | `/var/lib/fixio/pieces-jointes` |
-| `BAHI27_SMTP_HOTE` | serveur SMTP (STARTTLS exigé), obligatoire en mode `smtp` | `smtp.fournisseur.fr` |
-| `BAHI27_COURRIEL_EXPEDITEUR` | adresse d'expédition, obligatoire en mode `smtp` | `ne-pas-repondre@exemple.fr` |
-
-Facultatives :
-
-| Variable | Contenu | Par défaut |
-| --- | --- | --- |
-| `BAHI27_ANNUAIRE_ACTIF` | contrôle du SIRET dans l'Annuaire des entreprises (`recherche-entreprises.api.gouv.fr`, délai 3 s). `false` : aucun appel, résultat « non contrôlé » | `true` |
-| `BAHI27_COURRIEL_MODE` | `smtp` ou `inactif` (aucun e-mail : confirmation et mot de passe oublié inutilisables). `journal` est refusé hors `dev` | `smtp` |
-| `BAHI27_SMTP_PORT` | port SMTP (STARTTLS) | `587` |
-| `BAHI27_SMTP_UTILISATEUR` / `BAHI27_SMTP_MOT_DE_PASSE` | identifiants SMTP (secrets) | aucun |
-| `BAHI27_AUDIT_CONSERVATION_IP` | conservation des adresses IP du journal d'audit, puis oubli automatique | `90d` |
-| `BAHI27_DEMANDES_EXPIRATION` | une demande publiée sans changement depuis cette durée (ou dont la date souhaitée est passée) est annulée, et ses offres en attente refusées | `60d` |
-| `BAHI27_PAIEMENT_MODE` | `inactif` ou `stripe` (`simulation` refusé hors `dev`). En `stripe`, `BAHI27_STRIPE_CLE_SECRETE` et `BAHI27_STRIPE_SECRET_WEBHOOK` sont obligatoires ; une clé live exige `BAHI27_STRIPE_LIVE=true`. Voir `docs/paiement.md` | `inactif` |
-| `BAHI27_ANTIVIRUS_MODE` | `clamav` (chaque photo et chaque document est analysé avant d'être stocké : infecté → 400, clamd injoignable → 503) ou `inactif`. Toute autre valeur est refusée au démarrage | `inactif` (le compose d'exemple met `clamav`) |
-| `BAHI27_CLAMAV_HOTE` / `BAHI27_CLAMAV_PORT` | adresse de clamd, hôte obligatoire en mode `clamav` | aucun / `3310` |
-| `LOGGING_STRUCTURED_FORMAT_CONSOLE` | `ecs` : journaux en JSON (Elastic Common Schema) ; vide : texte | vide (le compose d'exemple met `ecs`) |
-
-- Les e-mails partent en tâche de fond : une panne SMTP n'échoue jamais une action. Elle
-  est journalisée sans l'adresse ni le lien. Les liens pointent vers la première
-  origine de `BAHI27_ORIGINES_AUTORISEES`.
-- Le serveur doit pouvoir joindre `https://recherche-entreprises.api.gouv.fr` et, en mode
-  `stripe`, `https://api.stripe.com` en sortie.
 
 ## Tâches planifiées
 
@@ -260,6 +254,7 @@ Elles tournent dans l'application. Chacune prend un bail dans la table `verrou_t
 | Nettoyage des jetons | 1 h | jetons de session périmés effacés |
 | Purge des documents | 1 h | documents des artisans effacés 7 jours après la décision |
 | Conservation des IP | 1 jour | adresses IP du journal d'audit oubliées après 90 jours |
+| Reprise des versements | 15 min | versements échoués, comptes devenus actifs, envois interrompus : nouvelle tentative |
 | Fichiers orphelins | 1 jour | fichiers de plus de 24 h qu'aucune ligne ne référence, effacés |
 
 ## Plusieurs instances de l'application
@@ -313,6 +308,6 @@ Ce que tout reverse proxy doit faire :
 
 - Limitation de débit en mémoire, par instance (voir « Plusieurs instances »).
 - Fichiers sur disque local : un volume partagé est nécessaire à plusieurs instances.
-- Aucun versement automatique aux artisans (`docs/paiement.md`).
+- Versements aux artisans établis en France seulement, en euros (`docs/paiement.md`).
 - Les métriques sont en JSON, réservées à l'ADMIN. Le format Prometheus est une
   proposition non appliquée (`docs/surveillance.md`).
