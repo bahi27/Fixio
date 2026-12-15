@@ -4,6 +4,7 @@ import { ChampListe } from './Champ';
 
 interface Proprietes {
   etiquette: string;
+  aide?: string;
   metiers: Metiers;
   /** Métiers à ne plus proposer. */
   exclus?: number[];
@@ -11,10 +12,10 @@ interface Proprietes {
   choisi?: string;
 }
 
-export function ChampMetier({ etiquette, metiers, exclus = [], choisi = '' }: Proprietes) {
+export function ChampMetier({ etiquette, aide, metiers, exclus = [], choisi = '' }: Proprietes) {
   const proposes = metiers.specialites.filter(({ id }) => !exclus.includes(id));
   return (
-    <ChampListe nom="specialiteId" etiquette={etiquette} defaultValue={choisi}>
+    <ChampListe nom="specialiteId" etiquette={etiquette} aide={aide} defaultValue={choisi}>
       <option value="">{textes.commun.choisir}</option>
       {metiers.categories.map((categorie) => (
         <optgroup key={categorie.id} label={categorie.nom}>

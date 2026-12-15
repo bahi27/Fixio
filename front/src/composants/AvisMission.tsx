@@ -67,7 +67,7 @@ function Depot({ missionId }: { missionId: number }) {
 function ChampsAvis() {
   return (
     <>
-      <ChampListe nom="note" etiquette={t.champNote}>
+      <ChampListe nom="note" etiquette={t.champNote} aide={t.champNoteAide}>
         {OPTIONS}
       </ChampListe>
       <ChampLong

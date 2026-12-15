@@ -68,6 +68,7 @@ function Suppression() {
         <ChampMotDePasse
           nom="motDePasse"
           etiquette={t.motDePasse}
+          aide={t.motDePasseAide}
           autoComplete="current-password"
         />
       </Formulaire>

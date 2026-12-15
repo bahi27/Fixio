@@ -44,11 +44,43 @@ function Creation() {
     <>
       <p className="information">{t.creation}</p>
       <Formulaire etat={etat} envoi={t.envoyer}>
-        <Champ nom="nomAffichage" etiquette={t.nomAffichage} autoComplete="organization" />
-        <Champ nom="numeroSiret" etiquette={t.siret} aide={t.siretAide} inputMode="numeric" />
-        <Champ nom="villeIntervention" etiquette={t.ville} autoComplete="address-level2" />
-        <ChampLong nom="description" etiquette={t.description} maxLength={2000} facultatif />
+        <ChampsProfil />
       </Formulaire>
+    </>
+  );
+}
+
+function ChampsProfil() {
+  return (
+    <>
+      <Champ
+        nom="nomAffichage"
+        etiquette={t.nomAffichage}
+        aide={t.nomAffichageAide}
+        autoComplete="organization"
+      />
+      <Champ nom="numeroSiret" etiquette={t.siret} aide={t.siretAide} inputMode="numeric" />
+      <ChampsPresentation />
+    </>
+  );
+}
+
+function ChampsPresentation() {
+  return (
+    <>
+      <Champ
+        nom="villeIntervention"
+        etiquette={t.ville}
+        aide={t.villeAide}
+        autoComplete="address-level2"
+      />
+      <ChampLong
+        nom="description"
+        etiquette={t.description}
+        aide={t.descriptionAide}
+        maxLength={2000}
+        facultatif
+      />
     </>
   );
 }

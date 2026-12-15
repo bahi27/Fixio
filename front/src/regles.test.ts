@@ -12,7 +12,7 @@ describe('règles de saisie', () => {
   it.each([
     ['texte vide', regles.texte(10), '   ', erreurs.obligatoire],
     ['texte trop long', regles.texte(3), 'quatre', erreurs.tropLong(3)],
-    ['choix absent', regles.choix, '', erreurs.obligatoire],
+    ['choix absent', regles.choix, '', erreurs.choixObligatoire],
     ['prix nul', regles.euros, '0', erreurs.montant],
     ['prix illisible', regles.euros, 'cent', erreurs.montant],
     ['durée nulle', regles.heures, '0', erreurs.nombre],

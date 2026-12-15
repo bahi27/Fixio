@@ -81,8 +81,26 @@ function AjoutMetier({ metiers, choisis }: ChoixMetiers) {
       apparence={choisis.length > 0 ? 'secondaire' : 'principal'}
     >
       <ChampMetier etiquette={t.metier} metiers={metiers} exclus={exclus} />
-      <Champ nom="tarifHoraireIndicatifCentimes" etiquette={t.tarif} inputMode="decimal" />
-      <Champ nom="anneesExperience" etiquette={t.experience} inputMode="numeric" />
+      <TarifEtExperience />
     </Formulaire>
+  );
+}
+
+function TarifEtExperience() {
+  return (
+    <>
+      <Champ
+        nom="tarifHoraireIndicatifCentimes"
+        etiquette={t.tarif}
+        aide={t.tarifAide}
+        inputMode="decimal"
+      />
+      <Champ
+        nom="anneesExperience"
+        etiquette={t.experience}
+        aide={t.experienceAide}
+        inputMode="numeric"
+      />
+    </>
   );
 }

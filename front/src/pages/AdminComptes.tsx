@@ -23,7 +23,7 @@ export function AdminComptes() {
       <Filtres>
         <FiltreChoix nom="role" etiquette={admin.role} options={ROLES} />
         <FiltreChoix nom="statut" etiquette={admin.statut} options={STATUTS} />
-        <FiltreSaisie nom="email" etiquette={t.email} type="email" />
+        <FiltreSaisie nom="email" etiquette={t.email} aide={t.emailAide} type="email" />
       </Filtres>
       <Liste requete={requete} vide={t.vide} siVide={<SuiteAdmin />}>
         {(compte) => <FicheCompte compte={compte} />}

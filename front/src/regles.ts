@@ -28,7 +28,7 @@ export const texteFacultatif = (maximum: number) =>
 
 export const choix = z
   .string()
-  .regex(/^\d+$/, erreurs.obligatoire)
+  .regex(/^\d+$/, erreurs.choixObligatoire)
   .transform((valeur) => Number(valeur));
 
 export const euros = converti(lireEuros, erreurs.montant).refine((valeur) => valeur > 0, {

@@ -82,7 +82,7 @@ function Planification({ mission: { id, datePlanifiee } }: { mission: Mission })
       envoi={datePlanifiee ? t.deplacer : t.planifier}
       apparence={datePlanifiee ? 'secondaire' : 'principal'}
     >
-      <Champ nom="datePlanifiee" type="datetime-local" etiquette={t.date} />
+      <Champ nom="datePlanifiee" type="datetime-local" etiquette={t.date} aide={t.dateAide} />
     </Formulaire>
   );
 }
