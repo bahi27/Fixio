@@ -24,6 +24,14 @@
   margin-bottom: 0;
 }
 
+/* Un élément qui est déjà une carte n'est pas encadré une seconde fois. */
+.pile > li:has(> .offre, > .notification) {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
 .grille {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(var(--largeur-carte), 100%), 1fr));

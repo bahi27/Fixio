@@ -9,8 +9,8 @@ import { Icone } from './Icone';
 interface Proprietes<T> {
   requete: UseQueryResult<Page<T>>;
   vide: string;
-  /** Action proposée quand la liste est vide. */
-  siVide?: ReactNode;
+  /** Bouton proposé quand la liste est vide : une liste vide n'est jamais une impasse. */
+  siVide: ReactNode;
   /** Grille de cartes, ou cartes empilées pour les éléments plus longs. */
   grille?: boolean;
   children: (element: T) => ReactNode;

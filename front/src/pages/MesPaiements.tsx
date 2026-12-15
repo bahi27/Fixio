@@ -8,6 +8,7 @@ import { Statut } from '../composants/Statut';
 import { formaterDate, formaterPrix } from '../format';
 import { textes } from '../textes';
 import { identifierParMission, useListePaginee } from '../composants/listePaginee';
+import { LienVers } from '../composants/SuiteListeVide';
 
 const { paiement: t } = textes;
 
@@ -18,7 +19,11 @@ export function MesPaiements() {
   );
   return (
     <PageDeSection>
-      <Liste requete={requete} vide={t.vide}>
+      <Liste
+        requete={requete}
+        vide={t.vide}
+        siVide={<LienVers chemin="/artisan/missions" texte={textes.versements.voirMissions} />}
+      >
         {(paiement) => <Fiche paiement={paiement} />}
       </Liste>
     </PageDeSection>

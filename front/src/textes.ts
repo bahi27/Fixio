@@ -241,7 +241,8 @@ export const textes = {
     publie: 'Merci, votre avis est publié.',
     votreNote: (note: number) => `Vous avez donné ${note} sur 5.`,
     recusTitre: 'Avis reçus',
-    recusVide: 'Aucun avis pour l’instant.',
+    recusVide:
+      'Aucun avis pour l’instant. Un client peut noter votre travail à la fin d’une mission.',
     etoiles: (note: number) => `${note} sur 5`,
   },
   conversation: {
@@ -263,7 +264,7 @@ export const textes = {
   },
   notifications: {
     titre: 'Notifications',
-    vide: 'Aucune notification.',
+    vide: 'Aucune notification. Vous serez prévenu ici dès qu’il y a du nouveau.',
     toutLu: 'Tout marquer comme lu',
     marquerLue: 'Marquer comme lue',
     marquerLueNom: (phrase: string) => `Marquer comme lue : ${phrase}`,
@@ -298,7 +299,7 @@ export const textes = {
   },
   messagesAdmin: {
     titre: 'Messages signalés',
-    vide: 'Aucun message en attente.',
+    vide: 'Aucun message signalé en attente : tout est à jour.',
     numero: (id: number) => `Message n° ${id}`,
     mission: 'Mission',
     auteur: 'Auteur (compte)',
@@ -346,7 +347,7 @@ export const textes = {
       'Cette demande a été masquée par la modération : les artisans ne la voient plus. Contactez-nous pour en savoir plus.',
     titre: 'Mes demandes',
     nouvelle: 'Nouvelle demande',
-    vide: 'Aucune demande pour l’instant.',
+    vide: 'Aucune demande pour l’instant. Décrivez vos travaux : les artisans vous répondent avec un prix.',
     creeLe: (date: string) => `Créée le ${date}`,
     pour: (date: string) => `Intervention souhaitée le ${date}`,
     pourLe: (date: string) => `Pour le ${date}`,
@@ -412,7 +413,8 @@ export const textes = {
   offresRecues: {
     titre: 'Offres reçues',
     artisan: 'Artisan',
-    vide: 'Aucune offre pour le moment.',
+    vide: 'Aucune offre pour le moment. Vous recevrez une notification dès qu’un artisan répond.',
+    voirDemandes: 'Voir mes demandes',
     accepter: 'Accepter',
     accepterOffre: (artisan: string) => `Accepter l’offre de ${artisan}`,
     confirmationTitre: 'Accepter cette offre ?',
@@ -428,8 +430,11 @@ export const textes = {
     annuleeParAdministrateur: (motif: string) =>
       `Mission annulée par l’administrateur. Motif : ${motif}`,
     titre: 'Mes missions',
-    videClient: 'Aucune mission pour l’instant.',
-    videArtisan: 'Aucune mission pour l’instant.',
+    videClient:
+      'Aucune mission pour l’instant. Une mission commence quand vous acceptez une offre.',
+    voirOffres: 'Voir mes offres',
+    videArtisan:
+      'Aucune mission pour l’instant. Une mission commence quand un client accepte votre offre.',
     detail: 'Détail de la mission',
     numero: (id: number) => `Mission n° ${id}`,
     prevueLe: (date: string) => `Prévue le ${date}`,
@@ -470,7 +475,10 @@ export const textes = {
   },
   artisan: {
     demandesTitre: 'Demandes disponibles',
-    demandesVide: 'Aucune demande dans vos métiers pour l’instant.',
+    demandesVide:
+      'Aucune demande dans vos métiers pour l’instant. Ajoutez un métier pour en voir davantage.',
+    ajouterMetiers: 'Modifier mes métiers',
+    voirDemandes: 'Voir les demandes',
     demandeNumero: (id: number) => `Demande n° ${id}`,
     nonVerifie:
       'Les demandes s’affichent une fois votre profil complété et vérifié par notre équipe.',
@@ -484,7 +492,7 @@ export const textes = {
     envoyerOffre: 'Envoyer l’offre',
     offreEnvoyee: 'Votre offre est envoyée. Le client la voit dès maintenant.',
     offresTitre: 'Mes offres',
-    offresVide: 'Aucune offre pour l’instant.',
+    offresVide: 'Aucune offre pour l’instant. Choisissez une demande et proposez un prix.',
     retirer: 'Retirer l’offre',
     retirerOffre: (id: number) => `Retirer l’offre sur la demande n° ${id}`,
     retirerTitre: 'Retirer cette offre ?',
@@ -526,7 +534,7 @@ export const textes = {
   },
   admin: {
     titre: 'Artisans à vérifier',
-    vide: 'Aucun artisan en attente.',
+    vide: 'Aucun artisan en attente : tout est à jour.',
     inscription: 'Profil créé le',
     siret: 'SIRET',
     ville: 'Ville',
@@ -555,6 +563,7 @@ export const textes = {
     refuse: (nom: string) => `${nom} est refusé.`,
     filtres: 'Filtres',
     filtrer: 'Filtrer',
+    effacerFiltres: 'Effacer les filtres',
     tous: 'Tous',
     statut: 'Statut',
     role: 'Rôle',
@@ -669,7 +678,7 @@ export const textes = {
       'Votre compte de versement n’est pas actif : après la fin de la mission, l’argent attendra son activation.',
     activerCompte: 'Activer mes versements',
     mesPaiements: 'Mes paiements',
-    vide: 'Aucun paiement pour l’instant.',
+    vide: 'Aucun paiement pour l’instant. Un client paie après avoir accepté votre offre.',
     mission: (id: number) => `Mission n° ${id}`,
   },
   versements: {
@@ -689,7 +698,8 @@ export const textes = {
     activer: 'Recevoir mes paiements',
     continuer: 'Continuer mon inscription',
     historique: 'Historique',
-    vide: 'Aucun versement pour l’instant.',
+    vide: 'Aucun versement pour l’instant. L’argent arrive après la fin d’une mission.',
+    voirMissions: 'Voir mes missions',
     brut: 'Payé par le client',
     commission: 'Commission du site',
     net: 'Vous recevez',

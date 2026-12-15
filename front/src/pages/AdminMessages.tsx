@@ -8,6 +8,7 @@ import { PageDeSection } from '../composants/PageDeSection';
 import { usePage } from '../composants/parametres';
 import { formaterDateHeure } from '../format';
 import { textes } from '../textes';
+import { SuiteAdmin } from '../composants/SuiteListeVide';
 
 const { messagesAdmin: t } = textes;
 
@@ -20,7 +21,7 @@ export function AdminMessages() {
   });
   return (
     <PageDeSection>
-      <Liste requete={requete} vide={t.vide}>
+      <Liste requete={requete} vide={t.vide} siVide={<SuiteAdmin />}>
         {(message) => <FicheMessage message={message} />}
       </Liste>
     </PageDeSection>

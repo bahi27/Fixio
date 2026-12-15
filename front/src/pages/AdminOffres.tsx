@@ -7,6 +7,7 @@ import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
 import { formaterDate, formaterPrix } from '../format';
 import { textes } from '../textes';
+import { SuiteAdmin } from '../composants/SuiteListeVide';
 
 const { admin, offresAdmin: t, statuts } = textes;
 const CRITERES = ['statut', 'demandeId', 'artisanId'] as const;
@@ -23,7 +24,7 @@ export function AdminOffres() {
         <FiltreSaisie nom="demandeId" etiquette={t.demande} type="number" />
         <FiltreSaisie nom="artisanId" etiquette={t.artisan} type="number" />
       </Filtres>
-      <Liste requete={requete} vide={t.vide}>
+      <Liste requete={requete} vide={t.vide} siVide={<SuiteAdmin />}>
         {(offre) => <FicheOffre offre={offre} />}
       </Liste>
     </PageDeSection>

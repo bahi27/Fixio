@@ -16,6 +16,7 @@ import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
 import { formaterDate, formaterPrix } from '../format';
 import { textes } from '../textes';
+import { LienVers } from '../composants/SuiteListeVide';
 
 const { versements: t } = textes;
 
@@ -74,7 +75,11 @@ function Historique() {
   return (
     <section aria-labelledby="titre-historique">
       <h2 id="titre-historique">{t.historique}</h2>
-      <Liste requete={requete} vide={t.vide}>
+      <Liste
+        requete={requete}
+        vide={t.vide}
+        siVide={<LienVers chemin="/artisan/missions" texte={t.voirMissions} />}
+      >
         {(versement) => <Fiche versement={versement} />}
       </Liste>
     </section>

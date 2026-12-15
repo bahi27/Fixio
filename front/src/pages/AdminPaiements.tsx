@@ -8,6 +8,7 @@ import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
 import { formaterDate, formaterPrix } from '../format';
 import { textes } from '../textes';
+import { SuiteAdmin } from '../composants/SuiteListeVide';
 
 const { admin, paiementsAdmin: t, statuts } = textes;
 const CRITERES = ['statut', 'litige'] as const;
@@ -28,7 +29,7 @@ export function AdminPaiements() {
         <FiltreChoix nom="statut" etiquette={admin.statut} options={STATUTS} />
         <FiltreChoix nom="litige" etiquette={t.litige} options={LITIGES} />
       </Filtres>
-      <Liste requete={requete} vide={t.vide}>
+      <Liste requete={requete} vide={t.vide} siVide={<SuiteAdmin />}>
         {(paiement) => <Fiche paiement={paiement} />}
       </Liste>
     </PageDeSection>

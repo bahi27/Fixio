@@ -9,6 +9,7 @@ import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
 import { formaterDate } from '../format';
 import { textes } from '../textes';
+import { SuiteAdmin } from '../composants/SuiteListeVide';
 
 const { admin, comptes: t, statuts } = textes;
 const CRITERES = ['role', 'statut', 'email'] as const;
@@ -24,7 +25,7 @@ export function AdminComptes() {
         <FiltreChoix nom="statut" etiquette={admin.statut} options={STATUTS} />
         <FiltreSaisie nom="email" etiquette={t.email} type="email" />
       </Filtres>
-      <Liste requete={requete} vide={t.vide}>
+      <Liste requete={requete} vide={t.vide} siVide={<SuiteAdmin />}>
         {(compte) => <FicheCompte compte={compte} />}
       </Liste>
     </PageDeSection>

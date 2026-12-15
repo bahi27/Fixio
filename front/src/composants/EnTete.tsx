@@ -77,6 +77,7 @@ interface Volet {
 }
 
 function Menu({ utilisateur, ouvert, fermer, bouton }: Volet) {
+  const { pathname } = useLocation();
   return (
     <div
       id="menu-principal"
@@ -87,7 +88,7 @@ function Menu({ utilisateur, ouvert, fermer, bouton }: Volet) {
       {utilisateur && <Navigation role={utilisateur.role} />}
       {utilisateur && utilisateur.role !== 'ADMIN' && <Cloche />}
       {utilisateur ? <MenuCompte utilisateur={utilisateur} /> : <Visiteur />}
-      {estClient(utilisateur) && <Deposer />}
+      {estClient(utilisateur) && pathname !== '/demandes/nouvelle' && <Deposer />}
     </div>
   );
 }
@@ -106,9 +107,12 @@ function useFermeture(ouvert: boolean, fermer: () => void, bouton: Volet['bouton
   };
 }
 
+/** Bouton principal sur l'accueil et « Mes demandes » ; ailleurs, la page a sa propre action. */
 function Deposer() {
+  const enAvant = ['/', '/demandes'].includes(useLocation().pathname);
+  const apparence = enAvant ? 'bouton-principal' : 'bouton-secondaire';
   return (
-    <Link to="/demandes/nouvelle" className="bouton bouton-principal">
+    <Link to="/demandes/nouvelle" className={`bouton ${apparence}`}>
       <Icone nom="plus" />
       {navigation.deposer}
     </Link>

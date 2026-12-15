@@ -7,6 +7,7 @@ import { Liste } from '../composants/Liste';
 import { PageDeSection } from '../composants/PageDeSection';
 import { textes } from '../textes';
 import { useListePaginee } from '../composants/listePaginee';
+import { LienVers } from '../composants/SuiteListeVide';
 
 const { artisan: t } = textes;
 
@@ -17,7 +18,12 @@ export function DemandesDisponibles() {
       {estRefus(requete.error) ? (
         <ProfilAVerifier />
       ) : (
-        <Liste requete={requete} vide={t.demandesVide} grille>
+        <Liste
+          requete={requete}
+          vide={t.demandesVide}
+          siVide={<LienVers chemin="/artisan/profil" texte={t.ajouterMetiers} />}
+          grille
+        >
           {(demande) => <CarteDemandeArtisan demande={demande} />}
         </Liste>
       )}

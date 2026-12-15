@@ -9,6 +9,7 @@ import { PageDeSection } from '../composants/PageDeSection';
 import { usePage } from '../composants/parametres';
 import { formaterDateHeure } from '../format';
 import { textes } from '../textes';
+import { SuiteAdmin } from '../composants/SuiteListeVide';
 
 const { avisAdmin: t } = textes;
 
@@ -18,7 +19,7 @@ export function AdminAvis() {
   const requete = useQuery({ queryKey: ['avis-admin', page], queryFn: () => lireAvisAdmin(page) });
   return (
     <PageDeSection>
-      <Liste requete={requete} vide={t.vide}>
+      <Liste requete={requete} vide={t.vide} siVide={<SuiteAdmin />}>
         {(avis) => <FicheAvis avis={avis} />}
       </Liste>
     </PageDeSection>

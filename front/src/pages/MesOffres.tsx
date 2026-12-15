@@ -11,6 +11,7 @@ import { Statut } from '../composants/Statut';
 import { formaterDateCourte, formaterPrixCourt } from '../format';
 import { textes } from '../textes';
 import { useListePaginee } from '../composants/listePaginee';
+import { LienVers } from '../composants/SuiteListeVide';
 
 const { artisan: t, offresRecues } = textes;
 
@@ -18,7 +19,12 @@ export function MesOffres() {
   const requete = useListePaginee(['mes-offres'], lireMesOffres);
   return (
     <PageDeSection>
-      <Liste requete={requete} vide={t.offresVide} grille>
+      <Liste
+        requete={requete}
+        vide={t.offresVide}
+        siVide={<LienVers chemin="/artisan/demandes" texte={t.voirDemandes} />}
+        grille
+      >
         {(offre) => <Offre offre={offre} />}
       </Liste>
     </PageDeSection>

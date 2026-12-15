@@ -215,6 +215,19 @@ main section {
   margin-top: var(--espace-2);
 }
 
+.actions-tete {
+  margin-bottom: var(--espace-2);
+}
+
+.description-page {
+  margin-bottom: var(--espace-3);
+  color: var(--texte-secondaire);
+}
+
+.page-etroite > .description-page {
+  text-align: center;
+}
+
 /* Pastilles de statut : le mot dit l'état, la couleur l'appuie. */
 
 .statut {
@@ -227,6 +240,10 @@ main section {
   font-weight: 600;
   line-height: 1.5;
   white-space: nowrap;
+}
+
+.statut + p {
+  margin-top: var(--espace-1);
 }
 
 .statut::before {
@@ -348,6 +365,7 @@ main section {
 /* Informations « intitulé : valeur » */
 
 .details {
+  max-width: var(--largeur-texte);
   margin: 0;
 }
 

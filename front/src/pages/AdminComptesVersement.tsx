@@ -7,6 +7,7 @@ import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
 import { formaterDate } from '../format';
 import { textes } from '../textes';
+import { SuiteAdmin } from '../composants/SuiteListeVide';
 
 const { admin, paiementsAdmin, versementsAdmin: t, statuts } = textes;
 const CRITERES = ['etat'] as const;
@@ -20,7 +21,7 @@ export function AdminComptesVersement() {
       <Filtres>
         <FiltreChoix nom="etat" etiquette={t.etat} options={ETATS} />
       </Filtres>
-      <Liste requete={requete} vide={t.comptesVide}>
+      <Liste requete={requete} vide={t.comptesVide} siVide={<SuiteAdmin />}>
         {(compte) => <Fiche compte={compte} />}
       </Liste>
     </PageDeSection>

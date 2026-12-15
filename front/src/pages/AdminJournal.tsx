@@ -7,6 +7,7 @@ import { Liste } from '../composants/Liste';
 import { PageDeSection } from '../composants/PageDeSection';
 import { formaterDateHeure, versInstant } from '../format';
 import { textes } from '../textes';
+import { SuiteAdmin } from '../composants/SuiteListeVide';
 
 const { journal: t } = textes;
 const CRITERES = ['action', 'cible', 'cibleId', 'acteurId', 'depuis', 'jusqua'] as const;
@@ -39,7 +40,7 @@ export function AdminJournal() {
         <FiltreSaisie nom="depuis" etiquette={t.depuis} type="date" />
         <FiltreSaisie nom="jusqua" etiquette={t.jusqua} type="date" />
       </Filtres>
-      <Liste requete={requete} vide={t.vide}>
+      <Liste requete={requete} vide={t.vide} siVide={<SuiteAdmin />}>
         {(evenement) => <Evenement evenement={evenement} />}
       </Liste>
     </PageDeSection>

@@ -10,6 +10,7 @@ import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
 import { formaterDate, formaterFourchette } from '../format';
 import { textes } from '../textes';
+import { SuiteAdmin } from '../composants/SuiteListeVide';
 
 const { admin, moderation: t, statuts } = textes;
 const CRITERES = ['statut', 'masquee'] as const;
@@ -29,7 +30,7 @@ export function AdminDemandes() {
         <FiltreChoix nom="statut" etiquette={admin.statut} options={STATUTS} />
         <FiltreChoix nom="masquee" etiquette={t.visibilite} options={VISIBILITES} />
       </Filtres>
-      <Liste requete={requete} vide={t.vide}>
+      <Liste requete={requete} vide={t.vide} siVide={<SuiteAdmin />}>
         {(demande) => <FicheDemande demande={demande} />}
       </Liste>
     </PageDeSection>

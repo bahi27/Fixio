@@ -9,6 +9,7 @@ import { Page } from '../composants/Page';
 import { usePage } from '../composants/parametres';
 import { formaterDateHeure } from '../format';
 import { textes } from '../textes';
+import { LienVers } from '../composants/SuiteListeVide';
 
 const { notifications: t } = textes;
 
@@ -27,11 +28,23 @@ export function Notifications() {
   });
   return (
     <Page titre={t.titre} classe="page-etroite">
-      <Action libelle={t.toutLu} apparence="secondaire" action={toutMarquerLu} />
-      <Liste requete={requete} vide={t.vide}>
+      {requete.data && requete.data.total > 0 && <ToutMarquerLu />}
+      <Liste
+        requete={requete}
+        vide={t.vide}
+        siVide={<LienVers chemin="/" texte={textes.commun.retourAccueil} />}
+      >
         {(notification) => <Ligne notification={notification} />}
       </Liste>
     </Page>
+  );
+}
+
+function ToutMarquerLu() {
+  return (
+    <div className="actions-tete">
+      <Action libelle={t.toutLu} apparence="secondaire" action={toutMarquerLu} />
+    </div>
   );
 }
 

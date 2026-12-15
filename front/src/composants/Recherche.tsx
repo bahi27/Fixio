@@ -17,7 +17,10 @@ export function Recherche({ grande = false }: { grande?: boolean }) {
       </label>
       <Icone nom="recherche" />
       <Saisie id={id} exemple={grande ? t.exemple : t.exempleCourt} />
-      <button type="submit" className="bouton bouton-principal">
+      <button
+        type="submit"
+        className={grande ? 'bouton bouton-principal' : 'bouton bouton-discret'}
+      >
         {grande ? t.bouton : <Icone nom="fleche" titre={t.bouton} />}
       </button>
     </form>

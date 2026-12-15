@@ -18,6 +18,7 @@ import { Statut } from '../composants/Statut';
 import { formaterDate } from '../format';
 import { textes } from '../textes';
 import { useListePaginee } from '../composants/listePaginee';
+import { SuiteAdmin } from '../composants/SuiteListeVide';
 
 const { admin: t } = textes;
 
@@ -25,7 +26,7 @@ export function ArtisansAVerifier() {
   const requete = useListePaginee(['artisans-a-verifier'], lireArtisansAVerifier);
   return (
     <PageDeSection>
-      <Liste requete={requete} vide={t.vide} grille>
+      <Liste requete={requete} vide={t.vide} siVide={<SuiteAdmin />} grille>
         {(artisan) => <Artisan artisan={artisan} />}
       </Liste>
     </PageDeSection>

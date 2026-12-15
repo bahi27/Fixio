@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Mission, Page as PageResultats } from '../api/schemas';
 import { formaterDateHeure, formaterPrixCourt } from '../format';
 import { textes } from '../textes';
@@ -14,14 +15,15 @@ interface Proprietes {
   chemin: string;
   lire: (page: number) => Promise<PageResultats<Mission>>;
   vide: string;
+  siVide: ReactNode;
 }
 
 /** Même liste pour le client et pour l'artisan. */
-export function ListeMissions({ chemin, lire, vide }: Proprietes) {
+export function ListeMissions({ chemin, lire, vide, siVide }: Proprietes) {
   const requete = useListePaginee(['missions', chemin], lire);
   return (
     <PageDeSection>
-      <Liste requete={requete} vide={vide} grille>
+      <Liste requete={requete} vide={vide} siVide={siVide} grille>
         {(mission) => <CarteMission mission={mission} lien={`${chemin}/${mission.id}`} />}
       </Liste>
     </PageDeSection>

@@ -59,7 +59,7 @@ function AjoutPhoto({ demandeId }: { demandeId: number }) {
     if (photo) await ajouterPhoto(demandeId, photo);
   });
   return (
-    <Formulaire etat={etat} envoi={textes.photos.ajouter}>
+    <Formulaire apparence="secondaire" etat={etat} envoi={textes.photos.ajouter}>
       <Champ
         nom="fichier"
         type="file"
