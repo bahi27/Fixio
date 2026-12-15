@@ -3,7 +3,7 @@ import type { CompteVersementAdmin } from '../api/schemas';
 import { Details } from '../composants/Details';
 import { FiltreChoix, Filtres, useListeFiltree } from '../composants/Filtres';
 import { Liste } from '../composants/Liste';
-import { Page } from '../composants/Page';
+import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
 import { formaterDate } from '../format';
 import { textes } from '../textes';
@@ -16,14 +16,14 @@ const ETATS = (['EN_ATTENTE', 'ACTIF', 'RESTREINT'] as const).map((e) => [e, sta
 export function AdminComptesVersement() {
   const requete = useListeFiltree('comptes-versement', CRITERES, lireComptesVersement);
   return (
-    <Page titre={t.comptes}>
+    <PageDeSection>
       <Filtres>
         <FiltreChoix nom="etat" etiquette={t.etat} options={ETATS} />
       </Filtres>
       <Liste requete={requete} vide={t.comptesVide}>
         {(compte) => <Fiche compte={compte} />}
       </Liste>
-    </Page>
+    </PageDeSection>
   );
 }
 

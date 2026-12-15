@@ -5,7 +5,7 @@ import { ActionMotif } from '../composants/ActionMotif';
 import { Details } from '../composants/Details';
 import { FiltreChoix, FiltreSaisie, Filtres, useListeFiltree } from '../composants/Filtres';
 import { Liste } from '../composants/Liste';
-import { Page } from '../composants/Page';
+import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
 import { formaterDate } from '../format';
 import { textes } from '../textes';
@@ -18,7 +18,7 @@ const STATUTS = (['ACTIF', 'SUSPENDU', 'DESACTIVE'] as const).map((s) => [s, sta
 export function AdminComptes() {
   const requete = useListeFiltree('comptes', CRITERES, lireComptes);
   return (
-    <Page titre={t.titre}>
+    <PageDeSection>
       <Filtres>
         <FiltreChoix nom="role" etiquette={admin.role} options={ROLES} />
         <FiltreChoix nom="statut" etiquette={admin.statut} options={STATUTS} />
@@ -27,7 +27,7 @@ export function AdminComptes() {
       <Liste requete={requete} vide={t.vide}>
         {(compte) => <FicheCompte compte={compte} />}
       </Liste>
-    </Page>
+    </PageDeSection>
   );
 }
 

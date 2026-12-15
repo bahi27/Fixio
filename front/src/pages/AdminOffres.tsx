@@ -3,7 +3,7 @@ import type { OffreAdmin } from '../api/schemas';
 import { Details } from '../composants/Details';
 import { FiltreChoix, FiltreSaisie, Filtres, useListeFiltree } from '../composants/Filtres';
 import { Liste } from '../composants/Liste';
-import { Page } from '../composants/Page';
+import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
 import { formaterDate, formaterPrix } from '../format';
 import { textes } from '../textes';
@@ -17,7 +17,7 @@ const STATUTS = (['EN_ATTENTE', 'ACCEPTEE', 'REFUSEE', 'RETIREE', 'EXPIREE'] as 
 export function AdminOffres() {
   const requete = useListeFiltree('offres-admin', CRITERES, lireOffresAdmin);
   return (
-    <Page titre={t.titre}>
+    <PageDeSection>
       <Filtres>
         <FiltreChoix nom="statut" etiquette={admin.statut} options={STATUTS} />
         <FiltreSaisie nom="demandeId" etiquette={t.demande} type="number" />
@@ -26,7 +26,7 @@ export function AdminOffres() {
       <Liste requete={requete} vide={t.vide}>
         {(offre) => <FicheOffre offre={offre} />}
       </Liste>
-    </Page>
+    </PageDeSection>
   );
 }
 

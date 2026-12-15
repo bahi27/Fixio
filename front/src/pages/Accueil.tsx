@@ -6,14 +6,21 @@ import { iconeCategorie, useMetiers } from '../composants/metiers';
 import { Page } from '../composants/Page';
 import { Recherche } from '../composants/Recherche';
 import { textes } from '../textes';
+import { AccueilAdmin } from './AccueilAdmin';
 import { DernieresArtisan, DernieresClient } from './DernieresDemandes';
 
 const { accueil } = textes;
 
+const TITRES: Record<Role, string> = {
+  CLIENT: accueil.titre,
+  ARTISAN: accueil.titreArtisan,
+  ADMIN: accueil.titreAdmin,
+};
+
 export function Accueil() {
   const role = useSession().data?.role;
   return (
-    <Page titre={accueil.titre} classe="accueil">
+    <Page titre={TITRES[role ?? 'CLIENT']} classe="accueil">
       {role !== 'ARTISAN' && role !== 'ADMIN' && <Recherche grande />}
       {role !== 'ARTISAN' && role !== 'ADMIN' && <Categories />}
       <Suite role={role} />
@@ -25,13 +32,7 @@ export function Accueil() {
 function Suite({ role }: { role: Role | undefined }) {
   if (role === 'CLIENT') return <DernieresClient />;
   if (role === 'ARTISAN') return <DernieresArtisan />;
-  if (role === 'ADMIN') {
-    return (
-      <Link to="/admin/artisans" className="bouton bouton-principal">
-        {textes.navigation.verification}
-      </Link>
-    );
-  }
+  if (role === 'ADMIN') return <AccueilAdmin />;
   return <Garanties />;
 }
 

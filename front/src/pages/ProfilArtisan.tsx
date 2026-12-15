@@ -12,7 +12,7 @@ import { Donnees } from '../composants/Donnees';
 import { Formulaire } from '../composants/Formulaire';
 import { useMetiers } from '../composants/metiers';
 import { MetiersArtisan } from '../composants/MetiersArtisan';
-import { Page } from '../composants/Page';
+import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
 import { useFormulaire } from '../composants/useFormulaire';
 import { nomAffichage, siret, texte, texteFacultatif } from '../regles';
@@ -30,11 +30,11 @@ const schemaCreation = z.object({
 export function ProfilArtisan() {
   const requete = useQuery({ queryKey: ['profil-artisan'], queryFn: lireProfil });
   return (
-    <Page titre={t.titre}>
+    <PageDeSection>
       <Donnees requete={requete}>
         {(profil) => (profil ? <Fiche profil={profil} /> : <Creation />)}
       </Donnees>
-    </Page>
+    </PageDeSection>
   );
 }
 

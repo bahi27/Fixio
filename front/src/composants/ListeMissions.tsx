@@ -3,7 +3,7 @@ import { formaterDateHeure, formaterPrixCourt } from '../format';
 import { textes } from '../textes';
 import { Annonce, Vignette } from './Annonce';
 import { Liste } from './Liste';
-import { Page } from './Page';
+import { PageDeSection } from './PageDeSection';
 import { Statut } from './Statut';
 import { useListePaginee } from './listePaginee';
 
@@ -20,11 +20,11 @@ interface Proprietes {
 export function ListeMissions({ chemin, lire, vide }: Proprietes) {
   const requete = useListePaginee(['missions', chemin], lire);
   return (
-    <Page titre={t.titre}>
+    <PageDeSection>
       <Liste requete={requete} vide={vide} grille>
         {(mission) => <CarteMission mission={mission} lien={`${chemin}/${mission.id}`} />}
       </Liste>
-    </Page>
+    </PageDeSection>
   );
 }
 

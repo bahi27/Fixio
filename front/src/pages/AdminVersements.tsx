@@ -4,7 +4,7 @@ import { Action, ActionConfirmee } from '../composants/Action';
 import { Details } from '../composants/Details';
 import { FiltreChoix, Filtres, useListeFiltree } from '../composants/Filtres';
 import { Liste } from '../composants/Liste';
-import { Page } from '../composants/Page';
+import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
 import { formaterDate, formaterPrix } from '../format';
 import { textes } from '../textes';
@@ -19,14 +19,14 @@ const STATUTS = (
 export function AdminVersements() {
   const requete = useListeFiltree('versements-admin', CRITERES, lireVersementsAdmin);
   return (
-    <Page titre={t.titre}>
+    <PageDeSection>
       <Filtres>
         <FiltreChoix nom="statut" etiquette={admin.statut} options={STATUTS} />
       </Filtres>
       <Liste requete={requete} vide={t.vide}>
         {(versement) => <Fiche versement={versement} />}
       </Liste>
-    </Page>
+    </PageDeSection>
   );
 }
 

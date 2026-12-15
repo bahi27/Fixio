@@ -5,7 +5,7 @@ import { ActionConfirmee } from '../composants/Action';
 import { Details } from '../composants/Details';
 import { Liste } from '../composants/Liste';
 import { Etoiles } from '../composants/Note';
-import { Page } from '../composants/Page';
+import { PageDeSection } from '../composants/PageDeSection';
 import { usePage } from '../composants/parametres';
 import { formaterDateHeure } from '../format';
 import { textes } from '../textes';
@@ -17,11 +17,11 @@ export function AdminAvis() {
   const page = usePage();
   const requete = useQuery({ queryKey: ['avis-admin', page], queryFn: () => lireAvisAdmin(page) });
   return (
-    <Page titre={t.titre}>
+    <PageDeSection>
       <Liste requete={requete} vide={t.vide}>
         {(avis) => <FicheAvis avis={avis} />}
       </Liste>
-    </Page>
+    </PageDeSection>
   );
 }
 

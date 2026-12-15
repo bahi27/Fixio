@@ -4,7 +4,7 @@ import { ErreurApi } from '../api/erreurs';
 import { CarteDemandeArtisan } from '../composants/CartesDemandes';
 import { Icone } from '../composants/Icone';
 import { Liste } from '../composants/Liste';
-import { Page } from '../composants/Page';
+import { PageDeSection } from '../composants/PageDeSection';
 import { textes } from '../textes';
 import { useListePaginee } from '../composants/listePaginee';
 
@@ -13,7 +13,7 @@ const { artisan: t } = textes;
 export function DemandesDisponibles() {
   const requete = useDemandesDisponibles();
   return (
-    <Page titre={t.demandesTitre}>
+    <PageDeSection>
       {estRefus(requete.error) ? (
         <ProfilAVerifier />
       ) : (
@@ -21,7 +21,7 @@ export function DemandesDisponibles() {
           {(demande) => <CarteDemandeArtisan demande={demande} />}
         </Liste>
       )}
-    </Page>
+    </PageDeSection>
   );
 }
 

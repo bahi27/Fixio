@@ -4,7 +4,7 @@ import type { EvenementAudit } from '../api/schemas';
 import { Details } from '../composants/Details';
 import { FiltreChoix, FiltreSaisie, Filtres, useListeFiltree } from '../composants/Filtres';
 import { Liste } from '../composants/Liste';
-import { Page } from '../composants/Page';
+import { PageDeSection } from '../composants/PageDeSection';
 import { formaterDateHeure, versInstant } from '../format';
 import { textes } from '../textes';
 
@@ -30,7 +30,7 @@ const lire = (filtres: Criteres, page: number) => lireJournal(versPeriode(filtre
 export function AdminJournal() {
   const requete = useListeFiltree('journal', CRITERES, lire);
   return (
-    <Page titre={t.titre}>
+    <PageDeSection>
       <Filtres>
         <FiltreChoix nom="action" etiquette={t.action} options={ACTIONS} />
         <FiltreChoix nom="cible" etiquette={t.cible} options={CIBLES} />
@@ -42,7 +42,7 @@ export function AdminJournal() {
       <Liste requete={requete} vide={t.vide}>
         {(evenement) => <Evenement evenement={evenement} />}
       </Liste>
-    </Page>
+    </PageDeSection>
   );
 }
 

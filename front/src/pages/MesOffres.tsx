@@ -6,7 +6,7 @@ import { Annonce } from '../composants/Annonce';
 import { VignetteArtisan, useDemandeDisponible } from '../composants/CartesDemandes';
 import { Liste } from '../composants/Liste';
 import { iconeMetier, useMetiers } from '../composants/metiers';
-import { Page } from '../composants/Page';
+import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
 import { formaterDateCourte, formaterPrixCourt } from '../format';
 import { textes } from '../textes';
@@ -17,11 +17,11 @@ const { artisan: t, offresRecues } = textes;
 export function MesOffres() {
   const requete = useListePaginee(['mes-offres'], lireMesOffres);
   return (
-    <Page titre={t.offresTitre}>
+    <PageDeSection>
       <Liste requete={requete} vide={t.offresVide} grille>
         {(offre) => <Offre offre={offre} />}
       </Liste>
-    </Page>
+    </PageDeSection>
   );
 }
 

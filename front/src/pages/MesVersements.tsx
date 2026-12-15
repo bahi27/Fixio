@@ -12,7 +12,7 @@ import { Details } from '../composants/Details';
 import { Donnees } from '../composants/Donnees';
 import { Liste } from '../composants/Liste';
 import { identifierParMission, useListePaginee } from '../composants/listePaginee';
-import { Page } from '../composants/Page';
+import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
 import { formaterDate, formaterPrix } from '../format';
 import { textes } from '../textes';
@@ -22,10 +22,10 @@ const { versements: t } = textes;
 /** Compte de versement de l'artisan et argent reçu ou attendu, commission comprise. */
 export function MesVersements() {
   return (
-    <Page titre={t.titre}>
+    <PageDeSection>
       <Compte />
       <Historique />
-    </Page>
+    </PageDeSection>
   );
 }
 

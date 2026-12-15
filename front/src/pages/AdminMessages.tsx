@@ -4,7 +4,7 @@ import type { MessageSignale } from '../api/schemas';
 import { Action, ActionConfirmee } from '../composants/Action';
 import { Details } from '../composants/Details';
 import { Liste } from '../composants/Liste';
-import { Page } from '../composants/Page';
+import { PageDeSection } from '../composants/PageDeSection';
 import { usePage } from '../composants/parametres';
 import { formaterDateHeure } from '../format';
 import { textes } from '../textes';
@@ -19,11 +19,11 @@ export function AdminMessages() {
     queryFn: () => lireMessagesSignales(page),
   });
   return (
-    <Page titre={t.titre}>
+    <PageDeSection>
       <Liste requete={requete} vide={t.vide}>
         {(message) => <FicheMessage message={message} />}
       </Liste>
-    </Page>
+    </PageDeSection>
   );
 }
 
