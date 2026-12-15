@@ -27,19 +27,26 @@ test.beforeAll(async ({ browser }) => {
 
 test.afterAll(async () => admin.context().close());
 
-for (const [lien, titre] of [
-  ['Comptes', 'Comptes'],
-  ['Demandes', 'Demandes'],
-  ['Offres', 'Offres'],
-  ['Missions', 'Missions'],
-  ['Paiements', 'Paiements'],
-  ['Versements', 'Versements'],
-  ['Comptes de versement', 'Comptes de versement'],
-  ['Journal', 'Journal d’audit'],
+/** Entrée du menu, puis onglet de la section s'il y en a un. */
+for (const [menu, onglet, titre] of [
+  ['Utilisateurs', null, 'Utilisateurs'],
+  ['Demandes', null, 'Demandes'],
+  ['Demandes', 'Offres', 'Offres'],
+  ['Demandes', 'Missions', 'Missions'],
+  ['Paiements', null, 'Paiements'],
+  ['Paiements', 'Versements', 'Versements'],
+  ['Paiements', 'Comptes de versement', 'Comptes de versement'],
+  ['Journal', null, 'Journal'],
 ] as const) {
   test(`l’écran « ${titre} » est accessible`, async () => {
-    await admin.getByRole('navigation').getByRole('link', { name: lien, exact: true }).click();
-    await expect(admin.getByRole('heading', { level: 1, name: titre })).toBeVisible();
+    const lien = (navigation: string, name: string) =>
+      admin
+        .getByRole('navigation', { name: navigation })
+        .getByRole('link', { name, exact: true })
+        .click();
+    await lien('Navigation principale', menu);
+    if (onglet) await lien(`Rubriques : ${menu}`, onglet);
+    await expect(admin.getByRole('heading', { level: 1, name: titre, exact: true })).toBeVisible();
     await verifierAccessibilite(admin);
   });
 }

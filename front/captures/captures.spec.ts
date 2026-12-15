@@ -103,8 +103,8 @@ const ecransPublics: [string, string | null, string][] = [
   ['04-connexion', null, '/connexion'],
   ['05-inscription', null, '/inscription'],
   ['06-mot-de-passe-oublie', null, '/mot-de-passe-oublie'],
-  ['07-reinitialisation', null, '/reinitialisation#jeton=essai'],
-  ['08-confirmation-email', null, '/confirmation-email#jeton=essai'],
+  ['07-reinitialisation', null, '/reinitialisation#jeton=UnJetonQuiNExistePas'],
+  ['08-confirmation-email', null, '/confirmation-email#jeton=UnJetonQuiNExistePas'],
   ['09-mentions-legales', null, '/mentions-legales'],
   ['10-page-introuvable', null, '/inconnue'],
 ];
@@ -117,6 +117,7 @@ const ecransClient = (e: Etat): [string, string, string][] => [
   ['24-demande-brouillon', COMPTES.client, `/demandes/${e.demandeBrouillon}`],
   ['25-missions-client', COMPTES.client, '/missions'],
   ['26-mission-client', COMPTES.client, `/missions/${e.mission}`],
+  ['29-mission-terminee-client', COMPTES.client, `/missions/${e.missionTerminee}`],
   ['27-mon-compte', COMPTES.client, '/compte'],
   ['28-notifications', COMPTES.client, '/notifications'],
 ];

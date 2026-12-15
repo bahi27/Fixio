@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
-import { NOM_APPLICATION } from './src/config';
+import { NOM_APPLICATION } from './src/config.ts';
 
 // Le navigateur ne voit qu'une origine : /api est transmis au serveur, comme le proxy en production.
 const proxy = { '/api': { target: process.env.BAHI27_API ?? 'http://localhost:8080' } };
