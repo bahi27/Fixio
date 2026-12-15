@@ -143,6 +143,15 @@ export async function preparer(
       data: { datePlanifiee: jour(3) },
     }),
   );
+  await json(
+    await api.post(`/api/clients/moi/missions/${missionId}/paiement`, { headers: client }),
+  );
+  await json(
+    await api.post(`/api/artisans/moi/missions/${missionId}/messages`, {
+      headers: alex,
+      data: { contenu: 'Bonjour, je passerai avec un ballon de remplacement.' },
+    }),
+  );
   return {
     demandeAvecOffres: fuite,
     demandeBrouillon: brouillon,
@@ -283,7 +292,7 @@ async function relire(api: Api, client: Record<string, string>): Promise<Etat> {
 
 /** SIRET fictif dont la clé de Luhn est juste, propre à chaque compte. */
 function siret(graine: number): string {
-  const debut = Array.from({ length: 13 }, (_, rang) => (graine * 7 + rang * 3 + Date.now()) % 10);
+  const debut = Array.from({ length: 13 }, (_, rang) => (graine * (rang + 1)) % 10);
   const somme = debut.reduce((total, chiffre, rang) => {
     const double = rang % 2 === 0 ? chiffre * 2 : chiffre;
     return total + (double > 9 ? double - 9 : double);

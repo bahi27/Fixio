@@ -1,3 +1,4 @@
+import { writeFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { COMPTES, MOT_DE_PASSE, preparer } from './donnees';
@@ -10,8 +11,9 @@ import type { Etat } from './donnees';
 const DOSSIER = `../docs/captures/${process.env.CAPTURES ?? 'apres'}`;
 /** Adresse du site construit : 5173 par défaut, une autre si ce port est déjà pris. */
 const SITE = process.env.CAPTURES_SITE ?? 'http://localhost:5173';
-const ORDINATEUR = { width: 1280, height: 860 };
-const TELEPHONE = { width: 390, height: 844 };
+/** Téléphone, tablette, ordinateur. */
+const LARGEURS = [360, 768, 1280];
+const ADMIN = process.env.BAHI27_ADMIN_EMAIL ?? '';
 
 let etat: Etat;
 
@@ -35,7 +37,7 @@ async function ouvrir(page: Page, email: string | null) {
         : process.env.BAHI27_ADMIN_MOT_DE_PASSE,
     },
     headers: {
-      'X-Fixio-Client': 'web',
+      'X-Bahi27-Client': 'web',
       Origin: SITE,
       'X-Forwarded-For': `198.19.1.${(visiteur += 1)}`,
     },
@@ -43,12 +45,8 @@ async function ouvrir(page: Page, email: string | null) {
   expect(reponse.ok()).toBe(true);
 }
 
-async function capturer(page: Page, nom: string, chemin: string, telephone = false) {
-  await page.setViewportSize(telephone ? TELEPHONE : ORDINATEUR);
-  await page.goto(chemin);
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.locator('[role="status"]:has-text("Chargement")')).toHaveCount(0);
-  // Les photos se chargent à l'approche de l'écran : on parcourt la page avant de la photographier.
+/** Les photos se chargent à l'approche de l'écran : on parcourt la page avant de la photographier. */
+async function chargerTout(page: Page) {
   await page.evaluate(async () => {
     for (let y = 0; y < document.body.scrollHeight; y += 400) {
       window.scrollTo(0, y);
@@ -60,44 +58,107 @@ async function capturer(page: Page, nom: string, chemin: string, telephone = fal
   await page.evaluate(() =>
     Promise.all([...document.images].map((image) => image.decode().catch(() => undefined))),
   );
-  await page.screenshot({
-    path: `${DOSSIER}/${nom}${telephone ? '-mobile' : ''}.png`,
-    fullPage: true,
-    animations: 'disabled',
-  });
 }
 
-const ecrans = (e: Etat): [string, string | null, string, boolean?][] => [
+/** Défauts mesurables : débordement, commandes de moins de 48 px, titres et boutons principaux. */
+async function relever(page: Page, ecran: string) {
+  return page.evaluate((nom) => {
+    const visibles = (selecteur: string) =>
+      [...document.querySelectorAll<HTMLElement>(selecteur)].filter((e) => e.offsetParent);
+    const commandes = 'button, .bouton, .lien-menu, select, textarea, input:not([type=radio])';
+    return {
+      ecran: `${nom}-${window.innerWidth}`,
+      debordement: document.documentElement.scrollWidth - window.innerWidth,
+      titres: visibles('h1').length,
+      boutonsPrincipaux: visibles('main .bouton-principal').map((e) => e.innerText.trim()),
+      petits: visibles(commandes)
+        .filter(
+          (e) => e.getBoundingClientRect().height < 47.5 && e.getBoundingClientRect().width > 2,
+        )
+        .map((e) => `${e.innerText.trim() || e.id} (${Math.round(e.offsetHeight)} px)`),
+    };
+  }, ecran);
+}
+
+async function capturer(page: Page, nom: string, chemin: string) {
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.goto(chemin);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.locator('[role="status"]:has-text("Chargement")')).toHaveCount(0);
+  const releves = [];
+  for (const width of LARGEURS) {
+    await page.setViewportSize({ width, height: 860 });
+    await chargerTout(page);
+    releves.push(await relever(page, nom));
+    const path = `${DOSSIER}/${nom}-${width}.png`;
+    await page.screenshot({ path, fullPage: true, animations: 'disabled' });
+  }
+  return releves;
+}
+
+const ecransPublics: [string, string | null, string][] = [
   ['01-accueil', null, '/'],
-  ['01-accueil', null, '/', true],
-  ['02-connexion', null, '/connexion'],
-  ['03-inscription', null, '/inscription'],
-  ['04-accueil-client', COMPTES.client, '/'],
-  ['05-mes-demandes', COMPTES.client, '/demandes'],
-  ['05-mes-demandes', COMPTES.client, '/demandes', true],
-  ['06-nouvelle-demande', COMPTES.client, '/demandes/nouvelle'],
-  ['07-demande-et-offres', COMPTES.client, `/demandes/${e.demandeAvecOffres}`],
-  ['07-demande-et-offres', COMPTES.client, `/demandes/${e.demandeAvecOffres}`, true],
-  ['08-demande-brouillon', COMPTES.client, `/demandes/${e.demandeBrouillon}`],
-  ['09-missions-client', COMPTES.client, '/missions'],
-  ['10-mission-client', COMPTES.client, `/missions/${e.mission}`],
-  ['11-demandes-disponibles', COMPTES.artisan, '/artisan/demandes'],
-  ['12-demande-artisan', COMPTES.artisan, `/artisan/demandes/${e.demandeDisponible}`],
-  ['13-mes-offres', COMPTES.artisan, '/artisan/offres'],
-  ['14-mission-artisan', COMPTES.artisan, `/artisan/missions/${e.mission}`],
-  ['15-profil-artisan', COMPTES.artisan, '/artisan/profil'],
-  ['16-artisans-a-verifier', process.env.BAHI27_ADMIN_EMAIL ?? '', '/admin/artisans'],
-  ['17-mon-compte', COMPTES.client, '/compte'],
-  ['17-mon-compte', COMPTES.client, '/compte', true],
-  ['18-mot-de-passe-oublie', null, '/mot-de-passe-oublie'],
-  ['19-mentions-legales', null, '/mentions-legales'],
+  ['02-recherche', null, '/recherche?q=plomb'],
+  ['03-recherche-vide', null, '/recherche?q=zzz'],
+  ['04-connexion', null, '/connexion'],
+  ['05-inscription', null, '/inscription'],
+  ['06-mot-de-passe-oublie', null, '/mot-de-passe-oublie'],
+  ['07-reinitialisation', null, '/reinitialisation#jeton=essai'],
+  ['08-confirmation-email', null, '/confirmation-email#jeton=essai'],
+  ['09-mentions-legales', null, '/mentions-legales'],
+  ['10-page-introuvable', null, '/inconnue'],
+];
+
+const ecransClient = (e: Etat): [string, string, string][] => [
+  ['20-accueil-client', COMPTES.client, '/'],
+  ['21-mes-demandes', COMPTES.client, '/demandes'],
+  ['22-nouvelle-demande', COMPTES.client, '/demandes/nouvelle'],
+  ['23-demande-et-offres', COMPTES.client, `/demandes/${e.demandeAvecOffres}`],
+  ['24-demande-brouillon', COMPTES.client, `/demandes/${e.demandeBrouillon}`],
+  ['25-missions-client', COMPTES.client, '/missions'],
+  ['26-mission-client', COMPTES.client, `/missions/${e.mission}`],
+  ['27-mon-compte', COMPTES.client, '/compte'],
+  ['28-notifications', COMPTES.client, '/notifications'],
+];
+
+const ecransArtisan = (e: Etat): [string, string, string][] => [
+  ['40-accueil-artisan', COMPTES.artisan, '/'],
+  ['41-demandes-disponibles', COMPTES.artisan, '/artisan/demandes'],
+  ['42-demande-artisan', COMPTES.artisan, `/artisan/demandes/${e.demandeDisponible}`],
+  ['43-mes-offres', COMPTES.artisan, '/artisan/offres'],
+  ['44-missions-artisan', COMPTES.artisan, '/artisan/missions'],
+  ['45-mission-artisan', COMPTES.artisan, `/artisan/missions/${e.mission}`],
+  ['46-paiements-artisan', COMPTES.artisan, '/artisan/paiements'],
+  ['47-versements-artisan', COMPTES.artisan, '/artisan/versements'],
+  ['48-profil-artisan', COMPTES.artisan, '/artisan/profil'],
+  ['49-artisan-non-verifie', COMPTES.nouvelArtisan, '/artisan/demandes'],
+  ['50-profil-non-verifie', COMPTES.nouvelArtisan, '/artisan/profil'],
+];
+
+const PAGES_ADMIN = ['artisans', 'comptes', 'demandes', 'offres', 'missions', 'avis', 'messages'];
+const PAGES_ARGENT = ['paiements', 'versements', 'comptes-versement', 'journal'];
+const ecransAdmin: [string, string, string][] = [
+  ['60-accueil-admin', ADMIN, '/'],
+  ...[...PAGES_ADMIN, ...PAGES_ARGENT].map((nom, rang): [string, string, string] => [
+    `${61 + rang}-admin-${nom}`,
+    ADMIN,
+    `/admin/${nom}`,
+  ]),
+];
+
+const ecrans = (e: Etat) => [
+  ...ecransPublics,
+  ...ecransClient(e),
+  ...ecransArtisan(e),
+  ...ecransAdmin,
 ];
 
 test('captures de chaque écran', async ({ browser }) => {
-  test.setTimeout(400_000);
+  test.setTimeout(900_000);
+  const releves = [];
   // ECRANS=05 ne photographie que les écrans dont le nom contient ce motif.
   const choisis = ecrans(etat).filter(([nom]) => nom.match(process.env.ECRANS ?? ''));
-  for (const [nom, compte, chemin, telephone] of choisis) {
+  for (const [nom, compte, chemin] of choisis) {
     // Chaque capture vient d'une adresse différente : le serveur limite le débit par adresse.
     const contexte = await browser.newContext({
       locale: 'fr-FR',
@@ -106,9 +167,10 @@ test('captures de chaque écran', async ({ browser }) => {
     });
     const page = await contexte.newPage();
     await ouvrir(page, compte);
-    await capturer(page, nom, chemin, telephone);
+    releves.push(...(await capturer(page, nom, chemin)));
     await contexte.close();
     // Le serveur accepte 120 requêtes par minute et par compte : on laisse passer le temps.
-    if (compte) await new Promise((suite) => setTimeout(suite, 8_000));
+    if (compte) await new Promise((suite) => setTimeout(suite, 6_000));
   }
+  writeFileSync(`${DOSSIER}/releve.json`, JSON.stringify(releves, null, 1));
 });
