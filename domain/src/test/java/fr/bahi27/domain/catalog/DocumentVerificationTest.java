@@ -27,8 +27,6 @@ class DocumentVerificationTest {
     assertEquals(
         FormatDocument.PNG,
         FormatDocument.detecter(new byte[] {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A}));
-    assertTrue(FormatDocument.PNG.estUneImage());
-    assertFalse(FormatDocument.PDF.estUneImage());
   }
 
   @Test

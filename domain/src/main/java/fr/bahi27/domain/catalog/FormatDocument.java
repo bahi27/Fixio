@@ -26,10 +26,6 @@ public enum FormatDocument {
     return typeMime;
   }
 
-  public boolean estUneImage() {
-    return this != PDF;
-  }
-
   public static FormatDocument detecter(byte[] debutFichier) {
     if (debutFichier != null) {
       for (FormatDocument format : values()) {
