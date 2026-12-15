@@ -29,7 +29,7 @@ class SessionControllerTest {
         controller.connecterLeSite(new ConnexionRequete("jean@exemple.fr", "motdepasse-solide"));
 
     assertThat(reponse.getHeaders().getFirst("Set-Cookie"))
-        .startsWith("__Host-fixio_session=jeton-abc;");
+        .startsWith("__Host-bahi27_session=jeton-abc;");
     assertThat(reponse.getBody().utilisateur().email()).isEqualTo("jean@exemple.fr");
     assertThat(SessionReponse.class.getRecordComponents())
         .extracting(RecordComponent::getName)

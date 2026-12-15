@@ -24,7 +24,7 @@ spring:
     enabled: true
 info:
   app:
-    title: Fixio API
+    title: ${bahi27.application.nom} API
     version: @project.version@
 management:
   endpoints:
@@ -45,6 +45,10 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
 bahi27:
+  # Nom affiche de l'application : emails et titre de la documentation de l'API. C'est le seul
+  # endroit a changer cote serveur (cote site : front/src/config.ts).
+  application:
+    nom: Mainforte
   # Protection contre les abus : connexion, inscription et emails par adresse IP, le reste par utilisateur
   # (ou par adresse IP sans jeton). Au-dela : 429 avec Retry-After.
   limites:

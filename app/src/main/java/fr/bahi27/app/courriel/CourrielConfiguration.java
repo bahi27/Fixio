@@ -18,7 +18,10 @@ public class CourrielConfiguration {
   public Courriel courriel(@Value("${bahi27.courriel.mode}") String mode, Environment env) {
     return switch (ModeCourriel.lire(mode)) {
       case SMTP ->
-          new CourrielSmtp(serveurSmtp(env), env.getProperty("bahi27.courriel.expediteur"));
+          new CourrielSmtp(
+              serveurSmtp(env),
+              env.getProperty("bahi27.application.nom"),
+              env.getProperty("bahi27.courriel.expediteur"));
       case JOURNAL -> new CourrielJournal();
       case INACTIF -> new CourrielInactif();
     };

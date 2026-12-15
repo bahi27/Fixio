@@ -23,13 +23,16 @@ public class CourrielSmtp implements Courriel, AutoCloseable {
   static final int FILE_MAX = 200;
 
   private final JavaMailSender expediteurSmtp;
+  private final String nomApplication;
   private final String adresseExpediteur;
   private final ThreadPoolExecutor envois =
       new ThreadPoolExecutor(
           1, 1, 0, TimeUnit.SECONDS, new ArrayBlockingQueue<>(FILE_MAX), CourrielSmtp::fil);
 
-  public CourrielSmtp(JavaMailSender expediteurSmtp, String adresseExpediteur) {
+  public CourrielSmtp(
+      JavaMailSender expediteurSmtp, String nomApplication, String adresseExpediteur) {
     this.expediteurSmtp = expediteurSmtp;
+    this.nomApplication = nomApplication;
     this.adresseExpediteur = adresseExpediteur;
   }
 
@@ -50,10 +53,10 @@ public class CourrielSmtp implements Courriel, AutoCloseable {
 
   void envoyerMaintenant(MessageCourriel message) {
     SimpleMailMessage email = new SimpleMailMessage();
-    email.setFrom(adresseExpediteur);
+    email.setFrom("%s <%s>".formatted(nomApplication, adresseExpediteur));
     email.setTo(message.destinataire());
     email.setSubject(message.sujet());
-    email.setText(message.corps());
+    email.setText(message.corps() + "\n-- \n" + nomApplication + "\n");
     try {
       expediteurSmtp.send(email);
     } catch (MailException e) {

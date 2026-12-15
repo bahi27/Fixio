@@ -19,10 +19,10 @@ import org.springframework.web.bind.annotation.RestController;
 public class SessionController {
 
   /**
-   * Le site envoie {@code X-Fixio-Client: web}. Une page d'un autre site ne peut pas ajouter cet
+   * Le site envoie {@code X-Bahi27-Client: web}. Une page d'un autre site ne peut pas ajouter cet
    * en-tete sans l'accord de CORS : elle ne peut donc pas connecter un visiteur a son insu.
    */
-  public static final String ENTETE_CLIENT = "X-Fixio-Client";
+  public static final String ENTETE_CLIENT = "X-Bahi27-Client";
 
   public static final String CLIENT_WEB = "web";
 

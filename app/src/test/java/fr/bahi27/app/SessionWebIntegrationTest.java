@@ -55,7 +55,7 @@ class SessionWebIntegrationTest {
 
   @BeforeEach
   void preparer() {
-    site = new SiteWeb(port, "__Host-fixio_session");
+    site = new SiteWeb(port, "__Host-bahi27_session");
     comptes = new ComptesDeTest(new RequetesHttp(port), utilisateurRepository, passwordHasher);
   }
 
@@ -228,7 +228,7 @@ class SessionWebIntegrationTest {
 
   private void verifierCookieEfface(HttpResponse<String> reponse) {
     assertThat(reponse.headers().firstValue("Set-Cookie").orElseThrow())
-        .startsWith("__Host-fixio_session=;")
+        .startsWith("__Host-bahi27_session=;")
         .contains("Max-Age=0");
   }
 

@@ -46,7 +46,7 @@ class CompteVersementServiceTest {
         "https://connect.test/acct_"
             + profilId
             + "?retour="
-            + "https://fixio.test/artisan/versements?retour=1",
+            + "https://site.test/artisan/versements?retour=1",
         lien);
     assertEquals(lien, encore);
     assertEquals(1, montage.prestataire.comptes.size());

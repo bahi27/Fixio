@@ -17,7 +17,7 @@ public class JetonServiceOpaque implements JetonService {
   private static final String ALGORITHME_CSRF = "HmacSHA256";
 
   /** Distingue ce calcul de tout autre usage du jeton de session. */
-  private static final String USAGE_CSRF = "fixio-csrf-v1";
+  private static final String USAGE_CSRF = "bahi27-csrf-v1";
 
   private final SecureRandom aleatoire = new SecureRandom();
 

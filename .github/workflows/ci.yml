@@ -48,15 +48,15 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Image du serveur
-        run: docker build -t fixio-serveur:ci .
+        run: docker build -t bahi27-serveur:ci .
 
       - name: Image du site
-        run: docker build -t fixio-site:ci front
+        run: docker build -t bahi27-site:ci front
 
       - name: Les deux images tournent sans root
         run: |
-          test "$(docker inspect -f '{{.Config.User}}' fixio-serveur:ci)" = "nonroot"
-          test "$(docker run --rm --entrypoint id fixio-site:ci -u)" != "0"
+          test "$(docker inspect -f '{{.Config.User}}' bahi27-serveur:ci)" = "nonroot"
+          test "$(docker run --rm --entrypoint id bahi27-site:ci -u)" != "0"
 
   front:
     name: Site (format, types, tests, build)

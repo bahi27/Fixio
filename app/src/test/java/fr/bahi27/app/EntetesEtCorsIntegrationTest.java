@@ -20,7 +20,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @Testcontainers
 class EntetesEtCorsIntegrationTest {
 
-  private static final String ORIGINE_AUTORISEE = "https://fixio.test";
+  private static final String ORIGINE_AUTORISEE = "https://site.test";
   private static final String AUTORISATION = "Access-Control-Allow-Origin";
 
   @Container @ServiceConnection
@@ -45,7 +45,7 @@ class EntetesEtCorsIntegrationTest {
 
   @Test
   void une_origine_inconnue_est_refusee() throws Exception {
-    for (String origine : new String[] {"https://pirate.example", "https://fixio.test.pirate.fr"}) {
+    for (String origine : new String[] {"https://pirate.example", "https://site.test.pirate.fr"}) {
       for (String methode : new String[] {"OPTIONS", "GET"}) {
         HttpResponse<String> reponse = appeler(methode, "/api/categories", origine);
 

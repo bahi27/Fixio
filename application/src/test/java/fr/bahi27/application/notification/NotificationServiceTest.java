@@ -32,7 +32,7 @@ class NotificationServiceTest {
     assertEquals("client@exemple.fr", courriel.dernier().destinataire());
     assertEquals(
         TextesNotification.sujet(TypeNotification.NOUVELLE_OFFRE), courriel.dernier().sujet());
-    assertTrue(courriel.dernier().corps().contains("https://fixio.test/demandes/42"));
+    assertTrue(courriel.dernier().corps().contains("https://site.test/demandes/42"));
     assertFalse(courriel.dernier().corps().contains("0600000000"));
   }
 
@@ -46,7 +46,7 @@ class NotificationServiceTest {
     service.offreAcceptee(profil.getId(), 7L);
 
     assertEquals("artisan@exemple.fr", courriel.dernier().destinataire());
-    assertTrue(courriel.dernier().corps().contains("https://fixio.test/artisan/missions/7"));
+    assertTrue(courriel.dernier().corps().contains("https://site.test/artisan/missions/7"));
   }
 
   @Test

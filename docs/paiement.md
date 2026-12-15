@@ -11,7 +11,7 @@ Variables : `docs/configuration.md`. Raisons des choix : `docs/decisions/`.
 Exemple : une mission à 120 €, commission de 10 %.
 
 ```
- Client            Fixio                         Stripe                     Artisan
+ Client          Mainforte                        Stripe                     Artisan
    │                 │                              │                          │
    │                 │<── « Recevoir mes paiements » ──────────────────────────│ 1
    │                 │── crée un compte Express ───>│<── identité et IBAN ─────│
@@ -31,10 +31,10 @@ Exemple : une mission à 120 €, commission de 10 %.
    la plateforme.
 3. L'intervention ne peut pas commencer sans paiement (400).
 4. Le client confirme la fin, ou l'administrateur libère le paiement.
-5. Fixio transfère le montant moins la commission. Stripe le vire ensuite sur le compte
+5. Mainforte transfère le montant moins la commission. Stripe le vire ensuite sur le compte
    bancaire de l'artisan, selon le calendrier du compte Stripe.
 
-**Ce que Fixio garde** : les identifiants Stripe (session, paiement, compte, transfert),
+**Ce que Mainforte garde** : les identifiants Stripe (session, paiement, compte, transfert),
 les montants et les états. Jamais de carte, d'IBAN ni de pièce d'identité reçus par
 Stripe.
 
@@ -72,7 +72,7 @@ Le **litige** est un drapeau posé par-dessus l'état.
 
 ## Cas d'erreur
 
-| Cas | Ce que fait Fixio | Ce que fait l'administrateur |
+| Cas | Ce que fait Mainforte | Ce que fait l'administrateur |
 | --- | --- | --- |
 | L'artisan n'a pas de compte actif | l'argent attend ; client et artisan le lisent sur la mission | rien, ou relancer l'artisan |
 | Stripe en panne pendant le transfert | `A_RELANCER`, nouvelles tentatives sans risque de doublon | après 20 échecs : lire « Dernière erreur », corriger, « Relancer » |
@@ -83,7 +83,7 @@ Le **litige** est un drapeau posé par-dessus l'état.
 | Litige après la libération, avant le versement | le versement automatique est retenu | « Relancer » le versement ou rembourser |
 | Litige après le versement | rien d'automatique | répondre dans Stripe ; annuler le versement si besoin |
 | Remboursement total fait dans Stripe | paiement `REMBOURSE`, versement en attente abandonné | si l'artisan était déjà payé : annuler le versement |
-| Remboursement ou annulation **partiels** faits dans Stripe | ignorés | à éviter : Fixio ne connaît que des montants entiers |
+| Remboursement ou annulation **partiels** faits dans Stripe | ignorés | à éviter : Mainforte ne connaît que des montants entiers |
 
 - **Ne pas rembourser un litige** sans regarder Stripe : la banque a pu déjà reprendre
   l'argent au profit du client.
@@ -144,7 +144,7 @@ Les noms des menus et des droits sont ceux de Stripe, qui les change parfois.
 
 Avec les cartes et données de test de la documentation Stripe.
 
-1. **Compte de l'artisan.** Cliquer « Recevoir mes paiements ». Si Fixio répond que le
+1. **Compte de l'artisan.** Cliquer « Recevoir mes paiements ». Si Mainforte répond que le
    service de paiement ne répond pas, lire l'erreur dans les journaux de l'API côté
    Stripe : la France peut exiger aussi la capacité `card_payments`
    (`docs/decisions/002-…`). Dans ce cas, corriger le code avant d'aller plus loin.
@@ -168,7 +168,7 @@ Avec les cartes et données de test de la documentation Stripe.
 - **Garde de fonds pour des tiers :** elle peut relever de la réglementation des services
   de paiement. Faire confirmer que Connect couvre le montage, et la durée maximale de
   garde.
-- **Commission :** affichage avant la mission, facturation à l'artisan, TVA. Fixio
+- **Commission :** affichage avant la mission, facturation à l'artisan, TVA. Mainforte
   n'émet **aucune facture**.
 - **Déclaration annuelle des revenus des vendeurs** par les plateformes (DAC7).
 - **Données personnelles :** citer Stripe dans la politique de confidentialité.

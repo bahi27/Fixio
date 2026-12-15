@@ -46,7 +46,7 @@ class ConfirmationEmailServiceTest {
     service.envoyer(marie.getId());
 
     assertEquals("marie@exemple.fr", courriel.dernier().destinataire());
-    assertTrue(courriel.dernier().corps().contains("https://fixio.test/confirmation-email#jeton="));
+    assertTrue(courriel.dernier().corps().contains("https://site.test/confirmation-email#jeton="));
     String jeton = courriel.dernierJeton();
     assertTrue(jetons.tous().stream().noneMatch(j -> j.getEmpreinte().equals(jeton)));
     assertEquals(1, transaction.nombreAppels());

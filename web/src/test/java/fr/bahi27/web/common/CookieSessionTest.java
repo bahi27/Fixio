@@ -14,7 +14,7 @@ class CookieSessionTest {
   @Test
   void en_production_le_cookie_porte_tous_ses_attributs_de_protection() {
     assertThat(production.creer("abc"))
-        .startsWith("__Host-fixio_session=abc; Path=/; Max-Age=86400;")
+        .startsWith("__Host-bahi27_session=abc; Path=/; Max-Age=86400;")
         .contains("; Secure", "; HttpOnly", "; SameSite=Strict")
         .doesNotContain("Domain");
   }
@@ -22,14 +22,14 @@ class CookieSessionTest {
   @Test
   void en_developpement_seul_https_n_est_pas_exige() {
     assertThat(developpement.creer("abc"))
-        .startsWith("fixio_session=abc; Path=/")
+        .startsWith("bahi27_session=abc; Path=/")
         .contains("; HttpOnly", "; SameSite=Strict")
         .doesNotContain("Secure");
   }
 
   @Test
   void effacer_fait_expirer_le_cookie_tout_de_suite() {
-    assertThat(production.effacer()).startsWith("__Host-fixio_session=; Path=/; Max-Age=0;");
+    assertThat(production.effacer()).startsWith("__Host-bahi27_session=; Path=/; Max-Age=0;");
   }
 
   @Test
@@ -37,11 +37,11 @@ class CookieSessionTest {
     MockHttpServletRequest requete = new MockHttpServletRequest();
     assertThat(production.lire(requete)).isEmpty();
 
-    requete.setCookies(new Cookie("fixio_session", "autre"));
+    requete.setCookies(new Cookie("bahi27_session", "autre"));
     assertThat(production.lire(requete)).isEmpty();
-    requete.setCookies(new Cookie("__Host-fixio_session", ""));
+    requete.setCookies(new Cookie("__Host-bahi27_session", ""));
     assertThat(production.lire(requete)).isEmpty();
-    requete.setCookies(new Cookie("x", "1"), new Cookie("__Host-fixio_session", "abc"));
+    requete.setCookies(new Cookie("x", "1"), new Cookie("__Host-bahi27_session", "abc"));
     assertThat(production.lire(requete)).hasValue("abc");
   }
 }

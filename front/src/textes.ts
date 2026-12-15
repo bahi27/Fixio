@@ -1,10 +1,12 @@
+import { NOM_APPLICATION } from './config';
+
 /**
  * Tous les textes du site. Pour traduire le site, c'est le seul fichier à reprendre.
  * Les phrases qui contiennent une valeur sont des fonctions.
  */
 export const textes = {
   commun: {
-    marque: 'Fixio',
+    marque: NOM_APPLICATION,
     allerAuContenu: 'Aller au contenu',
     chargement: 'Chargement en cours…',
     reessayer: 'Réessayer',

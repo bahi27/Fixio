@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
  */
 public final class SiteWeb {
 
-  public static final String ORIGINE = "https://fixio.test";
+  public static final String ORIGINE = "https://site.test";
 
   private static final Pattern CSRF = Pattern.compile("\"jetonCsrf\":\"([^\"]+)\"");
 
@@ -31,7 +31,7 @@ public final class SiteWeb {
     HttpRequest.Builder requete =
         Visiteurs.requete(port, "/api/auth/connexion")
             .header("Content-Type", "application/json")
-            .header("X-Fixio-Client", "web")
+            .header("X-Bahi27-Client", "web")
             .POST(
                 HttpRequest.BodyPublishers.ofString(
                     "{\"email\":\"%s\",\"motDePasse\":\"%s\"}".formatted(email, motDePasse)));

@@ -52,7 +52,7 @@ class MotDePasseOublieServiceTest {
     service.demander(" Marie@Exemple.fr ");
 
     assertEquals("marie@exemple.fr", courriel.dernier().destinataire());
-    assertTrue(courriel.dernier().corps().contains("https://fixio.test/reinitialisation#jeton="));
+    assertTrue(courriel.dernier().corps().contains("https://site.test/reinitialisation#jeton="));
   }
 
   @Test

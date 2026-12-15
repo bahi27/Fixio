@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/utilisateurs/moi")
 public class DonneesPersonnellesController {
 
-  static final String NOM_FICHIER = "mes-donnees-fixio.json";
+  static final String NOM_FICHIER = "mes-donnees.json";
 
   private final ExportDonneesService exportDonneesService;
   private final SuppressionCompteService suppressionCompteService;

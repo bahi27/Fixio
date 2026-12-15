@@ -128,7 +128,7 @@ describe('session', () => {
       'POST /api/auth/connexion': [200, { utilisateur: utilisateur('CLIENT') }],
     });
     const connecte = await connecter('camille@exemple.fr', 'un mot de passe');
-    expect(appels[0]?.entetes.get('X-Fixio-Client')).toBe('web');
+    expect(appels[0]?.entetes.get('X-Bahi27-Client')).toBe('web');
     expect(Object.keys(connecte)).not.toContain('jeton');
   });
 
