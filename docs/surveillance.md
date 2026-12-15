@@ -54,6 +54,7 @@ L'exemple Caddy ne le fait pas.
 | Erreurs serveur | plus de 1 % de réponses 5xx sur 5 minutes (`http.server.requests`, `outcome=SERVER_ERROR`) | haute | journaux `ERROR` de `GlobalExceptionHandler` |
 | Paiement en panne | journaux « Prestataire de paiement indisponible » répétés | haute | statut de Stripe, clés |
 | Remboursement à relancer | journal « Remboursement du paiement … a relancer » | haute | relancer depuis Administration → Paiements |
+| Versement en échec | journal « Versement … a relancer » plus de 4 fois en une heure, ou versement à 20 tentatives | haute | Administration → Versements : dernière erreur, puis « Relancer » |
 | Antivirus en panne | journaux « Analyse antivirus impossible » | haute | conteneur `clamav`, mise à jour des signatures |
 | Disque | moins de 15 % libre sur le volume des fichiers ou de la base | haute | purge, agrandissement |
 | Pool de connexions saturé | `hikaricp.connections.pending` > 0 pendant 5 minutes | moyenne | requêtes lentes (`pg_stat_statements`) |

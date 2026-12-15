@@ -130,7 +130,7 @@ PostgreSQL jetable avec Testcontainers.
 Toute la configuration passe par des variables d'environnement. Le profil `dev`
 (celui de `./run.sh`) fournit des valeurs par défaut ; **sans profil ou en `prod`,
 aucune variable n'a de défaut** et l'application refuse de démarrer en nommant
-celles qui manquent (liste complète : `docs/mise-en-production.md`).
+celles qui manquent (liste complète : `docs/configuration.md`).
 
 | Variable | Défaut en `dev` | Rôle |
 | --- | --- | --- |
@@ -142,6 +142,7 @@ celles qui manquent (liste complète : `docs/mise-en-production.md`).
 | `BAHI27_COURRIEL_MODE` | `journal` | en `dev`, les e-mails (liens de confirmation, mot de passe oublié) sont écrits dans les logs au lieu d'être envoyés ; en production `smtp` avec `BAHI27_SMTP_*` |
 | `BAHI27_ANTIVIRUS_MODE` | `inactif` | `clamav` avec `docker compose --profile antivirus up -d` (clamd sur `localhost:3310`) |
 | `BAHI27_PAIEMENT_MODE` | `simulation` | en `dev`, le paiement d'une mission est accepté sans prestataire ; en production `inactif` (défaut) ou `stripe` avec `BAHI27_STRIPE_*` (voir `docs/paiement.md`) |
+| `BAHI27_COMMISSION_POURCENTAGE` | `10` | part gardée par la plateforme sur chaque versement à l'artisan, entier de 0 à 99 |
 
 `docker-compose.yml` lit le fichier `.env` (créé à partir de `.env.example`).
 Aucun secret n'est stocké dans le dépôt : `.env` est ignoré par Git.
@@ -227,19 +228,24 @@ Les offres reçues montrent la note moyenne et le nombre d'avis de l'artisan. Un
 part seulement vers une adresse confirmée, pour une catégorie acceptée, et un seul tant
 qu'un message de la mission reste non lu.
 
-## Paiement (phase 11)
+## Paiement et versement aux artisans (phases 11 et 13)
 
 | Rôle | Route | Effet |
 | --- | --- | --- |
 | CLIENT | `GET`, `POST /api/clients/moi/missions/{id}/paiement` | lire l'état ; payer une mission PLANIFIEE ou EN_COURS (renvoie l'adresse de la page de paiement Stripe) |
-| CLIENT | `POST /api/clients/moi/missions/{id}/paiement/fin` | confirmer la fin d'une mission TERMINEE : le paiement devient dû à l'artisan (refusé en litige) |
+| CLIENT | `POST /api/clients/moi/missions/{id}/paiement/fin` | confirmer la fin d'une mission TERMINEE : le paiement est libéré et le versement à l'artisan part, commission déduite (refusé en litige) |
 | ARTISAN | `GET /api/artisans/moi/missions/{id}/paiement`, `GET /api/artisans/moi/paiements` | état du paiement de ses missions |
-| ADMIN | `GET /api/admin/paiements?statut&litige`, `POST /{id}/liberation`, `POST /{id}/remboursement` | paiements et litiges ; verser ou rembourser (journalisé) |
+| ARTISAN | `GET`, `POST /api/artisans/moi/compte-versement`, `POST …/actualisation` | état de son compte Stripe Express ; l'ouvrir ou continuer l'inscription (profil vérifié, sinon 403) ; relire l'état |
+| ARTISAN | `GET /api/artisans/moi/versements` | ses versements : brut, commission, net, statut |
+| ADMIN | `GET /api/admin/versements?statut`, `POST /{id}/relance`, `POST /{id}/annulation` | versements ; relancer ou annuler (journalisé) |
+| ADMIN | `GET /api/admin/comptes-versement?etat` | comptes de versement des artisans |
+| ADMIN | `GET /api/admin/paiements?statut&litige`, `POST /{id}/liberation`, `POST /{id}/remboursement` | paiements et litiges ; libérer ou rembourser (journalisé) |
 | Public | `POST /api/paiements/webhook` | événements Stripe, authentifiés par leur signature (400 sinon), idempotents |
 
 Quand le paiement en ligne est actif, l'artisan ne peut pas commencer l'intervention
-avant le paiement (400), et une annulation rembourse le client. Aucune donnée de carte
-ne passe par Fixio. Ce que l'humain doit faire (compte Stripe, mode live, validation
+avant le paiement (400), et une annulation rembourse le client. Sans compte de versement
+actif, l'argent de l'artisan attend. Aucune donnée de carte ni de compte
+bancaire ne passe par Fixio. Ce que l'humain doit faire (compte Stripe, mode live, validation
 juridique) : `docs/paiement.md`.
 
 ## Exploitation (phase 12)
@@ -294,10 +300,12 @@ seul `health` est exposé sous `/actuator`.
 
 - `AGENTS.md` : règles de code et de collaboration (fait foi)
 - `PLAN.md` : feuille de route par phases et journal des décisions
-- `docs/mise-en-production.md` : étapes manuelles de mise en production dans l'ordre, variables, sauvegardes, plusieurs instances
+- `docs/mise-en-production.md` : étapes manuelles de mise en production dans l'ordre, sauvegardes, plusieurs instances
+- `docs/configuration.md` : toutes les variables d'environnement
+- `docs/decisions/` : décisions d'architecture et leurs raisons
 - `docs/surveillance.md` : journaux, santé, métriques, alertes à mettre en place
 - `docs/index-postgresql.md` : mesure des index sur un gros volume
 - `deploiement/` : compose de production (Caddy, site, serveur, PostgreSQL, ClamAV), scripts de sauvegarde et de restauration
-- `docs/paiement.md` : paiement en ligne, étapes manuelles (Stripe, mode live, validation juridique)
+- `docs/paiement.md` : trajet de l'argent, états, cas d'erreur, étapes manuelles (Stripe Connect, mode live, validation juridique)
 - `docs/partie-1.puml` : modèle de données de référence
 - `docs/vision-complete.puml` : vue d'ensemble du projet (pas un support de code)
