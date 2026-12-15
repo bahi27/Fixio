@@ -222,7 +222,6 @@ export const textes = {
     marquerLue: 'Marquer comme lue',
     marquerLueNom: (phrase: string) => `Marquer comme lue : ${phrase}`,
     nonLue: 'Non lue',
-    voir: 'Voir',
     phrases: {
       NOUVELLE_OFFRE: (id: number) => `Nouvelle offre sur votre demande n° ${id}`,
       OFFRE_ACCEPTEE: (id: number) => `Votre offre est acceptée : mission n° ${id}`,
@@ -426,7 +425,6 @@ export const textes = {
   artisan: {
     demandesTitre: 'Demandes disponibles',
     demandesVide: 'Aucune demande dans vos métiers pour l’instant.',
-    voirDemandes: 'Voir les demandes',
     demandeNumero: (id: number) => `Demande n° ${id}`,
     nonVerifie:
       'Les demandes s’affichent une fois votre profil complété et vérifié par notre équipe.',
@@ -441,7 +439,6 @@ export const textes = {
     offreEnvoyee: 'Votre offre est envoyée. Le client la voit dès maintenant.',
     offresTitre: 'Mes offres',
     offresVide: 'Aucune offre pour l’instant.',
-    offreSurDemande: (id: number) => `Offre sur la demande n° ${id}`,
     retirer: 'Retirer l’offre',
     retirerOffre: (id: number) => `Retirer l’offre sur la demande n° ${id}`,
     retirerTitre: 'Retirer cette offre ?',
