@@ -16,7 +16,7 @@ import java.util.Optional;
 /** Confirmation de l'adresse email : lien envoye a l'inscription ou sur demande, valable 48 h. */
 public class ConfirmationEmailService {
 
-  static final String SUJET = "Confirmez votre adresse email";
+  static final String SUJET = "Confirmez votre adresse e-mail";
 
   private final UtilisateurRepository utilisateurRepository;
   private final EmissionJetonCourriel emission;
@@ -55,9 +55,9 @@ public class ConfirmationEmailService {
   }
 
   private String corps(String jeton) {
-    return "Bonjour,\n\nPour confirmer votre adresse email, ouvrez ce lien (valable 48 heures) :\n"
+    return "Bonjour,\n\nPour confirmer votre adresse e-mail, ouvrez ce lien (valable 48 heures) :\n"
         + liens.confirmationEmail(jeton)
-        + "\n\nSi vous n'etes pas a l'origine de cette inscription, ignorez ce message.\n";
+        + "\n\nSi vous n'êtes pas à l'origine de cette inscription, ignorez ce message.\n";
   }
 
   public void confirmer(String jeton) {

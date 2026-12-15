@@ -56,7 +56,7 @@ class NotificationCourrielIntegrationTest {
 
     MessageCourriel offre = dernier("notif.client@exemple.fr", "Nouvelle offre");
     assertThat(offre.corps()).contains("https://site.test/demandes/" + demandeId);
-    MessageCourriel acceptee = dernier("notif.artisan@exemple.fr", "acceptee");
+    MessageCourriel acceptee = dernier("notif.artisan@exemple.fr", "acceptée");
     assertThat(acceptee.corps()).contains("https://site.test/artisan/missions/" + missionId);
     assertThat(offre.corps() + acceptee.corps())
         .doesNotContain("Legalissime", "Clientissime", "0677889900", "0611009988", "9 rue Z")
@@ -78,10 +78,10 @@ class NotificationCourrielIntegrationTest {
 
     assertThat(pour("notif.muet@exemple.fr"))
         .extracting(MessageCourriel::sujet)
-        .containsOnly("Confirmez votre adresse email");
+        .containsOnly("Confirmez votre adresse e-mail");
     assertThat(pour("notif.muet.art@exemple.fr"))
         .extracting(MessageCourriel::sujet)
-        .doesNotContain("Votre offre a ete acceptee");
+        .doesNotContain("Votre offre a été acceptée");
   }
 
   private void confirmer(String email) {

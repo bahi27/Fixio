@@ -14,12 +14,12 @@ final class TextesNotification {
   static String sujet(TypeNotification type) {
     return switch (type) {
       case NOUVELLE_OFFRE -> "Nouvelle offre sur votre demande";
-      case OFFRE_ACCEPTEE -> "Votre offre a ete acceptee";
+      case OFFRE_ACCEPTEE -> "Votre offre a été acceptée";
       case NOUVEAU_MESSAGE -> "Nouveau message sur votre mission";
-      case MISSION_PLANIFIEE -> "Date d'intervention fixee";
-      case MISSION_DEMARREE -> "Intervention commencee";
-      case MISSION_TERMINEE -> "Intervention terminee";
-      case MISSION_ANNULEE -> "Mission annulee";
+      case MISSION_PLANIFIEE -> "Date d'intervention fixée";
+      case MISSION_DEMARREE -> "Intervention commencée";
+      case MISSION_TERMINEE -> "Intervention terminée";
+      case MISSION_ANNULEE -> "Mission annulée";
       case NOUVEL_AVIS -> "Nouvel avis sur votre travail";
     };
   }
@@ -28,13 +28,13 @@ final class TextesNotification {
     return switch (type) {
       case NOUVELLE_OFFRE -> "Un artisan a fait une offre sur votre demande n° " + cibleId + ".";
       case OFFRE_ACCEPTEE ->
-          "Un client a accepte votre offre : la mission n° " + cibleId + " est creee.";
-      case NOUVEAU_MESSAGE -> "Vous avez recu un message sur la mission n° " + cibleId + ".";
-      case MISSION_PLANIFIEE -> "La date de la mission n° " + cibleId + " est fixee ou modifiee.";
-      case MISSION_DEMARREE -> "L'intervention de la mission n° " + cibleId + " a commence.";
-      case MISSION_TERMINEE -> "L'intervention de la mission n° " + cibleId + " est terminee.";
-      case MISSION_ANNULEE -> "La mission n° " + cibleId + " est annulee.";
-      case NOUVEL_AVIS -> "Un client a donne son avis sur votre travail.";
+          "Un client a accepté votre offre : la mission n° " + cibleId + " est créée.";
+      case NOUVEAU_MESSAGE -> "Vous avez reçu un message sur la mission n° " + cibleId + ".";
+      case MISSION_PLANIFIEE -> "La date de la mission n° " + cibleId + " est fixée ou modifiée.";
+      case MISSION_DEMARREE -> "L'intervention de la mission n° " + cibleId + " a commencé.";
+      case MISSION_TERMINEE -> "L'intervention de la mission n° " + cibleId + " est terminée.";
+      case MISSION_ANNULEE -> "La mission n° " + cibleId + " est annulée.";
+      case NOUVEL_AVIS -> "Un client a donné son avis sur votre travail.";
     };
   }
 
