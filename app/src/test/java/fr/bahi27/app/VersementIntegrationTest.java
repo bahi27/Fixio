@@ -196,7 +196,7 @@ class VersementIntegrationTest {
     String annule =
         """
         {"id":"evt_annule_%d","type":"transfer.reversed","data":{"object":{"id":"%s",
-        "destination":"acct_x","metadata":{}}}}"""
+        "destination":"acct_x","reversed":true,"metadata":{}}}}"""
             .formatted(missionId, transfertExterne());
     assertThat(webhook(annule, signer(SECRET, annule)).statusCode()).isEqualTo(204);
     assertThat(get("/api/artisans/moi/versements", artisan).body())

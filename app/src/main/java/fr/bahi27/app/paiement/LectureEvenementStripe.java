@@ -38,12 +38,25 @@ final class LectureEvenementStripe {
       case "checkout.session.completed", "checkout.session.async_payment_succeeded" ->
           sessionPayee(id, objet, paiementExterne);
       case "charge.refunded" ->
-          new EvenementPaiement(id, TypeEvenementPaiement.REMBOURSE, null, paiementExterne);
+          total(objet, "refunded")
+              ? new EvenementPaiement(id, TypeEvenementPaiement.REMBOURSE, null, paiementExterne)
+              : ignore(id);
       case "account.updated" -> compte(id, objet);
       case "transfer.created" -> transfert(id, TypeEvenementPaiement.TRANSFERT_CREE, objet);
-      case "transfer.reversed" -> transfert(id, TypeEvenementPaiement.TRANSFERT_ANNULE, objet);
+      case "transfer.reversed" ->
+          total(objet, "reversed")
+              ? transfert(id, TypeEvenementPaiement.TRANSFERT_ANNULE, objet)
+              : ignore(id);
       default -> ignore(id);
     };
+  }
+
+  /**
+   * Stripe envoie le meme evenement pour un montant partiel (fait depuis son tableau de bord) : le
+   * paiement ou le transfert garde alors son etat chez nous.
+   */
+  private static boolean total(JsonNode objet, String champ) {
+    return objet.path(champ).asBoolean(false);
   }
 
   /** Compte connecte d'un artisan : son etat est relu sur l'objet de l'evenement. */

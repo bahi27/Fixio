@@ -261,6 +261,14 @@ class PaiementStripeTest {
   }
 
   @Test
+  void un_remboursement_ou_une_annulation_partiels_ne_changent_aucun_etat() {
+    String remboursement = charge("evt_p1", "charge.refunded").replace("true", "false");
+    assertThat(lire(remboursement).type()).isEqualTo(TypeEvenementPaiement.IGNORE);
+    String annulation = transfert("evt_p2", "transfer.reversed", "\"7\"").replace("true", "false");
+    assertThat(lire(annulation).type()).isEqualTo(TypeEvenementPaiement.IGNORE);
+  }
+
+  @Test
   void une_cle_live_est_reconnue() {
     assertThat(PaiementConfiguration.estLive("sk_live_x")).isTrue();
     assertThat(PaiementConfiguration.estLive("rk_live_x")).isTrue();
@@ -280,14 +288,15 @@ class PaiementStripeTest {
 
   private static String charge(String id, String type) {
     return """
-        {"id":"%s","type":"%s","data":{"object":{"id":"ch_1","payment_intent":"pi_1"}}}"""
+        {"id":"%s","type":"%s","data":{"object":{"id":"ch_1","payment_intent":"pi_1",
+        "refunded":true}}}"""
         .formatted(id, type);
   }
 
   private static String transfert(String id, String type, String reference) {
     return """
         {"id":"%s","type":"%s","data":{"object":{"id":"tr_1","destination":"acct_1",
-        "metadata":{"transfert_id":%s}}}}"""
+        "reversed":true,"metadata":{"transfert_id":%s}}}}"""
         .formatted(id, type, reference);
   }
 }
