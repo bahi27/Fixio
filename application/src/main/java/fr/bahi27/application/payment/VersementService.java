@@ -89,21 +89,29 @@ public class VersementService {
     return Optional.of(transfert.getId());
   }
 
-  /** Tente le transfert ; un echec est enregistre pour la reprise, jamais propage. */
+  /**
+   * Tente le transfert ; un echec est enregistre pour la reprise, jamais propage. Un litige ouvert
+   * depuis la liberation retient les fonds jusqu'a la decision de l'administration.
+   */
   public void tenter(Long transfertId) {
+    tenter(transfertId, false);
+  }
+
+  private void tenter(Long transfertId, boolean malgreLitige) {
     Optional<DemandeTransfert> demande;
     try {
-      demande = transaction.executer(() -> reserver(transfertId));
+      demande = transaction.executer(() -> reserver(transfertId, malgreLitige));
     } catch (ConflitDeConcurrenceException | RegleMetierException dejaPris) {
       return;
     }
     demande.ifPresent(this::appeler);
   }
 
-  private Optional<DemandeTransfert> reserver(Long transfertId) {
+  private Optional<DemandeTransfert> reserver(Long transfertId, boolean malgreLitige) {
     TransfertArtisan transfert = transferts.trouverParId(transfertId).orElseThrow();
     PaiementMission paiement = paiements.trouverParId(transfert.getPaiementId()).orElseThrow();
-    if (!transfert.estOuvert() || !paiement.estLibere()) {
+    boolean retenu = paiement.estContesteDepuisLaLiberation() && !malgreLitige;
+    if (!transfert.estOuvert() || !paiement.estLibere() || retenu) {
       return Optional.empty();
     }
     Optional<CompteVersement> compte =
@@ -164,7 +172,7 @@ public class VersementService {
     return ids.size();
   }
 
-  /** Administration : relance tout de suite, meme au-dela du plafond de tentatives. */
+  /** Administration : relance tout de suite, malgre le plafond de tentatives ou un litige. */
   public TransfertArtisan relancer(Acteur administrateur, Long transfertId) {
     transaction.executer(
         () -> {
@@ -174,7 +182,7 @@ public class VersementService {
           journaliser(administrateur, ActionAudit.VERSEMENT_RELANCE, enregistre, Instant.now());
           return enregistre;
         });
-    tenter(transfertId);
+    tenter(transfertId, true);
     return transaction.executer(() -> trouver(transfertId));
   }
 

@@ -217,6 +217,20 @@ class VersementServiceTest {
   }
 
   @Test
+  void un_litige_ouvert_apres_la_liberation_retient_le_transfert_jusqu_a_l_administration() {
+    Long paiementId = confirmerFin();
+    montage.reception.recevoir("evt_litige|LITIGE||pi_1", "signe");
+    compteActif();
+
+    versements.reprendre();
+    assertTrue(montage.prestataire.transferts.isEmpty());
+    assertEquals(StatutTransfert.EN_ATTENTE_COMPTE, transfert(paiementId).getStatut());
+
+    versements.relancer(ADMIN, transfert(paiementId).getId());
+    assertEquals(StatutTransfert.EFFECTUE, transfert(paiementId).getStatut());
+  }
+
+  @Test
   void les_evenements_rattrapent_un_transfert_fait_mais_pas_enregistre_puis_son_annulation() {
     compteActif();
     montage.prestataire.transfertEnPanne = true;

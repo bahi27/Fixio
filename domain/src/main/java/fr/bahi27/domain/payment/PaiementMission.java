@@ -146,6 +146,14 @@ public class PaiementMission {
     return litigeLe != null;
   }
 
+  /**
+   * Litige ouvert apres la liberation : l'argent ne part plus tout seul. Un litige plus ancien a
+   * deja ete tranche par l'administration, qui a libere les fonds.
+   */
+  public boolean estContesteDepuisLaLiberation() {
+    return estLibere() && litigeLe != null && litigeLe.isAfter(clotureLe);
+  }
+
   private void exiger(StatutPaiement attendu, String message) {
     if (statut != attendu) {
       throw new RegleMetierException(message);
