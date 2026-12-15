@@ -2,6 +2,7 @@ package fr.bahi27.web.request;
 
 import fr.bahi27.application.request.DemandeService;
 import fr.bahi27.domain.common.PageRequete;
+import fr.bahi27.domain.request.StatutDemande;
 import fr.bahi27.web.common.PageReponse;
 import fr.bahi27.web.common.PaginationRequete;
 import fr.bahi27.web.common.UtilisateurCourant;
@@ -40,11 +41,12 @@ public class DemandeClientController {
   @GetMapping
   public PageReponse<DemandeClientReponse> lister(
       HttpServletRequest requete,
+      @RequestParam(required = false) StatutDemande statut,
       @RequestParam(defaultValue = "0") int page,
       @RequestParam(defaultValue = "20") int taille) {
     PageRequete pageRequete = PaginationRequete.versPageRequete(page, taille);
     return PageReponse.depuis(
-        demandeService.listerSiennes(clientId(requete), pageRequete),
+        demandeService.listerSiennes(clientId(requete), statut, pageRequete),
         pageRequete,
         DemandeClientReponse::depuis);
   }

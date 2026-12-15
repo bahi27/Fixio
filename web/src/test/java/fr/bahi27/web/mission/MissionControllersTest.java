@@ -64,9 +64,9 @@ class MissionControllersTest {
     MissionClientDetailReponse vueClient = clientController.consulter(requeteClient, missionId);
     MissionArtisanDetailReponse vueArtisan = artisanController.consulter(requeteArtisan, missionId);
 
-    assertThat(clientController.lister(requeteClient, 0, 20).elements())
+    assertThat(clientController.lister(requeteClient, null, 0, 20).elements())
         .containsExactly(vueClient.mission());
-    assertThat(artisanController.lister(requeteArtisan, 0, 20).total()).isEqualTo(1);
+    assertThat(artisanController.lister(requeteArtisan, null, 0, 20).total()).isEqualTo(1);
     assertThat(vueClient.artisanNomAffichage()).isEqualTo("Plomberie Durand");
     assertThat(vueArtisan.clientPrenom()).isEqualTo("Lea");
     assertThat(vueArtisan.adresse())

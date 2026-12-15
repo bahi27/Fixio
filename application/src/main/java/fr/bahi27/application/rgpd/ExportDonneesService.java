@@ -61,7 +61,7 @@ public class ExportDonneesService {
         profil,
         Pages.toutes(page -> demandeRepository.trouverParClient(utilisateurId, page)),
         offres(profil),
-        Pages.toutes(page -> missionRepository.trouverParUtilisateur(utilisateurId, page)),
+        Pages.toutes(page -> missionRepository.trouverParUtilisateur(utilisateurId, null, page)),
         echanges.lire(utilisateurId, profil.map(ProfilArtisan::getId)));
   }
 

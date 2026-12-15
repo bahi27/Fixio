@@ -66,12 +66,13 @@ class MissionConsultationServiceTest {
 
   @Test
   void seuls_les_participants_consultent_et_listent_la_mission() {
-    assertEquals(1, scenario.clientService.listerSiennes(client, PAGE).total());
-    assertEquals(1, scenario.artisanService.listerSiennes(artisan, PAGE).total());
+    assertEquals(1, scenario.clientService.listerSiennes(client, null, PAGE).total());
+    assertEquals(1, scenario.artisanService.listerSiennes(artisan, null, PAGE).total());
     assertEquals(
-        0, scenario.clientService.listerSiennes(scenario.autreClient.getId(), PAGE).total());
+        0, scenario.clientService.listerSiennes(scenario.autreClient.getId(), null, PAGE).total());
     assertEquals(
-        0, scenario.artisanService.listerSiennes(scenario.autreArtisan.getId(), PAGE).total());
+        0,
+        scenario.artisanService.listerSiennes(scenario.autreArtisan.getId(), null, PAGE).total());
     assertThrows(
         RessourceIntrouvableException.class,
         () -> scenario.clientService.consulterSienne(scenario.autreClient.getId(), missionId));

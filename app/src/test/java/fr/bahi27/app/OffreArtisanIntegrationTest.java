@@ -84,6 +84,20 @@ class OffreArtisanIntegrationTest {
   }
 
   @Test
+  void l_artisan_filtre_ses_offres_par_statut() throws Exception {
+    Long demandeId = demandePublieeDeClientIdentifiable("filtre");
+    String artisan = comptes.creerArtisan("offre.filtre@exemple.fr", specialiteId, true);
+    proposer(artisan, demandeId, offre(1_000, 7));
+
+    assertThat(requetes.envoyer("GET", OFFRES + "?statut=EN_ATTENTE", null, artisan).body())
+        .contains("\"total\":1");
+    assertThat(requetes.envoyer("GET", OFFRES + "?statut=RETIREE", null, artisan).body())
+        .contains("\"total\":0");
+    assertThat(requetes.envoyer("GET", OFFRES + "?statut=PERDUE", null, artisan).statusCode())
+        .isEqualTo(400);
+  }
+
+  @Test
   void une_seule_offre_par_demande_meme_apres_retrait() throws Exception {
     Long demandeId = demandePublieeDeClientIdentifiable("unique");
     String artisan = comptes.creerArtisan("offre.unique@exemple.fr", specialiteId, true);

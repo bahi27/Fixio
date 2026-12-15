@@ -117,7 +117,7 @@ class ArtisanControllersTest {
     assertThat(detail.demande().statut()).isEqualTo(StatutDemande.PUBLIEE);
     assertThat(detail.piecesJointes()).isEmpty();
     assertThat(modifiee.prixProposeCentimes()).isEqualTo(2_000L);
-    assertThat(offreArtisanController.lister(requeteArtisan, 0, 20).total()).isEqualTo(1);
+    assertThat(offreArtisanController.lister(requeteArtisan, null, 0, 20).total()).isEqualTo(1);
     assertThat(offreArtisanController.retirer(requeteArtisan, offre.id()).statut())
         .isEqualTo(StatutOffre.RETIREE);
   }

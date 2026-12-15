@@ -10,8 +10,12 @@ public interface MissionRepository {
 
   Optional<Mission> trouverParOffre(Long offreId);
 
-  /** Missions dont l'utilisateur est le client de la demande ou l'artisan de l'offre acceptee. */
-  PageResultat<Mission> trouverParUtilisateur(Long utilisateurId, PageRequete page);
+  /**
+   * Missions dont l'utilisateur est le client de la demande ou l'artisan de l'offre acceptee ;
+   * statut nul : toutes.
+   */
+  PageResultat<Mission> trouverParUtilisateur(
+      Long utilisateurId, StatutMission statut, PageRequete page);
 
   /** ADMIN : toutes les missions, filtrees, les plus recentes d'abord. */
   PageResultat<Mission> rechercher(FiltreMissions filtre, PageRequete page);

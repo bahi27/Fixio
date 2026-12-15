@@ -199,11 +199,11 @@ class OffreArtisanServiceTest {
     service.proposer(ARTISAN, demande(StatutDemande.PUBLIEE), commande(1L));
     service.proposer(ARTISAN, demande(StatutDemande.PUBLIEE), commande(2L));
 
-    PageResultat<Offre> page = service.listerSiennes(ARTISAN, new PageRequete(0, 1));
+    PageResultat<Offre> page = service.listerSiennes(ARTISAN, null, new PageRequete(0, 1));
 
     assertEquals(2, page.total());
     assertEquals(2L, page.elements().getFirst().getPrixProposeCentimes());
-    assertEquals(0, service.listerSiennes(AUTRE_ARTISAN, new PageRequete(0, 20)).total());
+    assertEquals(0, service.listerSiennes(AUTRE_ARTISAN, null, new PageRequete(0, 20)).total());
   }
 
   private Long creerArtisan(Long utilisateurId, boolean verifie) {
