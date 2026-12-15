@@ -44,7 +44,10 @@ public class PaiementConfiguration {
     }
     PaiementStripe.ConfigurationStripe configuration =
         new PaiementStripe.ConfigurationStripe(
-            URI.create(env.getProperty("bahi27.stripe.api", "https://api.stripe.com")), cle, DELAI);
+            URI.create(env.getProperty("bahi27.stripe.api", "https://api.stripe.com")),
+            cle,
+            DELAI,
+            env.getRequiredProperty("bahi27.application.nom"));
     return new PaiementStripe(
         AnnuaireEntreprisesHttp.clientParDefaut(DELAI),
         lecteur,
