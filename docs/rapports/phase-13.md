@@ -4,9 +4,7 @@ Rédigé le 2026-12-15. Branche `phase-13`, depuis `main` (tag `phase-12-termine
 et les tags n'ont pas été touchés, rien n'a été poussé.
 
 **En bref.** Le code est complet et testé avec un faux Stripe. **Il n'a jamais parlé au
-vrai Stripe** : la recette en mode test reste à faire avant toute mise en service. Le scan
-de secrets de la CI est rouge à cause de deux faux positifs, à trancher par le
-propriétaire (voir « À décider »).
+vrai Stripe** : la recette en mode test reste à faire avant toute mise en service.
 
 ## Fait
 
@@ -38,7 +36,7 @@ propriétaire (voir « À décider »).
 | Reprise planifiée en lancement réel | un versement remis en attente à la main en base est reparti au redémarrage |
 | Un artisan ne voit ni ne déclenche le versement d'un autre | `VersementIntegrationTest` |
 | Images Docker du serveur et du site | construites, sans root |
-| Scan de secrets (gitleaks, comme en CI) | **rouge : 2 faux positifs** |
+| Scan de secrets (gitleaks, comme en CI) | vert, avec 4 faux positifs exemptés (voir plus bas) |
 
 ## Défauts trouvés et corrigés en fin de phase
 
@@ -79,23 +77,18 @@ propriétaire (voir « À décider »).
   `PaiementIntegrationTest`, `SequestreServiceTest`).
 - `transfer.*` : `transfer.updated` est ignoré, il ne change rien chez nous.
 
-## À décider par le propriétaire
+## Scan de secrets : quatre exemptions
 
-**Scan de secrets.** gitleaks signale deux lignes sans aucun secret :
+gitleaks signalait deux lignes sans aucun secret. Avec l'accord du propriétaire
+(2026-12-15), `.gitleaksignore` les exempte :
 
-1. `PaiementIntegrationTest.java`, ligne 62 : la clé inventée `sk_test_integration`.
-   Elle est dans `main` depuis la phase 11, donc le scan y est déjà rouge.
-2. `deploiement/prod.env.exemple`, ligne 18 : une variable **vide**, ajoutée par cette
-   phase.
+1. `PaiementIntegrationTest.java`, ligne 62 : une clé de test inventée,
+   dans `main` depuis la phase 11.
+2. `deploiement/prod.env.exemple`, ligne 18 : une variable vide, ajoutée par cette phase.
 
-L'historique ne se réécrit pas : un correctif du fichier ne suffit pas. Proposition : un
-fichier `.gitleaksignore` avec ces deux empreintes, et rien d'autre. Je ne l'ai pas ajouté,
-car exempter un contrôle de sécurité vous revient.
-
-```
-4394d5deea96970a5f55c83522859b5cdb1fef9b:app/src/test/java/fr/bahi27/app/PaiementIntegrationTest.java:stripe-access-token:62
-d0b5587c6397c2b8fa9082ef56d2b0426e206fe1:deploiement/prod.env.exemple:generic-api-key:18
-```
+Deux autres empreintes viennent de ce rapport : ses commits fe8db46 et ae05d4e recopiaient
+la clé inventée en toutes lettres. Le texte est corrigé, mais l'historique ne se réécrit pas.
+Le propriétaire a aussi accepté leur exemption. Rien d'autre n'est exempté.
 
 ## À vérifier à la main
 
