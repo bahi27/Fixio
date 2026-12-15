@@ -23,6 +23,8 @@ import java.util.Set;
 /** Cycle de vie du profil artisan : creation, mise a jour, specialites et verification. */
 public class ProfilArtisanService {
 
+  private static final String PROFIL_INTROUVABLE = "Profil artisan introuvable";
+
   private final ProfilArtisanRepository profilRepository;
   private final SpecialiteRepository specialiteRepository;
   private final VerificationEntreprise verificationEntreprise;
@@ -62,10 +64,8 @@ public class ProfilArtisanService {
   }
 
   public ArtisanRetenu consulterRetenu(Long profilId) {
-    return profilRepository
-        .trouverParId(profilId)
-        .map(profil -> new ArtisanRetenu(profil.getUtilisateurId(), profil.getNomAffichage()))
-        .orElseThrow(() -> new RessourceIntrouvableException("Profil artisan introuvable"));
+    ProfilArtisan profil = consulterParId(profilId);
+    return new ArtisanRetenu(profil.getUtilisateurId(), profil.getNomAffichage());
   }
 
   /** Profils publics des artisans d'une page d'offres, avec leur tarif pour la specialite. */
@@ -104,7 +104,7 @@ public class ProfilArtisanService {
   public ProfilArtisan consulter(Long utilisateurId) {
     return profilRepository
         .trouverParUtilisateur(utilisateurId)
-        .orElseThrow(() -> new RessourceIntrouvableException("Profil artisan introuvable"));
+        .orElseThrow(() -> new RessourceIntrouvableException(PROFIL_INTROUVABLE));
   }
 
   public ProfilArtisan modifier(Long utilisateurId, ModificationProfilCommand commande) {
@@ -137,6 +137,13 @@ public class ProfilArtisanService {
       appliquerSpecialite(profil, commande);
     }
     return profilRepository.sauvegarder(profil);
+  }
+
+  /** ADMIN : un profil, quel que soit son statut. */
+  public ProfilArtisan consulterParId(Long profilId) {
+    return profilRepository
+        .trouverParId(profilId)
+        .orElseThrow(() -> new RessourceIntrouvableException(PROFIL_INTROUVABLE));
   }
 
   /** ADMIN : file des profils a verifier, ou deja traites. */

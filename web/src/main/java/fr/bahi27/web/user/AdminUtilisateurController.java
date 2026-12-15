@@ -44,6 +44,11 @@ public class AdminUtilisateurController {
         UtilisateurAdminReponse::depuis);
   }
 
+  @GetMapping("/{utilisateurId}")
+  public UtilisateurAdminReponse consulter(@PathVariable Long utilisateurId) {
+    return UtilisateurAdminReponse.depuis(service.consulter(utilisateurId));
+  }
+
   @PostMapping("/{utilisateurId}/suspension")
   public UtilisateurAdminReponse suspendre(
       HttpServletRequest requete,

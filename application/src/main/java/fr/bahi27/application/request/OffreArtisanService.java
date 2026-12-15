@@ -80,6 +80,11 @@ public class OffreArtisanService {
         });
   }
 
+  public Offre consulterSienne(Long artisanUtilisateurId, Long offreId) {
+    Long profilId = demandeArtisanService.habilitation(artisanUtilisateurId).profilId();
+    return trouverSienne(profilId, offreId);
+  }
+
   public PageResultat<Offre> listerSiennes(Long artisanUtilisateurId, PageRequete page) {
     Long profilId = demandeArtisanService.habilitation(artisanUtilisateurId).profilId();
     if (profilId == null) {

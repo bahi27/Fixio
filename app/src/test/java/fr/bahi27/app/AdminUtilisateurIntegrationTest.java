@@ -81,6 +81,27 @@ class AdminUtilisateurIntegrationTest {
   }
 
   @Test
+  void le_detail_d_un_compte_ne_divulgue_aucune_coordonnee() throws Exception {
+    String admin = comptes.connecterAdministrateur("admin.detail@exemple.fr");
+    String client =
+        comptes.inscrireEtConnecter(
+            "detail.client@exemple.fr", "CLIENT", "Zebulon", "Ysolde", "0699887766");
+    Long id =
+        utilisateurRepository.trouverParEmail("detail.client@exemple.fr").orElseThrow().getId();
+    String chemin = UTILISATEURS + "/" + id;
+
+    HttpResponse<String> detail = requetes.envoyer("GET", chemin, null, admin);
+
+    assertThat(detail.statusCode()).isEqualTo(200);
+    assertThat(detail.body())
+        .contains("\"id\":" + id, "d***@exemple.fr", "\"statut\":\"ACTIF\"")
+        .doesNotContain("detail.client", "Zebulon", "Ysolde", "0699887766", "motDePasse", "$2");
+    assertThat(statut("GET", UTILISATEURS + "/999999", admin)).isEqualTo(404);
+    assertThat(statut("GET", chemin, client)).isEqualTo(403);
+    assertThat(statut("GET", chemin, null)).isEqualTo(401);
+  }
+
+  @Test
   void erreurs_et_acces_refuse_aux_autres_roles() throws Exception {
     String admin = comptes.connecterAdministrateur("admin.erreurs@exemple.fr");
     String autreAdmin = comptes.connecterAdministrateur("admin.autre@exemple.fr");

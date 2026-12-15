@@ -54,6 +54,13 @@ public class PaiementArtisanController {
         VersementReponse::depuis);
   }
 
+  @GetMapping("/versements/{missionId}")
+  public VersementReponse consulterVersement(
+      HttpServletRequest requete, @PathVariable Long missionId) {
+    return VersementReponse.depuis(
+        service.consulterVersementPourArtisan(utilisateurId(requete), missionId));
+  }
+
   private static Long utilisateurId(HttpServletRequest requete) {
     return UtilisateurCourant.depuis(requete).getId();
   }

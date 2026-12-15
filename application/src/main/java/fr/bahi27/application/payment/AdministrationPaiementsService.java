@@ -41,6 +41,10 @@ public class AdministrationPaiementsService {
     return transaction.executer(() -> paiements.trouver(filtre, page));
   }
 
+  public PaiementMission consulter(Long paiementId) {
+    return transaction.executer(() -> trouver(paiementId));
+  }
+
   /**
    * Decision de l'administration, litige compris : les fonds sont liberes et le transfert a
    * l'artisan est prepare dans la meme transaction, puis tente aussitot apres.
