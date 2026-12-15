@@ -55,8 +55,13 @@ async function chargerTout(page: Page) {
     window.scrollTo(0, 0);
   });
   await page.waitForLoadState('networkidle');
+  // Une photo dans une section repliée n'est jamais chargée : l'attendre bloquerait tout.
   await page.evaluate(() =>
-    Promise.all([...document.images].map((image) => image.decode().catch(() => undefined))),
+    Promise.all(
+      [...document.images]
+        .filter((image) => image.offsetParent)
+        .map((image) => image.decode().catch(() => undefined)),
+    ),
   );
 }
 

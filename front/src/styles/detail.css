@@ -282,6 +282,11 @@
 }
 
 @media (width <= 56rem) {
+  /* Le titre suit juste dessous : le répéter prendrait deux lignes. */
+  .fil-ariane [aria-current] {
+    display: none;
+  }
+
   .prochaine-etape {
     grid-template-columns: auto minmax(0, 1fr);
     padding: var(--espace-2);
