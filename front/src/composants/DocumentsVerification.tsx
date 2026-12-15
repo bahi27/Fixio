@@ -67,7 +67,7 @@ function Envoi({ complet }: { complet: boolean }) {
   const etat = useFormulaire(schemaEnvoi, ({ fichier }) => envoyerDocument(fichier));
   if (complet) return <p className="information">{t.complet}</p>;
   return (
-    <Formulaire etat={etat} envoi={t.envoyer}>
+    <Formulaire etat={etat} envoi={t.envoyer} apparence="secondaire">
       <Champ
         nom="fichier"
         etiquette={t.fichier}

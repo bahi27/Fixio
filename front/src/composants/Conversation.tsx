@@ -102,7 +102,7 @@ function Ecriture({ cote, missionId }: { cote: Cote; missionId: number }) {
     setEnvois((nombre) => nombre + 1);
   });
   return (
-    <Formulaire key={envois} etat={etat} envoi={t.envoyer}>
+    <Formulaire key={envois} etat={etat} envoi={t.envoyer} apparence="secondaire">
       <ChampLong nom="message" etiquette={t.champ} aide={t.aide} maxLength={1000} rows={3} />
     </Formulaire>
   );

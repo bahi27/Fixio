@@ -122,7 +122,7 @@ public class NotificationService {
             + TextesNotification.phrase(type, cibleId)
             + "\nVoir la page : "
             + TextesNotification.lien(liens, type, cibleId, u.getRole())
-            + "\n\nChoisir les emails recus : "
+            + "\n\nChoisir les e-mails reçus : "
             + liens.preferences()
             + "\n";
     return new MessageCourriel(u.getEmail(), TextesNotification.sujet(type), corps);

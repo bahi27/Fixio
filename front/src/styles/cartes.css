@@ -24,6 +24,14 @@
   margin-bottom: 0;
 }
 
+/* Un élément qui est déjà une carte n'est pas encadré une seconde fois. */
+.pile > li:has(> .offre, > .notification) {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
 .grille {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(var(--largeur-carte), 100%), 1fr));
@@ -76,7 +84,7 @@
   margin-bottom: 0.75rem;
   border-radius: var(--rayon-grand);
   background: var(--fond-doux);
-  color: var(--bleu);
+  color: var(--accent);
 }
 
 .vignette img {
@@ -261,8 +269,8 @@
   width: 3rem;
   height: 3rem;
   border-radius: var(--rayon-grand);
-  background: var(--bleu-pale);
-  color: var(--bleu);
+  background: var(--accent-pale);
+  color: var(--accent);
 }
 
 .pastille-icone .icone {
@@ -285,7 +293,7 @@
 .avec-icone-bloc > .icone {
   width: 1.5rem;
   height: 1.5rem;
-  color: var(--bleu);
+  color: var(--accent);
 }
 
 .avec-icone-bloc p {

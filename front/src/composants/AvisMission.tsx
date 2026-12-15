@@ -57,7 +57,7 @@ function Depot({ missionId }: { missionId: number }) {
   return (
     <>
       <p className="discret">{t.aide}</p>
-      <Formulaire etat={etat} envoi={t.envoyer}>
+      <Formulaire etat={etat} envoi={t.envoyer} apparence="secondaire">
         <ChampsAvis />
       </Formulaire>
     </>
@@ -67,7 +67,7 @@ function Depot({ missionId }: { missionId: number }) {
 function ChampsAvis() {
   return (
     <>
-      <ChampListe nom="note" etiquette={t.champNote}>
+      <ChampListe nom="note" etiquette={t.champNote} aide={t.champNoteAide}>
         {OPTIONS}
       </ChampListe>
       <ChampLong

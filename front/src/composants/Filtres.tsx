@@ -71,16 +71,25 @@ export function FiltreChoix({ nom, etiquette, options }: Choix) {
 interface Saisie {
   nom: string;
   etiquette: string;
+  aide?: string;
   type?: 'text' | 'email' | 'date' | 'number';
 }
 
-export function FiltreSaisie({ nom, etiquette, type = 'text' }: Saisie) {
+export function FiltreSaisie({ nom, etiquette, aide, type = 'text' }: Saisie) {
   const id = useId();
   const [parametres] = useSearchParams();
   return (
     <div className="champ">
       <label htmlFor={id}>{etiquette}</label>
-      <input id={id} name={nom} type={type} defaultValue={parametres.get(nom) ?? ''} />
+      <input
+        {...{ id, type, name: nom, defaultValue: parametres.get(nom) ?? '' }}
+        aria-describedby={aide && `${id}-aide`}
+      />
+      {aide && (
+        <p id={`${id}-aide`} className="discret">
+          {aide}
+        </p>
+      )}
     </div>
   );
 }

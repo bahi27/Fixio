@@ -36,7 +36,9 @@ export function ChampsBesoin() {
     <Etape numero={1} titre={t.etapeBesoin}>
       <Champ nom="titre" etiquette={t.champTitre} aide={t.champTitreAide} maxLength={120} />
       <Donnees requete={metiers}>
-        {(liste) => <ChampMetier etiquette={t.metier} metiers={liste} choisi={choisi} />}
+        {(liste) => (
+          <ChampMetier etiquette={t.metier} aide={t.metierAide} metiers={liste} choisi={choisi} />
+        )}
       </Donnees>
       <ChampLong
         nom="description"
@@ -52,16 +54,39 @@ export function ChampsBudget() {
   return (
     <Etape numero={2} titre={t.etapeBudget}>
       <Champ nom="budgetMinCentimes" etiquette={t.budgetMin} inputMode="decimal" />
-      <Champ nom="budgetMaxCentimes" etiquette={t.budgetMax} inputMode="decimal" />
-      <Champ nom="dateInterventionSouhaitee" type="date" etiquette={t.date} min={jourDans(1)} />
-      <ChampListe nom="urgence" etiquette={t.urgence} defaultValue="NORMALE">
-        {schemaUrgence.options.map((urgence) => (
-          <option key={urgence} value={urgence}>
-            {textes.urgences[urgence]}
-          </option>
-        ))}
-      </ChampListe>
+      <Champ
+        nom="budgetMaxCentimes"
+        etiquette={t.budgetMax}
+        aide={t.budgetAide}
+        inputMode="decimal"
+      />
+      <ChampDate />
+      <ChampUrgence />
     </Etape>
+  );
+}
+
+function ChampDate() {
+  return (
+    <Champ
+      nom="dateInterventionSouhaitee"
+      type="date"
+      etiquette={t.date}
+      aide={t.dateAide}
+      min={jourDans(1)}
+    />
+  );
+}
+
+function ChampUrgence() {
+  return (
+    <ChampListe nom="urgence" etiquette={t.urgence} aide={t.urgenceAide} defaultValue="NORMALE">
+      {schemaUrgence.options.map((urgence) => (
+        <option key={urgence} value={urgence}>
+          {textes.urgences[urgence]}
+        </option>
+      ))}
+    </ChampListe>
   );
 }
 

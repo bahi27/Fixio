@@ -75,7 +75,7 @@
   gap: var(--espace-2);
   padding: var(--espace-3);
   border-radius: var(--rayon-grand);
-  background: var(--bleu-pale);
+  background: var(--accent-pale);
 }
 
 .bandeau-artisan h2 {
@@ -196,8 +196,8 @@
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 50%;
-  background: var(--bleu-pale);
-  color: var(--bleu);
+  background: var(--accent-pale);
+  color: var(--accent);
   font-weight: 700;
 }
 
@@ -385,17 +385,6 @@
   padding: var(--espace-3);
   border: 1px solid var(--erreur);
   border-radius: var(--rayon);
-}
-
-/* Une action sans retour se distingue de l'accent : rouge plein, texte blanc (6,5:1). */
-.zone-danger .bouton-principal {
-  border-color: var(--erreur);
-  background: var(--erreur);
-}
-
-.zone-danger .bouton-principal:hover {
-  border-color: var(--erreur);
-  background: var(--erreur-fonce);
 }
 
 /* Pages legales : l'avertissement "modele" ne peut pas passer inapercu. */

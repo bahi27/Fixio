@@ -1,55 +1,29 @@
 import { useQuery } from '@tanstack/react-query';
-import { z } from 'zod';
-import { creerProfil, demanderReexamen, lireProfil } from '../api/artisan';
+import { demanderReexamen, lireProfil } from '../api/artisan';
 import type { ProfilArtisan as Profil } from '../api/schemas';
 import { Action } from '../composants/Action';
 import { Avatar } from '../composants/Avatar';
 import { AvisRecus } from '../composants/AvisRecus';
-import { Champ, ChampLong } from '../composants/Champ';
+import { CreationProfil } from '../composants/CreationProfil';
 import { Details } from '../composants/Details';
 import { DocumentsVerification } from '../composants/DocumentsVerification';
 import { Donnees } from '../composants/Donnees';
-import { Formulaire } from '../composants/Formulaire';
 import { useMetiers } from '../composants/metiers';
 import { MetiersArtisan } from '../composants/MetiersArtisan';
-import { Page } from '../composants/Page';
+import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
-import { useFormulaire } from '../composants/useFormulaire';
-import { siret, texte, texteFacultatif } from '../regles';
 import { textes } from '../textes';
 
 const { profil: t } = textes;
 
-const schemaCreation = z.object({
-  nomAffichage: texte(80),
-  numeroSiret: siret,
-  villeIntervention: texte(100),
-  description: texteFacultatif(2000),
-});
-
 export function ProfilArtisan() {
   const requete = useQuery({ queryKey: ['profil-artisan'], queryFn: lireProfil });
   return (
-    <Page titre={t.titre}>
+    <PageDeSection>
       <Donnees requete={requete}>
-        {(profil) => (profil ? <Fiche profil={profil} /> : <Creation />)}
+        {(profil) => (profil ? <Fiche profil={profil} /> : <CreationProfil />)}
       </Donnees>
-    </Page>
-  );
-}
-
-function Creation() {
-  const etat = useFormulaire(schemaCreation, creerProfil);
-  return (
-    <>
-      <p className="information">{t.creation}</p>
-      <Formulaire etat={etat} envoi={t.envoyer}>
-        <Champ nom="nomAffichage" etiquette={t.nomAffichage} autoComplete="organization" />
-        <Champ nom="numeroSiret" etiquette={t.siret} aide={t.siretAide} inputMode="numeric" />
-        <Champ nom="villeIntervention" etiquette={t.ville} autoComplete="address-level2" />
-        <ChampLong nom="description" etiquette={t.description} maxLength={2000} facultatif />
-      </Formulaire>
-    </>
+    </PageDeSection>
   );
 }
 

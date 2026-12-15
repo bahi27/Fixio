@@ -22,7 +22,7 @@ import java.util.Optional;
  */
 public class MotDePasseOublieService {
 
-  static final String SUJET = "Reinitialisation de votre mot de passe";
+  static final String SUJET = "Réinitialisation de votre mot de passe";
 
   private final UtilisateurRepository utilisateurRepository;
   private final JetonRepository jetonRepository;
@@ -71,7 +71,7 @@ public class MotDePasseOublieService {
     return "Bonjour,\n\nPour choisir un nouveau mot de passe, ouvrez ce lien (valable 1 heure,"
         + " utilisable une seule fois) :\n"
         + liens.reinitialisation(jeton)
-        + "\n\nSi vous n'avez rien demande, ignorez ce message : votre mot de passe ne change pas.\n";
+        + "\n\nSi vous n'avez rien demandé, ignorez ce message : votre mot de passe ne change pas.\n";
   }
 
   /** Le lien recu par email prouve aussi la possession de l'adresse : elle devient confirmee. */

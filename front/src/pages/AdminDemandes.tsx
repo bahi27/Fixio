@@ -6,10 +6,11 @@ import { Pastille } from '../composants/Annonce';
 import { Details } from '../composants/Details';
 import { FiltreChoix, Filtres, useListeFiltree } from '../composants/Filtres';
 import { Liste } from '../composants/Liste';
-import { Page } from '../composants/Page';
+import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
 import { formaterDate, formaterFourchette } from '../format';
 import { textes } from '../textes';
+import { SuiteAdmin } from '../composants/SuiteListeVide';
 
 const { admin, moderation: t, statuts } = textes;
 const CRITERES = ['statut', 'masquee'] as const;
@@ -24,15 +25,15 @@ const VISIBILITES = [
 export function AdminDemandes() {
   const requete = useListeFiltree('demandes-admin', CRITERES, lireDemandesAdmin);
   return (
-    <Page titre={t.titre}>
+    <PageDeSection>
       <Filtres>
         <FiltreChoix nom="statut" etiquette={admin.statut} options={STATUTS} />
         <FiltreChoix nom="masquee" etiquette={t.visibilite} options={VISIBILITES} />
       </Filtres>
-      <Liste requete={requete} vide={t.vide}>
+      <Liste requete={requete} vide={t.vide} siVide={<SuiteAdmin />}>
         {(demande) => <FicheDemande demande={demande} />}
       </Liste>
-    </Page>
+    </PageDeSection>
   );
 }
 

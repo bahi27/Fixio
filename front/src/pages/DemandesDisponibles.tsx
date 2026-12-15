@@ -4,24 +4,30 @@ import { ErreurApi } from '../api/erreurs';
 import { CarteDemandeArtisan } from '../composants/CartesDemandes';
 import { Icone } from '../composants/Icone';
 import { Liste } from '../composants/Liste';
-import { Page } from '../composants/Page';
+import { PageDeSection } from '../composants/PageDeSection';
 import { textes } from '../textes';
 import { useListePaginee } from '../composants/listePaginee';
+import { LienVers } from '../composants/SuiteListeVide';
 
 const { artisan: t } = textes;
 
 export function DemandesDisponibles() {
   const requete = useDemandesDisponibles();
   return (
-    <Page titre={t.demandesTitre}>
+    <PageDeSection>
       {estRefus(requete.error) ? (
         <ProfilAVerifier />
       ) : (
-        <Liste requete={requete} vide={t.demandesVide} grille>
+        <Liste
+          requete={requete}
+          vide={t.demandesVide}
+          siVide={<LienVers chemin="/artisan/profil" texte={t.ajouterMetiers} />}
+          grille
+        >
           {(demande) => <CarteDemandeArtisan demande={demande} />}
         </Liste>
       )}
-    </Page>
+    </PageDeSection>
   );
 }
 

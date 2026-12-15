@@ -99,8 +99,8 @@ function Proposition({ demandeId }: { demandeId: number }) {
 function ChampsOffre() {
   return (
     <>
-      <Champ nom="prixProposeCentimes" etiquette={t.prix} inputMode="decimal" />
-      <Champ nom="dureeEstimeeHeures" etiquette={t.duree} inputMode="decimal" />
+      <Champ nom="prixProposeCentimes" etiquette={t.prix} aide={t.prixAide} inputMode="decimal" />
+      <Champ nom="dureeEstimeeHeures" etiquette={t.duree} aide={t.dureeAide} inputMode="decimal" />
       <Validite />
       <ChampLong
         nom="description"
@@ -119,6 +119,7 @@ function Validite() {
       nom="dateExpiration"
       type="date"
       etiquette={t.expiration}
+      aide={t.expirationAide}
       min={jourDans(0)}
       max={jourDans(29)}
       defaultValue={jourDans(14)}

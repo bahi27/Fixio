@@ -5,12 +5,19 @@ import { textes } from './textes';
 /** Règles de saisie. Le serveur les vérifie aussi : ici, elles servent à répondre tout de suite. */
 
 const { erreurs } = textes;
+const NOM_MIN = 2;
 const JOURS_VALIDITE_MAX = 30;
 const TAILLE_PHOTO_MAX = 5 * 1024 * 1024;
 const JOUR = 86_400_000;
 
 export const texte = (maximum: number) =>
   z.string().trim().min(1, erreurs.obligatoire).max(maximum, erreurs.tropLong(maximum));
+
+/** Nom affiché aux clients : le serveur exige au moins deux caractères. */
+export const nomAffichage = (maximum: number) =>
+  texte(maximum).refine((valeur) => valeur.length >= NOM_MIN, {
+    error: erreurs.nomCourt(NOM_MIN),
+  });
 
 export const texteFacultatif = (maximum: number) =>
   z
@@ -21,7 +28,7 @@ export const texteFacultatif = (maximum: number) =>
 
 export const choix = z
   .string()
-  .regex(/^\d+$/, erreurs.obligatoire)
+  .regex(/^\d+$/, erreurs.choixObligatoire)
   .transform((valeur) => Number(valeur));
 
 export const euros = converti(lireEuros, erreurs.montant).refine((valeur) => valeur > 0, {

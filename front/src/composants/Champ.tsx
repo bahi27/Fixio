@@ -7,6 +7,7 @@ import type {
 } from 'react';
 import { textes } from '../textes';
 import { Icone } from './Icone';
+import { Etiquette } from './Etiquette';
 import { ContexteErreurs } from './useFormulaire';
 
 interface Base {
@@ -105,6 +106,7 @@ function useAttributs({ nom, aide, facultatif }: Omit<Base, 'etiquette'>) {
     id: nom,
     name: nom,
     required: !facultatif,
+    'aria-required': !facultatif,
     'aria-invalid': erreur ? true : undefined,
     'aria-describedby': descriptions.join(' ') || undefined,
   };
@@ -115,10 +117,7 @@ function Enveloppe({ children, ...base }: Base & { children: ReactNode }) {
   const erreur = useContext(ContexteErreurs)[nom];
   return (
     <div className={erreur ? 'champ champ-en-erreur' : 'champ'}>
-      <label htmlFor={nom}>
-        {etiquette}
-        {facultatif && <span className="discret"> {textes.commun.facultatif}</span>}
-      </label>
+      <Etiquette pour={nom} texte={etiquette} facultatif={facultatif} />
       {children}
       <Precisions nom={nom} aide={base.aide} erreur={erreur} />
     </div>

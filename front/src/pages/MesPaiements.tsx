@@ -3,11 +3,12 @@ import { lirePaiementsArtisan } from '../api/paiements';
 import type { Paiement } from '../api/schemas';
 import { Details } from '../composants/Details';
 import { Liste } from '../composants/Liste';
-import { Page } from '../composants/Page';
+import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
 import { formaterDate, formaterPrix } from '../format';
 import { textes } from '../textes';
 import { identifierParMission, useListePaginee } from '../composants/listePaginee';
+import { LienVers } from '../composants/SuiteListeVide';
 
 const { paiement: t } = textes;
 
@@ -17,11 +18,15 @@ export function MesPaiements() {
     lirePaiementsArtisan(page).then(identifierParMission),
   );
   return (
-    <Page titre={t.mesPaiements}>
-      <Liste requete={requete} vide={t.vide}>
+    <PageDeSection>
+      <Liste
+        requete={requete}
+        vide={t.vide}
+        siVide={<LienVers chemin="/artisan/missions" texte={textes.versements.voirMissions} />}
+      >
         {(paiement) => <Fiche paiement={paiement} />}
       </Liste>
-    </Page>
+    </PageDeSection>
   );
 }
 

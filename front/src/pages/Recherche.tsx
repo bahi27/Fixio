@@ -6,6 +6,7 @@ import { Icone } from '../composants/Icone';
 import { EtatVide } from '../composants/Liste';
 import { chercherMetiers, iconeCategorie, nomCategorie, useMetiers } from '../composants/metiers';
 import { Page } from '../composants/Page';
+import { LienVers } from '../composants/SuiteListeVide';
 import { textes } from '../textes';
 
 const { recherche: t } = textes;
@@ -26,7 +27,7 @@ function Resultats({ metiers, texte }: { metiers: Metiers; texte: string }) {
   if (trouves.length === 0) {
     return (
       <EtatVide texte={t.aucun}>
-        <Link to="/recherche">{t.tous}</Link>
+        <LienVers chemin="/recherche" texte={t.tous} />
       </EtatVide>
     );
   }

@@ -4,9 +4,10 @@ import type { EvenementAudit } from '../api/schemas';
 import { Details } from '../composants/Details';
 import { FiltreChoix, FiltreSaisie, Filtres, useListeFiltree } from '../composants/Filtres';
 import { Liste } from '../composants/Liste';
-import { Page } from '../composants/Page';
+import { PageDeSection } from '../composants/PageDeSection';
 import { formaterDateHeure, versInstant } from '../format';
 import { textes } from '../textes';
+import { SuiteAdmin } from '../composants/SuiteListeVide';
 
 const { journal: t } = textes;
 const CRITERES = ['action', 'cible', 'cibleId', 'acteurId', 'depuis', 'jusqua'] as const;
@@ -30,7 +31,7 @@ const lire = (filtres: Criteres, page: number) => lireJournal(versPeriode(filtre
 export function AdminJournal() {
   const requete = useListeFiltree('journal', CRITERES, lire);
   return (
-    <Page titre={t.titre}>
+    <PageDeSection>
       <Filtres>
         <FiltreChoix nom="action" etiquette={t.action} options={ACTIONS} />
         <FiltreChoix nom="cible" etiquette={t.cible} options={CIBLES} />
@@ -39,10 +40,10 @@ export function AdminJournal() {
         <FiltreSaisie nom="depuis" etiquette={t.depuis} type="date" />
         <FiltreSaisie nom="jusqua" etiquette={t.jusqua} type="date" />
       </Filtres>
-      <Liste requete={requete} vide={t.vide}>
+      <Liste requete={requete} vide={t.vide} siVide={<SuiteAdmin />}>
         {(evenement) => <Evenement evenement={evenement} />}
       </Liste>
-    </Page>
+    </PageDeSection>
   );
 }
 

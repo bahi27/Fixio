@@ -20,8 +20,9 @@ public record SpecialitesArtisanRequete(@NotNull @Valid List<SpecialiteRequete> 
       @NotNull(message = "Le tarif indicatif est obligatoire")
           @Positive(message = "Le tarif indicatif doit etre superieur a zero")
           Long tarifHoraireIndicatifCentimes,
-      @PositiveOrZero(message = "Les annees d'experience ne peuvent pas etre negatives")
-          int anneesExperience) {
+      @NotNull(message = "Les annees d'experience sont obligatoires")
+          @PositiveOrZero(message = "Les annees d'experience ne peuvent pas etre negatives")
+          Integer anneesExperience) {
 
     public SpecialiteArtisanCommand versCommande() {
       return new SpecialiteArtisanCommand(

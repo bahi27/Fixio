@@ -30,6 +30,7 @@ public class CourrielConfiguration {
   /** Pas de bean JavaMailSender : l'indicateur de sante ne contacte jamais le serveur SMTP. */
   static JavaMailSenderImpl serveurSmtp(Environment env) {
     JavaMailSenderImpl serveur = new JavaMailSenderImpl();
+    serveur.setDefaultEncoding("UTF-8");
     serveur.setHost(env.getProperty("bahi27.smtp.hote"));
     serveur.setPort(env.getProperty("bahi27.smtp.port", Integer.class, 587));
     String utilisateur = env.getProperty("bahi27.smtp.utilisateur", "");

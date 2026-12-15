@@ -4,6 +4,7 @@ import { textes } from '../textes';
 import { useAction } from './Action';
 import { Bouton } from './Bouton';
 import type { Apparence } from './Bouton';
+import { Etiquette, MentionObligatoire } from './Etiquette';
 
 const { commun, erreurs } = textes;
 export const MOTIF_MIN = 5;
@@ -56,6 +57,7 @@ function SaisieMotif(proprietes: Proprietes & { fermer: () => void }) {
     <form noValidate onSubmit={saisie.soumettre}>
       <h2>{titre}</h2>
       <p>{texte}</p>
+      {proprietes.obligatoire && <MentionObligatoire />}
       <ChampMotif {...proprietes} {...saisie} />
       <div className="actions">
         <Bouton type="submit" apparence={apparence} enCours={saisie.enCours}>
@@ -101,12 +103,11 @@ function ChampMotif({ etiquette, obligatoire, valeur, changer, erreur }: Champ) 
   const idErreur = `${id}-erreur`;
   return (
     <div className={erreur ? 'champ champ-en-erreur' : 'champ'}>
-      <label htmlFor={id}>
-        {etiquette}
-        {!obligatoire && <span className="discret"> {commun.facultatif}</span>}
-      </label>
+      <Etiquette pour={id} texte={etiquette} facultatif={!obligatoire} />
       <textarea
-        {...{ id, rows: 4, maxLength: MOTIF_MAX, required: obligatoire, value: valeur }}
+        {...{ id, name: 'motif', rows: 4, maxLength: MOTIF_MAX, value: valeur }}
+        required={obligatoire}
+        aria-required={obligatoire}
         {...(erreur ? { 'aria-invalid': true, 'aria-describedby': idErreur } : {})}
         onChange={(evenement) => changer(evenement.target.value)}
       />

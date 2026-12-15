@@ -64,10 +64,11 @@ function Suppression() {
     <section aria-labelledby="titre-suppression" className="zone-danger">
       <h2 id="titre-suppression">{t.suppressionTitre}</h2>
       <p>{t.suppressionAide}</p>
-      <Formulaire etat={etat} envoi={t.supprimer}>
+      <Formulaire etat={etat} envoi={t.supprimer} apparence="danger">
         <ChampMotDePasse
           nom="motDePasse"
           etiquette={t.motDePasse}
+          aide={t.motDePasseAide}
           autoComplete="current-password"
         />
       </Formulaire>

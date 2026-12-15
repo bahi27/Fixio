@@ -12,20 +12,21 @@ import { Details } from '../composants/Details';
 import { Donnees } from '../composants/Donnees';
 import { Liste } from '../composants/Liste';
 import { identifierParMission, useListePaginee } from '../composants/listePaginee';
-import { Page } from '../composants/Page';
+import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
 import { formaterDate, formaterPrix } from '../format';
 import { textes } from '../textes';
+import { LienVers } from '../composants/SuiteListeVide';
 
 const { versements: t } = textes;
 
 /** Compte de versement de l'artisan et argent reçu ou attendu, commission comprise. */
 export function MesVersements() {
   return (
-    <Page titre={t.titre}>
+    <PageDeSection>
       <Compte />
       <Historique />
-    </Page>
+    </PageDeSection>
   );
 }
 
@@ -74,7 +75,11 @@ function Historique() {
   return (
     <section aria-labelledby="titre-historique">
       <h2 id="titre-historique">{t.historique}</h2>
-      <Liste requete={requete} vide={t.vide}>
+      <Liste
+        requete={requete}
+        vide={t.vide}
+        siVide={<LienVers chemin="/artisan/missions" texte={t.voirMissions} />}
+      >
         {(versement) => <Fiche versement={versement} />}
       </Liste>
     </section>

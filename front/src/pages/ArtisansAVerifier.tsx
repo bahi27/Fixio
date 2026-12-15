@@ -13,22 +13,23 @@ import { Avatar } from '../composants/Avatar';
 import { Details } from '../composants/Details';
 import { Donnees } from '../composants/Donnees';
 import { Liste } from '../composants/Liste';
-import { Page } from '../composants/Page';
+import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
 import { formaterDate } from '../format';
 import { textes } from '../textes';
 import { useListePaginee } from '../composants/listePaginee';
+import { SuiteAdmin } from '../composants/SuiteListeVide';
 
 const { admin: t } = textes;
 
 export function ArtisansAVerifier() {
   const requete = useListePaginee(['artisans-a-verifier'], lireArtisansAVerifier);
   return (
-    <Page titre={t.titre}>
-      <Liste requete={requete} vide={t.vide} grille>
+    <PageDeSection>
+      <Liste requete={requete} vide={t.vide} siVide={<SuiteAdmin />} grille>
         {(artisan) => <Artisan artisan={artisan} />}
       </Liste>
-    </Page>
+    </PageDeSection>
   );
 }
 

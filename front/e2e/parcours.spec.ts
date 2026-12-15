@@ -65,7 +65,7 @@ test('aucun jeton n’est lisible par les scripts', async () => {
 
 test('l’artisan complète son profil', async () => {
   await artisan.getByRole('link', { name: 'Voir mon profil' }).click();
-  await expect(titre(artisan, 'Mon profil artisan')).toBeVisible();
+  await expect(titre(artisan, 'Mon profil')).toBeVisible();
   await verifierAccessibilite(artisan);
   await artisan.getByLabel('Nom affiché aux clients').fill(entreprise);
   await artisan.getByLabel('Numéro SIRET').fill(siret());
@@ -100,7 +100,7 @@ test('l’administrateur lit le document puis approuve l’artisan', async ({ br
   while ((await approuver.count()) === 0) await suivante.click();
   await verifierAccessibilite(admin);
   const fiche = admin.getByRole('listitem').filter({ has: approuver });
-  await expect(fiche.getByText('Non contrôlé (service indisponible)')).toBeVisible();
+  await expect(fiche.getByText('Non contrôlé : l’annuaire ne répondait pas')).toBeVisible();
   const telechargement = admin.waitForEvent('download');
   await fiche.getByRole('link', { name: 'Télécharger kbis.pdf' }).click();
   expect((await telechargement).suggestedFilename()).toBe('kbis.pdf');
@@ -117,7 +117,7 @@ test('le profil vérifié ne demande plus de document', async () => {
 });
 
 test('l’artisan active son compte de versement (prestataire simulé en dev)', async () => {
-  await artisan.getByRole('link', { name: 'Versements' }).click();
+  await artisan.getByRole('link', { name: 'Versements', exact: true }).click();
   await expect(titre(artisan, 'Mes versements')).toBeVisible();
   await expect(artisan.getByText(/pas encore de compte de versement/)).toBeVisible();
   await verifierAccessibilite(artisan);
@@ -137,8 +137,8 @@ test('le client publie une demande avec une photo', async () => {
   await client.getByLabel('Titre').fill(titreDemande);
   await client.getByLabel('Métier').selectOption({ index: 1 });
   await client.getByLabel('Description').fill('L’eau coule depuis hier soir.');
-  await client.getByLabel('Minimum, en euros').fill('80');
-  await client.getByLabel('Maximum, en euros').fill('150,50');
+  await client.getByLabel('Budget minimum').fill('80');
+  await client.getByLabel('Budget maximum').fill('150,50');
   await client.getByLabel('Date souhaitée').fill(dans(5));
   await client.getByLabel('Numéro et rue').fill(RUE);
   await client.getByLabel('Code postal').fill('69001');
@@ -246,7 +246,7 @@ test('client et artisan échangent des messages, jamais des coordonnées', async
   await expect(client.getByText(MESSAGE)).toBeVisible();
   await client.getByRole('button', { name: /Signaler le message du/ }).click();
   await confirmer(client, 'Signaler');
-  await expect(client.getByText('Message signalé à l’administration.')).toBeVisible();
+  await expect(client.getByText('Message signalé à notre équipe.')).toBeVisible();
 });
 
 test('un autre client ne voit ni la demande ni la mission', async ({ browser }) => {
@@ -292,18 +292,19 @@ test('l’artisan mène la mission à son terme', async () => {
 });
 
 test('le client confirme la fin et l’artisan voit son versement, commission déduite', async () => {
-  await client.getByRole('button', { name: 'Confirmer la fin et verser le paiement' }).click();
-  await confirmer(client, 'Confirmer la fin et verser le paiement');
-  await expect(client.getByText('Merci, le paiement est libéré pour l’artisan.')).toBeVisible();
+  await client.getByRole('button', { name: 'Confirmer la fin et payer l’artisan' }).click();
+  await confirmer(client, 'Confirmer la fin et payer l’artisan');
+  await expect(client.getByText('Merci. L’argent revient maintenant à l’artisan.')).toBeVisible();
   await expect(client.getByText('L’argent a été versé à l’artisan.')).toBeVisible();
   await verifierAccessibilite(client);
 
-  await artisan.getByRole('link', { name: 'Paiements' }).click();
-  await expect(titre(artisan, 'Mes paiements')).toBeVisible();
-  await expect(artisan.getByText('Libéré', { exact: true })).toBeVisible();
+  await artisan.getByRole('link', { name: 'Versements', exact: true }).click();
+  await artisan.getByRole('link', { name: 'Paiements des clients' }).click();
+  await expect(titre(artisan, 'Paiements des clients')).toBeVisible();
+  await expect(artisan.getByText('Fin confirmée', { exact: true })).toBeVisible();
   await verifierAccessibilite(artisan);
 
-  await artisan.getByRole('link', { name: 'Versements' }).click();
+  await artisan.getByRole('link', { name: 'Versements', exact: true }).click();
   await expect(artisan.getByText('Versé', { exact: true })).toBeVisible();
   await expect(artisan.getByText(/^108,00/)).toBeVisible();
   await expect(artisan.getByText(/^12,00/)).toBeVisible();
@@ -312,7 +313,7 @@ test('le client confirme la fin et l’artisan voit son versement, commission d�
 
 test('le client note l’artisan une seule fois et l’artisan lit l’avis', async () => {
   await expect(
-    client.getByText('La mission est close : la conversation se lit seulement.'),
+    client.getByText('La mission est finie : vous pouvez relire les messages, plus en écrire.'),
   ).toBeVisible();
   await client.getByLabel('Note').selectOption('5');
   await client.getByLabel(/Commentaire/).fill(COMMENTAIRE);
@@ -331,6 +332,7 @@ test('l’administrateur masque le message signalé puis l’avis', async ({ bro
   const admin = await nouveauVisiteur(browser);
   const { email, motDePasse } = administrateur();
   await connecter(admin, email, motDePasse);
+  await admin.getByRole('link', { name: 'Demandes', exact: true }).click();
   await admin.getByRole('link', { name: 'Messages signalés' }).click();
   const signale = admin.getByRole('listitem').filter({ hasText: MESSAGE });
   await verifierAccessibilite(admin);

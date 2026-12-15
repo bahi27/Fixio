@@ -5,10 +5,11 @@ import { ActionMotif } from '../composants/ActionMotif';
 import { Details } from '../composants/Details';
 import { FiltreChoix, FiltreSaisie, Filtres, useListeFiltree } from '../composants/Filtres';
 import { Liste } from '../composants/Liste';
-import { Page } from '../composants/Page';
+import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
 import { formaterDate } from '../format';
 import { textes } from '../textes';
+import { SuiteAdmin } from '../composants/SuiteListeVide';
 
 const { admin, comptes: t, statuts } = textes;
 const CRITERES = ['role', 'statut', 'email'] as const;
@@ -18,16 +19,16 @@ const STATUTS = (['ACTIF', 'SUSPENDU', 'DESACTIVE'] as const).map((s) => [s, sta
 export function AdminComptes() {
   const requete = useListeFiltree('comptes', CRITERES, lireComptes);
   return (
-    <Page titre={t.titre}>
+    <PageDeSection>
       <Filtres>
         <FiltreChoix nom="role" etiquette={admin.role} options={ROLES} />
         <FiltreChoix nom="statut" etiquette={admin.statut} options={STATUTS} />
-        <FiltreSaisie nom="email" etiquette={t.email} type="email" />
+        <FiltreSaisie nom="email" etiquette={t.email} aide={t.emailAide} type="email" />
       </Filtres>
-      <Liste requete={requete} vide={t.vide}>
+      <Liste requete={requete} vide={t.vide} siVide={<SuiteAdmin />}>
         {(compte) => <FicheCompte compte={compte} />}
       </Liste>
-    </Page>
+    </PageDeSection>
   );
 }
 

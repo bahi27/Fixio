@@ -19,10 +19,13 @@ export interface Etat {
   demandeBrouillon: number;
   demandeDisponible: number;
   mission: number;
+  missionTerminee: number;
 }
 
 type Api = APIRequestContext;
-const ip = (n: number) => ({ 'X-Forwarded-For': `198.19.0.${n}` });
+/** Une série d'adresses par lancement : le serveur limite les connexions par adresse. */
+const SERIE = 10 + Math.floor(Math.random() * 240);
+const ip = (n: number) => ({ 'X-Forwarded-For': `198.18.${SERIE}.${n}` });
 
 async function json<T>(reponse: Awaited<ReturnType<Api['get']>>): Promise<T> {
   expect(reponse.ok(), `${reponse.url()} : ${reponse.status()} ${await reponse.text()}`).toBe(true);
@@ -105,7 +108,7 @@ export async function preparer(
     [],
   );
   await creer(10, 'Porte d’entrée claquée, clés à l’intérieur', 8000, 15000, 'URGENTE', []);
-  await creer(2, 'Évacuation de douche bouchée', 6000, 12000, 'NORMALE', []);
+  const douche = await creer(2, 'Évacuation de douche bouchée', 6000, 12000, 'NORMALE', []);
   const brouillon = await creer(
     11,
     'Poncer et vitrifier le parquet du salon',
@@ -132,32 +135,52 @@ export async function preparer(
     4,
     'Dépose de l’ancien ballon, pose et mise en service.',
   );
-  const { missionId } = await json<{ missionId: number }>(
-    await api.post(`/api/clients/moi/demandes/${chauffeEau}/offres/${offreMission}/acceptation`, {
-      headers: client,
-    }),
-  );
-  await json(
-    await api.put(`/api/artisans/moi/missions/${missionId}/planification`, {
-      headers: alex,
-      data: { datePlanifiee: jour(3) },
-    }),
-  );
-  await json(
-    await api.post(`/api/clients/moi/missions/${missionId}/paiement`, { headers: client }),
-  );
+  const missionId = await planifier(api, client, alex, chauffeEau, offreMission);
   await json(
     await api.post(`/api/artisans/moi/missions/${missionId}/messages`, {
       headers: alex,
       data: { contenu: 'Bonjour, je passerai avec un ballon de remplacement.' },
     }),
   );
+  const offreDouche = await offre(api, alex, douche, 9000, 1, 'Débouchage, déplacement compris.');
+  const terminee = await planifier(api, client, alex, douche, offreDouche);
+  for (const etape of ['demarrage', 'fin']) {
+    await json(
+      await api.post(`/api/artisans/moi/missions/${terminee}/${etape}`, { headers: alex }),
+    );
+  }
   return {
     demandeAvecOffres: fuite,
     demandeBrouillon: brouillon,
     demandeDisponible: tableau,
     mission: missionId,
+    missionTerminee: terminee,
   };
+}
+
+/** Offre acceptée, date fixée et mission payée (paiement simulé en dev). */
+async function planifier(
+  api: Api,
+  client: Record<string, string>,
+  artisan: Record<string, string>,
+  demandeId: number,
+  offreId: number,
+) {
+  const { missionId } = await json<{ missionId: number }>(
+    await api.post(`/api/clients/moi/demandes/${demandeId}/offres/${offreId}/acceptation`, {
+      headers: client,
+    }),
+  );
+  await json(
+    await api.put(`/api/artisans/moi/missions/${missionId}/planification`, {
+      headers: artisan,
+      data: { datePlanifiee: jour(3) },
+    }),
+  );
+  await json(
+    await api.post(`/api/clients/moi/missions/${missionId}/paiement`, { headers: client }),
+  );
+  return missionId;
 }
 
 async function artisan(
@@ -279,14 +302,17 @@ async function relire(api: Api, client: Record<string, string>): Promise<Etat> {
     await api.get('/api/clients/moi/demandes?taille=50', { headers: client }),
   );
   const id = (debut: string) => elements.find((d) => d.titre.startsWith(debut))?.id ?? 0;
-  const missions = await json<{ elements: { id: number }[] }>(
+  const missions = await json<{ elements: { id: number; statut: string }[] }>(
     await api.get('/api/clients/moi/missions', { headers: client }),
   );
+  const mission = (statut: string) =>
+    missions.elements.find((lue) => lue.statut === statut)?.id ?? 0;
   return {
     demandeAvecOffres: id('Fuite'),
     demandeBrouillon: id('Poncer'),
     demandeDisponible: id('Remplacer'),
-    mission: missions.elements[0]?.id ?? 0,
+    mission: mission('PLANIFIEE'),
+    missionTerminee: mission('TERMINEE'),
   };
 }
 

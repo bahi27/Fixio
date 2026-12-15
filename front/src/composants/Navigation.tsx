@@ -1,55 +1,33 @@
-import { NavLink } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import type { Role } from '../api/schemas';
 import { textes } from '../textes';
 import { Icone } from './Icone';
-import type { NomIcone } from './Icone';
+import { SECTIONS, contient } from './sections';
+import type { Section } from './sections';
 
-const { navigation } = textes;
-
-type Lien = [chemin: string, libelle: string, icone: NomIcone];
-
-const LIENS: Record<Role, Lien[]> = {
-  CLIENT: [
-    ['/demandes', navigation.mesDemandes, 'demandes'],
-    ['/missions', navigation.mesMissions, 'missions'],
-  ],
-  ARTISAN: [
-    ['/artisan/demandes', navigation.demandesDisponibles, 'demandes'],
-    ['/artisan/offres', navigation.mesOffres, 'offres'],
-    ['/artisan/missions', navigation.mesMissions, 'missions'],
-    ['/artisan/paiements', navigation.paiements, 'carte'],
-    ['/artisan/versements', navigation.versements, 'boite'],
-    ['/artisan/profil', navigation.monProfil, 'profil'],
-  ],
-  ADMIN: [
-    ['/admin/artisans', navigation.verification, 'verifie'],
-    ['/admin/comptes', navigation.comptes, 'profil'],
-    ['/admin/demandes', navigation.moderation, 'demandes'],
-    ['/admin/offres', navigation.offres, 'offres'],
-    ['/admin/missions', navigation.missions, 'missions'],
-    ['/admin/paiements', navigation.paiements, 'carte'],
-    ['/admin/versements', navigation.versements, 'fleche'],
-    ['/admin/comptes-versement', navigation.comptesVersement, 'cadenas'],
-    ['/admin/avis', navigation.avis, 'etoile'],
-    ['/admin/messages', navigation.messagesSignales, 'drapeau'],
-    ['/admin/journal', navigation.journal, 'boite'],
-  ],
-};
-
-/** Écrans du rôle connecté. */
+/** Écrans du rôle connecté. La section de la page affichée est signalée, même dans un détail. */
 export function Navigation({ role }: { role: Role }) {
+  const { pathname } = useLocation();
   return (
-    <nav aria-label={navigation.principale}>
+    <nav aria-label={textes.navigation.principale}>
       <ul>
-        {LIENS[role].map(([chemin, libelle, icone]) => (
-          <li key={chemin}>
-            <NavLink to={chemin} className="lien-menu">
-              <Icone nom={icone} />
-              {libelle}
-            </NavLink>
+        {SECTIONS[role].map((section) => (
+          <li key={section.libelle}>
+            <Entree section={section} adresse={pathname} />
           </li>
         ))}
       </ul>
     </nav>
+  );
+}
+
+function Entree({ section, adresse }: { section: Section; adresse: string }) {
+  const { chemin } = section.pages[0];
+  const courante = adresse === chemin ? 'page' : contient(section, adresse) || undefined;
+  return (
+    <Link to={chemin} className="lien-menu" aria-current={courante}>
+      <Icone nom={section.icone} />
+      {section.libelle}
+    </Link>
   );
 }

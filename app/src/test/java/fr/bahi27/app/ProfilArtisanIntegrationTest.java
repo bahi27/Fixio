@@ -170,6 +170,23 @@ class ProfilArtisanIntegrationTest {
   }
 
   @Test
+  void l_experience_est_obligatoire_et_son_absence_ne_vaut_pas_zero() throws Exception {
+    String jeton = inscrireEtConnecter("artisan.experience@exemple.fr", "ARTISAN");
+    creerProfil(jeton, SiretsDeTest.unique(), "Marseille");
+    String sansExperience =
+        """
+        {"specialites":[{"specialiteId":%s,"tarifHoraireIndicatifCentimes":4500}]}
+        """
+            .formatted(identifiantSpecialite("Fuite d'eau"));
+
+    HttpResponse<String> reponse =
+        requetes.envoyer("PUT", "/api/artisans/moi/profil/specialites", sansExperience, jeton);
+
+    assertThat(reponse.statusCode()).isEqualTo(400);
+    assertThat(reponse.body()).contains("anneesExperience");
+  }
+
+  @Test
   void un_artisan_ne_voit_ni_ne_modifie_le_profil_d_un_autre() throws Exception {
     String premier = inscrireEtConnecter("artisan.un@exemple.fr", "ARTISAN");
     String second = inscrireEtConnecter("artisan.deux@exemple.fr", "ARTISAN");

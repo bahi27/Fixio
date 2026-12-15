@@ -62,7 +62,7 @@ function Logo() {
     <Link to="/" className="marque">
       <svg className="marque-symbole" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
         <rect width="32" height="32" rx="8" />
-        <path d="M11 7h12v4h-8v4h7v4h-7v7h-4z" />
+        <path d="M8 24V8h4.4l3.6 6.2L19.6 8H24v16h-4.2v-8.8L16 21.4l-3.8-6.2V24z" />
       </svg>
       {textes.commun.marque}
     </Link>
@@ -77,6 +77,7 @@ interface Volet {
 }
 
 function Menu({ utilisateur, ouvert, fermer, bouton }: Volet) {
+  const { pathname } = useLocation();
   return (
     <div
       id="menu-principal"
@@ -87,7 +88,7 @@ function Menu({ utilisateur, ouvert, fermer, bouton }: Volet) {
       {utilisateur && <Navigation role={utilisateur.role} />}
       {utilisateur && utilisateur.role !== 'ADMIN' && <Cloche />}
       {utilisateur ? <MenuCompte utilisateur={utilisateur} /> : <Visiteur />}
-      {estClient(utilisateur) && <Deposer />}
+      {estClient(utilisateur) && pathname !== '/demandes/nouvelle' && <Deposer />}
     </div>
   );
 }
@@ -106,9 +107,12 @@ function useFermeture(ouvert: boolean, fermer: () => void, bouton: Volet['bouton
   };
 }
 
+/** Bouton principal sur l'accueil et « Mes demandes » ; ailleurs, la page a sa propre action. */
 function Deposer() {
+  const enAvant = ['/', '/demandes'].includes(useLocation().pathname);
+  const apparence = enAvant ? 'bouton-principal' : 'bouton-secondaire';
   return (
-    <Link to="/demandes/nouvelle" className="bouton bouton-principal">
+    <Link to="/demandes/nouvelle" className={`bouton ${apparence}`}>
       <Icone nom="plus" />
       {navigation.deposer}
     </Link>

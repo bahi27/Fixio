@@ -30,12 +30,16 @@
   position: relative;
 }
 
+/* Posée sur la cloche, pour ne pas agrandir l'en-tête. */
 .pastille {
+  position: absolute;
+  top: 0;
+  left: calc(50% + 0.25rem);
   min-width: 1.4rem;
   padding: 0 0.35rem;
   border-radius: var(--rayon-pilule);
-  background: var(--erreur);
-  color: #ffffff;
+  background: var(--accent);
+  color: var(--surface);
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.4rem;
@@ -46,8 +50,8 @@
   display: inline-block;
   padding: 0 var(--espace-1);
   border-radius: var(--rayon-pilule);
-  background: var(--bleu-pale);
-  color: var(--bleu-fonce);
+  background: var(--accent-pale);
+  color: var(--accent-fonce);
   font-size: var(--taille-petit);
   font-weight: 600;
 }
@@ -60,7 +64,7 @@
 }
 
 .notification.non-lue {
-  border-left: 4px solid var(--bleu);
+  border-left: 4px solid var(--accent);
 }
 
 .fil-messages {
@@ -81,7 +85,7 @@
 
 .message-moi {
   align-self: flex-end;
-  background: var(--bleu-pale);
+  background: var(--accent-pale);
 }
 
 .message p {
@@ -95,8 +99,7 @@
 
 .cases {
   display: grid;
-  gap: var(--espace-1);
-  margin: 0;
+  margin: 0 0 var(--espace-2);
   padding: 0;
   border: 0;
 }
@@ -105,13 +108,14 @@
   display: flex;
   align-items: center;
   gap: var(--espace-1);
-  min-height: 44px;
+  min-height: var(--hauteur-bouton);
 }
 
 .case input {
+  flex-shrink: 0;
   width: 1.25rem;
   height: 1.25rem;
-  accent-color: var(--bleu);
+  accent-color: var(--accent);
 }
 
 .avis {

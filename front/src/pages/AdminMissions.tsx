@@ -4,10 +4,11 @@ import { ActionMotif } from '../composants/ActionMotif';
 import { Details } from '../composants/Details';
 import { FiltreChoix, Filtres, useListeFiltree } from '../composants/Filtres';
 import { Liste } from '../composants/Liste';
-import { Page } from '../composants/Page';
+import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
 import { formaterDate, formaterPrix } from '../format';
 import { textes } from '../textes';
+import { SuiteAdmin } from '../composants/SuiteListeVide';
 
 const { admin, missionsAdmin: t, statuts } = textes;
 const CRITERES = ['statut'] as const;
@@ -18,14 +19,14 @@ const STATUTS = (['PLANIFIEE', 'EN_COURS', 'TERMINEE', 'ANNULEE'] as const).map(
 export function AdminMissions() {
   const requete = useListeFiltree('missions-admin', CRITERES, lireMissionsAdmin);
   return (
-    <Page titre={t.titre}>
+    <PageDeSection>
       <Filtres>
         <FiltreChoix nom="statut" etiquette={admin.statut} options={STATUTS} />
       </Filtres>
-      <Liste requete={requete} vide={t.vide}>
+      <Liste requete={requete} vide={t.vide} siVide={<SuiteAdmin />}>
         {(mission) => <FicheMission mission={mission} />}
       </Liste>
-    </Page>
+    </PageDeSection>
   );
 }
 

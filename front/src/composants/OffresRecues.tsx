@@ -12,6 +12,7 @@ import { Liste } from './Liste';
 import { Note } from './Note';
 import { usePage } from './parametres';
 import { Statut } from './Statut';
+import { LienVers } from './SuiteListeVide';
 
 const { offresRecues: t } = textes;
 
@@ -24,7 +25,12 @@ export function OffresRecues({ demandeId }: { demandeId: number }) {
   return (
     <section>
       <h2>{t.titre}</h2>
-      <Liste requete={requete} vide={t.vide} grille>
+      <Liste
+        requete={requete}
+        vide={t.vide}
+        siVide={<LienVers chemin="/demandes" texte={t.voirDemandes} />}
+        grille
+      >
         {(offre) => <Offre offre={offre} demandeId={demandeId} />}
       </Liste>
     </section>
