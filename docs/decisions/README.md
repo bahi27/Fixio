@@ -15,3 +15,4 @@ conséquences. Une décision qui change donne un nouveau fichier ; l'ancien le s
 | [008](008-nom-du-produit-et-nom-de-code.md) | Nom du produit séparé du nom de code |
 | [009](009-couleur-principale.md) | Couleur principale : un bleu vif (remplacée par la 010) |
 | [010](010-identite-coup-de-pro.md) | Identité « Coup de Pro » : brique, logo, police des titres |
+| [011](011-gabarit-des-pages-de-detail.md) | Un seul gabarit pour les pages de détail |
