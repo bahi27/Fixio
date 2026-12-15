@@ -19,3 +19,4 @@ deux variables `BAHI27_ADMIN_…` du serveur doivent aussi être définies dans 
 
 **Ajouter une page** : le fichier dans `src/pages`, sa route dans `src/routes.tsx`, son entrée de menu dans
 `src/composants/sections.ts`, ses textes dans `src/textes.ts` avec les mots de `docs/vocabulaire.md`.
+Une page de détail utilise `PageDetail` et `CorpsDetail` (décision 011).

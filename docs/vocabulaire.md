@@ -24,6 +24,15 @@ technique : la dernière colonne fait le lien. Les textes du site sont tous dans
 | Message signalé | message qu'un participant trouve anormal | `signalement` |
 | Journal | liste des actions sensibles, réservée à l'administration | `audit` |
 
+## Les mots des pages de détail
+
+| Mot affiché | Sens |
+| --- | --- |
+| Prochaine étape | une phrase : ce que la personne doit faire ou attendre |
+| Autres actions | menu des actions secondaires |
+| Zone sensible | actions qui annulent ou retirent, toujours avec confirmation |
+| Résumé, Messages, Paiement, Historique, Documents, Photos, Avis, Offres reçues | noms des sections, les mêmes partout |
+
 ## Les statuts
 
 | Élément | Affiché (valeur dans le code) |
