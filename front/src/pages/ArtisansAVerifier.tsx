@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import {
   approuverArtisan,
   cheminDocument,
@@ -14,20 +14,15 @@ import { Details } from '../composants/Details';
 import { Donnees } from '../composants/Donnees';
 import { Liste } from '../composants/Liste';
 import { Page } from '../composants/Page';
-import { usePage } from '../composants/parametres';
 import { Statut } from '../composants/Statut';
 import { formaterDate } from '../format';
 import { textes } from '../textes';
+import { useListePaginee } from '../composants/listePaginee';
 
 const { admin: t } = textes;
 
 export function ArtisansAVerifier() {
-  const page = usePage();
-  const requete = useQuery({
-    queryKey: ['artisans-a-verifier', page],
-    queryFn: () => lireArtisansAVerifier(page),
-    placeholderData: keepPreviousData,
-  });
+  const requete = useListePaginee(['artisans-a-verifier'], lireArtisansAVerifier);
   return (
     <Page titre={t.titre}>
       <Liste requete={requete} vide={t.vide} grille>

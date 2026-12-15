@@ -17,16 +17,12 @@ public class Demande {
   /** Brouillons et demandes publiees : sans les brouillons, le quota serait sans effet. */
   public static final int NOMBRE_MAX_OUVERTES = 20;
 
+  public static final String TITRE_SUPPRIME = "Demande supprimee";
+  public static final String CONTENU_SUPPRIME = "Contenu supprime a la demande de son auteur.";
+
   private final Long id;
   private final Long clientId;
-  private Long specialiteId;
-  private LieuDemande lieu;
-  private String titre;
-  private String description;
-  private Long budgetMinCentimes;
-  private Long budgetMaxCentimes;
-  private NiveauUrgence urgence;
-  private Instant dateInterventionSouhaitee;
+  private ContenuDemande contenu;
   private StatutDemande statut;
   private final Instant creeLe;
   private Instant modifieLe;
@@ -119,15 +115,16 @@ public class Demande {
     this.clientId = clientId;
     this.statut = statut;
     this.creeLe = creeLe;
-    appliquerContenu(
-        specialiteId,
-        lieu,
-        titre,
-        description,
-        budgetMinCentimes,
-        budgetMaxCentimes,
-        urgence,
-        dateInterventionSouhaitee);
+    contenu =
+        new ContenuDemande(
+            specialiteId,
+            lieu,
+            titre,
+            description,
+            budgetMinCentimes,
+            budgetMaxCentimes,
+            urgence,
+            dateInterventionSouhaitee);
     this.modifieLe = modifieLe;
     this.masqueeLe = masqueeLe;
   }
@@ -145,15 +142,16 @@ public class Demande {
       Instant maintenant) {
     exigerStatut(StatutDemande.BROUILLON, "Seule une demande en brouillon peut etre modifiee");
     exigerDateFuture(dateInterventionSouhaitee, maintenant);
-    appliquerContenu(
-        specialiteId,
-        lieu,
-        titre,
-        description,
-        budgetMinCentimes,
-        budgetMaxCentimes,
-        urgence,
-        dateInterventionSouhaitee);
+    contenu =
+        new ContenuDemande(
+            specialiteId,
+            lieu,
+            titre,
+            description,
+            budgetMinCentimes,
+            budgetMaxCentimes,
+            urgence,
+            dateInterventionSouhaitee);
     modifieLe = maintenant;
   }
 
@@ -162,7 +160,7 @@ public class Demande {
    */
   public void publier(Instant maintenant) {
     exigerStatut(StatutDemande.BROUILLON, "Seule une demande en brouillon peut etre publiee");
-    exigerDateFuture(dateInterventionSouhaitee, maintenant);
+    exigerDateFuture(contenu.dateInterventionSouhaitee(), maintenant);
     changerStatut(StatutDemande.PUBLIEE, maintenant);
   }
 
@@ -182,7 +180,8 @@ public class Demande {
     if (statut != StatutDemande.PUBLIEE) {
       return false;
     }
-    return dateInterventionSouhaitee.isBefore(maintenant) || modifieLe.isBefore(inchangeeDepuis);
+    return contenu.dateInterventionSouhaitee().isBefore(maintenant)
+        || modifieLe.isBefore(inchangeeDepuis);
   }
 
   /** Appele a l'acceptation d'une offre, dans la meme transaction. */
@@ -204,9 +203,6 @@ public class Demande {
     changerStatut(StatutDemande.ANNULEE, maintenant);
   }
 
-  public static final String TITRE_SUPPRIME = "Demande supprimee";
-  public static final String CONTENU_SUPPRIME = "Contenu supprime a la demande de son auteur.";
-
   /**
    * Suppression du compte du client : le texte libre disparait, le reste (statut, lieu sans rue,
    * budget) reste pour l'historique de l'artisan. Une demande encore ouverte doit etre annulee
@@ -217,8 +213,7 @@ public class Demande {
       throw new RegleMetierException(
           "Une demande ouverte doit etre annulee avant d'etre anonymisee");
     }
-    titre = TITRE_SUPPRIME;
-    description = CONTENU_SUPPRIME;
+    contenu = contenu.avecTextes(TITRE_SUPPRIME, CONTENU_SUPPRIME);
     modifieLe = maintenant;
   }
 
@@ -259,7 +254,6 @@ public class Demande {
     return clientId.equals(utilisateurId);
   }
 
-  /** Les pieces jointes font partie du contenu : elles ne changent qu'en brouillon. */
   public static void verifierQuota(long nombreOuvertes) {
     if (nombreOuvertes >= NOMBRE_MAX_OUVERTES) {
       throw new QuotaAtteintException(
@@ -277,68 +271,16 @@ public class Demande {
     }
   }
 
+  /** Les pieces jointes font partie du contenu : elles ne changent qu'en brouillon. */
   public void verifierModificationPiecesJointes() {
     exigerStatut(
         StatutDemande.BROUILLON, "Les pieces jointes ne changent que sur une demande en brouillon");
-  }
-
-  private void appliquerContenu(
-      Long specialiteId,
-      LieuDemande lieu,
-      String titre,
-      String description,
-      Long budgetMinCentimes,
-      Long budgetMaxCentimes,
-      NiveauUrgence urgence,
-      Instant dateInterventionSouhaitee) {
-    this.specialiteId = exigerPresent(specialiteId, "La specialite est obligatoire");
-    this.lieu = exigerPresent(lieu, "Le lieu d'intervention est obligatoire");
-    this.titre = exigerTexte(titre, LONGUEUR_MAX_TITRE, "Le titre");
-    this.description = exigerTexte(description, LONGUEUR_MAX_DESCRIPTION, "La description");
-    verifierBudget(budgetMinCentimes, budgetMaxCentimes);
-    this.budgetMinCentimes = budgetMinCentimes;
-    this.budgetMaxCentimes = budgetMaxCentimes;
-    this.urgence = exigerPresent(urgence, "Le niveau d'urgence est obligatoire");
-    this.dateInterventionSouhaitee =
-        exigerPresent(
-            dateInterventionSouhaitee, "La date d'intervention souhaitee est obligatoire");
-  }
-
-  private static void verifierBudget(Long minimum, Long maximum) {
-    if (minimum == null || maximum == null) {
-      throw new RegleMetierException("Le budget minimum et maximum sont obligatoires");
-    }
-    if (minimum <= 0 || maximum <= 0) {
-      throw new RegleMetierException("Le budget doit etre strictement positif");
-    }
-    if (minimum > maximum) {
-      throw new RegleMetierException("Le budget minimum ne peut pas depasser le budget maximum");
-    }
   }
 
   private static void exigerDateFuture(Instant date, Instant maintenant) {
     if (date != null && !date.isAfter(maintenant)) {
       throw new RegleMetierException("La date d'intervention souhaitee doit etre dans le futur");
     }
-  }
-
-  private static String exigerTexte(String texte, int longueurMax, String nomChamp) {
-    if (texte == null || texte.isBlank()) {
-      throw new RegleMetierException(nomChamp + " est obligatoire");
-    }
-    String texteNettoye = texte.trim();
-    if (texteNettoye.length() > longueurMax) {
-      throw new RegleMetierException(
-          nomChamp + " ne peut pas depasser " + longueurMax + " caracteres");
-    }
-    return texteNettoye;
-  }
-
-  private static <T> T exigerPresent(T valeur, String message) {
-    if (valeur == null) {
-      throw new RegleMetierException(message);
-    }
-    return valeur;
   }
 
   private void exigerStatut(StatutDemande attendu, String message) {
@@ -361,44 +303,44 @@ public class Demande {
   }
 
   public Long getSpecialiteId() {
-    return specialiteId;
+    return contenu.specialiteId();
   }
 
   public Long getAdresseId() {
-    return lieu.adresseId();
+    return contenu.lieu().adresseId();
   }
 
   /** Copie faite a la creation : l'artisan voit la ville sans jamais lire l'adresse complete. */
   public String getVille() {
-    return lieu.ville();
+    return contenu.lieu().ville();
   }
 
   public String getCodePostal() {
-    return lieu.codePostal();
+    return contenu.lieu().codePostal();
   }
 
   public String getTitre() {
-    return titre;
+    return contenu.titre();
   }
 
   public String getDescription() {
-    return description;
+    return contenu.description();
   }
 
   public Long getBudgetMinCentimes() {
-    return budgetMinCentimes;
+    return contenu.budgetMinCentimes();
   }
 
   public Long getBudgetMaxCentimes() {
-    return budgetMaxCentimes;
+    return contenu.budgetMaxCentimes();
   }
 
   public NiveauUrgence getUrgence() {
-    return urgence;
+    return contenu.urgence();
   }
 
   public Instant getDateInterventionSouhaitee() {
-    return dateInterventionSouhaitee;
+    return contenu.dateInterventionSouhaitee();
   }
 
   public StatutDemande getStatut() {

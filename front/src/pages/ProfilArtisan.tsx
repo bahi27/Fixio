@@ -1,24 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
-import { creerProfil, demanderReexamen, enregistrerMetiers, lireProfil } from '../api/artisan';
-import type { Metiers } from '../api/metiers';
-import type { MetierArtisan, ProfilArtisan as Profil } from '../api/schemas';
+import { creerProfil, demanderReexamen, lireProfil } from '../api/artisan';
+import type { ProfilArtisan as Profil } from '../api/schemas';
 import { Action } from '../composants/Action';
 import { Avatar } from '../composants/Avatar';
 import { AvisRecus } from '../composants/AvisRecus';
 import { Champ, ChampLong } from '../composants/Champ';
-import { ChampMetier } from '../composants/ChampMetier';
 import { Details } from '../composants/Details';
 import { DocumentsVerification } from '../composants/DocumentsVerification';
 import { Donnees } from '../composants/Donnees';
 import { Formulaire } from '../composants/Formulaire';
-import { Icone } from '../composants/Icone';
-import { iconeMetier, nomMetier, useMetiers } from '../composants/metiers';
+import { useMetiers } from '../composants/metiers';
+import { MetiersArtisan } from '../composants/MetiersArtisan';
 import { Page } from '../composants/Page';
 import { Statut } from '../composants/Statut';
 import { useFormulaire } from '../composants/useFormulaire';
-import { formaterPrix } from '../format';
-import { annees, choix, euros, siret, texte, texteFacultatif } from '../regles';
+import { siret, texte, texteFacultatif } from '../regles';
 import { textes } from '../textes';
 
 const { profil: t } = textes;
@@ -28,12 +25,6 @@ const schemaCreation = z.object({
   numeroSiret: siret,
   villeIntervention: texte(100),
   description: texteFacultatif(2000),
-});
-
-const schemaMetier = z.object({
-  specialiteId: choix,
-  tarifHoraireIndicatifCentimes: euros,
-  anneesExperience: annees,
 });
 
 export function ProfilArtisan() {
@@ -75,7 +66,7 @@ function Fiche({ profil }: { profil: Profil }) {
         <h2>{t.metiersTitre}</h2>
         <p className="discret">{t.metiersAide}</p>
         <Donnees requete={metiers}>
-          {(liste) => <MesMetiers metiers={liste} choisis={profil.specialites} />}
+          {(liste) => <MetiersArtisan metiers={liste} choisis={profil.specialites} />}
         </Donnees>
       </section>
       <AvisRecus />
@@ -126,67 +117,5 @@ function EnTeteProfil({ profil }: { profil: Profil }) {
         <Statut valeur={profil.statutVerification} />
       </div>
     </div>
-  );
-}
-
-interface ChoixMetiers {
-  metiers: Metiers;
-  choisis: MetierArtisan[];
-}
-
-function MesMetiers({ metiers, choisis }: ChoixMetiers) {
-  return (
-    <>
-      {choisis.length === 0 && <p className="vide">{t.metiersVide}</p>}
-      <ul className="grille grille-metiers">
-        {choisis.map((metier) => (
-          <li key={metier.specialiteId} className="metier-choisi">
-            <Metier metier={metier} metiers={metiers} choisis={choisis} />
-          </li>
-        ))}
-      </ul>
-      <AjoutMetier key={choisis.length} metiers={metiers} choisis={choisis} />
-    </>
-  );
-}
-
-function Metier({ metier, metiers, choisis }: ChoixMetiers & { metier: MetierArtisan }) {
-  const nom = nomMetier(metiers, metier.specialiteId);
-  const tarif = formaterPrix(metier.tarifHoraireIndicatifCentimes);
-  return (
-    <>
-      <span className="pastille-icone">
-        <Icone nom={iconeMetier(metiers, metier.specialiteId)} />
-      </span>
-      <div className="metier-choisi-texte">
-        <h3>{nom}</h3>
-        <p className="discret">{t.detailMetier(tarif, metier.anneesExperience)}</p>
-      </div>
-      <Retrait nom={nom} restants={choisis.filter((autre) => autre !== metier)} />
-    </>
-  );
-}
-
-function Retrait({ nom, restants }: { nom: string; restants: MetierArtisan[] }) {
-  return (
-    <Action
-      libelle={t.retirerCourt}
-      nomComplet={t.retirerMetier(nom)}
-      apparence="danger"
-      action={() => enregistrerMetiers(restants)}
-      reussite={t.metiersEnregistres}
-    />
-  );
-}
-
-function AjoutMetier({ metiers, choisis }: ChoixMetiers) {
-  const etat = useFormulaire(schemaMetier, (metier) => enregistrerMetiers([...choisis, metier]));
-  const exclus = choisis.map(({ specialiteId }) => specialiteId);
-  return (
-    <Formulaire etat={etat} envoi={t.ajouterMetier}>
-      <ChampMetier etiquette={t.metier} metiers={metiers} exclus={exclus} />
-      <Champ nom="tarifHoraireIndicatifCentimes" etiquette={t.tarif} inputMode="decimal" />
-      <Champ nom="anneesExperience" etiquette={t.experience} inputMode="numeric" />
-    </Formulaire>
   );
 }

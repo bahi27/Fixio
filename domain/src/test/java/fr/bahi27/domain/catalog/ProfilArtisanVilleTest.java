@@ -43,14 +43,14 @@ class ProfilArtisanVilleTest {
 
   @Test
   void normaliseUneVilleSansAccentEnMinuscules() {
-    assertEquals("evry-courcouronnes", ProfilArtisan.normaliserVille("Évry-Courcouronnes"));
-    assertEquals("nimes", ProfilArtisan.normaliserVille("  NÎMES  "));
+    assertEquals("evry-courcouronnes", TexteProfilArtisan.normaliserVille("Évry-Courcouronnes"));
+    assertEquals("nimes", TexteProfilArtisan.normaliserVille("  NÎMES  "));
   }
 
   @Test
   void normaliserVilleRefuseUneVilleVide() {
-    assertThrows(RegleMetierException.class, () -> ProfilArtisan.normaliserVille(" "));
-    assertThrows(RegleMetierException.class, () -> ProfilArtisan.normaliserVille(null));
+    assertThrows(RegleMetierException.class, () -> TexteProfilArtisan.normaliserVille(" "));
+    assertThrows(RegleMetierException.class, () -> TexteProfilArtisan.normaliserVille(null));
   }
 
   @Test

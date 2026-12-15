@@ -1,37 +1,20 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { z } from 'zod';
-import {
-  ajouterPhoto,
-  annulerDemande,
-  cheminPhotos,
-  lireDemande,
-  lirePhotos,
-  publierDemande,
-  supprimerPhoto,
-} from '../api/demandes';
-import type { Demande, Photo } from '../api/schemas';
+import { annulerDemande, lireDemande, publierDemande } from '../api/demandes';
+import type { Demande } from '../api/schemas';
 import { Action, ActionConfirmee } from '../composants/Action';
-import { Champ } from '../composants/Champ';
 import { Details } from '../composants/Details';
 import { Donnees } from '../composants/Donnees';
-import { Formulaire } from '../composants/Formulaire';
 import { nomMetier, useMetiers } from '../composants/metiers';
 import { OffresRecues } from '../composants/OffresRecues';
 import { Page } from '../composants/Page';
 import { useIdentifiant } from '../composants/parametres';
-import { Photos } from '../composants/Photos';
+import { PhotosDemande } from '../composants/PhotosDemande';
 import { Statut } from '../composants/Statut';
-import { useFormulaire } from '../composants/useFormulaire';
 import { formaterDate, formaterFourchette } from '../format';
-import { photos } from '../regles';
 import { textes } from '../textes';
 
 const { demandes: t } = textes;
-
-const schemaPhoto = z.object({
-  fichier: photos.refine((choisies) => choisies.length > 0, { error: textes.erreurs.obligatoire }),
-});
 
 export function DemandeClient() {
   const id = useIdentifiant();
@@ -105,59 +88,6 @@ function Resume({ demande }: { demande: Demande }) {
       />
       <Annulation demande={demande} />
     </aside>
-  );
-}
-
-function PhotosDemande({ demande: { id, statut } }: { demande: Demande }) {
-  const requete = useQuery({ queryKey: ['photos', id], queryFn: () => lirePhotos(id) });
-  const modifiable = statut === 'BROUILLON';
-  const suppression = (photo: Photo, rang: number) => (
-    <SuppressionPhoto demandeId={id} photoId={photo.id} rang={rang} />
-  );
-  const actions = modifiable ? suppression : undefined;
-  return (
-    <section>
-      <h2 className="visuellement-cache">{t.photos}</h2>
-      <Donnees requete={requete}>
-        {(photos) => <Photos photos={photos} chemin={cheminPhotos(id)} actions={actions} />}
-      </Donnees>
-      {modifiable && <AjoutPhoto demandeId={id} />}
-    </section>
-  );
-}
-
-interface Suppression {
-  demandeId: number;
-  photoId: number;
-  rang: number;
-}
-
-function SuppressionPhoto({ demandeId, photoId, rang }: Suppression) {
-  return (
-    <Action
-      libelle={textes.photos.supprimerCourt}
-      nomComplet={textes.photos.supprimer(rang)}
-      apparence="danger"
-      action={() => supprimerPhoto(demandeId, photoId)}
-      reussite={textes.photos.supprimee}
-    />
-  );
-}
-
-function AjoutPhoto({ demandeId }: { demandeId: number }) {
-  const etat = useFormulaire(schemaPhoto, async ({ fichier: [photo] }) => {
-    if (photo) await ajouterPhoto(demandeId, photo);
-  });
-  return (
-    <Formulaire etat={etat} envoi={textes.photos.ajouter}>
-      <Champ
-        nom="fichier"
-        type="file"
-        etiquette={textes.photos.choisir}
-        aide={textes.nouvelleDemande.photosAide}
-        accept="image/jpeg,image/png,image/webp"
-      />
-    </Formulaire>
   );
 }
 

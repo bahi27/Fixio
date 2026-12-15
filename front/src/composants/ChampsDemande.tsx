@@ -1,0 +1,108 @@
+import { useSearchParams } from 'react-router-dom';
+import { schemaUrgence } from '../api/schemas';
+import type { Adresse } from '../api/schemas';
+import { jourDans } from '../format';
+import { textes } from '../textes';
+import { Champ, ChampListe, ChampLong } from './Champ';
+import { ChampMetier } from './ChampMetier';
+import { Donnees } from './Donnees';
+import { Etape } from './Etape';
+import { useMetiers } from './metiers';
+
+const { nouvelleDemande: t } = textes;
+
+/** Choix d'adresse qui ouvre la saisie d'une nouvelle. */
+export const NOUVELLE = 'nouvelle';
+
+export function ChampPhotos() {
+  return (
+    <Champ
+      nom="photos"
+      type="file"
+      etiquette={t.photos}
+      aide={t.photosAide}
+      accept="image/jpeg,image/png,image/webp"
+      multiple
+      facultatif
+    />
+  );
+}
+
+/** Le métier choisi depuis la recherche arrive dans l'adresse : `?metier=12`. */
+export function ChampsBesoin() {
+  const metiers = useMetiers();
+  const choisi = useSearchParams()[0].get('metier') ?? '';
+  return (
+    <Etape numero={1} titre={t.etapeBesoin}>
+      <Champ nom="titre" etiquette={t.champTitre} aide={t.champTitreAide} maxLength={120} />
+      <Donnees requete={metiers}>
+        {(liste) => <ChampMetier etiquette={t.metier} metiers={liste} choisi={choisi} />}
+      </Donnees>
+      <ChampLong
+        nom="description"
+        etiquette={t.description}
+        aide={t.descriptionAide}
+        maxLength={5000}
+      />
+    </Etape>
+  );
+}
+
+export function ChampsBudget() {
+  return (
+    <Etape numero={2} titre={t.etapeBudget}>
+      <Champ nom="budgetMinCentimes" etiquette={t.budgetMin} inputMode="decimal" />
+      <Champ nom="budgetMaxCentimes" etiquette={t.budgetMax} inputMode="decimal" />
+      <Champ nom="dateInterventionSouhaitee" type="date" etiquette={t.date} min={jourDans(1)} />
+      <ChampListe nom="urgence" etiquette={t.urgence} defaultValue="NORMALE">
+        {schemaUrgence.options.map((urgence) => (
+          <option key={urgence} value={urgence}>
+            {textes.urgences[urgence]}
+          </option>
+        ))}
+      </ChampListe>
+    </Etape>
+  );
+}
+
+interface ChoixAdresse {
+  adresses: Adresse[];
+  choisie: string;
+  surChoix: (valeur: string) => void;
+}
+
+export function ChampsAdresse(proprietes: ChoixAdresse) {
+  return (
+    <Etape numero={3} titre={t.adresse}>
+      <p className="discret">{t.adresseAide}</p>
+      {proprietes.adresses.length > 0 && <AdressesConnues {...proprietes} />}
+      {proprietes.choisie === NOUVELLE && <SaisieAdresse />}
+    </Etape>
+  );
+}
+
+function AdressesConnues({ adresses, choisie, surChoix }: ChoixAdresse) {
+  return (
+    <ChampListe
+      nom="adresseId"
+      etiquette={t.adresseChoix}
+      value={choisie}
+      onChange={(evenement) => surChoix(evenement.target.value)}
+    >
+      {adresses.map(({ id, rue, codePostal, ville }) => (
+        <option key={id} value={id}>{`${rue}, ${codePostal} ${ville}`}</option>
+      ))}
+      <option value={NOUVELLE}>{t.nouvelleAdresse}</option>
+    </ChampListe>
+  );
+}
+
+function SaisieAdresse() {
+  return (
+    <>
+      <Champ nom="rue" etiquette={t.rue} autoComplete="address-line1" />
+      <Champ nom="codePostal" etiquette={t.codePostal} autoComplete="postal-code" />
+      <Champ nom="ville" etiquette={t.ville} autoComplete="address-level2" />
+    </>
+  );
+}

@@ -1,22 +1,16 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { lireDemandes } from '../api/demandes';
 import { CarteDemandeClient } from '../composants/CartesDemandes';
 import { Icone } from '../composants/Icone';
 import { Liste } from '../composants/Liste';
 import { Page } from '../composants/Page';
-import { usePage } from '../composants/parametres';
 import { textes } from '../textes';
+import { useListePaginee } from '../composants/listePaginee';
 
 const { demandes } = textes;
 
 export function MesDemandes() {
-  const page = usePage();
-  const requete = useQuery({
-    queryKey: ['demandes', page],
-    queryFn: () => lireDemandes(page),
-    placeholderData: keepPreviousData,
-  });
+  const requete = useListePaginee(['demandes'], lireDemandes);
   return (
     <Page titre={demandes.titre}>
       <Liste requete={requete} vide={demandes.vide} siVide={<LienDeposer />} grille>

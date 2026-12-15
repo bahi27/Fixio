@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { CompteVersement, Versement } from '../api/schemas';
 import {
@@ -11,8 +11,8 @@ import { Action } from '../composants/Action';
 import { Details } from '../composants/Details';
 import { Donnees } from '../composants/Donnees';
 import { Liste } from '../composants/Liste';
+import { identifierParMission, useListePaginee } from '../composants/listePaginee';
 import { Page } from '../composants/Page';
-import { usePage } from '../composants/parametres';
 import { Statut } from '../composants/Statut';
 import { formaterDate, formaterPrix } from '../format';
 import { textes } from '../textes';
@@ -68,17 +68,9 @@ const ouvrirInscription = async () => {
 };
 
 function Historique() {
-  const page = usePage();
-  const requete = useQuery({
-    queryKey: ['mes-versements', page],
-    queryFn: () => lireVersements(page),
-    placeholderData: keepPreviousData,
-    /** Un versement par mission : le numéro de la mission sert de clé de liste. */
-    select: (resultat) => ({
-      ...resultat,
-      elements: resultat.elements.map((versement) => ({ ...versement, id: versement.missionId })),
-    }),
-  });
+  const requete = useListePaginee(['mes-versements'], (page) =>
+    lireVersements(page).then(identifierParMission),
+  );
   return (
     <section aria-labelledby="titre-historique">
       <h2 id="titre-historique">{t.historique}</h2>

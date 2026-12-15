@@ -269,7 +269,7 @@ export const schemaMessageSignale = z.object({
   masque: z.boolean(),
 });
 
-export const schemaTypeNotification = z.enum([
+const schemaTypeNotification = z.enum([
   'NOUVELLE_OFFRE',
   'OFFRE_ACCEPTEE',
   'NOUVEAU_MESSAGE',
@@ -391,7 +391,6 @@ export type Avis = z.infer<typeof schemaAvis>;
 export type AvisAdmin = z.infer<typeof schemaAvisAdmin>;
 export type Message = z.infer<typeof schemaMessage>;
 export type MessageSignale = z.infer<typeof schemaMessageSignale>;
-export type TypeNotification = z.infer<typeof schemaTypeNotification>;
 export type Notification = z.infer<typeof schemaNotification>;
 export type Preferences = z.infer<typeof schemaPreferences>;
 export type Role = z.infer<typeof schemaRole>;
