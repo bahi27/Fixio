@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { appeler, rien } from './client';
+import { appeler, cheminFiltre, rien } from './client';
+import type { Filtres } from './client';
 import { ErreurApi } from './erreurs';
 import {
   pageDe,
@@ -75,8 +76,13 @@ export const lireDemandeDisponible = (id: number) =>
 export const proposerOffre = (demandeId: number, corps: NouvelleOffre) =>
   appeler('POST', `${RACINE}/demandes/${demandeId}/offres`, { schema: schemaOffreArtisan, corps });
 
-export const lireMesOffres = (page: number) =>
-  appeler('GET', `${RACINE}/offres?page=${page}`, { schema: pageDe(schemaOffreArtisan) });
+export const lireMesOffres = (filtres: Filtres, page: number) =>
+  appeler('GET', cheminFiltre(`${RACINE}/offres`, filtres, page), {
+    schema: pageDe(schemaOffreArtisan),
+  });
+
+export const lireMonOffre = (id: number) =>
+  appeler('GET', `${RACINE}/offres/${id}`, { schema: schemaOffreArtisan });
 
 export const retirerOffre = (id: number) =>
   appeler('POST', `${RACINE}/offres/${id}/retrait`, { schema: schemaOffreArtisan });

@@ -1,32 +1,29 @@
 import type { ReactNode } from 'react';
+import type { Filtres } from '../api/client';
 import type { Mission, Page as PageResultats } from '../api/schemas';
 import { formaterDateHeure, formaterPrixCourt } from '../format';
 import { textes } from '../textes';
 import { Annonce, Vignette } from './Annonce';
-import { Liste } from './Liste';
-import { PageDeSection } from './PageDeSection';
+import { ListeParStatut } from './ListeParStatut';
 import { Statut } from './Statut';
-import { useListePaginee } from './listePaginee';
 
 const { missions: t } = textes;
+const STATUTS = ['PLANIFIEE', 'EN_COURS', 'TERMINEE', 'ANNULEE'] as const;
 
 interface Proprietes {
   /** Adresse des détails : `/missions` ou `/artisan/missions`. */
   chemin: string;
-  lire: (page: number) => Promise<PageResultats<Mission>>;
+  lire: (filtres: Filtres, page: number) => Promise<PageResultats<Mission>>;
   vide: string;
   siVide: ReactNode;
 }
 
 /** Même liste pour le client et pour l'artisan. */
 export function ListeMissions({ chemin, lire, vide, siVide }: Proprietes) {
-  const requete = useListePaginee(['missions', chemin], lire);
   return (
-    <PageDeSection>
-      <Liste requete={requete} vide={vide} siVide={siVide} grille>
-        {(mission) => <CarteMission mission={mission} lien={`${chemin}/${mission.id}`} />}
-      </Liste>
-    </PageDeSection>
+    <ListeParStatut cle={`missions ${chemin}`} {...{ chemin, lire, vide, siVide }} choix={STATUTS}>
+      {(mission) => <CarteMission mission={mission} lien={`${chemin}/${mission.id}`} />}
+    </ListeParStatut>
   );
 }
 

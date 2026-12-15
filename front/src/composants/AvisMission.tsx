@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import type { UseQueryResult } from '@tanstack/react-query';
 import { z } from 'zod';
-import { donnerAvis, lireAvisDeLaMission } from '../api/echanges';
+import { donnerAvis } from '../api/echanges';
 import type { Avis } from '../api/schemas';
 import { choix, texteFacultatif } from '../regles';
 import { textes } from '../textes';
@@ -22,19 +22,17 @@ const OPTIONS = t.notes.map((libelle, rang) => (
 
 const schemaAvis = z.object({ note: choix, commentaire: texteFacultatif(500) });
 
+interface Proprietes {
+  missionId: number;
+  requete: UseQueryResult<{ avis: Avis | null }>;
+}
+
 /** Après une mission terminée, le client note l'artisan une fois ; ensuite il relit son avis. */
-export function AvisMission({ missionId }: { missionId: number }) {
-  const requete = useQuery({
-    queryKey: ['avis-mission', missionId],
-    queryFn: () => lireAvisDeLaMission(missionId),
-  });
+export function AvisMission({ missionId, requete }: Proprietes) {
   return (
-    <section aria-labelledby="titre-avis">
-      <h2 id="titre-avis">{t.titre}</h2>
-      <Donnees requete={requete}>
-        {({ avis }) => (avis ? <AvisDonne avis={avis} /> : <Depot missionId={missionId} />)}
-      </Donnees>
-    </section>
+    <Donnees requete={requete}>
+      {({ avis }) => (avis ? <AvisDonne avis={avis} /> : <Depot missionId={missionId} />)}
+    </Donnees>
   );
 }
 

@@ -11,6 +11,7 @@ import { ActionConfirmee } from './Action';
 import { ChampLong } from './Champ';
 import { Donnees } from './Donnees';
 import { Formulaire } from './Formulaire';
+import { missionOuverte } from './suiteMission';
 import { useFormulaire } from './useFormulaire';
 
 const { conversation: t } = textes;
@@ -31,15 +32,13 @@ export function Conversation({ cote, mission, autre }: Proprietes) {
     queryFn: () => lireMessages(cote, mission.id, 0),
     refetchInterval: 60_000,
   });
-  const ouverte = mission.statut === 'PLANIFIEE' || mission.statut === 'EN_COURS';
   return (
-    <section aria-labelledby="titre-conversation" className="conversation">
-      <h2 id="titre-conversation">{t.titre}</h2>
+    <div className="conversation">
       <Donnees requete={requete}>
         {(page) => <Fil messages={page.elements} {...{ cote, mission, autre }} />}
       </Donnees>
-      {ouverte ? <Ecriture cote={cote} missionId={mission.id} /> : <p>{t.close}</p>}
-    </section>
+      {missionOuverte(mission) ? <Ecriture cote={cote} missionId={mission.id} /> : <p>{t.close}</p>}
+    </div>
   );
 }
 

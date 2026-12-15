@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { cheminPhotosArtisan, lireDemandeDisponible } from '../api/artisan';
 import { cheminPhotos, lirePhotos } from '../api/demandes';
-import type { Demande, DemandeArtisan } from '../api/schemas';
+import type { Demande, DemandeArtisan, OffreArtisan } from '../api/schemas';
 import { formaterDateCourte, formaterFourchette } from '../format';
 import { textes } from '../textes';
 import { Annonce, Pastille, Vignette } from './Annonce';
@@ -90,6 +90,10 @@ export function VignetteArtisan({ demandeId, icone }: Source) {
   const photo = premiere && `${cheminPhotosArtisan(demandeId)}/${premiere.id}/contenu`;
   return <Vignette cible={cible} icone={icone} photo={photo} />;
 }
+
+/** L'artisan garde l'accès à la demande tant que son offre est en attente ou retenue. */
+export const demandeLisible = ({ statut }: OffreArtisan) =>
+  statut === 'EN_ATTENTE' || statut === 'ACCEPTEE';
 
 export function useDemandeDisponible(demandeId: number, active: boolean) {
   return useQuery({

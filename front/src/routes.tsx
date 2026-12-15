@@ -13,6 +13,12 @@ import { AdminVersements } from './pages/AdminVersements';
 import { AdminMissions } from './pages/AdminMissions';
 import { AdminOffres } from './pages/AdminOffres';
 import { ArtisansAVerifier } from './pages/ArtisansAVerifier';
+import { AdminArtisan } from './pages/AdminArtisan';
+import { AdminCompte } from './pages/AdminCompte';
+import { AdminPaiement } from './pages/AdminPaiement';
+import { OffreArtisan } from './pages/OffreArtisan';
+import { OffreClient } from './pages/OffreClient';
+import { VersementArtisan } from './pages/VersementArtisan';
 import { ConfirmationEmail } from './pages/ConfirmationEmail';
 import { Connexion } from './pages/Connexion';
 import { DemandeArtisan } from './pages/DemandeArtisan';
@@ -42,13 +48,16 @@ const client: RouteObject[] = [
   { path: '/demandes', element: <MesDemandes /> },
   { path: '/demandes/nouvelle', element: <NouvelleDemande /> },
   { path: '/demandes/:id', element: <DemandeClient /> },
+  { path: '/demandes/:id/offres/:offreId', element: <OffreClient /> },
   { path: '/missions', element: <MissionsClient /> },
   { path: '/missions/:id', element: <MissionClient /> },
 ];
 
 const admin: RouteObject[] = [
   { path: '/admin/artisans', element: <ArtisansAVerifier /> },
+  { path: '/admin/artisans/:id', element: <AdminArtisan /> },
   { path: '/admin/comptes', element: <AdminComptes /> },
+  { path: '/admin/comptes/:id', element: <AdminCompte /> },
   { path: '/admin/demandes', element: <AdminDemandes /> },
   { path: '/admin/offres', element: <AdminOffres /> },
   { path: '/admin/missions', element: <AdminMissions /> },
@@ -56,6 +65,7 @@ const admin: RouteObject[] = [
   { path: '/admin/avis', element: <AdminAvis /> },
   { path: '/admin/messages', element: <AdminMessages /> },
   { path: '/admin/paiements', element: <AdminPaiements /> },
+  { path: '/admin/paiements/:id', element: <AdminPaiement /> },
   { path: '/admin/versements', element: <AdminVersements /> },
   { path: '/admin/comptes-versement', element: <AdminComptesVersement /> },
 ];
@@ -65,10 +75,12 @@ const artisan: RouteObject[] = [
   { path: '/artisan/demandes', element: <DemandesDisponibles /> },
   { path: '/artisan/demandes/:id', element: <DemandeArtisan /> },
   { path: '/artisan/offres', element: <MesOffres /> },
+  { path: '/artisan/offres/:id', element: <OffreArtisan /> },
   { path: '/artisan/missions', element: <MissionsArtisan /> },
   { path: '/artisan/missions/:id', element: <MissionArtisan /> },
   { path: '/artisan/paiements', element: <MesPaiements /> },
   { path: '/artisan/versements', element: <MesVersements /> },
+  { path: '/artisan/versements/:missionId', element: <VersementArtisan /> },
 ];
 
 /** Liens reçus par e-mail et pages légales : ouverts à tous. */

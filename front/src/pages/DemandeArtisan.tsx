@@ -1,34 +1,24 @@
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
-import { z } from 'zod';
-import { cheminPhotosArtisan, lireDemandeDisponible, proposerOffre } from '../api/artisan';
-import type { DemandeArtisan as Demande, DemandeArtisanDetail as Detail } from '../api/schemas';
-import { useAnnoncer } from '../composants/annonce';
-import { Champ, ChampLong } from '../composants/Champ';
-import { Details } from '../composants/Details';
+import { cheminPhotosArtisan, lireDemandeDisponible } from '../api/artisan';
+import type {
+  DemandeArtisan as Demande,
+  DemandeArtisanDetail as Detail,
+  Photo,
+} from '../api/schemas';
+import { Besoin } from '../composants/Besoin';
 import { Donnees } from '../composants/Donnees';
-import { Formulaire } from '../composants/Formulaire';
+import { LienPrincipal } from '../composants/LienPrincipal';
 import { nomMetier, useMetiers } from '../composants/metiers';
-import { Page } from '../composants/Page';
+import { CorpsDetail, PageDetail } from '../composants/PageDetail';
 import { useIdentifiant } from '../composants/parametres';
-import { Besoin } from './DemandeClient';
 import { Photos } from '../composants/Photos';
-import { useFormulaire } from '../composants/useFormulaire';
-import { formaterDate, jourDans } from '../format';
-import { euros, heures, texteFacultatif, validiteOffre } from '../regles';
+import { PropositionOffre } from '../composants/PropositionOffre';
+import { pageDecrite } from '../composants/sections';
+import { sectionHistorique, sectionResume } from '../composants/sectionsCommunes';
+import { formaterDate } from '../format';
 import { textes } from '../textes';
 
-const { artisan: t, demandes } = textes;
-const PRIX_MAX_CENTIMES = 10_000_000;
-
-const schema = z.object({
-  prixProposeCentimes: euros.refine((prix) => prix <= PRIX_MAX_CENTIMES, {
-    error: textes.erreurs.prixMax,
-  }),
-  dureeEstimeeHeures: heures,
-  dateExpiration: validiteOffre,
-  description: texteFacultatif(2000),
-});
+const { demandes: t, detail: titres, suite, missions } = textes;
 
 export function DemandeArtisan() {
   const id = useIdentifiant();
@@ -36,93 +26,51 @@ export function DemandeArtisan() {
     queryKey: ['demande-disponible', id],
     queryFn: () => lireDemandeDisponible(id),
   });
+  const demande = requete.data?.demande;
   return (
-    <Page titre={requete.data?.demande.titre ?? demandes.detail}>
+    <PageDetail
+      titre={demande ? t.titreDetail(demande.titre) : t.detail}
+      parents={[pageDecrite('/artisan/demandes')]}
+      statut={demande?.statut}
+    >
       <Donnees requete={requete}>{(detail) => <Contenu detail={detail} />}</Donnees>
-    </Page>
+    </PageDetail>
   );
 }
 
+/** L'artisan ne voit ni le budget ni l'adresse : le métier, la date, la ville. */
 function Contenu({ detail: { demande, piecesJointes } }: { detail: Detail }) {
-  return (
-    <div className="fiche">
-      <div className="fiche-principale">
-        <section>
-          <h2 className="visuellement-cache">{demandes.photos}</h2>
-          <Photos photos={piecesJointes} chemin={cheminPhotosArtisan(demande.id)} />
-        </section>
-        <Besoin description={demande.description} />
-      </div>
-      <aside className="fiche-resume" aria-label={demandes.detail}>
-        <Informations demande={demande} />
-        {demande.statut === 'PUBLIEE' && <Proposition demandeId={demande.id} />}
-      </aside>
-    </div>
-  );
-}
-
-/** L'artisan ne voit ni le budget ni l'adresse : le métier, la date, l'urgence, la ville. */
-function Informations({ demande }: { demande: Demande }) {
   const metiers = useMetiers();
   return (
-    <>
-      <p className="fiche-prix">{nomMetier(metiers.data, demande.specialiteId)}</p>
-      <Details
-        lignes={[
-          [demandes.dateSouhaitee, formaterDate(demande.dateInterventionSouhaitee)],
-          [demandes.urgence, textes.urgences[demande.urgence]],
-          [demandes.lieu, `${demande.codePostal} ${demande.ville}`],
-        ]}
-      />
-    </>
-  );
-}
-
-function Proposition({ demandeId }: { demandeId: number }) {
-  const naviguer = useNavigate();
-  const annoncer = useAnnoncer();
-  const etat = useFormulaire(schema, async (offre) => {
-    await proposerOffre(demandeId, offre);
-    annoncer(t.offreEnvoyee, { chemin: '/artisan/offres' });
-    await naviguer('/artisan/offres');
-  });
-  return (
-    <section className="fiche-formulaire">
-      <h2>{t.offreTitre}</h2>
-      <Formulaire etat={etat} envoi={t.envoyerOffre}>
-        <ChampsOffre />
-      </Formulaire>
-    </section>
-  );
-}
-
-function ChampsOffre() {
-  return (
-    <>
-      <Champ nom="prixProposeCentimes" etiquette={t.prix} aide={t.prixAide} inputMode="decimal" />
-      <Champ nom="dureeEstimeeHeures" etiquette={t.duree} aide={t.dureeAide} inputMode="decimal" />
-      <Validite />
-      <ChampLong
-        nom="description"
-        etiquette={t.message}
-        aide={t.messageAide}
-        maxLength={2000}
-        facultatif
-      />
-    </>
-  );
-}
-
-function Validite() {
-  return (
-    <Champ
-      nom="dateExpiration"
-      type="date"
-      etiquette={t.expiration}
-      aide={t.expirationAide}
-      min={jourDans(0)}
-      max={jourDans(29)}
-      defaultValue={jourDans(14)}
+    <CorpsDetail
+      reperes={[
+        [t.metier, nomMetier(metiers.data, demande.specialiteId)],
+        [t.dateSouhaitee, formaterDate(demande.dateInterventionSouhaitee)],
+        [t.lieu, demande.ville],
+      ]}
+      etape={etapeArtisan(demande)}
+      action={<ActionPrincipale demande={demande} />}
+      sections={sections(demande, piecesJointes)}
     />
   );
+}
+
+const sections = (demande: Demande, photos: Photo[]) => [
+  sectionResume(<Besoin demande={demande} />),
+  {
+    id: 'photos',
+    titre: titres.photos,
+    contenu: <Photos photos={photos} chemin={cheminPhotosArtisan(demande.id)} />,
+  },
+  sectionHistorique([{ date: demande.creeLe, quoi: t.creee, qui: missions.client }]),
+];
+
+function etapeArtisan({ statut }: Demande): string {
+  if (statut === 'PUBLIEE') return suite.demande.proposer;
+  return statut === 'ATTRIBUEE' ? suite.demande.retenue : suite.demande.fermee;
+}
+
+function ActionPrincipale({ demande: { id, statut } }: { demande: Demande }) {
+  if (statut === 'PUBLIEE') return <PropositionOffre demandeId={id} />;
+  return <LienPrincipal vers="/artisan/missions" texte={t.voirMissions} />;
 }

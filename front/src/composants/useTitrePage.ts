@@ -1,0 +1,17 @@
+import { useEffect, useRef } from 'react';
+import { textes } from '../textes';
+
+let premiereVisite = true;
+
+/** Titre de l'onglet, et focus sur le h1 quand on change de page. À poser sur le h1. */
+export function useTitrePage(titre: string) {
+  const enTete = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!premiereVisite) enTete.current?.focus();
+    premiereVisite = false;
+  }, []);
+  useEffect(() => {
+    document.title = `${titre} | ${textes.commun.marque}`;
+  }, [titre]);
+  return enTete;
+}

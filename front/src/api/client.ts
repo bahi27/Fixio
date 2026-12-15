@@ -101,3 +101,9 @@ async function valider<T>(reponse: Response, schema: z.ZodType<T>): Promise<T> {
   if (!resultat.success) throw new ErreurApi(reponse.status, textes.erreurs.inattendue);
   return resultat.data;
 }
+
+/** Filtres lus dans l'adresse : seuls les critères renseignés partent au serveur. */
+export type Filtres = Record<string, string>;
+
+export const cheminFiltre = (racine: string, filtres: Filtres, page: number) =>
+  `${racine}?${new URLSearchParams({ ...filtres, page: String(page) }).toString()}`;

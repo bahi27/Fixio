@@ -47,6 +47,11 @@ const message = (id: number, deMoi: boolean, contenu: string) => ({
   signaleParMoi: false,
 });
 
+const SANS_PAIEMENT: [number, unknown] = [
+  200,
+  { enLigne: false, paiement: null, versement: null, compteArtisanActif: false },
+];
+
 describe('mission du client', () => {
   it('terminée : propose l’avis et laisse la conversation en lecture', async () => {
     const appels = fauxServeur({
@@ -55,13 +60,14 @@ describe('mission du client', () => {
       'GET /api/csrf': CSRF,
       'GET /api/clients/moi/missions/4': [200, mission('TERMINEE')],
       'GET /api/clients/moi/missions/4/avis': [200, { avis: null }],
+      'GET /api/clients/moi/missions/4/paiement': SANS_PAIEMENT,
       'GET /api/clients/moi/missions/4/messages?page=0': [200, pageDe()],
       'POST /api/clients/moi/missions/4/avis': [
         201,
         { id: 1, note: 4, commentaire: 'Soigné', creeLe: date },
       ],
     });
-    ouvrirSite('/missions/4');
+    ouvrirSite('/missions/4#avis');
     fireEvent.change(await screen.findByLabelText(ta.champNote), { target: { value: '4' } });
     fireEvent.change(screen.getByLabelText(/Commentaire/), { target: { value: 'Soigné' } });
     fireEvent.click(screen.getByRole('button', { name: ta.envoyer }));
@@ -77,13 +83,14 @@ describe('mission du client', () => {
       [NON_LUES]: [200, { nombre: 2 }],
       'GET /api/csrf': CSRF,
       'GET /api/clients/moi/missions/4': [200, mission('PLANIFIEE')],
+      'GET /api/clients/moi/missions/4/paiement': SANS_PAIEMENT,
       'GET /api/clients/moi/missions/4/messages?page=0': [
         200,
         pageDe(message(2, true, 'Second'), message(1, false, 'Premier')),
       ],
       'POST /api/clients/moi/missions/4/messages': [201, message(3, true, 'Merci')],
     });
-    ouvrirSite('/missions/4');
+    ouvrirSite('/missions/4#messages');
     await screen.findByText('Premier');
     const textesFil = [...document.querySelectorAll('.fil-messages .texte-libre')].map(
       (element) => element.textContent,
@@ -111,9 +118,9 @@ describe('notifications', () => {
   });
 
   it('mène chaque participant vers ses propres pages', () => {
-    expect(lienDe(notification('NOUVELLE_OFFRE'), 'CLIENT')).toBe('/demandes/7');
-    expect(lienDe(notification('NOUVEAU_MESSAGE'), 'CLIENT')).toBe('/missions/7');
-    expect(lienDe(notification('NOUVEAU_MESSAGE'), 'ARTISAN')).toBe('/artisan/missions/7');
+    expect(lienDe(notification('NOUVELLE_OFFRE'), 'CLIENT')).toBe('/demandes/7#offres');
+    expect(lienDe(notification('NOUVEAU_MESSAGE'), 'CLIENT')).toBe('/missions/7#messages');
+    expect(lienDe(notification('NOUVEAU_MESSAGE'), 'ARTISAN')).toBe('/artisan/missions/7#messages');
     expect(lienDe(notification('NOUVEL_AVIS'), 'ARTISAN')).toBe('/artisan/profil');
   });
 

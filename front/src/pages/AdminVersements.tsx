@@ -69,6 +69,7 @@ const Relance = ({ id }: { id: number }) => (
   <Action
     libelle={t.relancer}
     nomComplet={t.relancerNom(id)}
+    apparence="secondaire"
     action={() => relancerVersement(id)}
     reussite={t.relance(id)}
   />
