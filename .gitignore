@@ -3,7 +3,7 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
-### IDEs ###
+### IDE ###
 .idea/
 *.iws
 *.iml
@@ -13,11 +13,31 @@ target/
 .project
 .classpath
 
-### OS / Logs ###
+### Système, journaux ###
 *.log
+*.tmp
+*.pid
 .DS_Store
 Thumbs.db
 
-### Environnement local ###
+### Environnement local et secrets ###
 .env
+.env.*
+!.env.example
+prod.env
+sauvegarde.env
+.passwd
 donnees/
+
+### Notes et outils de travail, personnels à chaque poste ###
+.clinerules
+.clinerules/
+.cline/
+.claude/
+CLAUDE.md
+AGENTS.md
+PLAN.md
+TODO.md
+docs/phase-*.md
+docs/rapports/
+docs/captures/
