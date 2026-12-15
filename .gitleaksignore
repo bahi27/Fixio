@@ -1,0 +1,5 @@
+# Faux positifs verifies, acceptes par le proprietaire le 2026-12-15. Une empreinte = une ligne d'un commit.
+# Cle de test inventee (sk_test_integration), jamais emise par Stripe.
+4394d5deea96970a5f55c83522859b5cdb1fef9b:app/src/test/java/fr/bahi27/app/PaiementIntegrationTest.java:stripe-access-token:62
+# Variable vide du fichier d'exemple.
+d0b5587c6397c2b8fa9082ef56d2b0426e206fe1:deploiement/prod.env.exemple:generic-api-key:18
