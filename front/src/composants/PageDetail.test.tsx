@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { choisirEcran } from '../tests/site';
@@ -57,6 +57,17 @@ describe('en-tête d’une page de détail', () => {
     expect(etape.getByText(t.autresActions)).toBeTruthy();
     const zone = within(screen.getByRole('region', { name: t.zoneSensible }));
     expect(zone.getByRole('button', { name: 'Annuler' })).toBeTruthy();
+  });
+
+  it('referme le menu des autres actions quand la personne passe à autre chose', () => {
+    ouvrir();
+    const menu = screen.getByText(t.autresActions).closest('details');
+    if (!menu) throw new Error('Menu absent');
+    menu.open = true;
+    act(() => screen.getByRole('button', { name: 'Changer la date' }).focus());
+    expect(menu.open).toBe(true);
+    act(() => screen.getByRole('link', { name: 'Écrire' }).focus());
+    expect(menu.open).toBe(false);
   });
 });
 
