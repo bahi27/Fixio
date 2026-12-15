@@ -45,7 +45,7 @@ class OpenApiIntegrationTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     assertThat(response.body()).contains("\"openapi\":\"3.");
-    assertThat(response.body()).contains("\"title\":\"Fixio API\"");
+    assertThat(response.body()).contains("\"title\":\"Mainforte API\"");
     assertThat(response.body()).contains("\"version\":\"0.0.1-SNAPSHOT\"");
   }
 
@@ -208,7 +208,7 @@ class OpenApiIntegrationTest {
   /** Le serveur de developpement est en HTTP : le cookie n'y exige pas HTTPS, et rien d'autre. */
   @Test
   void en_developpement_la_session_du_site_fonctionne_en_http() throws Exception {
-    SiteWeb site = new SiteWeb(port, "fixio_session");
+    SiteWeb site = new SiteWeb(port, "bahi27_session");
     new ComptesDeTest(new RequetesHttp(port), utilisateurRepository, passwordHasher)
         .inscrireEtConnecter("dev@exemple.fr", "CLIENT");
 

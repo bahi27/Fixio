@@ -55,9 +55,9 @@ class NotificationCourrielIntegrationTest {
     Long missionId = new MissionsDeTest(requetes).creer(client, artisan, demandeId);
 
     MessageCourriel offre = dernier("notif.client@exemple.fr", "Nouvelle offre");
-    assertThat(offre.corps()).contains("https://fixio.test/demandes/" + demandeId);
+    assertThat(offre.corps()).contains("https://site.test/demandes/" + demandeId);
     MessageCourriel acceptee = dernier("notif.artisan@exemple.fr", "acceptee");
-    assertThat(acceptee.corps()).contains("https://fixio.test/artisan/missions/" + missionId);
+    assertThat(acceptee.corps()).contains("https://site.test/artisan/missions/" + missionId);
     assertThat(offre.corps() + acceptee.corps())
         .doesNotContain("Legalissime", "Clientissime", "0677889900", "0611009988", "9 rue Z")
         .doesNotContainPattern("\\d{14}");

@@ -111,12 +111,12 @@
                         <DATABASE_URL>jdbc:postgresql://localhost:5432/test</DATABASE_URL>
                         <DATABASE_USERNAME>test</DATABASE_USERNAME>
                         <DATABASE_PASSWORD>test</DATABASE_PASSWORD>
-                        <BAHI27_ORIGINES_AUTORISEES>https://fixio.test</BAHI27_ORIGINES_AUTORISEES>
+                        <BAHI27_ORIGINES_AUTORISEES>https://site.test</BAHI27_ORIGINES_AUTORISEES>
                         <BAHI27_ADMIN_EMAIL>Admin.Demarrage@Exemple.fr</BAHI27_ADMIN_EMAIL>
                         <BAHI27_ADMIN_MOT_DE_PASSE>mot-de-passe-factice-de-test</BAHI27_ADMIN_MOT_DE_PASSE>
                         <BAHI27_STOCKAGE_DOSSIER>${project.build.directory}/pieces-jointes</BAHI27_STOCKAGE_DOSSIER>
-                        <BAHI27_SMTP_HOTE>smtp.fixio.test</BAHI27_SMTP_HOTE>
-                        <BAHI27_COURRIEL_EXPEDITEUR>ne-pas-repondre@fixio.test</BAHI27_COURRIEL_EXPEDITEUR>
+                        <BAHI27_SMTP_HOTE>smtp.site.test</BAHI27_SMTP_HOTE>
+                        <BAHI27_COURRIEL_EXPEDITEUR>ne-pas-repondre@site.test</BAHI27_COURRIEL_EXPEDITEUR>
                     </environmentVariables>
                 </configuration>
             </plugin>

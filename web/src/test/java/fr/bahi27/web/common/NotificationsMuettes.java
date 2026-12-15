@@ -28,7 +28,7 @@ public final class NotificationsMuettes {
         new AucuneNotification(),
         new AucunePreference(),
         message -> {},
-        new LiensApplication("https://fixio.test"));
+        new LiensApplication("https://site.test"));
   }
 
   /** Notifications acceptees et oubliees. */

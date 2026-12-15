@@ -1,3 +1,5 @@
+import { NOM_APPLICATION } from './config';
+
 /**
  * Textes légaux MODÈLES : rédigés pour donner une structure, ils ne valent pas conseil juridique.
  * Ils doivent être relus et complétés par un juriste avant toute mise en ligne. Les passages entre
@@ -67,7 +69,7 @@ export const CGU: readonly Section[] = [
   [
     'Objet',
     [
-      'Fixio met en relation des particuliers ayant des travaux à faire (clients) et des artisans professionnels. [Raison sociale] n’est pas partie au contrat de travaux conclu entre eux.',
+      `${NOM_APPLICATION} met en relation des particuliers ayant des travaux à faire (clients) et des artisans professionnels. [Raison sociale] n’est pas partie au contrat de travaux conclu entre eux.`,
     ],
   ],
   [

@@ -16,7 +16,7 @@ import org.springframework.http.ResponseCookie;
  */
 public class CookieSession {
 
-  private static final String NOM = "fixio_session";
+  private static final String NOM = "bahi27_session";
   private static final String PREFIXE_SECURISE = "__Host-";
 
   private final boolean securise;

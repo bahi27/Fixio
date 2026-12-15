@@ -89,7 +89,7 @@ class AuthentificationControllerTest {
     controleur.deconnecter(requete, reponse);
 
     assertThat(authentificationService.jetonDeconnecte).isEqualTo("jeton-abc");
-    assertThat(reponse.getHeader("Set-Cookie")).startsWith("__Host-fixio_session=; ");
+    assertThat(reponse.getHeader("Set-Cookie")).startsWith("__Host-bahi27_session=; ");
   }
 
   @Test

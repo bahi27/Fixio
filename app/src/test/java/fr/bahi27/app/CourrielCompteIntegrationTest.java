@@ -54,7 +54,7 @@ class CourrielCompteIntegrationTest {
   void l_inscription_envoie_un_lien_qui_confirme_l_adresse_une_seule_fois() throws Exception {
     String jeton = comptes.inscrireEtConnecter("conf.marie@exemple.fr", "CLIENT");
     assertThat(dernierPour("conf.marie@exemple.fr").orElseThrow().corps())
-        .contains("https://fixio.test/confirmation-email#jeton=");
+        .contains("https://site.test/confirmation-email#jeton=");
     assertThat(profil(jeton)).contains("\"emailConfirme\":false");
     String lien = dernierJetonPour("conf.marie@exemple.fr");
 
@@ -98,7 +98,7 @@ class CourrielCompteIntegrationTest {
     assertThat(connue.body()).isEqualTo(inconnue.body()).isEmpty();
     assertThat(pour("personne@exemple.fr")).isEmpty();
     assertThat(dernierPour("oubli.lea@exemple.fr").orElseThrow().corps())
-        .contains("https://fixio.test/reinitialisation#jeton=");
+        .contains("https://site.test/reinitialisation#jeton=");
   }
 
   @Test

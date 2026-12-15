@@ -1,8 +1,10 @@
 import react from '@vitejs/plugin-react';
+import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { NOM_APPLICATION } from './src/config';
 
 // Le navigateur ne voit qu'une origine : /api est transmis au serveur, comme le proxy en production.
-const proxy = { '/api': { target: process.env.FIXIO_API ?? 'http://localhost:8080' } };
+const proxy = { '/api': { target: process.env.BAHI27_API ?? 'http://localhost:8080' } };
 
 // Mêmes en-têtes que le reverse proxy de production (docs/mise-en-production.md) : les tests de bout
 // en bout échouent si une page a besoin de plus.
@@ -14,8 +16,14 @@ const entetes = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
 };
 
+/** index.html prend le nom dans src/config.ts, comme le reste du site. */
+const nomDansLaPage: Plugin = {
+  name: 'nom-application',
+  transformIndexHtml: (page) => page.replaceAll('%NOM_APPLICATION%', NOM_APPLICATION),
+};
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), nomDansLaPage],
   // La CSP interdit les adresses data: ; tout reste dans des fichiers.
   build: { assetsInlineLimit: 0 },
   server: { port: 5173, strictPort: true, proxy },

@@ -31,7 +31,7 @@ export async function connecter(email: string, motDePasse: string): Promise<Util
   const options = {
     schema: schemaSession,
     corps: { email, motDePasse },
-    entetes: { 'X-Fixio-Client': 'web' },
+    entetes: { 'X-Bahi27-Client': 'web' },
     sansSession: true,
   };
   const { utilisateur } = await appeler('POST', '/api/auth/connexion', options);

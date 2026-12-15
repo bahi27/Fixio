@@ -19,6 +19,7 @@
     "playwright.config.ts",
     "playwright.captures.config.ts",
     "eslint.config.js",
+    "src/config.ts",
     "e2e",
     "captures"
   ]

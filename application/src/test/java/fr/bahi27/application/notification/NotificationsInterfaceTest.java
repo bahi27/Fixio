@@ -55,10 +55,10 @@ class NotificationsInterfaceTest {
         notifications.pour(client.getId()).getFirst().getType());
     assertEquals(2, notifications.pour(artisan.getId()).size());
     List<String> corps = courriel.envoyes().stream().map(m -> m.corps()).toList();
-    assertTrue(corps.get(0).contains("https://fixio.test/missions/7"));
-    assertTrue(corps.get(1).contains("https://fixio.test/artisan/missions/7"));
-    assertTrue(corps.get(2).contains("https://fixio.test/artisan/profil"));
-    assertTrue(corps.stream().allMatch(c -> c.contains("https://fixio.test/compte")));
+    assertTrue(corps.get(0).contains("https://site.test/missions/7"));
+    assertTrue(corps.get(1).contains("https://site.test/artisan/missions/7"));
+    assertTrue(corps.get(2).contains("https://site.test/artisan/profil"));
+    assertTrue(corps.stream().allMatch(c -> c.contains("https://site.test/compte")));
   }
 
   @Test

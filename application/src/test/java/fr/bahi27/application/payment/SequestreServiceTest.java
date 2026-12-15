@@ -65,7 +65,7 @@ class SequestreServiceTest {
     assertEquals("https://paiement.test/cs_1", session.url());
     assertEquals(45_000L, prestataire.ouvertures.getFirst().montantCentimes());
     assertEquals(
-        "https://fixio.test/missions/" + missionId + "?paiement=retour",
+        "https://site.test/missions/" + missionId + "?paiement=retour",
         prestataire.ouvertures.getFirst().urlRetour());
     PaiementMission enAttente = sequestre.consulterPourClient(client, missionId).paiement();
     assertEquals(StatutPaiement.EN_ATTENTE, enAttente.getStatut());

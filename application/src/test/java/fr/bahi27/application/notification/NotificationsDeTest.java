@@ -6,7 +6,7 @@ import fr.bahi27.domain.user.UtilisateurRepository;
 /** Fabrique des services de notification pour les tests des autres cas d'usage. */
 public final class NotificationsDeTest {
 
-  public static final LiensApplication LIENS = new LiensApplication("https://fixio.test/");
+  public static final LiensApplication LIENS = new LiensApplication("https://site.test/");
 
   private NotificationsDeTest() {}
 
