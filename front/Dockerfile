@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Site Mainforte : construction Vite, puis nginx sans root (utilisateur 101, port 8080).
+# Site Coup de Pro : construction Vite, puis nginx sans root (utilisateur 101, port 8080).
 
 FROM node:24-alpine AS construction
 WORKDIR /src

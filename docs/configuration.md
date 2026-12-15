@@ -15,7 +15,7 @@ nomme. Le compose d'exemple les remplit à partir de `prod.env`.
 | Variable | Contenu | Exemple |
 | --- | --- | --- |
 | `DATABASE_URL` | adresse JDBC de PostgreSQL 17 | `jdbc:postgresql://postgres:5432/bahi27` |
-| `DATABASE_USERNAME` | compte de la base, propre à Mainforte | `bahi27` |
+| `DATABASE_USERNAME` | compte de la base, propre à Coup de Pro | `bahi27` |
 | `DATABASE_PASSWORD` | mot de passe de ce compte | long et aléatoire |
 | `BAHI27_ORIGINES_AUTORISEES` | origines du site, séparées par des virgules ; `https://` obligatoire, joker `*` refusé | `https://exemple.fr` |
 | `BAHI27_ADMIN_EMAIL` | e-mail du premier administrateur | |

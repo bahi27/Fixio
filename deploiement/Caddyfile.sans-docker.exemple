@@ -1,4 +1,4 @@
-# Exemple de reverse proxy pour Mainforte, avec Caddy 2.
+# Exemple de reverse proxy pour Coup de Pro, avec Caddy 2.
 # À adapter : exemple.fr, le chemin du site construit et l'adresse de l'application.
 # Caddy obtient et renouvelle le certificat TLS, et redirige HTTP vers HTTPS.
 
