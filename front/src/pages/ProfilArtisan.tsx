@@ -15,13 +15,13 @@ import { MetiersArtisan } from '../composants/MetiersArtisan';
 import { Page } from '../composants/Page';
 import { Statut } from '../composants/Statut';
 import { useFormulaire } from '../composants/useFormulaire';
-import { siret, texte, texteFacultatif } from '../regles';
+import { nomAffichage, siret, texte, texteFacultatif } from '../regles';
 import { textes } from '../textes';
 
 const { profil: t } = textes;
 
 const schemaCreation = z.object({
-  nomAffichage: texte(80),
+  nomAffichage: nomAffichage(80),
   numeroSiret: siret,
   villeIntervention: texte(100),
   description: texteFacultatif(2000),

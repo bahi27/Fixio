@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { textes } from '../textes';
-import { ChampMotDePasse } from './Champ';
+import { Champ, ChampMotDePasse } from './Champ';
 
 afterEach(cleanup);
 
@@ -15,6 +15,22 @@ const ouvrir = () =>
 
 const champ = () => screen.getByLabelText<HTMLInputElement>('Mot de passe');
 const oeil = () => screen.getByRole('button', { name: textes.commun.afficherMotDePasse });
+
+describe('champ obligatoire ou facultatif', () => {
+  it('porte une étoile cachée aux lecteurs d’écran et l’état obligatoire', () => {
+    const { container } = render(<Champ nom="ville" etiquette="Ville" />);
+    const ville = screen.getByLabelText<HTMLInputElement>('Ville');
+    expect(ville.required).toBe(true);
+    expect(ville.getAttribute('aria-required')).toBe('true');
+    expect(container.querySelector('.etoile')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('est marqué « (facultatif) » et sans étoile quand il peut rester vide', () => {
+    const { container } = render(<Champ nom="telephone" etiquette="Téléphone" facultatif />);
+    expect(screen.getByLabelText<HTMLInputElement>('Téléphone (facultatif)').required).toBe(false);
+    expect(container.querySelector('.etoile')).toBeNull();
+  });
+});
 
 describe('mot de passe avec bouton œil', () => {
   it('masque le mot de passe par défaut, avec un vrai bouton qui ne soumet pas', () => {

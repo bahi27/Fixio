@@ -84,8 +84,13 @@ function Identifiants() {
 function ChoixRole() {
   const artisan = useSearchParams()[0].get('role') === 'artisan';
   return (
-    <Etape numero={1} titre={inscription.role}>
-      <div className="options-cartes">
+    <Etape numero={1} titre={inscription.role} obligatoire>
+      <div
+        className="options-cartes"
+        role="radiogroup"
+        aria-label={inscription.role}
+        aria-required="true"
+      >
         <OptionRole valeur="CLIENT" coche={!artisan} />
         <OptionRole valeur="ARTISAN" coche={artisan} />
       </div>
@@ -97,7 +102,7 @@ function OptionRole({ valeur, coche }: { valeur: 'CLIENT' | 'ARTISAN'; coche: bo
   const client = valeur === 'CLIENT';
   return (
     <label className="option-carte">
-      <input type="radio" name="role" value={valeur} defaultChecked={coche} />
+      <input type="radio" name="role" value={valeur} defaultChecked={coche} required />
       <span className="pastille-icone">
         <Icone nom={client ? 'demandes' : 'outil'} />
       </span>

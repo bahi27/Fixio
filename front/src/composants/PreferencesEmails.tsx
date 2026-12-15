@@ -41,7 +41,7 @@ function Choix({ preferences }: { preferences: Preferences }) {
     annoncer(t.enregistre);
   });
   return (
-    <Formulaire etat={etat} envoi={t.enregistrer}>
+    <Formulaire etat={etat} envoi={t.enregistrer} toutFacultatif>
       <fieldset className="cases">
         <legend className="visuellement-cache">{t.emailsTitre}</legend>
         {CASES.map(([nom, libelle]) => (

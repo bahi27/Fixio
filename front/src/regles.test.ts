@@ -32,6 +32,7 @@ describe('règles de saisie', () => {
       [new File([], 'vide.pdf')],
       erreurs.documentManquant,
     ],
+    ['nom affiché d’une lettre', regles.nomAffichage(80), 'A', erreurs.nomCourt(2)],
     [
       'document trop gros',
       regles.documentVerification,

@@ -10,6 +10,27 @@ fieldset {
   margin: 0 0 var(--espace-3);
 }
 
+.etiquette {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.etoile {
+  color: var(--erreur);
+  font-weight: 700;
+}
+
+.champ .etoile,
+.mention-obligatoire .etoile {
+  flex: none;
+}
+
+.mention-obligatoire {
+  margin-bottom: var(--espace-2);
+  color: var(--texte-secondaire);
+  font-size: var(--taille-petit);
+}
+
 .champ label,
 legend {
   display: block;
