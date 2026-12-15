@@ -42,6 +42,10 @@ public class AdministrationUtilisateurService {
     return transaction.executer(() -> utilisateurRepository.rechercher(effectif, page));
   }
 
+  public Utilisateur consulter(Long utilisateurId) {
+    return transaction.executer(() -> trouver(utilisateurId));
+  }
+
   /** Le motif, facultatif, ne va qu'au journal d'audit. */
   public Utilisateur suspendre(Acteur administrateur, Long utilisateurId, String motif) {
     return transaction.executer(

@@ -241,6 +241,25 @@ class PaiementIntegrationTest {
         .isEqualTo(400);
   }
 
+  @Test
+  void l_administration_lit_un_paiement_par_son_numero() throws Exception {
+    payerEtConfirmer();
+    String admin = comptes.connecterAdministrateur(email("pay.detail"));
+    String racine = "/api/admin/paiements";
+    String liste = requetes.envoyer("GET", racine, null, admin).body();
+    String chemin = racine + "/" + ComptesDeTest.premierId(liste);
+
+    HttpResponse<String> detail = requetes.envoyer("GET", chemin, null, admin);
+
+    assertThat(detail.statusCode()).isEqualTo(200);
+    assertThat(liste).contains(detail.body());
+    assertThat(requetes.envoyer("GET", racine + "/999999", null, admin).statusCode())
+        .isEqualTo(404);
+    assertThat(requetes.envoyer("GET", chemin, null, client).statusCode()).isEqualTo(403);
+    assertThat(requetes.envoyer("GET", chemin, null, artisan).statusCode()).isEqualTo(403);
+    assertThat(requetes.envoyer("GET", chemin, null, null).statusCode()).isEqualTo(401);
+  }
+
   private void payerEtConfirmer() throws Exception {
     assertThat(payer(client).statusCode()).isEqualTo(201);
     assertThat(webhook(sessionPayee("evt_ok_" + missionId), SIGNER).statusCode()).isEqualTo(204);

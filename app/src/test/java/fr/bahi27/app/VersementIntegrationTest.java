@@ -211,6 +211,13 @@ class VersementIntegrationTest {
     String autre = comptes.creerArtisan(email("vers.autre"), comptes.specialite(0), true);
     String versement = "/api/admin/versements/" + transfertId();
 
+    String detail = "/api/artisans/moi/versements/" + missionId;
+    assertThat(get("/api/artisans/moi/versements", artisan).body())
+        .contains(get(detail, artisan).body());
+    assertThat(get(detail, autre).statusCode()).isEqualTo(404);
+    assertThat(get(detail, autre).body()).doesNotContain("montant");
+    assertThat(get(detail, client).statusCode()).isEqualTo(403);
+    assertThat(get(detail, null).statusCode()).isEqualTo(401);
     assertThat(get("/api/artisans/moi/versements", autre).body()).contains("\"total\":0");
     assertThat(get(ARTISAN + "/" + missionId + "/paiement", autre).statusCode()).isEqualTo(404);
     assertThat(requetes.envoyer("POST", versement + "/relance", null, autre).statusCode())
@@ -250,6 +257,12 @@ class VersementIntegrationTest {
         .isEqualTo(404);
     assertThat(requetes.envoyer("POST", COMPTE + "/actualisation", null, artisan).body())
         .isEqualTo("{\"enLigne\":true,\"etat\":null,\"etatLe\":null}");
+  }
+
+  @Test
+  void une_mission_sans_versement_repond_404() throws Exception {
+    assertThat(get("/api/artisans/moi/versements/" + missionId, artisan).statusCode())
+        .isEqualTo(404);
   }
 
   private void activerCompte() throws Exception {

@@ -75,6 +75,26 @@ class AdminArtisanIntegrationTest {
   }
 
   @Test
+  void l_administrateur_lit_un_profil_meme_deja_traite_sans_ses_coordonnees() throws Exception {
+    String jetonAdmin = connecterAdministrateur("admin.profil@exemple.fr");
+    Long profilId = creerProfilArtisan("artisan.profil@exemple.fr");
+    verifier(jetonAdmin, profilId, "VERIFIE");
+    String artisan = inscrireEtConnecter("artisan.lecteur@exemple.fr", "ARTISAN");
+    String chemin = LISTE + "/" + profilId;
+
+    HttpResponse<String> detail = requetes.envoyer("GET", chemin, null, jetonAdmin);
+
+    assertThat(detail.statusCode()).isEqualTo(200);
+    assertThat(detail.body())
+        .contains("{\"id\":" + profilId + ",", "\"statutVerification\":\"VERIFIE\"")
+        .doesNotContain("@exemple.fr", "telephone", "email");
+    assertThat(requetes.envoyer("GET", LISTE + "/999999", null, jetonAdmin).statusCode())
+        .isEqualTo(404);
+    assertThat(requetes.envoyer("GET", chemin, null, artisan).statusCode()).isEqualTo(403);
+    assertThat(requetes.envoyer("GET", chemin, null, null).statusCode()).isEqualTo(401);
+  }
+
+  @Test
   void la_liste_des_artisans_est_reservee_a_l_administrateur_et_bornee() throws Exception {
     String jetonAdmin = connecterAdministrateur("admin.borne@exemple.fr");
     String client = inscrireEtConnecter("client.liste@exemple.fr", "CLIENT");

@@ -67,15 +67,17 @@ class OffreArtisanIntegrationTest {
         requetes.envoyer("PUT", OFFRES + "/" + offreId, offre(40_000, 10), artisan);
     assertThat(modification.statusCode()).isEqualTo(200);
     assertThat(modification.body()).contains("\"prixProposeCentimes\":40000");
+    HttpResponse<String> detail = requetes.envoyer("GET", OFFRES + "/" + offreId, null, artisan);
     HttpResponse<String> liste = requetes.envoyer("GET", OFFRES, null, artisan);
-    assertThat(liste.body()).contains("\"total\":1", "\"taille\":20");
+    assertThat(liste.body()).contains("\"total\":1", "\"taille\":20", detail.body());
 
     HttpResponse<String> retrait =
         requetes.envoyer("POST", OFFRES + "/" + offreId + "/retrait", null, artisan);
     assertThat(retrait.statusCode()).isEqualTo(200);
     assertThat(retrait.body()).contains("\"statut\":\"RETIREE\"");
     for (String corps :
-        List.of(proposition.body(), modification.body(), liste.body(), retrait.body())) {
+        List.of(
+            proposition.body(), modification.body(), detail.body(), liste.body(), retrait.body())) {
       assertThat(corps)
           .doesNotContain(NOM_CLIENT, TELEPHONE_CLIENT, RUE_CLIENT, "clientId", "\"email\"");
     }
@@ -143,6 +145,11 @@ class OffreArtisanIntegrationTest {
                 .envoyer("POST", OFFRES + "/" + offreId + "/retrait", null, intrus)
                 .statusCode())
         .isEqualTo(404);
+    HttpResponse<String> lecture = requetes.envoyer("GET", OFFRES + "/" + offreId, null, intrus);
+    assertThat(lecture.statusCode()).isEqualTo(404);
+    assertThat(requetes.envoyer("GET", OFFRES + "/999999", null, intrus).body())
+        .contains("Offre introuvable");
+    assertThat(lecture.body()).contains("Offre introuvable").doesNotContain("prixPropose");
     assertThat(requetes.envoyer("GET", OFFRES, null, intrus).body()).contains("\"total\":0");
   }
 
@@ -161,6 +168,7 @@ class OffreArtisanIntegrationTest {
     return List.of(
         proposer(jeton, 1L, offre(1_000, 7)).statusCode(),
         requetes.envoyer("GET", OFFRES, null, jeton).statusCode(),
+        requetes.envoyer("GET", OFFRES + "/1", null, jeton).statusCode(),
         requetes.envoyer("PUT", OFFRES + "/1", offre(1_000, 7), jeton).statusCode(),
         requetes.envoyer("POST", OFFRES + "/1/retrait", null, jeton).statusCode());
   }

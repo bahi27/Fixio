@@ -51,6 +51,12 @@ public class OffreArtisanController {
         OffreArtisanReponse::depuis);
   }
 
+  @GetMapping("/offres/{offreId}")
+  public OffreArtisanReponse consulter(HttpServletRequest requete, @PathVariable Long offreId) {
+    return OffreArtisanReponse.depuis(
+        offreArtisanService.consulterSienne(artisanId(requete), offreId));
+  }
+
   @PutMapping("/offres/{offreId}")
   public OffreArtisanReponse modifier(
       HttpServletRequest requete,

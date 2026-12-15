@@ -36,6 +36,13 @@ public class OffreClientController {
         OffreRecueReponse::depuis);
   }
 
+  @GetMapping("/{offreId}")
+  public OffreRecueReponse consulter(
+      HttpServletRequest requete, @PathVariable Long demandeId, @PathVariable Long offreId) {
+    return OffreRecueReponse.depuis(
+        offreClientService.consulterRecue(clientId(requete), demandeId, offreId));
+  }
+
   private Long clientId(HttpServletRequest requete) {
     return UtilisateurCourant.depuis(requete).getId();
   }
