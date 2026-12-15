@@ -97,7 +97,9 @@ class PaiementIntegrationTest {
 
   @Test
   void le_paiement_ouvre_une_page_stripe_et_le_demarrage_attend_le_paiement() throws Exception {
-    assertThat(lire(CLIENT, client).body()).isEqualTo("{\"enLigne\":true,\"paiement\":null}");
+    assertThat(lire(CLIENT, client).body())
+        .isEqualTo(
+            "{\"enLigne\":true,\"paiement\":null,\"versement\":null,\"compteArtisanActif\":false}");
     HttpResponse<String> ouvert = payer(client);
     assertThat(ouvert.statusCode()).isEqualTo(201);
     assertThat(ouvert.body()).contains("https://checkout.stripe.test/", "\"payee\":false");
@@ -181,6 +183,9 @@ class PaiementIntegrationTest {
     String liberation = "/api/admin/paiements/" + paiementId + "/liberation";
     assertThat(requetes.envoyer("POST", liberation, null, admin).statusCode()).isEqualTo(200);
     String remboursement = "/api/admin/paiements/" + paiementId + "/remboursement";
+    assertThat(lire(CLIENT, client).body()).contains("\"versement\":\"EN_ATTENTE_COMPTE\"");
+    assertThat(requetes.envoyer("POST", remboursement, null, admin).statusCode()).isEqualTo(200);
+    assertThat(lire(CLIENT, client).body()).contains("\"versement\":\"ANNULE\"");
     assertThat(requetes.envoyer("POST", remboursement, null, admin).statusCode()).isEqualTo(400);
     assertThat(
             requetes

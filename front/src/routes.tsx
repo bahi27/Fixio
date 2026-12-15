@@ -7,7 +7,9 @@ import { AdminComptes } from './pages/AdminComptes';
 import { AdminDemandes } from './pages/AdminDemandes';
 import { AdminJournal } from './pages/AdminJournal';
 import { AdminMessages } from './pages/AdminMessages';
+import { AdminComptesVersement } from './pages/AdminComptesVersement';
 import { AdminPaiements } from './pages/AdminPaiements';
+import { AdminVersements } from './pages/AdminVersements';
 import { AdminMissions } from './pages/AdminMissions';
 import { AdminOffres } from './pages/AdminOffres';
 import { ArtisansAVerifier } from './pages/ArtisansAVerifier';
@@ -20,6 +22,7 @@ import { Inscription } from './pages/Inscription';
 import { MesDemandes } from './pages/MesDemandes';
 import { MesOffres } from './pages/MesOffres';
 import { MesPaiements } from './pages/MesPaiements';
+import { MesVersements } from './pages/MesVersements';
 import { MonCompte } from './pages/MonCompte';
 import { MotDePasseOublie } from './pages/MotDePasseOublie';
 import { MissionArtisan } from './pages/MissionArtisan';
@@ -53,6 +56,8 @@ const admin: RouteObject[] = [
   { path: '/admin/avis', element: <AdminAvis /> },
   { path: '/admin/messages', element: <AdminMessages /> },
   { path: '/admin/paiements', element: <AdminPaiements /> },
+  { path: '/admin/versements', element: <AdminVersements /> },
+  { path: '/admin/comptes-versement', element: <AdminComptesVersement /> },
 ];
 
 const artisan: RouteObject[] = [
@@ -63,6 +68,7 @@ const artisan: RouteObject[] = [
   { path: '/artisan/missions', element: <MissionsArtisan /> },
   { path: '/artisan/missions/:id', element: <MissionArtisan /> },
   { path: '/artisan/paiements', element: <MesPaiements /> },
+  { path: '/artisan/versements', element: <MesVersements /> },
 ];
 
 /** Liens reçus par e-mail et pages légales : ouverts à tous. */

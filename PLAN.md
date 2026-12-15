@@ -295,6 +295,17 @@ Spécification : `docs/phase-12.md`.
 - [x] 4. Conteneurs (serveur, site, compose dev et prod avec Caddy), sauvegarde et restauration
 - [x] 5. Mise en production documentée, README, rapport ; fin de phase ; rapport final
 
+## Phase 13 : Stripe Connect (versement aux artisans)
+
+Spécification : `docs/phase-13.md`.
+
+- [x] 1. Domaine et base : comptes de versement, transferts, commission, port Paiement étendu
+- [x] 2. Application : onboarding, transfert à la libération, relance, annulation, webhooks, audit
+- [x] 3. Adaptateurs Stripe, simulation et inactif ; configuration ; relance planifiée
+- [x] 4. Endpoints artisan et administration, réponses des paiements
+- [x] 5. Site : versements de l'artisan, bloc de paiement, administration des versements
+- [x] 6. Documentation, rapport ; fin de phase
+
 ## Phase 5 : consolidation du MVP
 
 - [ ] Revue de sécurité : accès, validation, secrets, messages d'erreur
@@ -491,3 +502,5 @@ Ajoute ici chaque décision technique importante (date, choix, raison).
 | 2026-12-14 | Phase 12 : `/actuator/metrics` réservé à l'ADMIN, jamais transmis par le proxy ; Prometheus proposé (micrometer-registry-prometheus, Apache 2.0) mais non ajouté ; journaux JSON par `LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs` (Spring Boot) | Aucune dépendance ajoutée |
 | 2026-12-14 | Phase 12 : index partiel V21 des demandes publiées (18,8 → 0,3 ms) et missions d'un utilisateur en `union all` (9 → 0,2 ms), mesurés sur 200 000 demandes | `docs/index-postgresql.md` |
 | 2026-12-14 | Phase 12 : images distroless (serveur) et nginx-unprivileged (site), Caddy en reverse proxy ; limiteur de débit laissé en mémoire, options à plusieurs instances documentées | `docs/mise-en-production.md` |
+| 2026-12-15 | Phase 13 : comptes Express, paiement et transfert séparés, transfert préparé dans la transaction de la libération, réservé puis tenté hors transaction avec une clé d'idempotence stable ; commission entière arrondie au profit de l'artisan ; deux secrets de webhook ; Stripe toujours par HTTP (le SDK n'était pas présent) | Détail et raisons dans `docs/decisions/` |
+| 2026-12-15 | Phase 13 : un paiement libéré se rembourse tant que le versement n'est pas fait ; un litige ouvert après la libération retient le versement automatique ; un remboursement ou une annulation partiels faits dans Stripe sont ignorés | La plateforme ne doit jamais payer deux fois |

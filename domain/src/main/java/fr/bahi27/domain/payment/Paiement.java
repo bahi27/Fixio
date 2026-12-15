@@ -1,8 +1,9 @@
 package fr.bahi27.domain.payment;
 
 /**
- * Prestataire de paiement. La page de paiement est hebergee chez lui : aucune donnee de carte ne
- * passe par l'application. Chaque appel sortant porte une cle d'idempotence.
+ * Prestataire de paiement. La page de paiement et l'inscription des artisans sont hebergees chez
+ * lui : aucune donnee de carte, d'identite ni bancaire ne passe par l'application. Chaque creation
+ * porte une cle d'idempotence.
  */
 public interface Paiement {
 
@@ -16,4 +17,19 @@ public interface Paiement {
 
   /** Verifie la signature et lit l'evenement ; RegleMetierException si elle est fausse. */
   EvenementPaiement lireEvenement(String corps, String signature);
+
+  /** Cree le compte de versement d'un artisan ; rend son identifiant chez le prestataire. */
+  String creerCompteVersement(Long profilArtisanId, String cleIdempotence);
+
+  /** Lien a usage unique vers l'inscription de l'artisan chez le prestataire. */
+  String lienActivation(String compteExterne, String urlRetour, String urlRafraichir);
+
+  /** Etat du compte, relu chez le prestataire. */
+  EtatCompteVersement etatCompte(String compteExterne);
+
+  /** Transfere le montant au compte de l'artisan ; rend la reference du transfert. */
+  String transferer(DemandeTransfert demande, String cleIdempotence);
+
+  /** Annule integralement un transfert ; PrestataireIndisponibleException si c'est refuse. */
+  void annulerTransfert(String transfertExterne, long montantCentimes, String cleIdempotence);
 }

@@ -48,6 +48,13 @@ const paiement = (statut: string, litige = false) => ({
   clotureLe: null,
 });
 
+const suivi = (recu: unknown, enLigne = true, versement: string | null = null, actif = true) => ({
+  enLigne,
+  paiement: recu,
+  versement,
+  compteArtisanActif: actif,
+});
+
 const missionClient = (statut: string, etat: unknown) => ({
   [SESSION]: connecte('CLIENT'),
   [NON_LUES]: [200, { nombre: 0 }] as [number, unknown],
@@ -61,7 +68,7 @@ const missionClient = (statut: string, etat: unknown) => ({
 describe('paiement du client', () => {
   it('paie une mission planifiée ; en simulation, le paiement revient reçu', async () => {
     const appels = fauxServeur({
-      ...missionClient('PLANIFIEE', { enLigne: true, paiement: null }),
+      ...missionClient('PLANIFIEE', suivi(null, true)),
       [`POST ${CLIENT}/paiement`]: [201, { url: `/missions/4?paiement=retour`, payee: true }],
     });
     ouvrirSite('/missions/4');
@@ -74,7 +81,7 @@ describe('paiement du client', () => {
 
   it('confirme la fin d’une mission terminée et payée', async () => {
     const appels = fauxServeur({
-      ...missionClient('TERMINEE', { enLigne: true, paiement: paiement('PAYE') }),
+      ...missionClient('TERMINEE', suivi(paiement('PAYE'), true)),
       [`POST ${CLIENT}/paiement/fin`]: [200, paiement('LIBERE')],
     });
     ouvrirSite('/missions/4');
@@ -86,14 +93,14 @@ describe('paiement du client', () => {
   });
 
   it('en litige : ni confirmation, ni versement possible', async () => {
-    fauxServeur(missionClient('TERMINEE', { enLigne: true, paiement: paiement('PAYE', true) }));
+    fauxServeur(missionClient('TERMINEE', suivi(paiement('PAYE', true), true)));
     ouvrirSite('/missions/4');
     expect(await screen.findByText(t.litige)).toBeTruthy();
     expect(screen.queryByRole('button', { name: t.confirmer })).toBeNull();
   });
 
   it('paiement en ligne désactivé et rien de payé : aucun bloc de paiement', async () => {
-    fauxServeur(missionClient('PLANIFIEE', { enLigne: false, paiement: null }));
+    fauxServeur(missionClient('PLANIFIEE', suivi(null, false)));
     ouvrirSite('/missions/4');
     expect(await screen.findByRole('heading', { name: 'Fuite' })).toBeTruthy();
     await waitFor(() => expect(screen.queryByRole('heading', { name: t.titre })).toBeNull());
@@ -111,7 +118,7 @@ describe('paiements de l’artisan', () => {
         { ...mission('PLANIFIEE'), clientPrenom: 'Camille', clientTelephone: null },
       ],
       'GET /api/artisans/moi/missions/4/messages?page=0': [200, pageDe()],
-      'GET /api/artisans/moi/missions/4/paiement': [200, { enLigne: true, paiement: null }],
+      'GET /api/artisans/moi/missions/4/paiement': [200, suivi(null, true)],
     });
     ouvrirSite('/artisan/missions/4');
     expect(await screen.findByText(t.artisan.aPayer)).toBeTruthy();

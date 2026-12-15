@@ -1,5 +1,9 @@
 package fr.bahi27.application.payment;
 
+import fr.bahi27.domain.common.Acteur;
+import fr.bahi27.domain.common.ActionAudit;
+import fr.bahi27.domain.common.Audit;
+import fr.bahi27.domain.common.EvenementAudit;
 import fr.bahi27.domain.common.Transaction;
 import fr.bahi27.domain.payment.Paiement;
 import fr.bahi27.domain.payment.PaiementMission;
@@ -18,12 +22,17 @@ public class RemboursementPaiements {
   private final PaiementMissionRepository paiements;
   private final Paiement prestataire;
   private final Transaction transaction;
+  private final Audit audit;
 
   public RemboursementPaiements(
-      PaiementMissionRepository paiements, Paiement prestataire, Transaction transaction) {
+      PaiementMissionRepository paiements,
+      Paiement prestataire,
+      Transaction transaction,
+      Audit audit) {
     this.paiements = paiements;
     this.prestataire = prestataire;
     this.transaction = transaction;
+    this.audit = audit;
   }
 
   /** Apres une annulation : un echec laisse le paiement PAYE, l'administration relance. */
@@ -39,7 +48,7 @@ public class RemboursementPaiements {
 
   private void rembourserSansEchouer(PaiementMission paiement) {
     try {
-      rembourser(paiement);
+      rembourser(paiement, Acteur.systeme());
     } catch (RuntimeException echec) {
       JOURNAL.log(
           System.Logger.Level.WARNING,
@@ -49,8 +58,11 @@ public class RemboursementPaiements {
     }
   }
 
-  /** Leve PrestataireIndisponibleException si le prestataire refuse : rien ne change alors. */
-  PaiementMission rembourser(PaiementMission paiement) {
+  /**
+   * Leve PrestataireIndisponibleException si le prestataire refuse : rien ne change alors. Un
+   * transfert a l'artisan qui n'est pas parti doit avoir ete abandonne avant.
+   */
+  PaiementMission rembourser(PaiementMission paiement, Acteur acteur) {
     prestataire.rembourser(
         paiement.getPaiementExterne(),
         paiement.getMontantCentimes(),
@@ -58,8 +70,13 @@ public class RemboursementPaiements {
     return transaction.executer(
         () -> {
           PaiementMission relu = paiements.trouverParId(paiement.getId()).orElseThrow();
-          relu.rembourser(Instant.now());
-          return paiements.sauvegarder(relu);
+          Instant maintenant = Instant.now();
+          relu.rembourser(maintenant);
+          PaiementMission rembourse = paiements.sauvegarder(relu);
+          audit.enregistrer(
+              EvenementAudit.nouveau(
+                  acteur, ActionAudit.PAIEMENT_REMBOURSE, relu.getId(), null, maintenant));
+          return rembourse;
         });
   }
 }

@@ -104,17 +104,31 @@ public class PaiementMission {
     this.clotureLe = maintenant;
   }
 
+  /**
+   * Paye ou libere : apres la liberation, le service verifie d'abord qu'aucun transfert n'est parti
+   * vers l'artisan.
+   */
   public void rembourser(Instant maintenant) {
-    exiger(StatutPaiement.PAYE, NON_PAYE);
+    if (!estRemboursable()) {
+      throw new RegleMetierException(NON_PAYE);
+    }
     this.statut = StatutPaiement.REMBOURSE;
     this.clotureLe = maintenant;
   }
 
   /** Remboursement constate chez le prestataire (fait depuis son tableau de bord, par exemple). */
   public void constaterRembourse(Instant maintenant) {
-    if (statut == StatutPaiement.PAYE) {
+    if (estRemboursable()) {
       rembourser(maintenant);
     }
+  }
+
+  public boolean estRemboursable() {
+    return statut == StatutPaiement.PAYE || statut == StatutPaiement.LIBERE;
+  }
+
+  public boolean estLibere() {
+    return statut == StatutPaiement.LIBERE;
   }
 
   /** Contestation ouverte par la banque du client : la premiere date est gardee. */
@@ -130,6 +144,14 @@ public class PaiementMission {
 
   public boolean estEnLitige() {
     return litigeLe != null;
+  }
+
+  /**
+   * Litige ouvert apres la liberation : l'argent ne part plus tout seul. Un litige plus ancien a
+   * deja ete tranche par l'administration, qui a libere les fonds.
+   */
+  public boolean estContesteDepuisLaLiberation() {
+    return estLibere() && litigeLe != null && litigeLe.isAfter(clotureLe);
   }
 
   private void exiger(StatutPaiement attendu, String message) {

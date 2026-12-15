@@ -297,6 +297,14 @@ export const schemaPreferences = z.object({
 });
 
 const statutPaiement = z.enum(['EN_ATTENTE', 'PAYE', 'LIBERE', 'REMBOURSE']);
+const statutVersement = z.enum([
+  'EN_ATTENTE_COMPTE',
+  'EN_COURS',
+  'A_RELANCER',
+  'EFFECTUE',
+  'ANNULE',
+]);
+const etatCompteVersement = z.enum(['EN_ATTENTE', 'ACTIF', 'RESTREINT']);
 
 /** Paiement vu par un participant : ni référence du prestataire, ni donnée de carte. */
 export const schemaPaiement = z.object({
@@ -312,6 +320,47 @@ export const schemaPaiement = z.object({
 export const schemaPaiementDeLaMission = z.object({
   enLigne: z.boolean(),
   paiement: schemaPaiement.nullable(),
+  /** Versement à l'artisan : null tant que les fonds ne sont pas libérés. */
+  versement: statutVersement.nullable(),
+  compteArtisanActif: z.boolean(),
+});
+
+/** Compte de versement de l'artisan : seulement son état, null avant sa demande. */
+export const schemaCompteVersement = z.object({
+  enLigne: z.boolean(),
+  etat: etatCompteVersement.nullable(),
+  etatLe: date.nullable(),
+});
+
+export const schemaLienActivation = z.object({ url: z.string() });
+
+export const schemaVersement = z.object({
+  missionId: identifiant,
+  montantBrutCentimes: centimes,
+  commissionCentimes: centimes,
+  montantNetCentimes: centimes,
+  statut: statutVersement,
+  creeLe: date,
+  clotureLe: date.nullable(),
+});
+
+export const schemaVersementAdmin = schemaVersement.extend({
+  id: identifiant,
+  paiementId: identifiant,
+  profilArtisanId: identifiant,
+  transfertExterne: z.string().nullable(),
+  tentatives: z.number().int(),
+  derniereErreur: z.string().nullable(),
+  tenteLe: date.nullable(),
+});
+
+export const schemaCompteVersementAdmin = z.object({
+  id: identifiant,
+  profilArtisanId: identifiant,
+  compteExterne: z.string(),
+  etat: etatCompteVersement,
+  creeLe: date,
+  etatLe: date,
 });
 
 export const schemaSessionPaiement = z.object({ url: z.string(), payee: z.boolean() });
@@ -333,6 +382,11 @@ export const schemaPaiementAdmin = z.object({
 
 export type Paiement = z.infer<typeof schemaPaiement>;
 export type PaiementAdmin = z.infer<typeof schemaPaiementAdmin>;
+export type PaiementDeLaMission = z.infer<typeof schemaPaiementDeLaMission>;
+export type CompteVersement = z.infer<typeof schemaCompteVersement>;
+export type CompteVersementAdmin = z.infer<typeof schemaCompteVersementAdmin>;
+export type Versement = z.infer<typeof schemaVersement>;
+export type VersementAdmin = z.infer<typeof schemaVersementAdmin>;
 export type Avis = z.infer<typeof schemaAvis>;
 export type AvisAdmin = z.infer<typeof schemaAvisAdmin>;
 export type Message = z.infer<typeof schemaMessage>;

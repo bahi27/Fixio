@@ -67,7 +67,31 @@ class PaiementMissionTest {
 
     assertEquals(StatutPaiement.LIBERE, paiement.getStatut());
     assertEquals(T1, paiement.getClotureLe());
+    assertTrue(paiement.estLibere());
+    assertThrows(RegleMetierException.class, () -> paiement.liberer(T1));
+  }
+
+  @Test
+  void un_paiement_libere_reste_remboursable_avant_le_transfert_mais_pas_un_rembourse() {
+    PaiementMission paiement = paye();
+    paiement.liberer(T1);
+    assertTrue(paiement.estRemboursable());
+
+    paiement.rembourser(T1.plusSeconds(1));
+
+    assertEquals(StatutPaiement.REMBOURSE, paiement.getStatut());
+    assertFalse(paiement.estRemboursable());
     assertThrows(RegleMetierException.class, () -> paiement.rembourser(T1));
+    assertThrows(RegleMetierException.class, () -> demande().rembourser(T1));
+  }
+
+  @Test
+  void un_remboursement_constate_sur_un_paiement_libere_le_clot() {
+    PaiementMission paiement = paye();
+    paiement.liberer(T1);
+    paiement.constaterRembourse(T1.plusSeconds(2));
+    assertEquals(StatutPaiement.REMBOURSE, paiement.getStatut());
+    assertEquals(T1.plusSeconds(2), paiement.getClotureLe());
   }
 
   @Test

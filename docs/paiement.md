@@ -1,140 +1,185 @@
-# Paiement : ce que l'humain doit faire
+# Paiement et versement aux artisans
 
-Ce document dit ce que le code fait déjà, puis les étapes manuelles dans l'ordre. Rien
-ici n'est un avis juridique : tout ce qui touche au droit, à la fiscalité et à la
-conformité est **à faire valider par un juriste ou un expert-comptable**.
+Ce document explique le trajet de l'argent, les états, les cas d'erreur, puis les étapes
+manuelles. Rien ici n'est un avis juridique : tout ce qui touche au droit, à la fiscalité
+et à la conformité est **à faire valider par un juriste ou un expert-comptable**.
 
-## Ce que le code fait
+Variables : `docs/configuration.md`. Raisons des choix : `docs/decisions/`.
 
-- **Séquestre simple.**
-  - Le client paie la mission depuis son détail, après l'acceptation de l'offre.
-  - L'artisan ne peut pas commencer l'intervention tant que le paiement n'est pas reçu
-    (400).
-  - Après la fin de l'intervention, le client confirme : le paiement passe à « versé »
-    (`LIBERE`), c'est-à-dire **dû à l'artisan**.
-  - Une mission annulée est remboursée intégralement si le paiement était reçu.
-- **Stripe Checkout hébergé.** Le client saisit sa carte chez Stripe. Le site ne voit ni
-  ne stocke aucune donnée de carte : seulement l'identifiant de la session Checkout et
-  celui du paiement (`pi_…`).
-- **Webhook signé** sur `POST /api/paiements/webhook`.
-  - La signature HMAC-SHA256 de l'en-tête `Stripe-Signature` est vérifiée, avec une
-    tolérance de 5 minutes. Sinon, la réponse est 400.
-  - Un événement déjà reçu est ignoré (idempotence par son identifiant).
-  - Événements utilisés :
-    - `checkout.session.completed` et `checkout.session.async_payment_succeeded` :
-      paiement reçu ;
-    - `charge.refunded` : remboursement constaté ;
-    - `charge.dispute.created` : litige.
-  - Les autres événements sont acceptés et ignorés.
-- **Litige.** Un litige bloque la confirmation par le client. L'administrateur tranche
-  dans « Paiements » : il verse le paiement ou il rembourse. Chaque décision est
-  journalisée.
-- **Appels sortants** : chaque création de session et chaque remboursement portent une
-  clé d'idempotence, ce qui évite le double remboursement en cas de nouvel essai.
-- **Ce que le code ne fait pas :**
-  - **aucun virement automatique vers l'artisan.** L'argent reste sur le compte Stripe
-    de la plateforme ; « versé » veut dire « dû » ;
-  - aucune commission ;
-  - aucune facture.
+## Le trajet de l'argent
+
+Exemple : une mission à 120 €, commission de 10 %.
+
+```
+ Client            Fixio                         Stripe                     Artisan
+   │                 │                              │                          │
+   │                 │<── « Recevoir mes paiements » ──────────────────────────│ 1
+   │                 │── crée un compte Express ───>│<── identité et IBAN ─────│
+   │                 │<── account.updated (ACTIF) ──│                          │
+   │── payer ───────>│── page Checkout ────────────>│                          │ 2
+   │── carte, 120 € ───────────────────────────────>│ solde de la plateforme   │
+   │                 │<── checkout.session… (PAYE) ─│                          │
+   │                 │                              │         mission faite    │ 3
+   │── confirmer ───>│ LIBERE, transfert prévu      │                          │ 4
+   │                 │── transfert de 108 € ───────>│── 108 € ────────────────>│ 5
+   │                 │ EFFECTUE, 12 € de commission │                          │
+```
+
+1. L'artisan vérifié ouvre son compte de versement. Il peut le faire avant ou après le
+   paiement du client.
+2. Le client paie après l'acceptation de l'offre. L'argent reste sur le compte Stripe de
+   la plateforme.
+3. L'intervention ne peut pas commencer sans paiement (400).
+4. Le client confirme la fin, ou l'administrateur libère le paiement.
+5. Fixio transfère le montant moins la commission. Stripe le vire ensuite sur le compte
+   bancaire de l'artisan, selon le calendrier du compte Stripe.
+
+**Ce que Fixio garde** : les identifiants Stripe (session, paiement, compte, transfert),
+les montants et les états. Jamais de carte, d'IBAN ni de pièce d'identité reçus par
+Stripe.
+
+## États
+
+**Paiement du client**
+
+| État | Sens | Ensuite |
+| --- | --- | --- |
+| `EN_ATTENTE` | page de paiement ouverte | `PAYE` |
+| `PAYE` | argent reçu, gardé par la plateforme | `LIBERE` ou `REMBOURSE` |
+| `LIBERE` | dû à l'artisan | `REMBOURSE` si aucun versement n'est fait |
+| `REMBOURSE` | client remboursé | |
+
+Le **litige** est un drapeau posé par-dessus l'état.
+
+**Compte de versement de l'artisan**
+
+| État | Sens | Ce que voit l'artisan |
+| --- | --- | --- |
+| aucun | jamais demandé | bouton « Recevoir mes paiements » |
+| `EN_ATTENTE` | inscription Stripe pas finie | invitation à la terminer |
+| `ACTIF` | peut recevoir de l'argent | compte actif |
+| `RESTREINT` | Stripe vérifie ou attend une information | « À compléter » |
+
+**Versement à l'artisan**
+
+| État | Sens | Suite |
+| --- | --- | --- |
+| `EN_ATTENTE_COMPTE` | fonds libérés, compte pas actif | part tout seul dans les 15 minutes après l'activation |
+| `EN_COURS` | envoi à Stripe | quelques secondes ; repris après 10 minutes si l'instance s'est arrêtée |
+| `A_RELANCER` | Stripe a refusé ou n'a pas répondu | nouvelle tentative toutes les 15 minutes, 20 fois au plus |
+| `EFFECTUE` | transfert fait | l'administrateur peut l'annuler |
+| `ANNULE` | annulé, ou client remboursé avant | définitif |
+
+## Cas d'erreur
+
+| Cas | Ce que fait Fixio | Ce que fait l'administrateur |
+| --- | --- | --- |
+| L'artisan n'a pas de compte actif | l'argent attend ; client et artisan le lisent sur la mission | rien, ou relancer l'artisan |
+| Stripe en panne pendant le transfert | `A_RELANCER`, nouvelles tentatives sans risque de doublon | après 20 échecs : lire « Dernière erreur », corriger, « Relancer » |
+| Mission annulée, argent reçu | remboursement intégral | si Stripe a refusé : « Rembourser » dans Paiements |
+| Rembourser un versement déjà fait | refusé (400) | Versements → « Annuler le versement », puis Paiements → « Rembourser » |
+| L'annulation du versement est refusée par Stripe | rien ne change | l'artisan n'a plus le solde nécessaire : s'entendre avec l'artisan, puis agir dans Stripe |
+| Litige avant la confirmation | le client ne peut plus confirmer | « Libérer » ou « Rembourser » |
+| Litige après la libération, avant le versement | le versement automatique est retenu | « Relancer » le versement ou rembourser |
+| Litige après le versement | rien d'automatique | répondre dans Stripe ; annuler le versement si besoin |
+| Remboursement total fait dans Stripe | paiement `REMBOURSE`, versement en attente abandonné | si l'artisan était déjà payé : annuler le versement |
+| Remboursement ou annulation **partiels** faits dans Stripe | ignorés | à éviter : Fixio ne connaît que des montants entiers |
+
+- **Ne pas rembourser un litige** sans regarder Stripe : la banque a pu déjà reprendre
+  l'argent au profit du client.
+- Le drapeau de litige reste affiché même si le litige est gagné. L'issue se lit dans
+  Stripe.
+- Chaque action d'argent est dans le journal d'audit : montants et états, sans identifiant
+  Stripe ni donnée personnelle.
+
+## Commission
+
+`BAHI27_COMMISSION_POURCENTAGE`, 10 par défaut. Elle est calculée en centimes et
+**arrondie au centime inférieur** : 10 % de 99,99 € donnent 9,99 €, et l'artisan reçoit
+90,00 €. Les frais Stripe sont payés par la plateforme, sur sa part. L'artisan voit le
+brut, la commission et le net. Le client ne voit pas la commission.
 
 ## Modes (`BAHI27_PAIEMENT_MODE`)
 
 | Mode | Effet | Où |
 | --- | --- | --- |
-| `inactif` (défaut) | aucun paiement en ligne : les missions se déroulent comme avant | partout |
-| `simulation` | le paiement est accepté tout de suite, sans Stripe | profil `dev` seulement ; refusé ailleurs au démarrage |
-| `stripe` | Stripe Checkout et webhooks | production |
+| `inactif` (défaut) | aucun paiement en ligne | partout |
+| `simulation` | paiement, compte et versement acceptés tout de suite, sans Stripe | profil `dev` seulement ; refusé ailleurs au démarrage |
+| `stripe` | Stripe Checkout, Connect et webhooks | production |
 
-En mode `stripe`, le démarrage échoue si `BAHI27_STRIPE_CLE_SECRETE` ou
-`BAHI27_STRIPE_SECRET_WEBHOOK` manque. Une clé live (`sk_live_…`, `rk_live_…`) est
-refusée tant que `BAHI27_STRIPE_LIVE=true` n'est pas posé. Une clé de test ne peut donc
-pas être remplacée par une clé live par erreur.
-
-| Variable | Rôle |
-| --- | --- |
-| `BAHI27_PAIEMENT_MODE` | `inactif`, `stripe` ou `simulation` |
-| `BAHI27_STRIPE_CLE_SECRETE` | clé secrète (de préférence une clé restreinte `rk_…`), secret |
-| `BAHI27_STRIPE_SECRET_WEBHOOK` | secret de signature du point de terminaison (`whsec_…`), secret |
-| `BAHI27_STRIPE_LIVE` | `true` seulement pour accepter une clé live |
-| `BAHI27_STRIPE_API` | adresse de l'API, `https://api.stripe.com` par défaut (à ne changer que pour des tests) |
-
-Les secrets vont dans le coffre de l'hébergeur, jamais dans le dépôt ni dans les
-journaux.
+Le démarrage échoue en mode `stripe` s'il manque la clé ou le secret du webhook, et avec
+une clé live sans `BAHI27_STRIPE_LIVE=true`.
 
 ## Étapes manuelles, dans l'ordre
 
-### 1. Compte Stripe en mode test
+Les noms des menus et des droits sont ceux de Stripe, qui les change parfois.
+
+### 1. Stripe en mode test
 
 1. Créer le compte Stripe de la plateforme, au nom de la société qui exploite le site.
-2. Rester en **mode test**.
-3. Créer une **clé restreinte** qui permet seulement de créer des sessions Checkout et
-   des remboursements. Les noms exacts des droits sont à vérifier dans le tableau de
-   bord. Pendant la recette, un droit manquant se voit tout de suite : le site répond
-   « Le service de paiement ne répond pas ».
-4. Dans « Développeurs → Webhooks », ajouter le point de terminaison
-   `https://<domaine>/api/paiements/webhook`, avec les événements :
-   - `checkout.session.completed` ;
-   - `checkout.session.async_payment_succeeded` ;
-   - `charge.refunded` ;
-   - `charge.dispute.created`.
-5. Copier le secret de signature (`whsec_…`) dans `BAHI27_STRIPE_SECRET_WEBHOOK` et la
-   clé dans `BAHI27_STRIPE_CLE_SECRETE`. Poser `BAHI27_PAIEMENT_MODE=stripe`.
-6. Vérifier que le reverse proxy transmet le corps du webhook **sans le modifier**
-   (pas de recompression ni de réécriture). Sinon la signature ne correspond plus.
+   Rester en **mode test**.
+2. **Activer Connect**, choisir les comptes Express et remplir le profil de la plateforme
+   (nom, logo, couleurs vus par les artisans).
+3. Créer une **clé restreinte** avec seulement les droits de ces appels :
+   - créer des sessions Checkout et des remboursements ;
+   - lire les PaymentIntents ;
+   - créer et lire les comptes connectés, créer leurs liens d'inscription ;
+   - créer et annuler des transferts.
+
+   Un droit manquant se voit à la recette : le site répond « Le service de paiement ne
+   répond pas », ou le versement reste « À relancer ».
+4. Déclarer **deux** webhooks, vers la même adresse
+   `https://<domaine>/api/paiements/webhook` :
+
+   | Portée | Événements | Variable du secret |
+   | --- | --- | --- |
+   | Votre compte | `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`, `charge.dispute.created`, `charge.dispute.updated`, `charge.dispute.closed`, `transfer.created`, `transfer.reversed` | `BAHI27_STRIPE_SECRET_WEBHOOK` |
+   | Comptes connectés | `account.updated` | `BAHI27_STRIPE_SECRET_WEBHOOK_CONNECT` |
+
+5. Poser la clé, les deux secrets et `BAHI27_PAIEMENT_MODE=stripe`, puis redémarrer.
+6. Le reverse proxy doit transmettre le corps du webhook **sans le modifier**. Sinon la
+   signature ne correspond plus.
 
 ### 2. Recette en mode test
 
-1. Parcours complet avec la carte de test `4242 4242 4242 4242` : acceptation,
-   paiement, démarrage, fin, confirmation par le client.
-2. Annuler une mission payée : le remboursement doit apparaître dans Stripe, puis
-   « Remboursé » sur le site.
-3. Ouvrir un litige avec la carte de test prévue par Stripe pour les litiges : le
-   paiement doit apparaître « En litige » dans « Paiements » côté administration.
-4. Rejouer un événement depuis le tableau de bord Stripe : aucun effet en double.
+Avec les cartes et données de test de la documentation Stripe.
 
-### 3. Versement aux artisans (à décider)
+1. **Compte de l'artisan.** Cliquer « Recevoir mes paiements ». Si Fixio répond que le
+   service de paiement ne répond pas, lire l'erreur dans les journaux de l'API côté
+   Stripe : la France peut exiger aussi la capacité `card_payments`
+   (`docs/decisions/002-…`). Dans ce cas, corriger le code avant d'aller plus loin.
+2. Finir l'inscription : l'état passe à « Actif » au retour sur le site.
+3. Parcours complet : paiement, mission, confirmation. Le versement est « Versé », et le
+   montant dans Stripe est le net.
+4. Même parcours avec un artisan **sans** compte : le client et l'artisan lisent que
+   l'argent attend. Activer le compte : le versement part dans les 15 minutes.
+5. Annuler une mission payée : remboursement dans Stripe, « Remboursé » sur le site.
+6. Annuler un versement fait, puis rembourser le client.
+7. Ouvrir un litige avec la carte de test prévue : « En litige » dans Paiements.
+8. Renvoyer un événement depuis Stripe : aucun effet en double.
 
-Le code s'arrête à « dû à l'artisan ». Pour verser réellement, il faut choisir une
-solution et la faire développer :
+### 3. Aspects légaux et de conformité (à faire valider)
 
-- **Stripe Connect.**
-  - Chaque artisan ouvre un compte connecté, avec la vérification d'identité de Stripe.
-  - La plateforme lui transfère le montant au moment de « versé ».
-  - C'est la voie la plus simple à automatiser : elle demande un développement et une
-    nouvelle étape d'inscription pour l'artisan.
-- **Virement manuel** par la comptabilité, à partir de la liste « Versé » du tableau de
-  bord. Cela suffit pour un démarrage à petit volume.
+- **CGU et conditions de vente :** le séquestre, la confirmation de fin, le délai au-delà
+  duquel l'administrateur libère sans confirmation, les remboursements, les litiges, le
+  droit de rétractation (prestations à domicile).
+- **Rôle de la plateforme :** intermédiaire ou vendeur. Mentions obligatoires d'une place
+  de marché.
+- **Garde de fonds pour des tiers :** elle peut relever de la réglementation des services
+  de paiement. Faire confirmer que Connect couvre le montage, et la durée maximale de
+  garde.
+- **Commission :** affichage avant la mission, facturation à l'artisan, TVA. Fixio
+  n'émet **aucune facture**.
+- **Déclaration annuelle des revenus des vendeurs** par les plateformes (DAC7).
+- **Données personnelles :** citer Stripe dans la politique de confidentialité.
 
-Garder des fonds pour le compte de tiers peut relever de la réglementation des services
-de paiement. Stripe Connect est conçu pour couvrir ce cas ; un virement manuel depuis le
-compte de la plateforme peut ne pas l'être. **À faire valider par un juriste.**
+### 4. Passage en mode live
 
-### 4. Aspects légaux et de conformité (à faire valider)
-
-- **CGU et conditions de vente :** le séquestre, le moment du paiement, la confirmation
-  de fin, le délai au-delà duquel l'administrateur verse sans confirmation, les
-  remboursements, les litiges, le droit de rétractation (prestations à domicile).
-- **Rôle de la plateforme :** intermédiaire ou vendeur. Mentions obligatoires d'une
-  place de marché (information sur les professionnels, classement, avis).
-- **Fiscalité :**
-  - TVA sur les prestations et sur une éventuelle commission ;
-  - factures (qui les émet, pour qui) ;
-  - déclaration annuelle des revenus des vendeurs par les plateformes (DAC7).
-- **Commission :** montant, affichage au client et à l'artisan, facturation.
-  Aujourd'hui, aucune commission n'est prise.
-- **Données personnelles :** Stripe est un sous-traitant (ou un responsable distinct)
-  à citer dans la politique de confidentialité, avec les transferts hors UE.
-- **Lutte contre la fraude :** activer Radar et 3-D Secure, que Checkout gère par
-  défaut. Décider de la conduite à tenir face aux litiges.
-
-### 5. Passage en mode live
-
-1. Activer le compte Stripe live : identité de la société, compte bancaire, activité
-   déclarée.
-2. Recréer en live la clé restreinte et le point de terminaison webhook, avec les mêmes
-   événements.
-3. Poser les nouvelles valeurs de `BAHI27_STRIPE_CLE_SECRETE` et
-   `BAHI27_STRIPE_SECRET_WEBHOOK`, puis `BAHI27_STRIPE_LIVE=true`.
-4. Faire un premier paiement réel de faible montant, puis le rembourser.
-5. Surveiller les erreurs `Remboursement du paiement … a relancer` dans les journaux :
-   elles demandent une action de l'administrateur.
+1. Activer le compte Stripe live (société, compte bancaire, activité) et Connect en live.
+2. Partir d'une base qui n'a pas servi à la recette : les comptes `acct_…` de test
+   n'existent pas en live.
+3. Recréer en live la clé restreinte et les **deux** webhooks. Remplacer les trois
+   secrets, puis poser `BAHI27_STRIPE_LIVE=true`.
+4. Faire un vrai petit paiement de bout en bout, jusqu'au versement, puis l'annuler et le
+   rembourser (`docs/mise-en-production.md`, étape 12).
+5. Surveiller les versements et remboursements à relancer (`docs/surveillance.md`).
