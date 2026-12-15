@@ -80,7 +80,7 @@
   max-width: 85%;
   padding: var(--espace-1) var(--espace-2);
   border-radius: var(--rayon-grand);
-  background: var(--fond);
+  background: var(--surface);
 }
 
 .message-moi {
