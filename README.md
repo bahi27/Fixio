@@ -1,4 +1,4 @@
-# Fixio
+# Mainforte
 
 Plateforme de mise en relation entre clients et artisans : un client publie une
 demande, les artisans proposent des offres, le client en accepte une et une
@@ -36,7 +36,7 @@ Une fois démarré :
 | --- | --- |
 | http://localhost:8080/actuator/health | état de l'application (`{"status":"UP"}`) |
 | http://localhost:8080/swagger-ui.html | interface Swagger UI (profil `dev`, sans jeton) |
-| http://localhost:8080/v3/api-docs | description OpenAPI (titre `Fixio API`, version du projet) |
+| http://localhost:8080/v3/api-docs | description OpenAPI (titre `Mainforte API`, version du projet) |
 
 Pour arrêter l'application : `Ctrl+C`. Pour arrêter la base :
 `docker compose down` (les données restent dans le volume `pgdata`).
@@ -73,7 +73,7 @@ npm run dev      # http://localhost:5173
 
 Vite transmet `/api` au serveur : pour le navigateur, tout vient de la même
 adresse. Si le serveur n'est pas sur `http://localhost:8080`, indiquer son
-adresse dans la variable `FIXIO_API`.
+adresse dans la variable `BAHI27_API`.
 
 | Dossier | Contenu |
 | --- | --- |
@@ -119,7 +119,7 @@ mvn -DskipTests install                 # construire sans les tests
 docker compose up -d --wait             # démarrer PostgreSQL et attendre qu'il soit prêt
 docker compose down                     # arrêter PostgreSQL
 docker compose --profile antivirus up -d                  # PostgreSQL et ClamAV (facultatif)
-docker build -t fixio-serveur . && docker build -t fixio-site front   # images de production
+docker build -t bahi27-serveur . && docker build -t bahi27-site front   # images de production
 ```
 
 `mvn clean verify` exige Docker : les tests d'intégration démarrent un
@@ -245,7 +245,7 @@ qu'un message de la mission reste non lu.
 Quand le paiement en ligne est actif, l'artisan ne peut pas commencer l'intervention
 avant le paiement (400), et une annulation rembourse le client. Sans compte de versement
 actif, l'argent de l'artisan attend. Aucune donnée de carte ni de compte
-bancaire ne passe par Fixio. Ce que l'humain doit faire (compte Stripe, mode live, validation
+bancaire ne passe par Mainforte. Ce que l'humain doit faire (compte Stripe, mode live, validation
 juridique) : `docs/paiement.md`.
 
 ## Exploitation (phase 12)

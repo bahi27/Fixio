@@ -1,4 +1,4 @@
-# Exemple de reverse proxy pour Fixio, avec Caddy 2.
+# Exemple de reverse proxy pour Mainforte, avec Caddy 2.
 # À adapter : exemple.fr, le chemin du site construit et l'adresse de l'application.
 # Caddy obtient et renouvelle le certificat TLS, et redirige HTTP vers HTTPS.
 
@@ -14,7 +14,7 @@
 
 exemple.fr {
 	encode zstd gzip
-	root * /var/www/fixio
+	root * /var/www/bahi27
 	header -Server
 
 	# L'API pose elle-même ses en-têtes de sécurité. Rien d'autre du serveur n'est exposé :

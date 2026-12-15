@@ -13,7 +13,7 @@ l'artisan. Sans règle, la plateforme paierait deux fois.
 | Litige avant la confirmation | le client ne peut plus confirmer ; l'administrateur libère ou rembourse |
 | Litige après la libération, avant le transfert | le versement automatique est retenu ; l'administrateur relance ou rembourse |
 | Litige après le transfert | rien d'automatique : l'administrateur décide d'annuler le versement |
-| Remboursement ou annulation **partiels** faits dans Stripe | ignorés : Fixio ne gère que des montants entiers |
+| Remboursement ou annulation **partiels** faits dans Stripe | ignorés : Mainforte ne gère que des montants entiers |
 
 **Conséquences.**
 - Un litige reste affiché même gagné : tous les `charge.dispute.*` le signalent, et le

@@ -1,9 +1,9 @@
 # Reverse proxy de production pour docker-compose.prod.exemple.yml.
-# FIXIO_DOMAINE (ex : exemple.fr) : Caddy obtient et renouvelle seul le certificat TLS
+# BAHI27_DOMAINE (ex : exemple.fr) : Caddy obtient et renouvelle seul le certificat TLS
 # (Let's Encrypt), a condition que le DNS du domaine pointe vers ce serveur et que les ports
 # 80 et 443 soient ouverts. HTTP est redirige vers HTTPS.
 {
-	email {$FIXIO_EMAIL_ACME}
+	email {$BAHI27_EMAIL_ACME}
 }
 
 (entetes) {
@@ -17,7 +17,7 @@
 	}
 }
 
-{$FIXIO_DOMAINE} {
+{$BAHI27_DOMAINE} {
 	encode zstd gzip
 
 	# Seule l'API est transmise au serveur : ni /actuator, ni Swagger ne sont exposes.

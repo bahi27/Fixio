@@ -1,6 +1,6 @@
-# Mise en production de Fixio
+# Mise en production de Mainforte
 
-Écrit pour la personne qui installe et exploite Fixio. La voie recommandée est un serveur
+Écrit pour la personne qui installe et exploite Mainforte. La voie recommandée est un serveur
 unique avec Docker Compose (`deploiement/docker-compose.prod.exemple.yml`). Une
 installation sans Docker reste possible : voir la fin du document.
 
@@ -59,7 +59,7 @@ Internet ──443──> Caddy (HTTPS automatique, en-têtes de sécurité)
 ### 5. Code et secrets
 
 ```sh
-sudo mkdir -p /opt/fixio && sudo chown "$USER" /opt/fixio && cd /opt/fixio
+sudo mkdir -p /opt/bahi27 && sudo chown "$USER" /opt/bahi27 && cd /opt/bahi27
 git clone <dépôt> . && git checkout <tag de la version>
 cp deploiement/docker-compose.prod.exemple.yml docker-compose.prod.yml
 cp deploiement/prod.env.exemple prod.env && chmod 600 prod.env
@@ -105,27 +105,27 @@ docker compose -f docker-compose.prod.yml logs -f app caddy
 Les scripts tournent dans l'image `postgres:17-alpine`, qui contient `pg_dump`. Rien n'est
 à installer sur le serveur.
 
-Créer `/opt/fixio/sauvegarde.env` (`chmod 600`) :
+Créer `/opt/bahi27/sauvegarde.env` (`chmod 600`) :
 
 ```
 PGHOST=postgres
 PGUSER=<POSTGRES_USER>
 PGPASSWORD=<POSTGRES_PASSWORD>
 PGDATABASE=<POSTGRES_DB>
-FIXIO_FICHIERS=/fichiers
-FIXIO_SAUVEGARDE_JOURS=14
+BAHI27_FICHIERS=/fichiers
+BAHI27_SAUVEGARDE_JOURS=14
 ```
 
 Tâche cron quotidienne (`crontab -e`) :
 
 ```
-15 3 * * * docker run --rm --network fixio_default --env-file /opt/fixio/sauvegarde.env -v fixio_fichiers:/fichiers:ro -v /opt/fixio/deploiement:/scripts:ro -v /var/backups/fixio:/sauvegardes postgres:17-alpine sh /scripts/sauvegarde.sh /sauvegardes
+15 3 * * * docker run --rm --network bahi27_default --env-file /opt/bahi27/sauvegarde.env -v bahi27_fichiers:/fichiers:ro -v /opt/bahi27/deploiement:/scripts:ro -v /var/backups/bahi27:/sauvegardes postgres:17-alpine sh /scripts/sauvegarde.sh /sauvegardes
 ```
 
 - Chaque nuit :
-  - la base (`fixio-<date>.dump`) ;
+  - la base (`bahi27-<date>.dump`) ;
   - les fichiers (`fichiers-<date>.tar.gz`) ;
-  - leurs empreintes (`fixio-<date>.sha256`).
+  - leurs empreintes (`bahi27-<date>.sha256`).
 - Les fichiers sont lisibles par root seulement, et gardés 14 jours sur place.
 - [ ] **Copie hors du serveur, chiffrée.** Choisir l'outil, par exemple `restic` vers un
       stockage objet, ou `age`/`gpg` puis `rclone`. Les sauvegardes contiennent des
@@ -141,22 +141,22 @@ trimestre, sur une autre machine ou dans une base séparée :
 ```sh
 # Base vide à côté de la vraie, et volume de fichiers vide
 docker compose -f docker-compose.prod.yml exec postgres createdb -U <POSTGRES_USER> essai_restauration
-docker volume create fixio_essai_fichiers
-docker run --rm --network fixio_default --env-file /opt/fixio/sauvegarde.env \
-  -e PGDATABASE=essai_restauration -e FIXIO_RESTAURATION_CONFIRMEE=oui \
-  -v fixio_essai_fichiers:/fichiers -v /opt/fixio/deploiement:/scripts:ro \
-  -v /var/backups/fixio:/sauvegardes:ro postgres:17-alpine \
-  sh /scripts/restauration.sh /sauvegardes/fixio-<date>.dump
+docker volume create bahi27_essai_fichiers
+docker run --rm --network bahi27_default --env-file /opt/bahi27/sauvegarde.env \
+  -e PGDATABASE=essai_restauration -e BAHI27_RESTAURATION_CONFIRMEE=oui \
+  -v bahi27_essai_fichiers:/fichiers -v /opt/bahi27/deploiement:/scripts:ro \
+  -v /var/backups/bahi27:/sauvegardes:ro postgres:17-alpine \
+  sh /scripts/restauration.sh /sauvegardes/bahi27-<date>.dump
 ```
 
 - Comparer le nombre de lignes des tables entre les deux bases, puis supprimer la base et
   le volume d'essai.
 - Le script vérifie les empreintes avant de toucher à quoi que ce soit, et refuse de
-  tourner sans `FIXIO_RESTAURATION_CONFIRMEE=oui`.
+  tourner sans `BAHI27_RESTAURATION_CONFIRMEE=oui`.
 - **Restauration réelle** :
   1. arrêter `app` ;
   2. lancer la même commande sur la vraie base (`PGDATABASE` de `sauvegarde.env`) et sur
-     le volume `fixio_fichiers` ;
+     le volume `bahi27_fichiers` ;
   3. redémarrer `app`.
 - Essai fait le 2026-12-14 :
   - sauvegarde d'une installation complète, puis restauration dans une base et un volume
