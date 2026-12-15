@@ -303,7 +303,7 @@ Spécification : `docs/phase-13.md`.
 - [x] 2. Application : onboarding, transfert à la libération, relance, annulation, webhooks, audit
 - [x] 3. Adaptateurs Stripe, simulation et inactif ; configuration ; relance planifiée
 - [x] 4. Endpoints artisan et administration, réponses des paiements
-- [ ] 5. Site : versements de l'artisan, bloc de paiement, administration des versements
+- [x] 5. Site : versements de l'artisan, bloc de paiement, administration des versements
 - [ ] 6. Documentation, rapport ; fin de phase
 
 ## Phase 5 : consolidation du MVP

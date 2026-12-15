@@ -15,6 +15,11 @@ const TONS: Partial<Record<Valeur, Ton>> = {
   PAYE: 'positif',
   LIBERE: 'positif',
   REMBOURSE: 'neutre',
+  ACTIF: 'positif',
+  EFFECTUE: 'positif',
+  EN_ATTENTE_COMPTE: 'attente',
+  RESTREINT: 'attente',
+  A_RELANCER: 'negatif',
   REFUSEE: 'negatif',
   REFUSE: 'negatif',
 };

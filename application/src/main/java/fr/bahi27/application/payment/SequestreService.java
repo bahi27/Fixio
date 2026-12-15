@@ -113,7 +113,13 @@ public class SequestreService {
     PaiementMission paiement = paiements.trouverParId(paiementId).orElseThrow();
     paiement.ouvrirSession(session.id());
     if (session.payee()) {
-      paiement.confirmerPaye(session.id(), Instant.now());
+      Instant maintenant = Instant.now();
+      paiement.confirmerPaye(session.id(), maintenant);
+      versements
+          .audit()
+          .enregistrer(
+              EvenementAudit.nouveau(
+                  Acteur.systeme(), ActionAudit.PAIEMENT_RECU, paiementId, null, maintenant));
     }
     return paiements.sauvegarder(paiement);
   }

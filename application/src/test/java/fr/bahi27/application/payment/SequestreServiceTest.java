@@ -203,5 +203,6 @@ class SequestreServiceTest {
     prestataire.simulation = true;
     sequestre.payer(client, missionId);
     assertTrue(paiements.trouverParMission(missionId).orElseThrow().estPaye());
+    assertEquals(ActionAudit.PAIEMENT_RECU, audit.evenements().getLast().action());
   }
 }
