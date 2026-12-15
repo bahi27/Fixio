@@ -10,6 +10,8 @@ import {
   schemaMission,
   schemaOffreAdmin,
   schemaPaiementAdmin,
+  schemaCompteVersementAdmin,
+  schemaVersementAdmin,
 } from './schemas';
 
 const RACINE = '/api/admin';
@@ -100,3 +102,19 @@ export const libererPaiement = (id: number) =>
 
 export const rembourserPaiement = (id: number) =>
   appeler('POST', `${RACINE}/paiements/${id}/remboursement`, { schema: schemaPaiementAdmin });
+
+export const lireComptesVersement = (filtres: Filtres, page: number) =>
+  appeler('GET', chemin(`${RACINE}/comptes-versement`, filtres, page), {
+    schema: pageDe(schemaCompteVersementAdmin),
+  });
+
+export const lireVersementsAdmin = (filtres: Filtres, page: number) =>
+  appeler('GET', chemin(`${RACINE}/versements`, filtres, page), {
+    schema: pageDe(schemaVersementAdmin),
+  });
+
+export const relancerVersement = (id: number) =>
+  appeler('POST', `${RACINE}/versements/${id}/relance`, { schema: schemaVersementAdmin });
+
+export const annulerVersement = (id: number) =>
+  appeler('POST', `${RACINE}/versements/${id}/annulation`, { schema: schemaVersementAdmin });

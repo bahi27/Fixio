@@ -42,7 +42,7 @@ function Fiche({ paiement }: { paiement: PaiementAdmin }) {
       <Statut valeur={paiement.statut} />
       {paiement.litigeLe && <p>{textes.paiement.litige}</p>}
       <Details lignes={lignes(paiement)} />
-      {paiement.statut === 'PAYE' && <Decisions id={paiement.id} />}
+      <Decisions paiement={paiement} />
     </article>
   );
 }
@@ -62,10 +62,12 @@ function lignes(p: PaiementAdmin): [string, string][] {
   return resultat;
 }
 
-function Decisions({ id }: { id: number }) {
+/** Un paiement libéré reste remboursable tant que l'artisan n'est pas versé : le serveur vérifie. */
+function Decisions({ paiement: { id, statut } }: { paiement: PaiementAdmin }) {
+  if (statut !== 'PAYE' && statut !== 'LIBERE') return null;
   return (
     <div className="actions">
-      <Liberation id={id} />
+      {statut === 'PAYE' && <Liberation id={id} />}
       <Remboursement id={id} />
     </div>
   );

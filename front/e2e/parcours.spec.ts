@@ -116,6 +116,17 @@ test('le profil vérifié ne demande plus de document', async () => {
   await expect(artisan.getByText('Documents de vérification')).toHaveCount(0);
 });
 
+test('l’artisan active son compte de versement (prestataire simulé en dev)', async () => {
+  await artisan.getByRole('link', { name: 'Versements' }).click();
+  await expect(titre(artisan, 'Mes versements')).toBeVisible();
+  await expect(artisan.getByText(/pas encore de compte de versement/)).toBeVisible();
+  await verifierAccessibilite(artisan);
+  await artisan.getByRole('button', { name: 'Recevoir mes paiements' }).click();
+  await artisan.waitForURL(/retour=1/);
+  await expect(artisan.getByText(/Votre compte est actif/)).toBeVisible();
+  await verifierAccessibilite(artisan);
+});
+
 test('le client publie une demande avec une photo', async () => {
   await client.getByRole('banner').getByRole('link', { name: 'Déposer une demande' }).click();
   await expect(titre(client, 'Nouvelle demande')).toBeVisible();
@@ -280,15 +291,22 @@ test('l’artisan mène la mission à son terme', async () => {
   await expect(client.getByText('Terminée', { exact: true })).toBeVisible();
 });
 
-test('le client confirme la fin et le paiement devient dû à l’artisan', async () => {
+test('le client confirme la fin et l’artisan voit son versement, commission déduite', async () => {
   await client.getByRole('button', { name: 'Confirmer la fin et verser le paiement' }).click();
   await confirmer(client, 'Confirmer la fin et verser le paiement');
-  await expect(client.getByText('Merci, le paiement est dû à l’artisan.')).toBeVisible();
+  await expect(client.getByText('Merci, le paiement est libéré pour l’artisan.')).toBeVisible();
+  await expect(client.getByText('L’argent a été versé à l’artisan.')).toBeVisible();
   await verifierAccessibilite(client);
 
   await artisan.getByRole('link', { name: 'Paiements' }).click();
   await expect(titre(artisan, 'Mes paiements')).toBeVisible();
+  await expect(artisan.getByText('Libéré', { exact: true })).toBeVisible();
+  await verifierAccessibilite(artisan);
+
+  await artisan.getByRole('link', { name: 'Versements' }).click();
   await expect(artisan.getByText('Versé', { exact: true })).toBeVisible();
+  await expect(artisan.getByText(/^108,00/)).toBeVisible();
+  await expect(artisan.getByText(/^12,00/)).toBeVisible();
   await verifierAccessibilite(artisan);
 });
 

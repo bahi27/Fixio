@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import type { Cote } from '../api/echanges';
 import { confirmerFinPaiement, lirePaiement, payerMission } from '../api/paiements';
-import type { Mission, Paiement } from '../api/schemas';
+import type { Mission, Paiement, PaiementDeLaMission } from '../api/schemas';
 import { formaterDate, formaterPrix } from '../format';
 import { textes } from '../textes';
 import { Action, ActionConfirmee } from './Action';
@@ -29,6 +29,7 @@ export function BlocPaiement({ cote, mission }: { cote: Cote; mission: Mission }
     <section aria-labelledby="titre-paiement">
       <h2 id="titre-paiement">{t.titre}</h2>
       <Etat cote={cote} mission={mission} paiement={data.paiement} />
+      <Versement cote={cote} suivi={data} />
     </section>
   );
 }
@@ -53,6 +54,24 @@ function Etat({ cote, mission, paiement }: Proprietes) {
       <p>{paiement.litige ? t.litige : messages[paiement.statut]}</p>
       <Details lignes={lignes(paiement)} />
       {cote === 'clients' && <Confirmation mission={mission} paiement={paiement} />}
+    </>
+  );
+}
+
+/** Versement à l'artisan ; avant la libération, prévient seulement si son compte n'est pas actif. */
+function Versement({ cote, suivi }: { cote: Cote; suivi: PaiementDeLaMission }) {
+  const { versement, enLigne, compteArtisanActif, paiement } = suivi;
+  const client = cote === 'clients';
+  const attendu = enLigne && !compteArtisanActif && paiement?.statut !== 'REMBOURSE';
+  if (!versement && !attendu) return null;
+  const inactif = client ? t.compteInactifClient : t.compteInactifArtisan;
+  const textesVersement = client ? t.versementClient : t.versementArtisan;
+  return (
+    <>
+      <p>{versement ? textesVersement[versement] : inactif}</p>
+      {!client && !compteArtisanActif && attendu && versement !== 'EFFECTUE' && (
+        <Link to="/artisan/versements">{t.activerCompte}</Link>
+      )}
     </>
   );
 }
