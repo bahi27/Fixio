@@ -110,3 +110,28 @@ test('la recherche trouve un métier et mène au formulaire de demande', async (
   // Un visiteur se connecte d'abord ; il revient ensuite au formulaire, métier choisi.
   await expect(page.getByRole('heading', { level: 1, name: 'Se connecter' })).toBeVisible();
 });
+
+test('le site porte le nom, le logo, la police et les icônes de Coup de Pro', async ({ page }) => {
+  await page.goto('/cgu');
+  await expect(page).toHaveTitle('Conditions générales d’utilisation | Coup de Pro');
+  const logo = page.getByRole('banner').getByRole('link', { name: 'Coup de Pro' });
+  await expect(logo).toHaveText('Coup de Pro');
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Coup de Pro' })).toHaveText(
+    'Coup de Pro',
+  );
+  expect(
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts].some(({ status }) => status === 'loaded');
+    }),
+  ).toBe(true);
+  const manifeste = await (await page.request.get('/manifest.json')).json();
+  expect(manifeste).toMatchObject({ name: 'Coup de Pro', theme_color: '#C2410C' });
+  for (const icone of ['/favicon.svg', '/apple-touch-icon.png', manifeste.icons[0].src]) {
+    expect((await page.request.get(icone)).headers()['content-type']).toContain('image/');
+  }
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect(logo.getByText('Coup de')).toBeHidden();
+  await logo.click();
+  await expect(page).toHaveURL('/');
+});
