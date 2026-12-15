@@ -2,8 +2,6 @@ package fr.bahi27.domain.user;
 
 import fr.bahi27.domain.common.RegleMetierException;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 
 public class Utilisateur {
@@ -26,7 +24,6 @@ public class Utilisateur {
   private int nbEchecsConnexion;
   private Instant verrouilleJusqua;
   private Instant emailConfirmeLe;
-  private final List<Adresse> adresses = new ArrayList<>();
 
   public Utilisateur(
       String email, String motDePasseHash, String nom, String prenom, String telephone, Role role) {
@@ -241,7 +238,6 @@ public class Utilisateur {
     telephone = null;
     statut = StatutUtilisateur.DESACTIVE;
     emailConfirmeLe = null;
-    adresses.clear();
     modifieLe = maintenant;
   }
 
@@ -254,28 +250,6 @@ public class Utilisateur {
   public void desactiver() {
     this.statut = StatutUtilisateur.DESACTIVE;
     this.modifieLe = Instant.now();
-  }
-
-  /** Ajoute une adresse ; si elle est par defaut, elle devient la seule. */
-  public void ajouterAdresse(Adresse adresse) {
-    if (adresse.estParDefaut()) {
-      for (Adresse existante : adresses) {
-        existante.retirerParDefaut();
-      }
-    }
-    adresses.add(adresse);
-  }
-
-  /** Change l'adresse par defaut : les autres perdent le drapeau. */
-  public void definirAdresseParDefaut(Adresse adresse) {
-    if (!adresses.contains(adresse)) {
-      throw new RegleMetierException("Cette adresse n'appartient pas a cet utilisateur");
-    }
-    for (Adresse existante : adresses) {
-      existante.retirerParDefaut();
-    }
-    adresse.marquerParDefaut();
-    modifieLe = Instant.now();
   }
 
   /** Normalise un email selon la regle metier : non vide, en minuscules, avec un arobase. */
@@ -328,10 +302,6 @@ public class Utilisateur {
 
   public Instant getModifieLe() {
     return modifieLe;
-  }
-
-  public List<Adresse> getAdresses() {
-    return List.copyOf(adresses);
   }
 
   public int getNbEchecsConnexion() {
