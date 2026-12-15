@@ -36,7 +36,7 @@ vrai Stripe** : la recette en mode test reste à faire avant toute mise en servi
 | Reprise planifiée en lancement réel | un versement remis en attente à la main en base est reparti au redémarrage |
 | Un artisan ne voit ni ne déclenche le versement d'un autre | `VersementIntegrationTest` |
 | Images Docker du serveur et du site | construites, sans root |
-| Scan de secrets (gitleaks, comme en CI) | rouge : 2 faux positifs exemptés, 2 autres à trancher (voir plus bas) |
+| Scan de secrets (gitleaks, comme en CI) | vert, avec 4 faux positifs exemptés (voir plus bas) |
 
 ## Défauts trouvés et corrigés en fin de phase
 
@@ -77,18 +77,18 @@ vrai Stripe** : la recette en mode test reste à faire avant toute mise en servi
   `PaiementIntegrationTest`, `SequestreServiceTest`).
 - `transfer.*` : `transfer.updated` est ignoré, il ne change rien chez nous.
 
-## Scan de secrets : deux exemptions
+## Scan de secrets : quatre exemptions
 
 gitleaks signalait deux lignes sans aucun secret. Avec l'accord du propriétaire
-(2026-12-15), `.gitleaksignore` exempte ces deux empreintes, et rien d'autre :
+(2026-12-15), `.gitleaksignore` les exempte :
 
 1. `PaiementIntegrationTest.java`, ligne 62 : une clé de test inventée,
    dans `main` depuis la phase 11.
 2. `deploiement/prod.env.exemple`, ligne 18 : une variable vide, ajoutée par cette phase.
 
-Il en reste deux, dus à ce rapport : ses commits fe8db46 et ae05d4e recopiaient la clé
-inventée en toutes lettres. Le texte est corrigé, mais l'historique ne se réécrit pas. Leur
-exemption attend l'accord du propriétaire.
+Deux autres empreintes viennent de ce rapport : ses commits fe8db46 et ae05d4e recopiaient
+la clé inventée en toutes lettres. Le texte est corrigé, mais l'historique ne se réécrit pas.
+Le propriétaire a aussi accepté leur exemption. Rien d'autre n'est exempté.
 
 ## À vérifier à la main
 
