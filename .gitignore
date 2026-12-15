@@ -29,15 +29,5 @@ sauvegarde.env
 .passwd
 donnees/
 
-### Notes et outils de travail, personnels à chaque poste ###
-.clinerules
-.clinerules/
-.cline/
-.claude/
-CLAUDE.md
-AGENTS.md
-PLAN.md
-TODO.md
-docs/phase-*.md
-docs/rapports/
+### Captures d'écran produites par « npm run captures » ###
 docs/captures/

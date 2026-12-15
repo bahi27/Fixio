@@ -17,7 +17,7 @@ updates:
       correctifs:
         update-types: [minor, patch]
     ignore:
-      # Version fixée par docs/phase-6.md : React 18.
+      # Le passage à React 19 se décide à la main, avec une recette du site.
       - dependency-name: react
         update-types: ['version-update:semver-major']
       - dependency-name: react-dom

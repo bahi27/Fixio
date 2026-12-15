@@ -17,7 +17,7 @@ public final class RoutesPubliques {
       List.of(
           "/api/auth/inscription",
           "/api/auth/connexion",
-          // Liens recus par email : le jeton du corps fait foi (phase 8, demande du proprietaire).
+          // Liens recus par email : le jeton du corps fait foi.
           "/api/auth/mot-de-passe-oublie",
           "/api/auth/reinitialisation",
           "/api/auth/confirmation-email",
@@ -25,7 +25,7 @@ public final class RoutesPubliques {
           "/actuator/health/**",
           "/api/categories",
           "/api/specialites",
-          // Webhook du prestataire de paiement : authentifie par sa signature (phase 11).
+          // Webhook du prestataire de paiement : authentifie par sa signature.
           "/api/paiements/webhook");
 
   // Documentation interactive : jamais ouverte en production.
