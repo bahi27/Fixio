@@ -2,13 +2,13 @@
 
 Le site web (React, TypeScript, Vite).
 
-| Dossier | Contenu |
-| --- | --- |
-| `src/pages`, `src/composants` | une page par fichier ; champs, boutons, listes, menus |
-| `src/api` | seul endroit qui appelle le serveur ; chaque réponse est vérifiée par zod |
-| `src/auth` | session et accès par rôle |
-| `src/textes.ts`, `src/config.ts` | tous les textes affichés ; nom de l'application |
-| `src/styles` | couleurs et tailles dans `tokens.css`, jamais ailleurs |
+| Dossier                          | Contenu                                                                   |
+| -------------------------------- | ------------------------------------------------------------------------- |
+| `src/pages`, `src/composants`    | une page par fichier ; champs, boutons, listes, menus                     |
+| `src/api`                        | seul endroit qui appelle le serveur ; chaque réponse est vérifiée par zod |
+| `src/auth`                       | session et accès par rôle                                                 |
+| `src/textes.ts`, `src/config.ts` | tous les textes affichés ; nom de l'application                           |
+| `src/styles`                     | couleurs et tailles dans `tokens.css`, jamais ailleurs                    |
 
 **Lancer** : `npm ci`, puis `npm run dev`, avec le serveur sur le port 8080 (sinon `BAHI27_API`).
 
