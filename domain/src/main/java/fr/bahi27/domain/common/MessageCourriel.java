@@ -1,8 +1,9 @@
 package fr.bahi27.domain.common;
 
 /**
- * Courriel en texte seul. Le corps ne contient jamais de mot de passe ni de coordonnees ; un lien
- * de confirmation ou de reinitialisation y figure en clair, il ne vaut qu'une fois.
+ * Courriel ecrit en texte ; la mise en page revient a l'adaptateur. Le corps ne contient jamais de
+ * mot de passe ni de coordonnees ; un lien de confirmation ou de reinitialisation y figure en
+ * clair, il ne vaut qu'une fois.
  */
 public record MessageCourriel(String destinataire, String sujet, String corps) {
 

@@ -2,6 +2,9 @@ package fr.bahi27.app.courriel;
 
 import fr.bahi27.domain.common.Courriel;
 import fr.bahi27.domain.common.MessageCourriel;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
+import java.io.UnsupportedEncodingException;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -9,8 +12,8 @@ import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.mail.MailException;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 
 /**
  * Envoi SMTP en tache de fond : la reponse HTTP n'attend jamais le serveur de mail (meme duree que
@@ -52,16 +55,25 @@ public class CourrielSmtp implements Courriel, AutoCloseable {
   }
 
   void envoyerMaintenant(MessageCourriel message) {
-    SimpleMailMessage email = new SimpleMailMessage();
-    email.setFrom("%s <%s>".formatted(nomApplication, adresseExpediteur));
-    email.setTo(message.destinataire());
-    email.setSubject(message.sujet());
-    email.setText(message.corps() + "\n-- \n" + nomApplication + "\n");
     try {
-      expediteurSmtp.send(email);
-    } catch (MailException e) {
+      expediteurSmtp.send(preparer(message));
+    } catch (MailException | MessagingException | UnsupportedEncodingException e) {
       LOG.warn("Echec de l'envoi d'un email ({}) : {}", message.sujet(), e.getClass().getName());
     }
+  }
+
+  /** Deux versions du meme message : texte seul, et HTML avec l'en-tete aux couleurs du site. */
+  private MimeMessage preparer(MessageCourriel message)
+      throws MessagingException, UnsupportedEncodingException {
+    MimeMessage email = expediteurSmtp.createMimeMessage();
+    MimeMessageHelper contenu = new MimeMessageHelper(email, true, "UTF-8");
+    contenu.setFrom(adresseExpediteur, nomApplication);
+    contenu.setTo(message.destinataire());
+    contenu.setSubject(message.sujet() + " | " + nomApplication);
+    contenu.setText(
+        message.corps() + "\n-- \n" + nomApplication + "\n",
+        MiseEnPageCourriel.html(nomApplication, message.corps()));
+    return email;
   }
 
   @Override
