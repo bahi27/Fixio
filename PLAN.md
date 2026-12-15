@@ -304,7 +304,7 @@ Spécification : `docs/phase-13.md`.
 - [x] 3. Adaptateurs Stripe, simulation et inactif ; configuration ; relance planifiée
 - [x] 4. Endpoints artisan et administration, réponses des paiements
 - [x] 5. Site : versements de l'artisan, bloc de paiement, administration des versements
-- [ ] 6. Documentation, rapport ; fin de phase
+- [x] 6. Documentation, rapport ; fin de phase
 
 ## Phase 5 : consolidation du MVP
 
