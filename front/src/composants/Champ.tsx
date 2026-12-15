@@ -128,7 +128,8 @@ function Precisions({ nom, aide, erreur }: { nom: string; aide?: string; erreur?
   return (
     <>
       {erreur && (
-        <p id={`${nom}-erreur`} className="erreur-champ">
+        <p id={`${nom}-erreur`} className="erreur-champ avec-erreur">
+          <Icone nom="alerte" />
           {erreur}
         </p>
       )}

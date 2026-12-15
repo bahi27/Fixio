@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Serveur Mainforte : construction Maven, puis image distroless sans shell, utilisateur non root.
+# Serveur Coup de Pro : construction Maven, puis image distroless sans shell, utilisateur non root.
 
 FROM maven:3.9-eclipse-temurin-21 AS construction
 WORKDIR /src

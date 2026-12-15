@@ -21,7 +21,7 @@ export function Page({ titre, description, classe, children }: Proprietes) {
     premiereVisite = false;
   }, []);
   useEffect(() => {
-    document.title = `${titre} – ${textes.commun.marque}`;
+    document.title = `${titre} | ${textes.commun.marque}`;
   }, [titre]);
   return (
     <div className={classe}>

@@ -39,8 +39,9 @@ public class PaiementStripe implements Paiement {
   private final List<SignatureStripe> signatures;
   private final Clock horloge;
 
-  /** Adresse de l'API, cle secrete et delai des appels. */
-  public record ConfigurationStripe(URI api, String cleSecrete, Duration delai) {}
+  /** Adresse de l'API, cle secrete, delai des appels et nom du site affiche au client. */
+  public record ConfigurationStripe(
+      URI api, String cleSecrete, Duration delai, String nomApplication) {}
 
   /**
    * @param signatures secret du point de terminaison de la plateforme, puis, s'il existe, celui des
@@ -74,7 +75,9 @@ public class PaiementStripe implements Paiement {
     champs.put("line_items[0][quantity]", "1");
     champs.put("line_items[0][price_data][currency]", "eur");
     champs.put("line_items[0][price_data][unit_amount]", String.valueOf(demande.montantCentimes()));
-    champs.put("line_items[0][price_data][product_data][name]", demande.libelle());
+    champs.put(
+        "line_items[0][price_data][product_data][name]",
+        configuration.nomApplication() + " : " + demande.libelle());
     champs.put("payment_intent_data[metadata][paiement_id]", String.valueOf(demande.paiementId()));
     JsonNode session = envoyer("/v1/checkout/sessions", champs, null);
     return new SessionPaiement(

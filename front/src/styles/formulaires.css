@@ -62,7 +62,7 @@ legend {
 .champ input[type='file'] {
   padding: 0.5rem;
   border-style: dashed;
-  background: var(--fond-doux);
+  background: var(--fond);
 }
 
 .champ input[type='file']::file-selector-button {
@@ -133,7 +133,7 @@ fieldset > .champ:last-child {
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--couleur-principale);
   color: var(--surface);
   font-size: var(--taille-petit);
 }
@@ -157,8 +157,8 @@ fieldset > .champ:last-child {
 }
 
 .option-carte:has(input:checked) {
-  border: 2px solid var(--accent);
-  background: var(--accent-pale);
+  border: 2px solid var(--couleur-principale);
+  background: var(--couleur-principale-fond);
 }
 
 .option-carte input {
@@ -166,7 +166,7 @@ fieldset > .champ:last-child {
   width: 1.25rem;
   height: 1.25rem;
   margin: 0;
-  accent-color: var(--accent);
+  accent-color: var(--couleur-principale);
 }
 
 .option-carte span {
@@ -238,5 +238,5 @@ fieldset > .champ:last-child {
 }
 
 .bouton-oeil:hover {
-  background: var(--fond-doux);
+  background: var(--fond);
 }

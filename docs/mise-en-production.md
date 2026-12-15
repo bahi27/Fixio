@@ -1,6 +1,6 @@
-# Mise en production de Mainforte
+# Mise en production de Coup de Pro
 
-Écrit pour la personne qui installe et exploite Mainforte. La voie recommandée est un serveur
+Écrit pour la personne qui installe et exploite Coup de Pro. La voie recommandée est un serveur
 unique avec Docker Compose (`deploiement/docker-compose.prod.exemple.yml`). Une
 installation sans Docker reste possible : voir la fin du document.
 

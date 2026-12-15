@@ -4,6 +4,7 @@ import { textes } from '../textes';
 import { useAction } from './Action';
 import { Bouton } from './Bouton';
 import type { Apparence } from './Bouton';
+import { Icone } from './Icone';
 import { Etiquette, MentionObligatoire } from './Etiquette';
 
 const { commun, erreurs } = textes;
@@ -118,7 +119,8 @@ function ChampMotif({ etiquette, obligatoire, valeur, changer, erreur }: Champ) 
 
 function ErreurMotif({ id, texte }: { id: string; texte: string }) {
   return (
-    <p id={id} className="erreur-champ">
+    <p id={id} className="erreur-champ avec-erreur">
+      <Icone nom="alerte" />
       {texte}
     </p>
   );

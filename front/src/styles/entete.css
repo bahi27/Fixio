@@ -15,29 +15,40 @@
   min-height: var(--hauteur-entete);
 }
 
-.marque {
+.logo {
   display: inline-flex;
   flex: none;
   align-items: center;
   gap: 0.5rem;
-  color: var(--accent);
+  min-height: var(--hauteur-bouton);
+  color: var(--texte);
+  font-family: var(--police-titres);
   font-size: 1.375rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
+  word-spacing: 0.12em;
+  line-height: 1;
   text-decoration: none;
 }
 
-.marque-symbole {
-  width: 2rem;
-  height: 2rem;
+.logo strong {
+  color: var(--couleur-principale);
+  font-weight: inherit;
 }
 
-.marque-symbole rect {
-  fill: var(--accent);
+.logo-inverse {
+  color: var(--surface);
 }
 
-.marque-symbole path {
-  fill: var(--surface);
+.logo-inverse strong {
+  color: var(--couleur-principale-claire);
+}
+
+/* Très petit écran : la marque seule, le nom reste lu par les lecteurs d'écran (nom du lien). */
+@media (width < 22rem) {
+  .en-tete .logo-nom {
+    display: none;
+  }
 }
 
 /* Le menu a plus à contenir que la page : il va plus près des bords. */
@@ -70,7 +81,7 @@
   padding: 0 3.5rem 0 2.75rem;
   border: 1px solid var(--bordure-champ);
   border-radius: var(--rayon-pilule);
-  background: var(--fond-doux);
+  background: var(--fond);
   color: var(--texte);
   font: inherit;
 }
@@ -146,13 +157,13 @@
 }
 
 .lien-menu:hover {
-  background: var(--fond-doux);
+  background: var(--fond);
 }
 
 .lien-menu[aria-current] {
-  color: var(--accent);
+  color: var(--couleur-principale);
   font-weight: 700;
-  box-shadow: inset 0 -3px 0 var(--accent);
+  box-shadow: inset 0 -3px 0 var(--couleur-principale);
 }
 
 .compte .bouton {
@@ -227,7 +238,7 @@
   }
 
   .lien-menu[aria-current] {
-    box-shadow: inset 3px 0 0 var(--accent);
+    box-shadow: inset 3px 0 0 var(--couleur-principale);
   }
 
   .cloche .pastille {
@@ -265,11 +276,11 @@
 }
 
 .onglets a:hover {
-  background: var(--fond-doux);
+  background: var(--fond);
 }
 
 .onglets a[aria-current] {
-  color: var(--accent);
+  color: var(--couleur-principale);
   font-weight: 700;
-  box-shadow: inset 0 -3px 0 var(--accent);
+  box-shadow: inset 0 -3px 0 var(--couleur-principale);
 }

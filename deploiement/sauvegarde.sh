@@ -1,5 +1,5 @@
 #!/bin/sh
-# Sauvegarde de Mainforte : base PostgreSQL (format custom de pg_dump) et dossier des fichiers.
+# Sauvegarde de Coup de Pro : base PostgreSQL (format custom de pg_dump) et dossier des fichiers.
 #
 # Usage : deploiement/sauvegarde.sh <dossier-de-destination>
 # Variables :

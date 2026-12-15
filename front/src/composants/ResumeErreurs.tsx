@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { textes } from '../textes';
+import { Icone } from './Icone';
 import type { Erreurs } from './useFormulaire';
 
 interface Proprietes {
@@ -15,7 +16,10 @@ export function ResumeErreurs({ erreurs, generale }: Proprietes) {
   if (champs.length === 0 && !generale) return null;
   return (
     <div ref={bloc} role="alert" tabIndex={-1} className="alerte">
-      <p>{generale ?? textes.erreurs.resume}</p>
+      <p className="avec-erreur">
+        <Icone nom="alerte" />
+        {generale ?? textes.erreurs.resume}
+      </p>
       <ul>
         {champs.map(([nom, message]) => (
           <LienErreur key={nom} nom={nom} message={message} />
