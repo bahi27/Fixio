@@ -4,7 +4,8 @@ Ce document explique le trajet de l'argent, les états, les cas d'erreur, puis l
 manuelles. Rien ici n'est un avis juridique : tout ce qui touche au droit, à la fiscalité
 et à la conformité est **à faire valider par un juriste ou un expert-comptable**.
 
-Variables : `docs/configuration.md`. Raisons des choix : `docs/decisions/`.
+Variables : `docs/configuration.md`. Raisons des choix : `docs/decisions/`. Mots affichés sur le site :
+`docs/vocabulaire.md` (un **litige** s'y appelle une **contestation**).
 
 ## Le trajet de l'argent
 
@@ -30,7 +31,7 @@ Exemple : une mission à 120 €, commission de 10 %.
 2. Le client paie après l'acceptation de l'offre. L'argent reste sur le compte Stripe de
    la plateforme.
 3. L'intervention ne peut pas commencer sans paiement (400).
-4. Le client confirme la fin, ou l'administrateur libère le paiement.
+4. Le client confirme la fin, ou l'administrateur choisit « Verser à l'artisan ».
 5. Mainforte transfère le montant moins la commission. Stripe le vire ensuite sur le compte
    bancaire de l'artisan, selon le calendrier du compte Stripe.
 
@@ -76,10 +77,10 @@ Le **litige** est un drapeau posé par-dessus l'état.
 | --- | --- | --- |
 | L'artisan n'a pas de compte actif | l'argent attend ; client et artisan le lisent sur la mission | rien, ou relancer l'artisan |
 | Stripe en panne pendant le transfert | `A_RELANCER`, nouvelles tentatives sans risque de doublon | après 20 échecs : lire « Dernière erreur », corriger, « Relancer » |
-| Mission annulée, argent reçu | remboursement intégral | si Stripe a refusé : « Rembourser » dans Paiements |
-| Rembourser un versement déjà fait | refusé (400) | Versements → « Annuler le versement », puis Paiements → « Rembourser » |
+| Mission annulée, argent reçu | remboursement intégral | si Stripe a refusé : « Rembourser le client » dans Paiements |
+| Rembourser un versement déjà fait | refusé (400) | onglet Versements → « Annuler le versement », puis onglet Paiements → « Rembourser le client » |
 | L'annulation du versement est refusée par Stripe | rien ne change | l'artisan n'a plus le solde nécessaire : s'entendre avec l'artisan, puis agir dans Stripe |
-| Litige avant la confirmation | le client ne peut plus confirmer | « Libérer » ou « Rembourser » |
+| Litige avant la confirmation | le client ne peut plus confirmer | « Verser à l'artisan » ou « Rembourser le client » |
 | Litige après la libération, avant le versement | le versement automatique est retenu | « Relancer » le versement ou rembourser |
 | Litige après le versement | rien d'automatique | répondre dans Stripe ; annuler le versement si besoin |
 | Remboursement total fait dans Stripe | paiement `REMBOURSE`, versement en attente abandonné | si l'artisan était déjà payé : annuler le versement |
@@ -147,7 +148,7 @@ Avec les cartes et données de test de la documentation Stripe.
 1. **Compte de l'artisan.** Cliquer « Recevoir mes paiements ». Si Mainforte répond que le
    service de paiement ne répond pas, lire l'erreur dans les journaux de l'API côté
    Stripe : la France peut exiger aussi la capacité `card_payments`
-   (`docs/decisions/002-…`). Dans ce cas, corriger le code avant d'aller plus loin.
+   (`docs/decisions/002-comptes-express-et-transferts-separes.md`). Dans ce cas, corriger le code avant d'aller plus loin.
 2. Finir l'inscription : l'état passe à « Actif » au retour sur le site.
 3. Parcours complet : paiement, mission, confirmation. Le versement est « Versé », et le
    montant dans Stripe est le net.
@@ -155,7 +156,7 @@ Avec les cartes et données de test de la documentation Stripe.
    l'argent attend. Activer le compte : le versement part dans les 15 minutes.
 5. Annuler une mission payée : remboursement dans Stripe, « Remboursé » sur le site.
 6. Annuler un versement fait, puis rembourser le client.
-7. Ouvrir un litige avec la carte de test prévue : « En litige » dans Paiements.
+7. Ouvrir un litige avec la carte de test prévue : « Contesté le » apparaît dans Paiements.
 8. Renvoyer un événement depuis Stripe : aucun effet en double.
 
 ### 3. Aspects légaux et de conformité (à faire valider)
@@ -182,4 +183,4 @@ Avec les cartes et données de test de la documentation Stripe.
    secrets, puis poser `BAHI27_STRIPE_LIVE=true`.
 4. Faire un vrai petit paiement de bout en bout, jusqu'au versement, puis l'annuler et le
    rembourser (`docs/mise-en-production.md`, étape 12).
-5. Surveiller les versements et remboursements à relancer (`docs/surveillance.md`).
+5. Surveiller les versements et remboursements à relancer (`docs/mise-en-production.md`, « Surveillance »).
