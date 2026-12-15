@@ -75,7 +75,7 @@
   gap: var(--espace-2);
   padding: var(--espace-3);
   border-radius: var(--rayon-grand);
-  background: var(--bleu-pale);
+  background: var(--accent-pale);
 }
 
 .bandeau-artisan h2 {
@@ -196,8 +196,8 @@
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 50%;
-  background: var(--bleu-pale);
-  color: var(--bleu);
+  background: var(--accent-pale);
+  color: var(--accent);
   font-weight: 700;
 }
 

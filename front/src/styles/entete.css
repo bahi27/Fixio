@@ -20,7 +20,7 @@
   flex: none;
   align-items: center;
   gap: 0.5rem;
-  color: var(--bleu);
+  color: var(--accent);
   font-size: 1.375rem;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -33,7 +33,7 @@
 }
 
 .marque-symbole rect {
-  fill: var(--bleu);
+  fill: var(--accent);
 }
 
 .marque-symbole path {
@@ -145,9 +145,9 @@
 }
 
 .lien-menu[aria-current='page'] {
-  color: var(--bleu);
+  color: var(--accent);
   font-weight: 700;
-  box-shadow: inset 0 -3px 0 var(--bleu);
+  box-shadow: inset 0 -3px 0 var(--accent);
 }
 
 .compte .bouton {
@@ -222,7 +222,7 @@
   }
 
   .lien-menu[aria-current='page'] {
-    box-shadow: inset 3px 0 0 var(--bleu);
+    box-shadow: inset 3px 0 0 var(--accent);
   }
 
   .compte {

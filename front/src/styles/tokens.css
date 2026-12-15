@@ -1,8 +1,8 @@
 :root {
-  /* Une seule couleur d'accent : le bleu. Le reste est blanc et gris. */
-  --bleu: #1b3f8b;
-  --bleu-fonce: #142f69;
-  --bleu-pale: #edf1fa;
+  /* Une seule couleur d’accent. Vert : réussite. Rouge : erreur ou action qui détruit. */
+  --accent: #1d4ed8;
+  --accent-fonce: #1e3a8a;
+  --accent-pale: #eff4ff;
   --texte: #1a1f2b;
   --texte-secondaire: #4a5468;
   --fond: #ffffff;

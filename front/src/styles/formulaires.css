@@ -112,7 +112,7 @@ fieldset > .champ:last-child {
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
-  background: var(--bleu);
+  background: var(--accent);
   color: var(--surface);
   font-size: var(--taille-petit);
 }
@@ -136,8 +136,8 @@ fieldset > .champ:last-child {
 }
 
 .option-carte:has(input:checked) {
-  border: 2px solid var(--bleu);
-  background: var(--bleu-pale);
+  border: 2px solid var(--accent);
+  background: var(--accent-pale);
 }
 
 .option-carte input {
@@ -145,7 +145,7 @@ fieldset > .champ:last-child {
   width: 1.25rem;
   height: 1.25rem;
   margin: 0;
-  accent-color: var(--bleu);
+  accent-color: var(--accent);
 }
 
 .option-carte span {

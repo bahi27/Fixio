@@ -49,7 +49,7 @@ p {
 }
 
 a {
-  color: var(--bleu);
+  color: var(--accent);
   text-underline-offset: 0.2em;
 }
 
@@ -57,7 +57,7 @@ img {
   max-width: 100%;
 }
 
-/* Jaune entouré d'un anneau sombre : visible sur le blanc comme sur le bleu. */
+/* Jaune entouré d'un anneau sombre : visible sur le blanc comme sur l’accent. */
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 0;
@@ -161,12 +161,12 @@ main section {
 }
 
 .bouton-principal {
-  background: var(--bleu);
+  background: var(--accent);
   color: var(--surface);
 }
 
 .bouton-principal:hover {
-  background: var(--bleu-fonce);
+  background: var(--accent-fonce);
 }
 
 .bouton-secondaire {
@@ -243,8 +243,8 @@ main section {
 }
 
 .statut-actif {
-  background: var(--bleu-pale);
-  color: var(--bleu);
+  background: var(--accent-pale);
+  color: var(--accent);
 }
 
 .statut-positif {
@@ -308,7 +308,7 @@ main section {
 }
 
 .information {
-  background: var(--bleu-pale);
+  background: var(--accent-pale);
 }
 
 .discret,

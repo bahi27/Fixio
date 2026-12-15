@@ -62,7 +62,7 @@ function Logo() {
     <Link to="/" className="marque">
       <svg className="marque-symbole" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
         <rect width="32" height="32" rx="8" />
-        <path d="M11 7h12v4h-8v4h7v4h-7v7h-4z" />
+        <path d="M8 24V8h4.4l3.6 6.2L19.6 8H24v16h-4.2v-8.8L16 21.4l-3.8-6.2V24z" />
       </svg>
       {textes.commun.marque}
     </Link>
