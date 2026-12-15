@@ -7,6 +7,7 @@ import fr.bahi27.domain.catalog.ProfilArtisanRepository;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.catalog.SpecialiteRepository;
 import fr.bahi27.domain.catalog.StatutVerification;
+import fr.bahi27.domain.catalog.TexteProfilArtisan;
 import fr.bahi27.domain.catalog.VerificationEntreprise;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
@@ -149,7 +150,7 @@ public class ProfilArtisanService {
     if (specialiteId == null) {
       throw new RegleMetierException("La specialite recherchee est obligatoire");
     }
-    String villeNormalisee = ProfilArtisan.normaliserVille(ville);
+    String villeNormalisee = TexteProfilArtisan.normaliserVille(ville);
     PageResultat<ProfilArtisan> profils =
         profilRepository.rechercher(specialiteId, villeNormalisee, page);
     Map<Long, String> nomsSpecialites = nomsDesSpecialites(profils.elements());

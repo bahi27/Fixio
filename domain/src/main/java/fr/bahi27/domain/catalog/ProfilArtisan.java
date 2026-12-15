@@ -1,11 +1,9 @@
 package fr.bahi27.domain.catalog;
 
 import fr.bahi27.domain.common.RegleMetierException;
-import java.text.Normalizer;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public class ProfilArtisan {
 
@@ -14,6 +12,13 @@ public class ProfilArtisan {
 
   public static final int LONGUEUR_MIN_NOM_AFFICHAGE = 2;
   public static final int LONGUEUR_MAX_NOM_AFFICHAGE = 80;
+
+  /** Le motif d'un refus est lu par l'artisan : il doit lui dire quoi corriger. */
+  public static final int LONGUEUR_MIN_MOTIF = 5;
+
+  public static final int LONGUEUR_MAX_MOTIF = 500;
+
+  public static final String NOM_COMPTE_SUPPRIME = "Compte supprime";
 
   private final Long id;
   private final Long utilisateurId;
@@ -115,12 +120,12 @@ public class ProfilArtisan {
     }
     this.id = id;
     this.utilisateurId = utilisateurId;
-    this.nomAffichage = exigerNomAffichage(nomAffichage);
+    this.nomAffichage = TexteProfilArtisan.exigerNomAffichage(nomAffichage);
     // Nul seulement pour un compte supprime (anonymise) : voir anonymiser.
     this.numeroSiret = numeroSiret == null ? null : NumeroSiret.valider(numeroSiret);
-    this.villeIntervention = exigerVille(villeIntervention);
-    this.villeNormalisee = normaliserVille(villeIntervention);
-    this.description = normaliserDescription(description);
+    this.villeIntervention = TexteProfilArtisan.exigerVille(villeIntervention);
+    this.villeNormalisee = TexteProfilArtisan.normaliserVille(villeIntervention);
+    this.description = TexteProfilArtisan.normaliserDescription(description);
     this.disponible = disponible;
     this.statutVerification = statutVerification;
     this.noteMoyenne = noteMoyenne;
@@ -161,19 +166,19 @@ public class ProfilArtisan {
 
   /** Le nom d'affichage est public : il ne doit jamais contenir de coordonnees. */
   public void changerNomAffichage(String nouveauNomAffichage) {
-    this.nomAffichage = exigerNomAffichage(nouveauNomAffichage);
+    this.nomAffichage = TexteProfilArtisan.exigerNomAffichage(nouveauNomAffichage);
     modifieLe = Instant.now();
   }
 
   public void modifierDescription(String nouvelleDescription) {
-    this.description = normaliserDescription(nouvelleDescription);
+    this.description = TexteProfilArtisan.normaliserDescription(nouvelleDescription);
     modifieLe = Instant.now();
   }
 
   /** La ville saisie est conservee pour l'affichage, la version normalisee sert a la recherche. */
   public void changerVilleIntervention(String nouvelleVilleIntervention) {
-    this.villeIntervention = exigerVille(nouvelleVilleIntervention);
-    this.villeNormalisee = normaliserVille(nouvelleVilleIntervention);
+    this.villeIntervention = TexteProfilArtisan.exigerVille(nouvelleVilleIntervention);
+    this.villeNormalisee = TexteProfilArtisan.normaliserVille(nouvelleVilleIntervention);
     modifieLe = Instant.now();
   }
 
@@ -181,11 +186,6 @@ public class ProfilArtisan {
     this.disponible = nouvelleDisponibilite;
     modifieLe = Instant.now();
   }
-
-  /** Le motif d'un refus est lu par l'artisan : il doit lui dire quoi corriger. */
-  public static final int LONGUEUR_MIN_MOTIF = 5;
-
-  public static final int LONGUEUR_MAX_MOTIF = 500;
 
   /** Seul un profil en attente peut etre verifie. */
   public void verifier() {
@@ -207,13 +207,11 @@ public class ProfilArtisan {
     if (statutVerification != StatutVerification.EN_ATTENTE) {
       throw new RegleMetierException("Seul un profil en attente peut etre refuse");
     }
-    String motifNettoye = exigerMotif(motif);
+    String motifNettoye = TexteProfilArtisan.exigerMotif(motif);
     statutVerification = StatutVerification.REFUSE;
     suivi = new SuiviVerification(suivi.annuaire(), motifNettoye, maintenant);
     modifieLe = maintenant;
   }
-
-  public static final String NOM_COMPTE_SUPPRIME = "Compte supprime";
 
   /**
    * Suppression du compte (RGPD) : le SIRET, le nom et la description disparaissent ; le profil
@@ -249,19 +247,6 @@ public class ProfilArtisan {
     modifieLe = maintenant;
   }
 
-  private static String exigerMotif(String motif) {
-    String nettoye = motif == null ? "" : motif.trim().replaceAll("\\s+", " ");
-    if (nettoye.length() < LONGUEUR_MIN_MOTIF || nettoye.length() > LONGUEUR_MAX_MOTIF) {
-      throw new RegleMetierException(
-          "Le motif du refus doit contenir de "
-              + LONGUEUR_MIN_MOTIF
-              + " a "
-              + LONGUEUR_MAX_MOTIF
-              + " caracteres");
-    }
-    return nettoye;
-  }
-
   public void ajouterSpecialite(
       Long specialiteId, Long tarifHoraireIndicatifCentimes, int anneesExperience) {
     if (trouverSpecialite(specialiteId) != null) {
@@ -291,47 +276,6 @@ public class ProfilArtisan {
     modifieLe = Instant.now();
   }
 
-  /**
-   * Normalise une ville pour la recherche : minuscules, sans accents, espaces nettoyes.
-   *
-   * <p>La ville saisie reste intacte pour l'affichage ; seule cette forme est indexee.
-   */
-  public static String normaliserVille(String ville) {
-    String sansAccents =
-        Normalizer.normalize(exigerVille(ville), Normalizer.Form.NFD).replaceAll("\\p{M}", "");
-    return sansAccents.toLowerCase(Locale.ROOT);
-  }
-
-  private static String exigerNomAffichage(String nomAffichage) {
-    if (nomAffichage == null || nomAffichage.isBlank()) {
-      throw new RegleMetierException("Le nom d'affichage est obligatoire");
-    }
-    String nomNettoye = nomAffichage.trim().replaceAll("\\s+", " ");
-    if (nomNettoye.length() < LONGUEUR_MIN_NOM_AFFICHAGE) {
-      throw new RegleMetierException(
-          "Le nom d'affichage doit contenir au moins "
-              + LONGUEUR_MIN_NOM_AFFICHAGE
-              + " caracteres");
-    }
-    if (nomNettoye.length() > LONGUEUR_MAX_NOM_AFFICHAGE) {
-      throw new RegleMetierException(
-          "Le nom d'affichage ne peut pas depasser " + LONGUEUR_MAX_NOM_AFFICHAGE + " caracteres");
-    }
-    return nomNettoye;
-  }
-
-  private static String exigerVille(String ville) {
-    if (ville == null || ville.isBlank()) {
-      throw new RegleMetierException("La ville d'intervention est obligatoire");
-    }
-    String villeNettoyee = ville.trim().replaceAll("\\s+", " ");
-    if (villeNettoyee.length() > LONGUEUR_MAX_VILLE) {
-      throw new RegleMetierException(
-          "La ville d'intervention ne peut pas depasser " + LONGUEUR_MAX_VILLE + " caracteres");
-    }
-    return villeNettoyee;
-  }
-
   private ArtisanSpecialite trouverSpecialite(Long specialiteId) {
     for (ArtisanSpecialite specialite : specialites) {
       if (specialite.getSpecialiteId().equals(specialiteId)) {
@@ -339,13 +283,6 @@ public class ProfilArtisan {
       }
     }
     return null;
-  }
-
-  private static String normaliserDescription(String description) {
-    if (description == null || description.isBlank()) {
-      return null;
-    }
-    return description.trim();
   }
 
   public Long getId() {
