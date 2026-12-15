@@ -130,7 +130,7 @@ describe('formulaires', () => {
   });
 });
 
-it('explique un conflit en haut de la page et relit la liste', async () => {
+it('explique un conflit en haut de la page et relit la page', async () => {
   const artisan = {
     id: 9,
     nomAffichage: 'Plomberie Haute',
@@ -144,18 +144,37 @@ it('explique un conflit en haut de la page et relit la liste', async () => {
   fauxServeur({
     [SESSION]: connecte('ADMIN'),
     'GET /api/admin/artisans/9/documents': [200, []],
-    'GET /api/admin/artisans?statut=EN_ATTENTE&page=0': [
-      [200, pageDe(artisan)],
-      [200, pageDe()],
+    'GET /api/admin/audit?cible=PROFIL_ARTISAN&cibleId=9&page=0': [200, pageDe()],
+    'GET /api/admin/artisans/9': [
+      [200, artisan],
+      [200, { ...artisan, statutVerification: 'VERIFIE' }],
     ],
     'GET /api/csrf': [200, { jetonCsrf: 'abc' }],
     'PUT /api/admin/artisans/9/verification': [409, refus('modifie')],
   });
-  const { approuverNom, approuver, vide } = textes.admin;
-  ouvrirSite('/admin/artisans');
-  await screen.findByRole('heading', { name: artisan.nomAffichage });
+  const { approuverNom, approuver, titreDetail } = textes.admin;
+  ouvrirSite('/admin/artisans/9');
+  await titre(titreDetail(artisan.nomAffichage));
   cliquer(approuverNom(artisan.nomAffichage));
   cliquer(approuver);
   expect(await screen.findByText(textes.erreurs.conflit)).toBeTruthy();
-  expect(await screen.findByText(vide)).toBeTruthy();
+  expect(await screen.findByText(textes.suite.artisan.VERIFIE)).toBeTruthy();
+});
+
+describe('filtre des listes de la personne', () => {
+  const filtree = 'GET /api/clients/moi/demandes?statut=ANNULEE&page=0';
+
+  it('sans résultat, propose de tout afficher', async () => {
+    fauxServeur({
+      [SESSION]: connecte('CLIENT'),
+      [DEMANDES]: [200, { ...pageDe(), total: 0 }],
+      [filtree]: [200, pageDe()],
+    });
+    ouvrirSite('/demandes?statut=ANNULEE');
+    expect(await screen.findByText(textes.listes.sansResultat)).toBeTruthy();
+    expect(screen.getByLabelText<HTMLSelectElement>(textes.admin.statut).value).toBe('ANNULEE');
+    fireEvent.click(screen.getByRole('link', { name: textes.listes.effacer }));
+    expect(await screen.findByText(textes.demandes.vide)).toBeTruthy();
+    expect(screen.queryByLabelText(textes.admin.statut)).toBeNull();
+  });
 });

@@ -53,7 +53,7 @@ describe('versements de l’artisan', () => {
     );
   });
 
-  it('au retour, relit l’état chez le prestataire et montre le détail d’un versement', async () => {
+  it('au retour, relit l’état chez le prestataire et mène au détail d’un versement', async () => {
     const appels = fauxServeur({
       ...communs('ARTISAN'),
       [`POST ${COMPTE}/actualisation`]: compte('ACTIF'),
@@ -64,9 +64,8 @@ describe('versements de l’artisan', () => {
     expect(appels.some((a) => a.methode === 'GET' && a.chemin === COMPTE)).toBe(false);
     expect(screen.queryByRole('button', { name: t.activer })).toBeNull();
     expect(await screen.findByText(/108,00/)).toBeTruthy();
-    expect(screen.getByText(/12,00/)).toBeTruthy();
     const lien = screen.getByRole('link', { name: tp.mission(4) });
-    expect(lien.getAttribute('href')).toBe('/artisan/missions/4');
+    expect(lien.getAttribute('href')).toBe('/artisan/versements/4');
   });
 
   it('lien expiré : l’artisan peut reprendre son inscription', async () => {

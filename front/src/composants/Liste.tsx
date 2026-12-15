@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import type { Page } from '../api/schemas';
 import { textes } from '../textes';
 import { Donnees } from './Donnees';
@@ -59,12 +59,13 @@ function Pagination({ page, total }: { page: number; total: number }) {
   );
 }
 
-/** Lien vers une autre page qui garde les critères de recherche de l'adresse. */
+/** Lien vers une autre page ; il garde les critères de recherche et la section affichée. */
 function useVersPage() {
   const [parametres] = useSearchParams();
+  const { hash } = useLocation();
   return (numero: number) => {
     const suite = new URLSearchParams(parametres);
     suite.set('page', String(numero));
-    return `?${suite.toString()}`;
+    return { search: suite.toString(), hash };
   };
 }

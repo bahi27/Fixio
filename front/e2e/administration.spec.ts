@@ -60,6 +60,8 @@ test('un compte se retrouve par son e-mail complet, la suspension demande confir
   // Attendre la liste filtrée : la liste complète peut contenir d'autres comptes « d*** ».
   await expect(admin.getByRole('heading', { name: masque })).toHaveCount(1);
   await expect(admin.getByText(dominique.email)).toHaveCount(0);
+  await admin.getByRole('link', { name: masque }).click();
+  await expect(admin.getByRole('heading', { level: 1, name: `Compte : ${masque}` })).toBeVisible();
   await admin.getByRole('button', { name: `Suspendre ${masque}` }).click();
   const fenetre = admin.getByRole('dialog');
   await expect(fenetre).toBeVisible();
@@ -68,6 +70,9 @@ test('un compte se retrouve par son e-mail complet, la suspension demande confir
   await expect(admin.getByText(`${masque} est suspendu.`)).toBeVisible();
   await admin.getByRole('button', { name: `Réactiver ${masque}` }).click();
   await expect(admin.getByText(`${masque} est réactivé.`)).toBeVisible();
+  await admin.getByRole('link', { name: 'Historique' }).click();
+  await expect(admin.getByText('Compte réactivé')).toBeVisible();
+  await verifierAccessibilite(admin);
 });
 
 test('le journal garde la suspension et la réactivation', async () => {

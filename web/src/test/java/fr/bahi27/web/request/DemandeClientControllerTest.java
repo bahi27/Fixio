@@ -71,7 +71,7 @@ class DemandeClientControllerTest {
     controller.creer(requete, corps("Premiere"));
     controller.creer(requete, corps("Seconde"));
 
-    PageReponse<DemandeClientReponse> page = controller.lister(requete, 0, 1);
+    PageReponse<DemandeClientReponse> page = controller.lister(requete, null, 0, 1);
 
     assertThat(page.total()).isEqualTo(2);
     assertThat(page.elements()).hasSize(1);
@@ -80,7 +80,7 @@ class DemandeClientControllerTest {
 
   @Test
   void lister_refuse_une_page_de_plus_de_cinquante() {
-    assertThatThrownBy(() -> controller.lister(requete, 0, 51))
+    assertThatThrownBy(() -> controller.lister(requete, null, 0, 51))
         .isInstanceOf(RegleMetierException.class);
   }
 
@@ -100,7 +100,7 @@ class DemandeClientControllerTest {
 
     assertThatThrownBy(() -> controller.consulter(requeteAutreClient, id))
         .isInstanceOf(RessourceIntrouvableException.class);
-    assertThat(controller.lister(requeteAutreClient, 0, 20).total()).isZero();
+    assertThat(controller.lister(requeteAutreClient, null, 0, 20).total()).isZero();
   }
 
   private DemandeRequete corps(String titre) {

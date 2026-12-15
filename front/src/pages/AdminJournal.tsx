@@ -1,5 +1,5 @@
 import { lireJournal } from '../api/admin';
-import type { Filtres as Criteres } from '../api/admin';
+import type { Filtres as Criteres } from '../api/client';
 import type { EvenementAudit } from '../api/schemas';
 import { Details } from '../composants/Details';
 import { FiltreChoix, FiltreSaisie, Filtres, useListeFiltree } from '../composants/Filtres';

@@ -15,9 +15,10 @@ const { notifications: t } = textes;
 
 /** Page où mène une notification ; chaque participant a ses propres routes. */
 export function lienDe({ type, cibleId }: Notification, role: Role): string {
-  if (type === 'NOUVELLE_OFFRE') return `/demandes/${cibleId}`;
+  if (type === 'NOUVELLE_OFFRE') return `/demandes/${cibleId}#offres`;
   if (type === 'NOUVEL_AVIS') return '/artisan/profil';
-  return role === 'ARTISAN' ? `/artisan/missions/${cibleId}` : `/missions/${cibleId}`;
+  const mission = role === 'ARTISAN' ? `/artisan/missions/${cibleId}` : `/missions/${cibleId}`;
+  return type === 'NOUVEAU_MESSAGE' ? `${mission}#messages` : mission;
 }
 
 export function Notifications() {

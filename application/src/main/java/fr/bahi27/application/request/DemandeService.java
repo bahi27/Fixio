@@ -9,6 +9,7 @@ import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.common.Transaction;
 import fr.bahi27.domain.request.Demande;
 import fr.bahi27.domain.request.DemandeRepository;
+import fr.bahi27.domain.request.FiltreDemandes;
 import fr.bahi27.domain.request.LieuDemande;
 import fr.bahi27.domain.request.OffreRepository;
 import fr.bahi27.domain.request.StatutDemande;
@@ -101,8 +102,10 @@ public class DemandeService {
         });
   }
 
-  public PageResultat<Demande> listerSiennes(Long clientId, PageRequete page) {
-    return demandeRepository.trouverParClient(clientId, page);
+  /** statut nul : toutes ses demandes. */
+  public PageResultat<Demande> listerSiennes(
+      Long clientId, StatutDemande statut, PageRequete page) {
+    return demandeRepository.rechercher(new FiltreDemandes(statut, null, clientId, null), page);
   }
 
   public Demande consulterSienne(Long clientId, Long demandeId) {

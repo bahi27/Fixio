@@ -84,9 +84,9 @@ test('les formulaires du client marquent les champs obligatoires de l’API', as
   await verifierChamps(page, 'DemandeRequete');
   await page.getByLabel('Adresse', { exact: true }).selectOption({ label: 'Une autre adresse' });
   await verifierChamps(page, 'AdresseRequete');
-  await page.goto(`/missions/${etat.mission}`);
+  await page.goto(`/missions/${etat.mission}#messages`);
   await verifierChamps(page, 'MessageRequete');
-  await page.goto(`/missions/${etat.missionTerminee}`);
+  await page.goto(`/missions/${etat.missionVersee}#avis`);
   await verifierChamps(page, 'AvisRequete');
   await page.goto('/compte');
   await verifierChamps(page, 'SuppressionCompteRequete');
@@ -98,11 +98,14 @@ test('les formulaires de l’artisan marquent les champs obligatoires de l’API
 }) => {
   const page = await ouvrirSession(browser, 'artisan');
   await page.goto(`/artisan/demandes/${etat.demandeDisponible}`);
-  await verifierChamps(page, 'OffreRequete');
+  await page.getByRole('button', { name: 'Proposer une offre' }).click();
+  await verifierChamps(page.getByRole('dialog'), 'OffreRequete');
   await page.goto('/artisan/profil');
   await verifierChamps(page, 'SpecialiteRequete');
   await page.goto(`/artisan/missions/${etat.mission}`);
-  await verifierChamps(page, 'PlanificationRequete');
+  await page.getByText('Autres actions').click();
+  await page.getByRole('button', { name: 'Changer la date' }).click();
+  await verifierChamps(page.getByRole('dialog'), 'PlanificationRequete');
   await page.context().close();
 });
 
@@ -126,11 +129,8 @@ test('les motifs de l’administration suivent l’API', async ({ browser }) => 
     .first()
     .click();
   await verifierChamps(page.getByRole('dialog'), 'AnnulationMissionRequete');
-  await page.goto('/admin/comptes?role=CLIENT&statut=ACTIF');
-  await page
-    .getByRole('button', { name: /^Suspendre / })
-    .first()
-    .click();
+  await page.goto(`/admin/comptes/${etat.compte}`);
+  await page.getByRole('button', { name: /^Suspendre / }).click();
   const motif = page.getByRole('dialog').locator('[name="motif"]');
   await expect(motif).toHaveJSProperty('required', false);
   await expect(page.getByRole('dialog').locator('.etoile')).toHaveCount(0);
@@ -143,8 +143,12 @@ const ecrans: Record<'client' | 'artisan' | 'admin', (e: Etat) => string[]> = {
     '/demandes',
     '/demandes/nouvelle',
     `/demandes/${e.demandeAvecOffres}`,
+    `/demandes/${e.demandeBrouillon}`,
+    `/demandes/${e.demandeAvecOffres}/offres/${e.offreRecue}`,
     '/missions',
     `/missions/${e.mission}`,
+    `/missions/${e.missionTerminee}`,
+    `/missions/${e.missionVersee}`,
     '/compte',
     '/notifications',
   ],
@@ -153,22 +157,28 @@ const ecrans: Record<'client' | 'artisan' | 'admin', (e: Etat) => string[]> = {
     '/artisan/demandes',
     `/artisan/demandes/${e.demandeDisponible}`,
     '/artisan/offres',
+    `/artisan/offres/${e.offreEnvoyee}`,
     '/artisan/missions',
     `/artisan/missions/${e.mission}`,
+    `/artisan/missions/${e.missionVersee}`,
     '/artisan/versements',
+    `/artisan/versements/${e.missionVersee}`,
     '/artisan/paiements',
     '/artisan/profil',
   ],
-  admin: () => [
+  admin: (e) => [
     '/',
     '/admin/artisans',
+    `/admin/artisans/${e.artisanAVerifier}`,
     '/admin/comptes',
+    `/admin/comptes/${e.compte}`,
     '/admin/demandes',
     '/admin/offres',
     '/admin/missions',
     '/admin/avis',
     '/admin/messages',
     '/admin/paiements',
+    `/admin/paiements/${e.paiement}`,
     '/admin/versements',
     '/admin/comptes-versement',
     '/admin/journal',
@@ -177,14 +187,16 @@ const ecrans: Record<'client' | 'artisan' | 'admin', (e: Etat) => string[]> = {
 
 for (const role of ['client', 'artisan', 'admin'] as const) {
   test(`chaque écran ${role} a son titre, tient dans la page et passe axe`, async ({ browser }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(240_000);
     const page = await ouvrirSession(browser, role);
     const titres: string[] = [];
     for (const chemin of ecrans[role](etat)) {
       await page.setViewportSize({ width: 1280, height: 860 });
       await page.goto(chemin);
       await verifierAccessibilite(page);
-      titres.push(await page.getByRole('heading', { level: 1 }).innerText());
+      titres.push(await page.title());
+      await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+      if (/\/\d+$/.test(chemin)) await verifierPageDeDetail(page, chemin);
       for (const width of LARGEURS) await verifierMiseEnPage(page, chemin, width);
       // Le serveur accepte 120 requêtes par minute et par compte.
       await page.waitForTimeout(4_000);
@@ -194,19 +206,42 @@ for (const role of ['client', 'artisan', 'admin'] as const) {
   });
 }
 
+/** Gabarit des pages de détail : où suis-je, quoi faire, une seule action principale. */
+async function verifierPageDeDetail(page: Page, chemin: string) {
+  const etape = page.getByRole('region', { name: 'Prochaine étape' });
+  await expect(etape.locator('p').first(), chemin).toHaveText(/\.$/);
+  await expect(page.locator('main .bouton-principal:visible'), chemin).toHaveCount(1);
+  await expect(etape.locator('.bouton-principal:visible'), chemin).toBeVisible();
+  await expect(page.locator('.reperes dt'), chemin).not.toHaveCount(0);
+  expect(await page.locator('.reperes dt').count(), chemin).toBeLessThanOrEqual(3);
+  expect(await page.locator('.detail-section').count(), chemin).toBeLessThanOrEqual(5);
+  await expect(page.getByRole('navigation', { name: 'Fil d’Ariane' }), chemin).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Retour à la liste' }), chemin).toBeVisible();
+  const niveaux = await page
+    .locator('main :is(h1, h2, h3, h4):visible')
+    .evaluateAll((titres) => titres.map((titre) => Number(titre.tagName[1])));
+  const sauts = niveaux.filter((niveau, rang) => niveau > (niveaux[rang - 1] ?? 0) + 1);
+  expect(sauts, `${chemin} : niveaux de titres ${niveaux}`).toEqual([]);
+}
+
 /** Rien ne dépasse de l'écran, et chaque commande fait au moins 48 px de haut. */
 async function verifierMiseEnPage(page: Page, chemin: string, width: number) {
   await page.setViewportSize({ width, height: 860 });
-  const releve = await page.evaluate(() => {
-    const commandes = 'button, .bouton, .lien-menu, .onglets a, select, textarea, .champ input';
-    return {
-      largeur: document.documentElement.scrollWidth,
-      petites: [...document.querySelectorAll<HTMLElement>(commandes)]
-        .filter((e) => e.offsetParent && e.offsetHeight < 48)
-        .map((e) => `${e.innerText || e.id} : ${e.offsetHeight} px`),
-    };
-  });
-  expect(releve, `${chemin} en ${width} px`).toEqual({ largeur: width, petites: [] });
+  const releve = () =>
+    page.evaluate(() => {
+      const commandes =
+        'button, .bouton, .lien-menu, .onglets a, .menu-sections a, select, textarea, .champ input';
+      return {
+        largeur: document.documentElement.scrollWidth,
+        petites: [...document.querySelectorAll<HTMLElement>(commandes)]
+          .filter((e) => e.offsetParent && e.offsetHeight < 48)
+          .map((e) => `${e.innerText || e.id} : ${e.offsetHeight} px`),
+      };
+    });
+  // Au passage d'un téléphone à un ordinateur, les sections repliables deviennent un menu.
+  await expect
+    .poll(releve, { message: `${chemin} en ${width} px`, timeout: 2_000 })
+    .toEqual({ largeur: width, petites: [] });
 }
 
 test('le menu indique la section courante, aussi sur une page de détail', async ({ browser }) => {
@@ -214,5 +249,40 @@ test('le menu indique la section courante, aussi sur une page de détail', async
   await page.goto(`/demandes/${etat.demandeAvecOffres}`);
   const menu = page.getByRole('navigation', { name: 'Navigation principale' });
   await expect(menu.locator('[aria-current]')).toHaveText('Mes demandes');
+  await page.context().close();
+});
+
+test('une page de détail montre une section à la fois, et des sections repliables sur téléphone', async ({
+  browser,
+}) => {
+  const page = await ouvrirSession(browser, 'client');
+  await page.goto(`/missions/${etat.mission}`);
+  const menu = page.getByRole('navigation', { name: 'Sections de la page' });
+  await menu.getByRole('link', { name: 'Historique' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Historique' })).toBeFocused();
+  await expect(page.getByText('Mission créée')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Résumé' })).toBeHidden();
+  await verifierAccessibilite(page);
+
+  await page.setViewportSize({ width: 360, height: 860 });
+  await page.goto(`/missions/${etat.mission}`);
+  const messages = page.getByRole('button', { name: 'Messages' });
+  await expect(messages).toHaveAttribute('aria-expanded', 'false');
+  await messages.click();
+  await expect(page.getByLabel('Votre message')).toBeVisible();
+  await verifierAccessibilite(page);
+  await page.context().close();
+});
+
+test('le filtre par statut reste dans l’adresse et se retire', async ({ browser }) => {
+  const page = await ouvrirSession(browser, 'client');
+  await page.goto('/missions');
+  await page.getByLabel('Statut').selectOption({ label: 'Annulée' });
+  await page.getByRole('button', { name: 'Filtrer' }).click();
+  await expect(page).toHaveURL(/statut=ANNULEE/);
+  await expect(page.getByText('Aucun résultat avec ce statut.')).toBeVisible();
+  await page.getByRole('link', { name: 'Tout afficher' }).click();
+  await expect(page.getByRole('link', { name: /Mission n°/ }).first()).toBeVisible();
+  await expect(page.getByLabel('Statut')).toHaveValue('');
   await page.context().close();
 });

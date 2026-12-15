@@ -34,7 +34,8 @@ describe('vérification des artisans', () => {
   it('montre l’annuaire et les documents, et exige un motif pour refuser', async () => {
     const appels = fauxServeur({
       [SESSION]: ADMIN,
-      'GET /api/admin/artisans?statut=EN_ATTENTE&page=0': [200, pageDe(artisan)],
+      'GET /api/admin/artisans/9': [200, artisan],
+      'GET /api/admin/audit?cible=PROFIL_ARTISAN&cibleId=9&page=0': [200, pageDe()],
       'GET /api/admin/artisans/9/documents': [
         200,
         [
@@ -51,10 +52,10 @@ describe('vérification des artisans', () => {
       [CSRF]: [200, { jetonCsrf: 'abc' }],
       'PUT /api/admin/artisans/9/verification': [200, {}],
     });
-    ouvrirSite('/admin/artisans');
+    ouvrirSite('/admin/artisans/9#documents');
     const lien = await screen.findByRole('link', { name: admin.telecharger('kbis.pdf') });
     expect(lien.getAttribute('href')).toBe('/api/admin/artisans/9/documents/4/contenu');
-    expect(screen.getByText(admin.annuaires.INTROUVABLE)).toBeTruthy();
+    expect(screen.getAllByText(admin.annuaires.INTROUVABLE)).toBeTruthy();
     cliquer(admin.refuserNom(artisan.nomAffichage));
     const dialogue = fenetre(admin.refuserTitre(artisan.nomAffichage));
     fireEvent.click(dialogue.getByRole('button', { name: admin.refuser, hidden: true }));
@@ -78,30 +79,62 @@ describe('comptes', () => {
     creeLe: date,
   });
 
-  it('filtre par l’adresse, suspend sans motif et ne propose rien pour un administrateur', async () => {
-    const appels = fauxServeur({
+  const compteOuvert = (id: number, role: string, statut: string) => ({
+    [SESSION]: ADMIN,
+    [`GET /api/admin/utilisateurs/${id}`]: [200, compte(id, role, statut)] as [number, unknown],
+    [`GET /api/admin/audit?cible=UTILISATEUR&cibleId=${id}&page=0`]: [
+      200,
+      pageDe({
+        id: 1,
+        acteurId: 1,
+        action: 'UTILISATEUR_REACTIVE',
+        cible: 'UTILISATEUR',
+        cibleId: id,
+        detail: null,
+        adresseIp: null,
+        creeLe: date,
+      }),
+    ] as [number, unknown],
+  });
+
+  it('filtre la liste par l’adresse et ouvre la page du compte', async () => {
+    fauxServeur({
       [SESSION]: ADMIN,
-      'GET /api/admin/utilisateurs?page=0': [
-        200,
-        pageDe(compte(2, 'CLIENT', 'ACTIF'), compte(3, 'ADMIN', 'ACTIF')),
-      ],
+      'GET /api/admin/utilisateurs?page=0': [200, pageDe(compte(2, 'CLIENT', 'ACTIF'))],
       'GET /api/admin/utilisateurs?statut=SUSPENDU&page=0': [200, pageDe()],
+    });
+    ouvrirSite('/admin/comptes');
+    const lien = await screen.findByRole('link', { name: 'c2***@exemple.fr' });
+    expect(lien.getAttribute('href')).toBe('/admin/comptes/2');
+    fireEvent.change(screen.getByLabelText(admin.statut), { target: { value: 'SUSPENDU' } });
+    cliquer(admin.filtrer);
+    expect(await screen.findByText(comptes.vide)).toBeTruthy();
+  });
+
+  it('suspend un compte sans motif, et montre qui a agi sur lui', async () => {
+    const appels = fauxServeur({
+      ...compteOuvert(2, 'CLIENT', 'ACTIF'),
       [CSRF]: [200, { jetonCsrf: 'abc' }],
       'POST /api/admin/utilisateurs/2/suspension': [200, compte(2, 'CLIENT', 'SUSPENDU')],
     });
-    ouvrirSite('/admin/comptes');
-    await screen.findByRole('heading', { name: 'c2***@exemple.fr' });
-    expect(
-      screen.queryByRole('button', { name: comptes.suspendreNom('c3***@exemple.fr') }),
-    ).toBeNull();
+    ouvrirSite('/admin/comptes/2');
+    await screen.findByRole('heading', { name: comptes.titreDetail('c2***@exemple.fr') });
     cliquer(comptes.suspendreNom('c2***@exemple.fr'));
     const dialogue = fenetre(comptes.suspendreTitre('c2***@exemple.fr'));
     fireEvent.click(dialogue.getByRole('button', { name: comptes.suspendre, hidden: true }));
     await waitFor(() => expect(appels.some(({ methode }) => methode === 'POST')).toBe(true));
     expect(appels.find(({ methode }) => methode === 'POST')?.corps).toEqual({ motif: null });
-    fireEvent.change(screen.getByLabelText(admin.statut), { target: { value: 'SUSPENDU' } });
-    cliquer(admin.filtrer);
-    expect(await screen.findByText(comptes.vide)).toBeTruthy();
+    expect(screen.getByText(textes.journal.actions.UTILISATEUR_REACTIVE ?? '')).toBeTruthy();
+    expect(screen.getByText(textes.detail.compte(1))).toBeTruthy();
+  });
+
+  it('ne propose pas de suspendre un administrateur', async () => {
+    fauxServeur(compteOuvert(3, 'ADMIN', 'ACTIF'));
+    ouvrirSite('/admin/comptes/3');
+    await screen.findByRole('heading', { name: comptes.titreDetail('c3***@exemple.fr') });
+    expect(
+      screen.queryByRole('button', { name: comptes.suspendreNom('c3***@exemple.fr') }),
+    ).toBeNull();
   });
 });
 

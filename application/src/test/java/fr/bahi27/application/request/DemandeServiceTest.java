@@ -195,7 +195,7 @@ class DemandeServiceTest {
     demandeService.creer(CLIENT, commande(specialiteId, adresseId));
     demandeService.creer(AUTRE_CLIENT, commande(specialiteId, ajouterAdresse(AUTRE_CLIENT)));
 
-    PageResultat<Demande> page = demandeService.listerSiennes(CLIENT, new PageRequete(0, 1));
+    PageResultat<Demande> page = demandeService.listerSiennes(CLIENT, null, new PageRequete(0, 1));
 
     assertEquals(2, page.total());
     assertEquals(1, page.elements().size());

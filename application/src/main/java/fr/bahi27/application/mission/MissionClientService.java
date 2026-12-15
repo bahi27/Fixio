@@ -45,8 +45,10 @@ public class MissionClientService {
     this.reglesPaiement = reglesPaiement;
   }
 
-  public PageResultat<Mission> listerSiennes(Long clientId, PageRequete page) {
-    return missionRepository.trouverParUtilisateur(clientId, page);
+  /** statut nul : toutes ses missions. */
+  public PageResultat<Mission> listerSiennes(
+      Long clientId, StatutMission statut, PageRequete page) {
+    return missionRepository.trouverParUtilisateur(clientId, statut, page);
   }
 
   /** Le telephone de l'artisan n'est lu que tant que la mission peut encore evoluer. */

@@ -7,6 +7,7 @@ import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.mission.FiltreMissions;
 import fr.bahi27.domain.mission.Mission;
 import fr.bahi27.domain.mission.MissionRepository;
+import fr.bahi27.domain.mission.StatutMission;
 import fr.bahi27.persistence.common.FiltresJpa;
 import java.util.Optional;
 import org.hibernate.exception.ConstraintViolationException;
@@ -44,10 +45,13 @@ public class MissionRepositoryJpa implements MissionRepository {
   }
 
   @Override
-  public PageResultat<Mission> trouverParUtilisateur(Long utilisateurId, PageRequete page) {
+  public PageResultat<Mission> trouverParUtilisateur(
+      Long utilisateurId, StatutMission statut, PageRequete page) {
     return versPage(
         springData.trouverParUtilisateur(
-            utilisateurId, PageRequest.of(page.numero(), page.taille(), TRI)));
+            utilisateurId,
+            statut == null ? null : statut.name(),
+            PageRequest.of(page.numero(), page.taille(), TRI)));
   }
 
   @Override
