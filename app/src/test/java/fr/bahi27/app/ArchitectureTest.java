@@ -43,8 +43,7 @@ class ArchitectureTest {
           .should()
           .dependOnClassesThat()
           .resideInAnyPackage("fr.bahi27.persistence..", "fr.bahi27.web..")
-          .because("l'application orchestre le domaine, elle ignore les adaptateurs")
-          .allowEmptyShould(true); // la couche application est encore vide en phase 0
+          .because("l'application orchestre le domaine, elle ignore les adaptateurs");
 
   @ArchTest
   static final ArchRule controllersSansRepository =

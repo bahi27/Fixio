@@ -16,7 +16,7 @@ interface MissionSpringData
   /**
    * Le client se deduit de la demande, l'artisan de l'offre : la mission ne les recopie pas. Une
    * seule sous-requete en "union all" passe par l'index unique de mission.offre_id ; deux "in"
-   * relies par "or" parcouraient toute la table (mesure : docs/index-postgresql.md).
+   * relies par "or" parcouraient toute la table (mesure : docs/decisions/007-index-mesures.md).
    */
   @Query(
       """

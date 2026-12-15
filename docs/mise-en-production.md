@@ -131,7 +131,7 @@ Tâche cron quotidienne (`crontab -e`) :
       stockage objet, ou `age`/`gpg` puis `rclone`. Les sauvegardes contiennent des
       données personnelles et les documents d'identité des artisans. Durée de
       conservation à fixer avec le juriste (par exemple 30 jours).
-- [ ] Alerte si aucune sauvegarde de moins de 26 heures (`docs/surveillance.md`).
+- [ ] Alerte si aucune sauvegarde de moins de 26 heures (voir « Surveillance »).
 
 ### 9. Restauration, testée pour de vrai
 
@@ -168,12 +168,12 @@ docker run --rm --network bahi27_default --env-file /opt/bahi27/sauvegarde.env \
 ### 10. Surveillance et alertes
 
 - [ ] Choisir l'outil (service de supervision externe, Grafana, alertes de l'hébergeur),
-      puis mettre en place les alertes de `docs/surveillance.md` : site, base, erreurs
+      puis mettre en place les alertes de la partie « Surveillance » : site, base, erreurs
       5xx, disque, sauvegardes, certificat, antivirus, remboursements à relancer.
 - [ ] Journaux : `docker compose logs`, au format JSON (ECS) sur `app`. Prévoir leur
       collecte et leur rotation (pilote `local` ou `json-file` avec `max-size`).
 - [ ] Activer `pg_stat_statements` et en faire une revue mensuelle
-      (`docs/index-postgresql.md`).
+      (`docs/decisions/007-index-mesures.md`).
 
 ### 11. Validation juridique
 
@@ -216,18 +216,85 @@ En **mode test**, sur une installation de recette accessible en HTTPS :
       d'accord :
       1. il active son compte ;
       2. un client paie, la mission se termine, le client confirme ;
-      3. le versement apparaît « Versé » dans Administration → Versements, et dans Stripe ;
+      3. le versement apparaît « Versé » dans Administration → Paiements → Versements, et dans Stripe ;
       4. annuler ce versement puis rembourser le client, et vérifier les deux dans Stripe.
-- [ ] Mettre en place les alertes de versement (`docs/surveillance.md`).
+- [ ] Mettre en place les alertes de versement (voir « Surveillance »).
 
 ### 13. Ouverture
 
 - [ ] Dernière sauvegarde et restauration d'essai réussies, alertes actives, textes
       validés.
 
+## Surveillance
+
+### Journaux
+
+- Par défaut, une ligne de texte par événement : date ISO 8601, fil, niveau, classe,
+  message.
+- **En production, choisir le JSON** avec `LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs`. Le
+  format est Elastic Common Schema, intégré à Spring Boot, sans dépendance. Chaque ligne
+  est un objet JSON : `@timestamp`, `log.level`, `log.logger`, `message`, `process`,
+  `service.version`.
+- Les journaux partent sur la sortie standard. L'hébergeur ou Docker les collecte
+  (`docker compose logs`, ou un pilote de journalisation vers la plateforme choisie).
+- Ce qui n'y figure jamais :
+  - mots de passe, adresse e-mail complète et jetons, vérifiés par
+    `JournauxSansDonneesSensiblesTest` ;
+  - motifs libres, journalisés « motif fourni ».
+
+### Santé
+
+| Adresse | Accès | Sens |
+| --- | --- | --- |
+| `/actuator/health` | public, sans détail | `UP` si l'application et la base répondent |
+| `/actuator/health/liveness` | public | le processus tourne : sinon, redémarrer le conteneur |
+| `/actuator/health/readiness` | public | prête à recevoir du trafic (la base répond) : sinon, ne plus lui envoyer de requêtes |
+
+L'image Docker du serveur ne contient pas `curl` (image distroless). La sonde de santé
+se fait donc depuis l'extérieur du conteneur : reverse proxy, orchestrateur, ou service
+de surveillance via le domaine public si le reverse proxy expose `/actuator/health`.
+L'exemple Caddy ne le fait pas.
+
+### Métriques
+
+- `/actuator/metrics` et `/actuator/metrics/{nom}` (Micrometer, JSON) sont **réservés au
+  rôle ADMIN**. Sans jeton, la réponse est 401 ; avec un autre rôle, 403.
+- Le reverse proxy ne transmet que `/api/*` : les métriques ne sont jamais publiques. On
+  les lit depuis le réseau privé, avec le jeton d'un administrateur.
+- Métriques utiles :
+  - `http.server.requests` (par `uri`, `status`, `outcome`) ;
+  - `jvm.memory.used` ;
+  - `hikaricp.connections.active` et `hikaricp.connections.pending` ;
+  - `process.cpu.usage` ;
+  - `disk.free` (par la santé).
+- **Proposition non appliquée** : pour Prometheus, ajouter
+  `io.micrometer:micrometer-registry-prometheus` (Apache 2.0, version gérée par Spring
+  Boot) au module `app`, puis exposer `prometheus` avec la même règle ADMIN, ou sur un
+  port de gestion privé.
+
+### Alertes à mettre en place
+
+| Alerte | Condition | Gravité | Réaction |
+| --- | --- | --- | --- |
+| Site injoignable | `/actuator/health` ≠ 200 pendant 2 minutes | critique | journaux du serveur, base, disque |
+| Base indisponible | `/actuator/health/readiness` ≠ 200 | critique | état de PostgreSQL, connexions |
+| Erreurs serveur | plus de 1 % de réponses 5xx sur 5 minutes (`http.server.requests`, `outcome=SERVER_ERROR`) | haute | journaux `ERROR` de `GlobalExceptionHandler` |
+| Paiement en panne | journaux « Prestataire de paiement indisponible » répétés | haute | statut de Stripe, clés |
+| Remboursement à relancer | journal « Remboursement du paiement … a relancer » | haute | relancer depuis Administration → Paiements |
+| Versement en échec | journal « Versement … a relancer » plus de 4 fois en une heure, ou versement à 20 tentatives | haute | Administration → Paiements → Versements : dernière erreur, puis « Relancer » |
+| Antivirus en panne | journaux « Analyse antivirus impossible » | haute | conteneur `clamav`, mise à jour des signatures |
+| Disque | moins de 15 % libre sur le volume des fichiers ou de la base | haute | purge, agrandissement |
+| Pool de connexions saturé | `hikaricp.connections.pending` > 0 pendant 5 minutes | moyenne | requêtes lentes (`pg_stat_statements`) |
+| Abus | rafales de journaux « Limite de debit … atteinte » | moyenne | adresse IP, blocage au reverse proxy |
+| Sauvegarde | aucune sauvegarde de moins de 26 h | critique | `deploiement/sauvegarde.sh`, espace disque |
+| Certificat | expiration dans moins de 14 jours | haute | renouvellement de Caddy, DNS |
+
+Les tâches planifiées prennent un bail dans la table `verrou_tache` : la colonne `instance` dit quelle
+instance a travaillé, et `jusqua` quand une autre pourra prendre la suite.
+
 ## Mise à jour d'une version
 
-1. Lire le rapport de la version (`docs/rapports/`) : migrations, nouvelles variables.
+1. Lire les changements (`git log <tag actuel>..<nouveau tag>`) : migrations, nouvelles variables.
 2. Faire une sauvegarde à la main (commande de l'étape 8).
 3. `git fetch && git checkout <nouveau tag>`
 4. `docker compose -f docker-compose.prod.yml --env-file prod.env up -d --build`
@@ -286,7 +353,7 @@ Une instance suffit au démarrage. Pour en lancer plusieurs derrière Caddy :
 4. Contrôle : `curl http://localhost:8080/actuator/health` répond `{"status":"UP"}`.
 5. Site : `cd front && npm ci && npm run build` (Node.js 24), puis copier `front/dist`
    dans le dossier servi par le proxy.
-6. Reverse proxy en dernier. `docs/Caddyfile.exemple` est une configuration Caddy 2
+6. Reverse proxy en dernier. `deploiement/Caddyfile.sans-docker.exemple` est une configuration Caddy 2
    complète pour ce cas.
 
 Ce que tout reverse proxy doit faire :
@@ -310,4 +377,4 @@ Ce que tout reverse proxy doit faire :
 - Fichiers sur disque local : un volume partagé est nécessaire à plusieurs instances.
 - Versements aux artisans établis en France seulement, en euros (`docs/paiement.md`).
 - Les métriques sont en JSON, réservées à l'ADMIN. Le format Prometheus est une
-  proposition non appliquée (`docs/surveillance.md`).
+  proposition non appliquée (voir « Surveillance »).

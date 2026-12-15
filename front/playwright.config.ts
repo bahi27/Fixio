@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * Parcours joués dans un navigateur, sur le site construit (mêmes en-têtes de sécurité qu'en
- * production) et le vrai serveur. Le serveur doit déjà tourner : voir README, « Tester le site ».
+ * production) et le vrai serveur. Le serveur doit déjà tourner : voir front/README.md.
  */
 export default defineConfig({
   testDir: 'e2e',

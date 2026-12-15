@@ -20,7 +20,7 @@ export default tseslint.config(
     },
   },
   {
-    // Règle du projet (AGENTS.md) : une fonction fait 20 lignes au plus.
+    // Règle du projet : une fonction fait 20 lignes au plus.
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['src/**/*.test.{ts,tsx}'],
     rules: {

@@ -3,7 +3,7 @@ package fr.bahi27.app.paiement;
 import java.util.Locale;
 
 public enum ModePaiement {
-  /** Defaut : aucun paiement en ligne, les missions se deroulent comme avant la phase 11. */
+  /** Defaut : aucun paiement en ligne, les missions se deroulent sans. */
   INACTIF,
   /** Stripe : cles obligatoires ; une cle live exige en plus BAHI27_STRIPE_LIVE=true. */
   STRIPE,

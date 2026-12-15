@@ -1,8 +1,8 @@
 # Configuration
 
 Toute la configuration passe par des variables d'environnement. Ce document est la liste
-de référence pour la production. Les valeurs par défaut du profil `dev` sont dans le
-README.
+de référence pour la production. Le profil `dev` (celui de `./run.sh`) a ses propres
+valeurs par défaut, plus bas.
 
 Les secrets (mots de passe, clés, `whsec_…`) vont dans `prod.env` ou le coffre de
 l'hébergeur, jamais dans le dépôt ni dans un message.
@@ -63,3 +63,48 @@ Lues seulement si `BAHI27_PAIEMENT_MODE=stripe`, sauf la commission. Mode d'empl
 Elles sont construites sur la **première** origine de `BAHI27_ORIGINES_AUTORISEES` :
 `<site>/artisan/versements?retour=1` et `?rafraichir=1`. L'adresse publique du site doit
 donc être la première de la liste.
+
+## Développement
+
+Valeurs du profil `dev` quand la variable est absente. `.env` (copie de `.env.example`) les remplace.
+
+| Variable | Par défaut | Effet |
+| --- | --- | --- |
+| `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME` | `localhost`, `5432`, `bahi27` | remplacent `DATABASE_URL` |
+| `DATABASE_USERNAME`, `DATABASE_PASSWORD` | `bahi27` | compte de la base locale |
+| `BAHI27_ORIGINES_AUTORISEES` | `http://localhost:5173,http://localhost:8080` | site et Swagger |
+| `BAHI27_ADMIN_EMAIL`, `BAHI27_ADMIN_MOT_DE_PASSE` | vides | aucun administrateur créé |
+| `BAHI27_STOCKAGE_DOSSIER` | `donnees/pieces-jointes` | ignoré par Git |
+| `BAHI27_COURRIEL_MODE` | `journal` | les e-mails s'affichent dans le terminal du serveur |
+| `BAHI27_PAIEMENT_MODE` | `simulation` | paiement accepté tout de suite, sans prestataire |
+| `BAHI27_API` | `http://localhost:8080` | site seulement : adresse du serveur pour `npm run dev` |
+| `CAPTURES`, `CAPTURES_SITE`, `ECRANS` | `apres`, `http://localhost:5173`, tous | `npm run captures` : sous-dossier, adresse du site, filtre sur le nom des écrans |
+
+## Déploiement avec Docker Compose
+
+Lues par `deploiement/`, pas par l'application. `DATABASE_URL` et `BAHI27_ORIGINES_AUTORISEES` en sont
+déduites.
+
+| Variable | Contenu |
+| --- | --- |
+| `BAHI27_DOMAINE` | domaine du site, obligatoire |
+| `BAHI27_EMAIL_ACME` | adresse donnée à Let's Encrypt pour le certificat, obligatoire |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | base, compte et mot de passe créés au premier démarrage |
+| `BAHI27_FICHIERS`, `BAHI27_SAUVEGARDE_JOURS` | sauvegarde : dossier des fichiers, jours gardés |
+| `BAHI27_RESTAURATION_CONFIRMEE` | `oui` pour autoriser une restauration, qui remplace les données |
+
+## Limites
+
+Réglables dans `application.yml` (`bahi27.limites.*`), comptées en mémoire par instance. Un dépassement
+répond 429 avec l'en-tête `Retry-After`, en secondes.
+
+| Règle | Valeur |
+| --- | --- |
+| Connexion | 5 essais par minute et par adresse IP |
+| Inscription | 5 par heure et par adresse IP |
+| Demandes d'e-mail (mot de passe oublié, confirmation) | 5 par heure et par adresse IP |
+| Messages de mission | 30 par heure et par compte |
+| Reste de l'API | 120 requêtes par minute et par utilisateur |
+
+D'autres limites sont des règles du métier, écrites dans le code : 20 demandes ouvertes par client,
+50 offres en attente par artisan, 5 photos par demande (5 Mo et 25 millions de pixels chacune).
