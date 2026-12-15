@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
+import { Icone } from './Icone';
 import { ContexteAnnonce } from './annonce';
 import type { Annoncer } from './annonce';
 
@@ -34,9 +35,11 @@ export function ZoneAnnonce({ children }: { children: ReactNode }) {
 /** Le bouton utilisé a souvent disparu : le message reprend le focus. */
 function Message({ annonce }: { annonce: Annonce }) {
   const bloc = useRef<HTMLParagraphElement>(null);
+  const erreur = annonce.ton === 'alerte';
   useEffect(() => bloc.current?.focus(), [annonce]);
   return (
-    <p ref={bloc} tabIndex={-1} className={annonce.ton}>
+    <p ref={bloc} tabIndex={-1} className={`${annonce.ton} ${erreur ? 'avec-erreur' : ''}`}>
+      {erreur && <Icone nom="alerte" />}
       {annonce.texte}
     </p>
   );

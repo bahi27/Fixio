@@ -63,7 +63,7 @@
   gap: 0.875rem;
   padding: var(--espace-2);
   border-radius: var(--rayon-grand);
-  background: var(--fond-doux);
+  background: var(--surface);
   font-weight: 600;
 }
 
@@ -75,7 +75,7 @@
   gap: var(--espace-2);
   padding: var(--espace-3);
   border-radius: var(--rayon-grand);
-  background: var(--accent-pale);
+  background: var(--couleur-principale-fond);
 }
 
 .bandeau-artisan h2 {
@@ -196,8 +196,8 @@
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 50%;
-  background: var(--accent-pale);
-  color: var(--accent);
+  background: var(--couleur-principale-fond);
+  color: var(--couleur-principale);
   font-weight: 700;
 }
 
@@ -220,7 +220,7 @@
 .offre-message {
   padding: 0.75rem;
   border-radius: var(--rayon);
-  background: var(--fond-doux);
+  background: var(--fond);
   font-size: var(--taille-petit);
 }
 
@@ -400,8 +400,15 @@
 .pied-de-page {
   margin-top: var(--espace-5);
   padding: var(--espace-4) 0;
-  border-top: 1px solid var(--bordure);
-  background: var(--fond-doux);
+  background: var(--texte);
+}
+
+.pied-de-page .largeur {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-2) var(--espace-4);
 }
 
 .pied-de-page ul {
@@ -413,6 +420,9 @@
   list-style: none;
 }
 
-.pied-de-page a {
-  color: var(--texte-secondaire);
+.pied-de-page li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hauteur-bouton);
+  color: var(--surface);
 }

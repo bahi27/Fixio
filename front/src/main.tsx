@@ -5,6 +5,7 @@ import { RouterProvider, createBrowserRouter } from 'react-router-dom';
 import { surSessionPerdue } from './api/client';
 import { CLE_SESSION, creerRequetes } from './api/requetes';
 import { routes } from './routes';
+import '@fontsource-variable/plus-jakarta-sans/wght.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/formulaires.css';

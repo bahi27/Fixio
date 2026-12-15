@@ -3,6 +3,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { messageDe } from '../api/erreurs';
 import { textes } from '../textes';
 import { Bouton } from './Bouton';
+import { Icone } from './Icone';
 
 interface Proprietes<T> {
   requete: UseQueryResult<T>;
@@ -15,7 +16,10 @@ export function Donnees<T>({ requete, children }: Proprietes<T>) {
   if (requete.isPending) return <Chargement />;
   return (
     <div role="alert" className="alerte">
-      <p>{messageDe(requete.error)}</p>
+      <p className="avec-erreur">
+        <Icone nom="alerte" />
+        {messageDe(requete.error)}
+      </p>
       <Bouton
         apparence="secondaire"
         enCours={requete.isFetching}

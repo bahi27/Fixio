@@ -7,6 +7,7 @@ import { NOM_APPLICATION } from './config';
 export const textes = {
   commun: {
     marque: NOM_APPLICATION,
+    versAccueil: `${NOM_APPLICATION}, aller à l’accueil`,
     allerAuContenu: 'Aller au contenu',
     chargement: 'Chargement en cours…',
     reessayer: 'Réessayer',

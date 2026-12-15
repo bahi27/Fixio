@@ -6,6 +6,7 @@ import { useSession } from '../auth/session';
 import { textes } from '../textes';
 import { Cloche } from './Cloche';
 import { Icone } from './Icone';
+import { Logo } from './Logo';
 import { MenuCompte } from './MenuCompte';
 import { Navigation } from './Navigation';
 import { Recherche } from './Recherche';
@@ -54,18 +55,6 @@ function BoutonMenu({ bouton, ouvert, basculer }: Bascule) {
       <Icone nom={ouvert ? 'fermer' : 'menu'} />
       {navigation.menu}
     </button>
-  );
-}
-
-function Logo() {
-  return (
-    <Link to="/" className="marque">
-      <svg className="marque-symbole" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-        <rect width="32" height="32" rx="8" />
-        <path d="M8 24V8h4.4l3.6 6.2L19.6 8H24v16h-4.2v-8.8L16 21.4l-3.8-6.2V24z" />
-      </svg>
-      {textes.commun.marque}
-    </Link>
   );
 }
 
