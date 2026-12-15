@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { lireAdresses } from '../api/compte';
 import { creerEtPublier } from '../api/creationDemande';
@@ -8,21 +8,23 @@ import type { AdressesCreees, Resultat } from '../api/creationDemande';
 import { schemaUrgence } from '../api/schemas';
 import type { Adresse } from '../api/schemas';
 import { useAnnoncer } from '../composants/annonce';
-import { Champ, ChampListe, ChampLong } from '../composants/Champ';
-import { ChampMetier } from '../composants/ChampMetier';
+import {
+  ChampPhotos,
+  ChampsAdresse,
+  ChampsBesoin,
+  ChampsBudget,
+  NOUVELLE,
+} from '../composants/ChampsDemande';
 import { Donnees } from '../composants/Donnees';
 import { Etape } from '../composants/Etape';
 import { Formulaire } from '../composants/Formulaire';
-import { useMetiers } from '../composants/metiers';
 import { Page } from '../composants/Page';
 import { useFormulaire } from '../composants/useFormulaire';
-import { jourDans } from '../format';
 import { choix, euros, jourFutur, photos, texte } from '../regles';
 import { textes } from '../textes';
 
 const { nouvelleDemande: t, erreurs } = textes;
 const PHOTOS_MAX = 5;
-const NOUVELLE = 'nouvelle';
 
 const besoin = z.object({
   titre: texte(120),
@@ -70,99 +72,6 @@ function FormulaireDemande({ adresses }: { adresses: Adresse[] }) {
         <ChampPhotos />
       </Etape>
     </Formulaire>
-  );
-}
-
-function ChampPhotos() {
-  return (
-    <Champ
-      nom="photos"
-      type="file"
-      etiquette={t.photos}
-      aide={t.photosAide}
-      accept="image/jpeg,image/png,image/webp"
-      multiple
-      facultatif
-    />
-  );
-}
-
-/** Le métier choisi depuis la recherche arrive dans l'adresse : `?metier=12`. */
-function ChampsBesoin() {
-  const metiers = useMetiers();
-  const choisi = useSearchParams()[0].get('metier') ?? '';
-  return (
-    <Etape numero={1} titre={t.etapeBesoin}>
-      <Champ nom="titre" etiquette={t.champTitre} aide={t.champTitreAide} maxLength={120} />
-      <Donnees requete={metiers}>
-        {(liste) => <ChampMetier etiquette={t.metier} metiers={liste} choisi={choisi} />}
-      </Donnees>
-      <ChampLong
-        nom="description"
-        etiquette={t.description}
-        aide={t.descriptionAide}
-        maxLength={5000}
-      />
-    </Etape>
-  );
-}
-
-function ChampsBudget() {
-  return (
-    <Etape numero={2} titre={t.etapeBudget}>
-      <Champ nom="budgetMinCentimes" etiquette={t.budgetMin} inputMode="decimal" />
-      <Champ nom="budgetMaxCentimes" etiquette={t.budgetMax} inputMode="decimal" />
-      <Champ nom="dateInterventionSouhaitee" type="date" etiquette={t.date} min={jourDans(1)} />
-      <ChampListe nom="urgence" etiquette={t.urgence} defaultValue="NORMALE">
-        {schemaUrgence.options.map((urgence) => (
-          <option key={urgence} value={urgence}>
-            {textes.urgences[urgence]}
-          </option>
-        ))}
-      </ChampListe>
-    </Etape>
-  );
-}
-
-interface ChoixAdresse {
-  adresses: Adresse[];
-  choisie: string;
-  surChoix: (valeur: string) => void;
-}
-
-function ChampsAdresse(proprietes: ChoixAdresse) {
-  return (
-    <Etape numero={3} titre={t.adresse}>
-      <p className="discret">{t.adresseAide}</p>
-      {proprietes.adresses.length > 0 && <AdressesConnues {...proprietes} />}
-      {proprietes.choisie === NOUVELLE && <SaisieAdresse />}
-    </Etape>
-  );
-}
-
-function AdressesConnues({ adresses, choisie, surChoix }: ChoixAdresse) {
-  return (
-    <ChampListe
-      nom="adresseId"
-      etiquette={t.adresseChoix}
-      value={choisie}
-      onChange={(evenement) => surChoix(evenement.target.value)}
-    >
-      {adresses.map(({ id, rue, codePostal, ville }) => (
-        <option key={id} value={id}>{`${rue}, ${codePostal} ${ville}`}</option>
-      ))}
-      <option value={NOUVELLE}>{t.nouvelleAdresse}</option>
-    </ChampListe>
-  );
-}
-
-function SaisieAdresse() {
-  return (
-    <>
-      <Champ nom="rue" etiquette={t.rue} autoComplete="address-line1" />
-      <Champ nom="codePostal" etiquette={t.codePostal} autoComplete="postal-code" />
-      <Champ nom="ville" etiquette={t.ville} autoComplete="address-level2" />
-    </>
   );
 }
 
