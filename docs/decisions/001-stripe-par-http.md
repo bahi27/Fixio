@@ -1,14 +1,12 @@
 # 001. Appeler Stripe par HTTP, sans bibliothèque
 
-**Contexte.** La consigne de la phase 13 dit le SDK Stripe « déjà présent ». Il ne l'est
-pas : depuis la phase 11, l'adaptateur appelle l'API avec le client HTTP de Java.
+**Contexte.** L'application fait huit appels à Stripe et lit ses webhooks.
 
-**Décision.** Garder l'appel HTTP. Tout ce qui est propre à Stripe est dans
-`app/…/paiement/`, derrière le port `Paiement` du domaine.
+**Choix.** Le client HTTP de Java, dans `app/…/paiement/`, derrière le port `Paiement` du domaine.
+
+**Écarté.** La bibliothèque officielle : une dépendance de plus à suivre, pour huit appels.
 
 **Conséquences.**
-- Aucune dépendance nouvelle à suivre, huit appels en tout.
-- La signature des webhooks et la lecture des événements sont à notre charge, donc
-  testées chez nous, contre un serveur HTTP local.
-- La version de l'API est celle du compte Stripe, car nous n'envoyons pas d'en-tête de
-  version. Avant de la changer dans Stripe, refaire la recette de `docs/paiement.md`.
+- La signature des webhooks et la lecture des événements sont à notre charge, donc testées ici.
+- La version de l'API est celle du compte Stripe. Avant de la changer, refaire la recette de
+  `docs/paiement.md`.
