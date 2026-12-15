@@ -1,12 +1,11 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { Mission, Page as PageResultats } from '../api/schemas';
 import { formaterDateHeure, formaterPrixCourt } from '../format';
 import { textes } from '../textes';
 import { Annonce, Vignette } from './Annonce';
 import { Liste } from './Liste';
 import { Page } from './Page';
-import { usePage } from './parametres';
 import { Statut } from './Statut';
+import { useListePaginee } from './listePaginee';
 
 const { missions: t } = textes;
 
@@ -19,12 +18,7 @@ interface Proprietes {
 
 /** Même liste pour le client et pour l'artisan. */
 export function ListeMissions({ chemin, lire, vide }: Proprietes) {
-  const page = usePage();
-  const requete = useQuery({
-    queryKey: ['missions', chemin, page],
-    queryFn: () => lire(page),
-    placeholderData: keepPreviousData,
-  });
+  const requete = useListePaginee(['missions', chemin], lire);
   return (
     <Page titre={t.titre}>
       <Liste requete={requete} vide={vide} grille>

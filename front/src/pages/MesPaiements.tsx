@@ -1,30 +1,21 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { lirePaiementsArtisan } from '../api/paiements';
 import type { Paiement } from '../api/schemas';
 import { Details } from '../composants/Details';
 import { Liste } from '../composants/Liste';
 import { Page } from '../composants/Page';
-import { usePage } from '../composants/parametres';
 import { Statut } from '../composants/Statut';
 import { formaterDate, formaterPrix } from '../format';
 import { textes } from '../textes';
+import { identifierParMission, useListePaginee } from '../composants/listePaginee';
 
 const { paiement: t } = textes;
 
 /** Paiements des missions de l'artisan : montant, état, dates ; rien sur le client. */
 export function MesPaiements() {
-  const page = usePage();
-  const requete = useQuery({
-    queryKey: ['mes-paiements', page],
-    queryFn: () => lirePaiementsArtisan(page),
-    placeholderData: keepPreviousData,
-    /** Un paiement par mission : le numéro de la mission sert de clé de liste. */
-    select: (resultat) => ({
-      ...resultat,
-      elements: resultat.elements.map((paiement) => ({ ...paiement, id: paiement.missionId })),
-    }),
-  });
+  const requete = useListePaginee(['mes-paiements'], (page) =>
+    lirePaiementsArtisan(page).then(identifierParMission),
+  );
   return (
     <Page titre={t.mesPaiements}>
       <Liste requete={requete} vide={t.vide}>

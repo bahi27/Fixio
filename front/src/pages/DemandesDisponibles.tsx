@@ -1,4 +1,3 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { lireDemandesDisponibles } from '../api/artisan';
 import { ErreurApi } from '../api/erreurs';
@@ -6,14 +5,13 @@ import { CarteDemandeArtisan } from '../composants/CartesDemandes';
 import { Icone } from '../composants/Icone';
 import { Liste } from '../composants/Liste';
 import { Page } from '../composants/Page';
-import { usePage } from '../composants/parametres';
 import { textes } from '../textes';
+import { useListePaginee } from '../composants/listePaginee';
 
 const { artisan: t } = textes;
 
 export function DemandesDisponibles() {
-  const page = usePage();
-  const requete = useDemandesDisponibles(page);
+  const requete = useDemandesDisponibles();
   return (
     <Page titre={t.demandesTitre}>
       {estRefus(requete.error) ? (
@@ -27,12 +25,8 @@ export function DemandesDisponibles() {
   );
 }
 
-export function useDemandesDisponibles(page: number) {
-  return useQuery({
-    queryKey: ['demandes-disponibles', page],
-    queryFn: () => lireDemandesDisponibles(page),
-    placeholderData: keepPreviousData,
-  });
+export function useDemandesDisponibles() {
+  return useListePaginee(['demandes-disponibles'], lireDemandesDisponibles);
 }
 
 /** Un artisan dont le profil n'est pas vérifié reçoit un refus : on lui dit quoi faire. */

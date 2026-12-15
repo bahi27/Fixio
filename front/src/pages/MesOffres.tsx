@@ -1,4 +1,3 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { lireMesOffres, retirerOffre } from '../api/artisan';
 import type { DemandeArtisan, OffreArtisan } from '../api/schemas';
 import type { NomIcone } from '../composants/Icone';
@@ -8,20 +7,15 @@ import { VignetteArtisan, useDemandeDisponible } from '../composants/CartesDeman
 import { Liste } from '../composants/Liste';
 import { iconeMetier, useMetiers } from '../composants/metiers';
 import { Page } from '../composants/Page';
-import { usePage } from '../composants/parametres';
 import { Statut } from '../composants/Statut';
 import { formaterDateCourte, formaterPrixCourt } from '../format';
 import { textes } from '../textes';
+import { useListePaginee } from '../composants/listePaginee';
 
 const { artisan: t, offresRecues } = textes;
 
 export function MesOffres() {
-  const page = usePage();
-  const requete = useQuery({
-    queryKey: ['mes-offres', page],
-    queryFn: () => lireMesOffres(page),
-    placeholderData: keepPreviousData,
-  });
+  const requete = useListePaginee(['mes-offres'], lireMesOffres);
   return (
     <Page titre={t.offresTitre}>
       <Liste requete={requete} vide={t.offresVide} grille>
