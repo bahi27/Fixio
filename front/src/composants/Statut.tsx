@@ -1,4 +1,6 @@
 import { textes } from '../textes';
+import { Icone } from './Icone';
+import type { NomIcone } from './Icone';
 
 type Valeur = keyof typeof textes.statuts;
 type Ton = 'actif' | 'positif' | 'attente' | 'negatif' | 'neutre';
@@ -24,9 +26,21 @@ const TONS: Partial<Record<Valeur, Ton>> = {
   REFUSE: 'negatif',
 };
 
-/** Pastille de statut : le mot dit l'état, la couleur ne fait que l'appuyer. */
+const ICONES: Record<Ton, NomIcone> = {
+  actif: 'fleche',
+  positif: 'coche',
+  attente: 'horloge',
+  negatif: 'fermer',
+  neutre: 'information',
+};
+
+/** Pastille de statut : l'icône et le mot disent l'état, la couleur ne fait que l'appuyer. */
 export function Statut({ valeur }: { valeur: Valeur }) {
+  const ton = TONS[valeur] ?? 'neutre';
   return (
-    <span className={`statut statut-${TONS[valeur] ?? 'neutre'}`}>{textes.statuts[valeur]}</span>
+    <span className={`statut statut-${ton}`}>
+      <Icone nom={ICONES[ton]} />
+      {textes.statuts[valeur]}
+    </span>
   );
 }

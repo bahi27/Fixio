@@ -4,8 +4,8 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  border-bottom: 1px solid var(--bordure);
-  background: var(--surface);
+  border-bottom: 1px solid var(--couleur-bordure);
+  background: var(--couleur-surface);
 }
 
 .en-tete-barre {
@@ -21,7 +21,7 @@
   align-items: center;
   gap: 0.5rem;
   min-height: var(--hauteur-bouton);
-  color: var(--texte);
+  color: var(--couleur-texte);
   font-family: var(--police-titres);
   font-size: 1.375rem;
   font-weight: 800;
@@ -32,16 +32,16 @@
 }
 
 .logo strong {
-  color: var(--couleur-principale);
+  color: var(--couleur-marque);
   font-weight: inherit;
 }
 
 .logo-inverse {
-  color: var(--surface);
+  color: var(--couleur-surface);
 }
 
 .logo-inverse strong {
-  color: var(--couleur-principale-claire);
+  color: var(--couleur-marque-claire);
 }
 
 /* Très petit écran : la marque seule, le nom reste lu par les lecteurs d'écran (nom du lien). */
@@ -71,7 +71,7 @@
 .recherche > .icone {
   position: absolute;
   left: 1rem;
-  color: var(--texte-secondaire);
+  color: var(--couleur-texte-secondaire);
   pointer-events: none;
 }
 
@@ -79,15 +79,15 @@
   width: 100%;
   min-height: var(--hauteur-bouton);
   padding: 0 3.5rem 0 2.75rem;
-  border: 1px solid var(--bordure-champ);
+  border: 1px solid var(--couleur-bordure-champ);
   border-radius: var(--rayon-pilule);
-  background: var(--fond);
-  color: var(--texte);
+  background: var(--couleur-fond);
+  color: var(--couleur-texte);
   font: inherit;
 }
 
 .recherche input::placeholder {
-  color: var(--texte-secondaire);
+  color: var(--couleur-texte-secondaire);
   opacity: 1;
 }
 
@@ -108,7 +108,7 @@
 .recherche-grande input {
   min-height: 3.75rem;
   padding-right: 9rem;
-  background: var(--surface);
+  background: var(--couleur-surface);
   box-shadow: var(--ombre-survol);
   font-size: 1.0625rem;
 }
@@ -149,7 +149,7 @@
   min-height: var(--hauteur-bouton);
   padding: 0.25rem 0.625rem;
   border-radius: var(--rayon);
-  color: var(--texte);
+  color: var(--couleur-texte);
   font-size: 0.8125rem;
   font-weight: 500;
   text-decoration: none;
@@ -157,13 +157,13 @@
 }
 
 .lien-menu:hover {
-  background: var(--fond);
+  background: var(--couleur-fond);
 }
 
 .lien-menu[aria-current] {
-  color: var(--couleur-principale);
+  color: var(--couleur-marque);
   font-weight: 700;
-  box-shadow: inset 0 -3px 0 var(--couleur-principale);
+  box-shadow: inset 0 -3px 0 var(--couleur-marque);
 }
 
 .compte .bouton {
@@ -175,7 +175,7 @@
   align-items: center;
   gap: 0.25rem;
   padding-left: var(--espace-1);
-  border-left: 1px solid var(--bordure);
+  border-left: 1px solid var(--couleur-bordure);
 }
 
 .compte-nom {
@@ -213,7 +213,7 @@
     flex-direction: column;
     align-items: stretch;
     padding: var(--espace-1) 0;
-    border-top: 1px solid var(--bordure);
+    border-top: 1px solid var(--couleur-bordure);
   }
 
   .menu[data-ouvert='true'] {
@@ -238,7 +238,7 @@
   }
 
   .lien-menu[aria-current] {
-    box-shadow: inset 3px 0 0 var(--couleur-principale);
+    box-shadow: inset 3px 0 0 var(--couleur-marque);
   }
 
   .cloche .pastille {
@@ -249,7 +249,7 @@
     flex-wrap: wrap;
     justify-content: space-between;
     padding: var(--espace-1) 0 0;
-    border-top: 1px solid var(--bordure);
+    border-top: 1px solid var(--couleur-bordure);
     border-left: 0;
   }
 }
@@ -261,7 +261,7 @@
   gap: 0 var(--espace-1);
   margin: 0 0 var(--espace-3);
   padding: 0;
-  border-bottom: 1px solid var(--bordure);
+  border-bottom: 1px solid var(--couleur-bordure);
   list-style: none;
 }
 
@@ -270,17 +270,17 @@
   align-items: center;
   min-height: var(--hauteur-bouton);
   padding: 0 0.75rem;
-  color: var(--texte);
+  color: var(--couleur-texte);
   font-weight: 500;
   text-decoration: none;
 }
 
 .onglets a:hover {
-  background: var(--fond);
+  background: var(--couleur-fond);
 }
 
 .onglets a[aria-current] {
-  color: var(--couleur-principale);
+  color: var(--couleur-marque);
   font-weight: 700;
-  box-shadow: inset 0 -3px 0 var(--couleur-principale);
+  box-shadow: inset 0 -3px 0 var(--couleur-marque);
 }

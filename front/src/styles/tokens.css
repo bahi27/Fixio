@@ -3,30 +3,30 @@
    * Une seule couleur de marque. Vert : réussite. Rouge : erreur ou action qui détruit ; il est proche
    * de la brique, donc toujours accompagné d'une icône et d'un texte.
    */
-  --couleur-principale: #c2410c;
-  --couleur-principale-survol: #9a3412;
-  --couleur-principale-fond: #fff1e8;
+  --couleur-marque: #c2410c;
+  --couleur-marque-survol: #9a3412;
+  --couleur-teinte: #fff1e8;
   /* « Pro » dans le logo posé sur un fond sombre. */
-  --couleur-principale-claire: #fdba8c;
-  --texte: #1f2430;
-  --texte-secondaire: #5a5348;
-  --fond: #f7f5f2;
-  --surface: #ffffff;
-  --bordure: #e4ded6;
+  --couleur-marque-claire: #fdba8c;
+  --couleur-texte: #1f2430;
+  --couleur-texte-secondaire: #5a5348;
+  --couleur-fond: #f7f5f2;
+  --couleur-surface: #ffffff;
+  --couleur-bordure: #e4ded6;
   /* Contour des champs : plus foncé que les autres bordures pour rester visible (3:1). */
-  --bordure-champ: #7a7166;
+  --couleur-bordure-champ: #7a7166;
 
   /* Pastilles de statut : texte foncé sur fond pâle, 4,5:1 au moins. */
-  --succes: #0f6b3a;
-  --succes-fond: #e8f3ec;
-  --erreur: #b3261e;
-  --erreur-fond: #fbeeed;
-  --attente: #7a4600;
-  --attente-fond: #fdf1dc;
-  --neutre: #5a5348;
-  --neutre-fond: #efebe5;
+  --couleur-succes: #0f6b3a;
+  --couleur-succes-fond: #e8f3ec;
+  --couleur-erreur: #b3261e;
+  --couleur-erreur-fond: #fbeeed;
+  --couleur-attente: #7a4600;
+  --couleur-attente-fond: #fdf1dc;
+  --couleur-neutre: #5a5348;
+  --couleur-neutre-fond: #efebe5;
 
-  --focus: #f5b800;
+  --couleur-focus: #f5b800;
 
   --police: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   /* Titres et logo seulement. Fichiers servis par le site : la CSP interdit tout appel externe. */
@@ -36,16 +36,17 @@
   --taille-titre: 1.75rem;
   --taille-titre-accueil: 2.5rem;
 
-  --rayon: 8px;
+  --rayon: 10px;
   --rayon-grand: 12px;
   --rayon-pilule: 999px;
   --ombre: 0 1px 2px rgb(31 36 48 / 6%), 0 1px 3px rgb(31 36 48 / 6%);
   --ombre-survol: 0 6px 16px rgb(31 36 48 / 10%);
   --ombre-fenetre: 0 20px 40px rgb(31 36 48 / 18%);
   /* Fond assombri derrière une fenêtre de confirmation. */
-  --voile: rgb(31 36 48 / 55%);
+  --couleur-voile: rgb(31 36 48 / 55%);
 
-  --hauteur-bouton: 48px;
+  --hauteur-bouton: 44px;
+  --hauteur-bouton-accueil: 52px;
   --hauteur-entete: 4.5rem;
   --espace-1: 0.5rem;
   --espace-2: 1rem;

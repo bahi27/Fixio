@@ -1,6 +1,4 @@
 import { Link } from 'react-router-dom';
-import marque from '../assets/logo-marque.svg';
-import marqueClaire from '../assets/logo-marque-clair.svg';
 import { textes } from '../textes';
 
 const nom = textes.commun.marque;
@@ -14,7 +12,7 @@ export function Logo({ inverse = false }: { inverse?: boolean }) {
       className={inverse ? 'logo logo-inverse' : 'logo'}
       aria-label={textes.commun.versAccueil}
     >
-      <img src={inverse ? marqueClaire : marque} alt="" width={36} height={36} />
+      <Marque fichier={inverse ? '/logo-marque-clair.svg' : '/logo-marque.svg'} />
       <span className="logo-nom">
         {nom.slice(0, dernierMot)}
         <strong>{nom.slice(dernierMot)}</strong>
@@ -22,3 +20,8 @@ export function Logo({ inverse = false }: { inverse?: boolean }) {
     </Link>
   );
 }
+
+/** Décorative : le nom du lien suffit aux lecteurs d'écran. */
+const Marque = ({ fichier }: { fichier: string }) => (
+  <img src={fichier} alt="" aria-hidden="true" width={36} height={36} />
+);

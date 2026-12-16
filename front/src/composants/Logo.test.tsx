@@ -5,7 +5,7 @@ import { Logo } from './Logo';
 
 const afficher = (inverse?: boolean) => {
   render(<Logo inverse={inverse} />, { wrapper: MemoryRouter });
-  return screen.getByRole('link', { name: 'Coup de Pro, aller à l’accueil' });
+  return screen.getByRole('link', { name: 'Coup de Pro, accueil' });
 };
 
 afterEach(cleanup);
@@ -19,7 +19,9 @@ describe('Logo', () => {
   });
 
   it('garde une image décorative : le nom du lien suffit aux lecteurs d’écran', () => {
-    expect(afficher().querySelector('img')?.getAttribute('alt')).toBe('');
+    const image = afficher().querySelector('img');
+    expect(image?.getAttribute('alt')).toBe('');
+    expect(image?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('prend la marque claire sur un fond sombre', () => {

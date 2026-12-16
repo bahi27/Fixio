@@ -9,7 +9,7 @@
   align-items: center;
   margin: 0 0 var(--espace-1);
   padding: 0;
-  color: var(--texte-secondaire);
+  color: var(--couleur-texte-secondaire);
   font-size: var(--taille-petit);
   list-style: none;
 }
@@ -48,7 +48,7 @@
 }
 
 .reperes dt {
-  color: var(--texte-secondaire);
+  color: var(--couleur-texte-secondaire);
   font-size: var(--taille-petit);
 }
 
@@ -65,15 +65,15 @@
   align-items: center;
   margin: 0 0 var(--espace-4);
   padding: var(--espace-3);
-  border-left: 4px solid var(--couleur-principale);
+  border-left: 4px solid var(--couleur-marque);
   border-radius: var(--rayon);
-  background: var(--couleur-principale-fond);
+  background: var(--couleur-teinte);
 }
 
 .prochaine-etape > .icone {
   width: 1.75rem;
   height: 1.75rem;
-  color: var(--couleur-principale);
+  color: var(--couleur-marque);
 }
 
 .prochaine-etape h2 {
@@ -124,9 +124,9 @@
   width: max-content;
   max-width: 80vw;
   padding: var(--espace-2);
-  border: 1px solid var(--bordure);
+  border: 1px solid var(--couleur-bordure);
   border-radius: var(--rayon);
-  background: var(--surface);
+  background: var(--couleur-surface);
   box-shadow: var(--ombre-survol);
 }
 
@@ -157,7 +157,7 @@
   padding: 0 var(--espace-2);
   border-left: 3px solid transparent;
   border-radius: var(--rayon);
-  color: var(--texte);
+  color: var(--couleur-texte);
   text-decoration: none;
 }
 
@@ -166,9 +166,9 @@
 }
 
 .menu-sections a[aria-current] {
-  border-left-color: var(--couleur-principale);
-  background: var(--couleur-principale-fond);
-  color: var(--couleur-principale);
+  border-left-color: var(--couleur-marque);
+  background: var(--couleur-teinte);
+  color: var(--couleur-marque);
   font-weight: 700;
 }
 
@@ -176,9 +176,9 @@
   min-width: 0;
   margin: 0;
   padding: var(--espace-3);
-  border: 1px solid var(--bordure);
+  border: 1px solid var(--couleur-bordure);
   border-radius: var(--rayon-grand);
-  background: var(--surface);
+  background: var(--couleur-surface);
 }
 
 .detail-section > h2 {
@@ -213,7 +213,7 @@
   width: 0.75rem;
   height: 0.75rem;
   border-radius: 50%;
-  background: var(--couleur-principale);
+  background: var(--couleur-marque);
   content: '';
 }
 
@@ -223,7 +223,7 @@
   bottom: 0;
   left: calc(0.375rem - 1px);
   width: 2px;
-  background: var(--bordure);
+  background: var(--couleur-bordure);
   content: '';
 }
 
@@ -240,7 +240,7 @@
 
 .chronologie time,
 .chronologie span {
-  color: var(--texte-secondaire);
+  color: var(--couleur-texte-secondaire);
   font-size: var(--taille-petit);
 }
 
@@ -284,8 +284,9 @@
 }
 
 .titre-lien a:focus-visible::after {
-  outline: 3px solid var(--focus);
-  box-shadow: 0 0 0 5px var(--texte);
+  outline: 3px solid var(--couleur-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--couleur-texte);
 }
 
 @media (width <= 56rem) {

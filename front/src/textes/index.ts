@@ -1,4 +1,4 @@
-import { NOM_APPLICATION } from './config';
+import { NOM_APPLICATION } from '../config/marque';
 
 /**
  * Tous les textes du site. Pour traduire le site, c'est le seul fichier à reprendre.
@@ -7,7 +7,7 @@ import { NOM_APPLICATION } from './config';
 export const textes = {
   commun: {
     marque: NOM_APPLICATION,
-    versAccueil: `${NOM_APPLICATION}, aller à l’accueil`,
+    versAccueil: `${NOM_APPLICATION}, accueil`,
     allerAuContenu: 'Aller au contenu',
     chargement: 'Chargement en cours…',
     reessayer: 'Réessayer',
