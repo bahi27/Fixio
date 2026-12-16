@@ -63,6 +63,7 @@ export const textes = {
     equipe: 'Notre équipe',
     compte: (id: number) => `Compte n° ${id}`,
     voirMission: 'Voir la mission',
+    voirDemande: 'Voir la demande',
     toutLeJournal: 'Voir toutes les actions dans le journal',
   },
   /** Listes de la personne : le même filtre partout. */

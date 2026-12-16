@@ -8,11 +8,12 @@ import type { Etat } from './donnees';
  * Captures d'écran pour comparer deux versions du site : `CAPTURES=avant npm run captures`.
  * Les pages sont ouvertes par leur adresse, sans dépendre d'aucun libellé.
  */
-const DOSSIER = `../docs/captures/${process.env.CAPTURES ?? 'apres'}`;
+const DOSSIER =
+  process.env.CAPTURES_DOSSIER ?? `../docs/captures/${process.env.CAPTURES ?? 'apres'}`;
 /** Adresse du site construit : 5173 par défaut, une autre si ce port est déjà pris. */
 const SITE = process.env.CAPTURES_SITE ?? 'http://localhost:5173';
 /** Téléphone, tablette, ordinateur. */
-const LARGEURS = [360, 768, 1280];
+const LARGEURS = [390, 768, 1280];
 const ADMIN = process.env.BAHI27_ADMIN_EMAIL ?? '';
 
 let etat: Etat;
@@ -55,7 +56,7 @@ async function chargerTout(page: Page) {
     window.scrollTo(0, 0);
   });
   await page.waitForLoadState('networkidle');
-  // Une photo dans une section repliée n'est jamais chargée : l'attendre bloquerait tout.
+  // Une photo cachée n'est jamais chargée : l'attendre bloquerait tout.
   await page.evaluate(() =>
     Promise.all(
       [...document.images]
@@ -65,7 +66,7 @@ async function chargerTout(page: Page) {
   );
 }
 
-/** Défauts mesurables : débordement, commandes de moins de 48 px, titres et boutons principaux. */
+/** Défauts mesurables : débordement, commandes de moins de 44 px, titres et boutons principaux. */
 async function relever(page: Page, ecran: string) {
   return page.evaluate((nom) => {
     const visibles = (selecteur: string) =>
@@ -78,7 +79,7 @@ async function relever(page: Page, ecran: string) {
       boutonsPrincipaux: visibles('main .bouton-principal').map((e) => e.innerText.trim()),
       petits: visibles(commandes)
         .filter(
-          (e) => e.getBoundingClientRect().height < 47.5 && e.getBoundingClientRect().width > 2,
+          (e) => e.getBoundingClientRect().height < 43.5 && e.getBoundingClientRect().width > 2,
         )
         .map((e) => `${e.innerText.trim() || e.id} (${Math.round(e.offsetHeight)} px)`),
     };

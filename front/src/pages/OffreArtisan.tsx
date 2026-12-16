@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { lireMonOffre, retirerOffre } from '../api/artisan';
 import type { DemandeArtisan, OffreArtisan as Offre } from '../api/schemas';
 import { ActionConfirmee } from '../composants/Action';
@@ -51,7 +52,11 @@ function Contenu({ offre, demande }: Proprietes) {
       <BoiteEtape etape={OFFRE_ARTISAN[offre.statut]} />
       <ResumeDetail lignes={resume(offre, demande)} />
       {demande && (
-        <SectionDetail id="description" titre={titres.description}>
+        <SectionDetail
+          id="description"
+          titre={titres.description}
+          actions={<VoirDemande id={demande.id} />}
+        >
           <p className="texte-libre">{demande.description}</p>
         </SectionDetail>
       )}
@@ -60,6 +65,13 @@ function Contenu({ offre, demande }: Proprietes) {
     </>
   );
 }
+
+/** Les photos du client sont sur la page de sa demande. */
+const VoirDemande = ({ id }: { id: number }) => (
+  <Link to={`/artisan/demandes/${id}`} className="bouton bouton-secondaire">
+    {titres.voirDemande}
+  </Link>
+);
 
 const MonOffre = ({ offre }: { offre: Offre }) => (
   <SectionDetail

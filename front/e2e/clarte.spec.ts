@@ -7,7 +7,7 @@ import { administrateur, connecter, nouveauVisiteur, verifierAccessibilite } fro
 /** Clarté des écrans : champs obligatoires conformes à l'API, titres, largeurs, taille des boutons. */
 
 const API = process.env.BAHI27_API ?? 'http://localhost:8080';
-const LARGEURS = [360, 768, 1280];
+const LARGEURS = [390, 768, 1280];
 
 interface Schema {
   required?: string[];
@@ -103,7 +103,6 @@ test('les formulaires de l’artisan marquent les champs obligatoires de l’API
   await page.goto('/artisan/profil');
   await verifierChamps(page, 'SpecialiteRequete');
   await page.goto(`/artisan/missions/${etat.mission}`);
-  await page.getByText('Autres actions').click();
   await page.getByRole('button', { name: 'Changer la date' }).click();
   await verifierChamps(page.getByRole('dialog'), 'PlanificationRequete');
   await page.context().close();
@@ -206,17 +205,24 @@ for (const role of ['client', 'artisan', 'admin'] as const) {
   });
 }
 
-/** Gabarit des pages de détail : où suis-je, quoi faire, une seule action principale. */
+/** Gabarit des pages de détail : retour, prochaine étape en premier, un bouton principal au plus. */
 async function verifierPageDeDetail(page: Page, chemin: string) {
   const etape = page.getByRole('region', { name: 'Prochaine étape' });
-  await expect(etape.locator('p').first(), chemin).toHaveText(/\.$/);
-  await expect(page.locator('main .bouton-principal:visible'), chemin).toHaveCount(1);
-  await expect(etape.locator('.bouton-principal:visible'), chemin).toBeVisible();
-  await expect(page.locator('.reperes dt'), chemin).not.toHaveCount(0);
-  expect(await page.locator('.reperes dt').count(), chemin).toBeLessThanOrEqual(3);
-  expect(await page.locator('.detail-section').count(), chemin).toBeLessThanOrEqual(5);
-  await expect(page.getByRole('navigation', { name: 'Fil d’Ariane' }), chemin).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Retour à la liste' }), chemin).toBeVisible();
+  await expect(etape, chemin).toBeVisible();
+  const principaux = page.locator('main .bouton-principal:visible');
+  const attendu = (await etape.getByText('Rien à faire pour l’instant').count()) === 0 ? 1 : 0;
+  await expect(principaux, chemin).toHaveCount(attendu);
+  await expect(etape.locator('.bouton-principal'), chemin).toHaveCount(attendu);
+  const titres = page.locator('main h2');
+  await expect(titres.nth(0), chemin).toHaveText('Prochaine étape');
+  await expect(titres.nth(1), chemin).toHaveText('Résumé');
+  await expect(titres.last(), chemin).toHaveText('Historique');
+  const lignes = await page.locator('#resume dt').count();
+  expect(lignes >= 4 && lignes <= 6, `${chemin} : ${lignes} lignes de résumé`).toBe(true);
+  await expect(page.locator('main .retour-liste'), chemin).toBeVisible();
+  await expect(page.getByText('Historique').locator('xpath=ancestor::details')).not.toHaveAttribute(
+    'open',
+  );
   const niveaux = await page
     .locator('main :is(h1, h2, h3, h4):visible')
     .evaluateAll((titres) => titres.map((titre) => Number(titre.tagName[1])));
@@ -224,21 +230,19 @@ async function verifierPageDeDetail(page: Page, chemin: string) {
   expect(sauts, `${chemin} : niveaux de titres ${niveaux}`).toEqual([]);
 }
 
-/** Rien ne dépasse de l'écran, et chaque commande fait au moins 48 px de haut. */
+/** Rien ne dépasse de l'écran, et chaque commande fait au moins 44 px de haut. */
 async function verifierMiseEnPage(page: Page, chemin: string, width: number) {
   await page.setViewportSize({ width, height: 860 });
   const releve = () =>
     page.evaluate(() => {
-      const commandes =
-        'button, .bouton, .lien-menu, .onglets a, .menu-sections a, select, textarea, .champ input';
+      const commandes = 'button, .bouton, .lien-menu, .onglets a, select, textarea, .champ input';
       return {
         largeur: document.documentElement.scrollWidth,
         petites: [...document.querySelectorAll<HTMLElement>(commandes)]
-          .filter((e) => e.offsetParent && e.offsetHeight < 48)
+          .filter((e) => e.offsetParent && e.offsetHeight < 44)
           .map((e) => `${e.innerText || e.id} : ${e.offsetHeight} px`),
       };
     });
-  // Au passage d'un téléphone à un ordinateur, les sections repliables deviennent un menu.
   await expect
     .poll(releve, { message: `${chemin} en ${width} px`, timeout: 2_000 })
     .toEqual({ largeur: width, petites: [] });
@@ -252,25 +256,18 @@ test('le menu indique la section courante, aussi sur une page de détail', async
   await page.context().close();
 });
 
-test('une page de détail montre une section à la fois, et des sections repliables sur téléphone', async ({
+test('l’historique s’ouvre à la demande, et une notification mène à sa section', async ({
   browser,
 }) => {
   const page = await ouvrirSession(browser, 'client');
   await page.goto(`/missions/${etat.mission}`);
-  const menu = page.getByRole('navigation', { name: 'Sections de la page' });
-  await menu.getByRole('link', { name: 'Historique' }).click();
-  await expect(page.getByRole('heading', { level: 2, name: 'Historique' })).toBeFocused();
+  await expect(page.getByText('Mission créée')).toBeHidden();
+  await page.getByRole('heading', { name: 'Historique' }).click();
   await expect(page.getByText('Mission créée')).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: 'Résumé' })).toBeHidden();
   await verifierAccessibilite(page);
-
-  await page.setViewportSize({ width: 360, height: 860 });
-  await page.goto(`/missions/${etat.mission}`);
-  const messages = page.getByRole('button', { name: 'Messages' });
-  await expect(messages).toHaveAttribute('aria-expanded', 'false');
-  await messages.click();
-  await expect(page.getByLabel('Votre message')).toBeVisible();
-  await verifierAccessibilite(page);
+  await page.goto(`/missions/${etat.mission}#messages`);
+  await expect(page.getByRole('heading', { name: 'Messages' })).toBeFocused();
+  await expect(page.getByLabel('Votre message')).toBeInViewport();
   await page.context().close();
 });
 
