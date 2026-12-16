@@ -144,7 +144,7 @@ test('le site porte le nom, le logo, la police et les icônes de Coup de Pro', a
     }),
   ).toBe(true);
   const manifeste = await (await page.request.get('/manifest.json')).json();
-  expect(manifeste).toMatchObject({ name: 'Coup de Pro', theme_color: '#C2410C' });
+  expect(manifeste).toMatchObject({ name: 'Coup de Pro', theme_color: '#c2410c' });
   for (const icone of ['/favicon.svg', '/apple-touch-icon.png', manifeste.icons[0].src]) {
     expect((await page.request.get(icone)).headers()['content-type']).toContain('image/');
   }

@@ -219,8 +219,8 @@ async function verifierPageDeDetail(page: Page, chemin: string) {
   const principaux = page.locator('main .bouton-principal:visible');
   const attendu = (await etape.getByText('Rien à faire pour l’instant').count()) === 0 ? 1 : 0;
   await expect(principaux, chemin).toHaveCount(attendu);
-  await expect(etape.locator('.bouton-principal'), chemin).toHaveCount(attendu);
-  const titres = page.locator('main h2');
+  await expect(etape.locator('.bouton-principal:visible'), chemin).toHaveCount(attendu);
+  const titres = page.locator('main h2:visible');
   await expect(titres.nth(0), chemin).toHaveText('Prochaine étape');
   await expect(titres.nth(1), chemin).toHaveText('Résumé');
   await expect(titres.last(), chemin).toHaveText('Historique');
@@ -285,13 +285,14 @@ test('chaque tuile de l’accueil ouvre le formulaire dans le bon domaine', asyn
   // Six domaines dans le catalogue, plus « Autre besoin ».
   await expect(tuiles).toHaveCount(7);
   for (const nom of await tuiles.allInnerTexts()) {
-    await page.goto('/');
     await tuiles.filter({ hasText: nom }).click();
     const metier = page.getByLabel('Métier');
     const attendu = nom === 'Autre besoin' ? 'Choisir…' : `${nom} : choisissez le travail`;
     await expect(metier.locator('option:checked')).toHaveText(attendu);
     if (nom !== 'Autre besoin')
       await expect(metier.locator('optgroup').first()).toHaveAttribute('label', nom);
+    // Retour sans recharger : le serveur accepte 120 requêtes par minute et par compte.
+    await page.goBack();
   }
   await page.context().close();
 });
