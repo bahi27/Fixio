@@ -231,6 +231,13 @@
   padding-bottom: 0;
 }
 
+.chronologie + a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hauteur-bouton);
+  margin-top: var(--espace-1);
+}
+
 .chronologie time,
 .chronologie span {
   color: var(--texte-secondaire);

@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, FocusEvent, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { textes } from '../textes';
 import { Icone } from './Icone';
@@ -108,9 +108,14 @@ function Reperes({ reperes }: Pick<Corps, 'reperes'>) {
   );
 }
 
+/** Le menu se referme dès que la personne passe à autre chose, sauf dans une fenêtre qu'il ouvre. */
+function refermer({ currentTarget, relatedTarget }: FocusEvent<HTMLDetailsElement>) {
+  if (relatedTarget && !currentTarget.contains(relatedTarget)) currentTarget.open = false;
+}
+
 function AutresActions({ children }: { children: ReactNode }) {
   return (
-    <details className="autres-actions">
+    <details className="autres-actions" onBlur={refermer}>
       <summary className="bouton bouton-secondaire">{t.autresActions}</summary>
       <div className="autres-actions-liste">{children}</div>
     </details>
