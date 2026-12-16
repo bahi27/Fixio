@@ -15,10 +15,11 @@ technique : la dernière colonne fait le lien. Les textes du site sont tous dans
 | Mission | travaux confiés à un artisan, créée quand une offre est acceptée | `Mission` |
 | Intervention | le travail sur place, à la date de la mission | `planification`, `demarrage`, `fin` |
 | Paiement | argent payé par le client pour une mission | `PaiementMission` |
-| Versement | argent envoyé à l'artisan, commission déduite | `TransfertArtisan` |
-| Compte de versement | compte de l'artisan chez le prestataire de paiement | `CompteVersement` |
+| Mes paiements (artisan), versement (administration) | argent envoyé à l'artisan, commission déduite | `TransfertArtisan` |
+| Recevoir mes paiements (artisan), compte de versement (administration) | compte de l'artisan chez le prestataire de paiement | `CompteVersement` |
 | Commission du site | part gardée par la plateforme | `Commission` |
 | Contestation, paiement contesté | le client conteste le paiement auprès de sa banque | `litige` |
+| Artisan vérifié | entreprise déclarée et en activité, profil accepté par l'équipe | `StatutVerification.VERIFIE` |
 | Vérification | contrôle du SIRET et des documents avant les premières offres | `StatutVerification` |
 | Avis | note de 1 à 5 et commentaire du client après une mission | `Avis` |
 | Message signalé | message qu'un participant trouve anormal | `signalement` |
@@ -29,9 +30,9 @@ technique : la dernière colonne fait le lien. Les textes du site sont tous dans
 | Mot affiché | Sens |
 | --- | --- |
 | Prochaine étape | une phrase : ce que la personne doit faire ou attendre |
-| Autres actions | menu des actions secondaires |
-| Zone sensible | actions qui annulent ou retirent, toujours avec confirmation |
-| Résumé, Messages, Paiement, Historique, Documents, Photos, Avis, Offres reçues | noms des sections, les mêmes partout |
+| Rien à faire pour l'instant | la personne attend quelqu'un d'autre ; la ligne suivante dit qui |
+| Résumé | 4 à 6 lignes : prix, date, personne, lieu |
+| Description du problème, Offres (ou Votre offre), Paiement, Messages, Avis, Historique | noms des sections, toujours dans cet ordre |
 
 ## Les statuts
 
@@ -48,10 +49,16 @@ technique : la dernière colonne fait le lien. Les textes du site sont tous dans
 
 ## Les mots à ne pas afficher
 
+Les mots techniques interdits au visiteur, au client et à l'artisan sont dans
+`front/src/textes/mots-interdits.ts`. Les tests les cherchent dans les textes et dans les pages. Seule
+exception : « Numéro SIRET », à l'inscription de l'artisan.
+
 | Ne pas écrire | Écrire |
 | --- | --- |
-| libérer le paiement, transfert, virement | verser à l'artisan, versement |
-| séquestre, fonds bloqués | « nous gardons l'argent jusqu'à la fin de la mission » |
+| libérer le paiement, transfert, virement | payer l'artisan ; verser, versement (administration) |
+| SIRET contrôlé | « Artisan vérifié : entreprise déclarée et en activité » |
+| données de localisation supprimées | « Vos photos ne révèlent pas où vous habitez » |
+| séquestre, fonds bloqués | « Paiement sécurisé : l'artisan est payé quand le travail est terminé » |
 | litige, dispute | contestation, paiement contesté |
 | onboarding, compte Connect | inscription, compte de versement |
 | modération, modérer | masquer, classer le signalement |

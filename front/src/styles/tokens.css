@@ -32,6 +32,7 @@
   /* Titres et logo seulement. Fichiers servis par le site : la CSP interdit tout appel externe. */
   --police-titres: 'Plus Jakarta Sans Variable', var(--police);
   --taille-texte: 1rem;
+  --taille-accueil: 1.125rem;
   --taille-petit: 0.875rem;
   --taille-titre: 1.75rem;
   --taille-titre-accueil: 2.5rem;
@@ -53,7 +54,8 @@
   --espace-3: 1.5rem;
   --espace-4: 2.5rem;
   --espace-5: 4rem;
-  --largeur: 72rem;
+  /* 1120 px de contenu, plus les marges des côtés. */
+  --largeur: 73rem;
   --largeur-detail: 52rem;
   --largeur-texte: 40rem;
   --largeur-formulaire: 34rem;

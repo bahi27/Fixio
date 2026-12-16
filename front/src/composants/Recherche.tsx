@@ -6,22 +6,16 @@ import { Icone } from './Icone';
 const { recherche: t } = textes;
 
 /** Recherche d'un métier dans le catalogue. Le résultat mène au formulaire de demande. */
-export function Recherche({ grande = false }: { grande?: boolean }) {
-  const soumettre = useSoumission();
-  const id = grande ? 'recherche-accueil' : 'recherche';
-  const classe = grande ? 'recherche recherche-grande' : 'recherche';
+export function Recherche() {
   return (
-    <form role="search" className={classe} onSubmit={soumettre}>
-      <label htmlFor={id} className="visuellement-cache">
+    <form role="search" className="recherche" onSubmit={useSoumission()}>
+      <label htmlFor="recherche" className="visuellement-cache">
         {t.etiquette}
       </label>
       <Icone nom="recherche" />
-      <Saisie id={id} exemple={grande ? t.exemple : t.exempleCourt} />
-      <button
-        type="submit"
-        className={grande ? 'bouton bouton-principal' : 'bouton bouton-discret'}
-      >
-        {grande ? t.bouton : <Icone nom="fleche" titre={t.bouton} />}
+      <Saisie />
+      <button type="submit" className="bouton bouton-discret">
+        <Icone nom="fleche" titre={t.bouton} />
       </button>
     </form>
   );
@@ -37,9 +31,16 @@ function useSoumission() {
 }
 
 /** Reprend la recherche en cours, et repart à neuf quand elle change. */
-function Saisie({ id, exemple }: { id: string; exemple: string }) {
+function Saisie() {
   const texte = useSearchParams()[0].get('q') ?? '';
   return (
-    <input key={texte} id={id} name="q" type="search" placeholder={exemple} defaultValue={texte} />
+    <input
+      key={texte}
+      id="recherche"
+      name="q"
+      type="search"
+      placeholder={t.exemple}
+      defaultValue={texte}
+    />
   );
 }

@@ -2,13 +2,14 @@
 
 Le site web (React, TypeScript, Vite).
 
-| Dossier                          | Contenu                                                                   |
-| -------------------------------- | ------------------------------------------------------------------------- |
-| `src/pages`, `src/composants`    | une page par fichier ; champs, boutons, listes, menus                     |
-| `src/api`                        | seul endroit qui appelle le serveur ; chaque réponse est vérifiée par zod |
-| `src/auth`                       | session et accès par rôle                                                 |
-| `src/textes.ts`, `src/config.ts` | tous les textes affichés ; nom de l'application                           |
-| `src/styles`                     | couleurs et tailles dans `tokens.css`, jamais ailleurs                    |
+| Dossier                       | Contenu                                                                           |
+| ----------------------------- | --------------------------------------------------------------------------------- |
+| `src/pages`, `src/composants` | une page par fichier ; champs, boutons, listes, menus                             |
+| `src/api`                     | seul endroit qui appelle le serveur ; chaque réponse est vérifiée par zod         |
+| `src/auth`                    | session et accès par rôle                                                         |
+| `src/textes`                  | tous les textes : `fr.ts` (accueil, sécurité), `legaux.ts`, `index.ts` (le reste) |
+| `src/config/marque.ts`        | nom de l'application                                                              |
+| `src/styles`                  | couleurs et tailles dans `tokens.css`, jamais ailleurs                            |
 
 **Lancer** : `npm ci`, puis `npm run dev`, avec le serveur sur le port 8080 (sinon `BAHI27_API`).
 
@@ -18,5 +19,5 @@ développement (des comptes y sont créés) et un serveur lancé avec `BAHI27_AN
 deux variables `BAHI27_ADMIN_…` du serveur doivent aussi être définies dans le terminal des tests.
 
 **Ajouter une page** : le fichier dans `src/pages`, sa route dans `src/routes.tsx`, son entrée de menu dans
-`src/composants/sections.ts`, ses textes dans `src/textes.ts` avec les mots de `docs/vocabulaire.md`.
-Une page de détail utilise `PageDetail` et `CorpsDetail` (décision 011).
+`src/composants/sections.ts`, ses textes dans `src/textes` avec les mots de `docs/vocabulaire.md`.
+Une page de détail utilise `PageDetail`, `BoiteEtape` et `SectionDetail` (décision 013).

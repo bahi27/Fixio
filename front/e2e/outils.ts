@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect } from '@playwright/test';
 import type { Browser, Page } from '@playwright/test';
+import { motsInterditsDans } from '../src/textes/mots-interdits';
 
 export const MOT_DE_PASSE = 'quatre mots faciles a retenir';
 
@@ -56,6 +57,12 @@ export async function verifierAccessibilite(page: Page) {
   const regles = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   const { violations } = await new AxeBuilder({ page }).withTags(regles).analyze();
   expect(violations.map(({ id, nodes }) => `${id} : ${nodes[0]?.html}`)).toEqual([]);
+}
+
+/** Aucun mot technique dans le texte que la personne voit. */
+export async function verifierVocabulaire(page: Page) {
+  const texte = await page.locator('body').innerText();
+  expect(motsInterditsDans(texte), page.url()).toEqual([]);
 }
 
 /** Compte administrateur créé par le serveur à son démarrage, à partir des mêmes variables. */

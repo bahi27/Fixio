@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { textes } from '../textes';
+import { motsInterditsDans } from '../textes/mots-interdits';
 
 const corpsErreur = z.object({
   message: z.string(),
@@ -41,7 +42,7 @@ export function messageDe(erreur: unknown): string {
 function messagePour(reponse: Response, corps: CorpsErreur): string {
   const statut = reponse.status;
   if (statut === 429) return messageAttente(reponse, corps.message);
-  if (statut >= 500) return textes.erreurs.serveur;
+  if (statut >= 500) return textes.erreurs.inattendue;
   const fixes: Record<number, string> = {
     401: textes.erreurs.sessionExpiree,
     403: textes.erreurs.interdit,
@@ -63,6 +64,9 @@ function messageAttente(reponse: Response, message: string): string {
   return textes.erreurs.tropDeRequetes(attente);
 }
 
+/** Un message encore inconnu du site s'affiche tel quel, sauf s'il est technique. */
 function traduire(message: string): string {
-  return textes.serveur[message] ?? (message || textes.erreurs.inattendue);
+  const connu = textes.serveur[message];
+  if (connu) return connu;
+  return message && motsInterditsDans(message).length === 0 ? message : textes.erreurs.inattendue;
 }

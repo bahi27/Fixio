@@ -74,7 +74,7 @@ function Informations({ profil }: { profil: Profil }) {
   return (
     <Details
       lignes={[
-        [t.siret, profil.numeroSiret],
+        [t.siretEnregistre, profil.numeroSiret],
         [t.ville, profil.villeIntervention],
         [t.description, profil.description ?? t.sansDescription],
       ]}

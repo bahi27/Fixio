@@ -14,12 +14,12 @@ import {
 test('les pages légales sont liées en pied de page et marquées comme modèles', async ({ page }) => {
   await page.goto('/');
   const pied = page.getByRole('navigation', { name: 'Informations légales' });
-  for (const titre of [
-    'Conditions générales d’utilisation',
-    'Politique de confidentialité',
-    'Mentions légales',
-  ]) {
-    await pied.getByRole('link', { name: titre }).click();
+  for (const [lien, titre] of [
+    ['Conditions d’utilisation', 'Conditions générales d’utilisation'],
+    ['Confidentialité', 'Politique de confidentialité'],
+    ['Mentions légales', 'Mentions légales'],
+  ] as const) {
+    await pied.getByRole('link', { name: lien }).click();
     await expect(page.getByRole('heading', { level: 1, name: titre })).toBeVisible();
     await expect(
       page.getByText(/MODÈLE — texte provisoire à faire valider par un juriste/),

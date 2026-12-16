@@ -1,0 +1,67 @@
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, expect, test } from 'vitest';
+import { fauxServeur, pageDe, refus, utilisateur } from '../tests/serveur';
+import { ouvrirSite } from '../tests/site';
+import { textes } from '../textes';
+
+const { accueil } = textes;
+const CATALOGUE = {
+  'GET /api/categories?page=0&taille=50': [
+    200,
+    pageDe({ id: 1, nom: 'Plomberie' }, { id: 2, nom: 'Peinture' }),
+  ],
+  'GET /api/specialites?page=0&taille=50': [
+    200,
+    pageDe({ id: 10, categorieId: 1, nom: 'Fuite' }, { id: 20, categorieId: 2, nom: 'Murs' }),
+  ],
+} satisfies Parameters<typeof fauxServeur>[0];
+
+afterEach(cleanup);
+
+test('un visiteur voit une tuile par domaine, puis les explications du service', async () => {
+  fauxServeur({ 'GET /api/auth/session': [401, refus('')], ...CATALOGUE });
+  ouvrirSite('/');
+  const besoins = await screen.findByRole('region', { name: accueil.besoins.titre });
+  await waitFor(() => expect(within(besoins).getAllByRole('link')).toHaveLength(3));
+  expect(
+    within(besoins)
+      .getAllByRole('link')
+      .map((tuile) => [tuile.textContent, tuile.getAttribute('href')]),
+  ).toEqual([
+    ['Plomberie', '/demandes/nouvelle?domaine=1'],
+    ['Peinture', '/demandes/nouvelle?domaine=2'],
+    [accueil.besoins.autre, '/demandes/nouvelle'],
+  ]);
+  for (const { titre } of [accueil.etapes, accueil.confiance, accueil.exemples, accueil.artisans]) {
+    expect(screen.getByRole('heading', { level: 2, name: titre })).toBeTruthy();
+  }
+});
+
+test('un client retrouve les tuiles sans les explications', async () => {
+  fauxServeur({
+    'GET /api/auth/session': [200, { utilisateur: utilisateur('CLIENT') }],
+    'GET /api/clients/moi/demandes?page=0': [200, pageDe()],
+    ...CATALOGUE,
+  });
+  ouvrirSite('/');
+  await screen.findByRole('button', { name: textes.navigation.deconnexion });
+  expect(screen.getByRole('heading', { name: accueil.besoins.titre })).toBeTruthy();
+  expect(screen.queryByRole('heading', { name: accueil.etapes.titre })).toBeNull();
+});
+
+test('le domaine choisi sur l’accueil vient en premier dans le formulaire', async () => {
+  fauxServeur({
+    'GET /api/auth/session': [200, { utilisateur: utilisateur('CLIENT') }],
+    'GET /api/utilisateurs/moi/adresses': [200, []],
+    ...CATALOGUE,
+  });
+  ouvrirSite('/demandes/nouvelle?domaine=2');
+  const metier = await screen.findByRole('combobox', {
+    name: new RegExp(textes.nouvelleDemande.metier),
+  });
+  const groupes = [...metier.querySelectorAll('optgroup')].map(({ label }) => label);
+  expect(groupes).toEqual(['Peinture', 'Plomberie']);
+  expect((metier as HTMLSelectElement).selectedOptions[0]?.textContent).toBe(
+    textes.commun.choisirDans('Peinture'),
+  );
+});

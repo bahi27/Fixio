@@ -1,4 +1,4 @@
-# 011. Un seul gabarit pour les pages de détail
+# 011. Un seul gabarit pour les pages de détail (remplacée par la 013)
 
 **Contexte.** Les pages de mission, de demande ou de paiement empilaient tout, sans ordre : on ne savait
 ni où l'on était ni quoi faire.

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { connecter, nouveauVisiteur, verifierAccessibilite } from './outils';
+import { connecter, nouveauVisiteur, verifierAccessibilite, verifierVocabulaire } from './outils';
 
 const PAGES_PUBLIQUES = [
   '/',
@@ -12,7 +12,12 @@ const PAGES_PUBLIQUES = [
   '/cgu',
   '/confidentialite',
   '/mentions-legales',
+  '/contact',
+  '/securite',
 ];
+
+/** Elles gardent leurs termes juridiques. */
+const PAGES_LEGALES = ['/cgu', '/confidentialite', '/mentions-legales'];
 
 for (const chemin of PAGES_PUBLIQUES) {
   test(`la page ${chemin} est accessible, sans erreur ni débordement`, async ({ page }) => {
@@ -21,10 +26,11 @@ for (const chemin of PAGES_PUBLIQUES) {
       if (ligne.text().includes('Content Security Policy')) refus.push(ligne.text());
     });
     page.on('pageerror', (erreur) => refus.push(erreur.message));
-    for (const width of [1280, 320]) {
+    for (const width of [1280, 390, 320]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto(chemin);
       await verifierAccessibilite(page);
+      if (!PAGES_LEGALES.includes(chemin)) await verifierVocabulaire(page);
       const largeur = await page.evaluate(() => document.documentElement.scrollWidth);
       expect(largeur).toBeLessThanOrEqual(width);
     }
@@ -98,16 +104,28 @@ test('sur un téléphone, le menu se replie et s’ouvre au clavier', async ({ p
   await expect(menu).toBeFocused();
 });
 
-test('la recherche trouve un métier et mène au formulaire de demande', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('searchbox', { name: 'Rechercher un artisan' }).fill('plombier');
-  await page.getByRole('button', { name: 'Rechercher' }).click();
+test('la présentation mène à ses parties, à la page Sécurité et aux pages du pied', async ({
+  page,
+}) => {
+  await page.goto('/connexion');
+  const enTete = page.getByRole('banner');
+  await enTete.getByRole('link', { name: 'Comment ça marche' }).click();
+  await expect(page.getByRole('heading', { name: 'Comment ça marche' })).toBeFocused();
+  await enTete.getByRole('link', { name: 'Pour les artisans' }).click();
+  await expect(page.getByRole('heading', { name: 'Vous êtes artisan ?' })).toBeFocused();
+  await page.getByRole('link', { name: 'En savoir plus sur la sécurité' }).click();
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Résultats pour « plombier »' }),
+    page.getByRole('heading', { level: 1, name: 'Sécurité et confiance' }),
   ).toBeVisible();
-  await verifierAccessibilite(page);
-  await page.getByRole('link', { name: /Fuite d’eau/ }).click();
-  // Un visiteur se connecte d'abord ; il revient ensuite au formulaire, métier choisi.
+  const pied = page.getByRole('contentinfo');
+  await expect(pied).toContainText('© Coup de Pro');
+  for (const nom of ['Conditions d’utilisation', 'Confidentialité', 'Mentions légales', 'Contact'])
+    await expect(pied.getByRole('link', { name: nom })).toBeVisible();
+});
+
+test('une tuile demande la connexion, puis ouvre le formulaire', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('main').getByRole('link', { name: 'Plomberie' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Se connecter' })).toBeVisible();
 });
 
@@ -126,7 +144,7 @@ test('le site porte le nom, le logo, la police et les icônes de Coup de Pro', a
     }),
   ).toBe(true);
   const manifeste = await (await page.request.get('/manifest.json')).json();
-  expect(manifeste).toMatchObject({ name: 'Coup de Pro', theme_color: '#C2410C' });
+  expect(manifeste).toMatchObject({ name: 'Coup de Pro', theme_color: '#c2410c' });
   for (const icone of ['/favicon.svg', '/apple-touch-icon.png', manifeste.icons[0].src]) {
     expect((await page.request.get(icone)).headers()['content-type']).toContain('image/');
   }

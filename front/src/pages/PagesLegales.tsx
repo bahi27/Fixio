@@ -1,6 +1,6 @@
 import { Page } from '../composants/Page';
 import { textes } from '../textes';
-import { CGU, CONFIDENTIALITE, MENTIONS_LEGALES } from '../textes/legaux';
+import { CGU, CONFIDENTIALITE, CONTACT, MENTIONS_LEGALES } from '../textes/legaux';
 import type { Section } from '../textes/legaux';
 
 const { legal } = textes;
@@ -33,3 +33,5 @@ export const Confidentialite = () => (
 export const MentionsLegales = () => (
   <PageLegale titre={legal.mentions} sections={MENTIONS_LEGALES} />
 );
+
+export const Contact = () => <PageLegale titre={legal.contact} sections={CONTACT} />;

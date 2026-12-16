@@ -1,8 +1,9 @@
 import { NOM_APPLICATION } from '../config/marque';
+import { accueil, securite } from './fr';
 
 /**
- * Tous les textes du site. Pour traduire le site, c'est le seul fichier à reprendre.
- * Les phrases qui contiennent une valeur sont des fonctions.
+ * Textes du site. L'accueil et la page Sécurité sont dans fr.ts, les pages légales dans legaux.ts. Les
+ * phrases qui contiennent une valeur sont des fonctions. Mots à éviter : mots-interdits.ts.
  */
 export const textes = {
   commun: {
@@ -17,6 +18,7 @@ export const textes = {
     champObligatoire: 'Champ obligatoire',
     afficherMotDePasse: 'Afficher le mot de passe',
     choisir: 'Choisir…',
+    choisirDans: (domaine: string) => `${domaine} : choisissez le travail`,
     pagePrecedente: 'Page précédente',
     pageSuivante: 'Page suivante',
     position: (page: number, total: number) => `Page ${page} sur ${total}`,
@@ -36,7 +38,9 @@ export const textes = {
     deconnexion: 'Se déconnecter',
     rubriques: (section: string) => `Rubriques : ${section}`,
     connecteEnTantQue: (prenom: string) => prenom,
-    deposer: 'Déposer une demande',
+    deposer: accueil.deposer,
+    commentCaMarche: accueil.etapes.titre,
+    pourLesArtisans: 'Pour les artisans',
     menu: 'Menu',
     monCompte: 'Mon compte',
     notifications: 'Notifications',
@@ -81,14 +85,14 @@ export const textes = {
       demandes: ['Demandes disponibles', 'Les travaux demandés par des clients dans vos métiers.'],
       offres: ['Mes offres', 'Les prix que vous avez proposés et la réponse des clients.'],
       missions: ['Mes missions', 'Les travaux que les clients vous ont confiés.'],
-      argent: ['Versements', 'L’argent de vos missions.'],
+      argent: ['Mes paiements', 'L’argent de vos missions.'],
       versements: [
-        'Mes versements',
+        'Mes paiements',
         `L’argent que ${NOM_APPLICATION} vous envoie après chaque mission, commission déduite.`,
       ],
       paiements: [
         'Paiements des clients',
-        'Ce que les clients ont payé pour vos missions, avant que l’argent vous soit versé.',
+        'Ce que les clients ont payé pour vos missions, avant que vous receviez l’argent.',
       ],
       profil: ['Mon profil', 'Votre entreprise, vos métiers et vos avis.'],
     },
@@ -126,9 +130,7 @@ export const textes = {
   },
   recherche: {
     etiquette: 'Rechercher un artisan',
-    exemple: 'Plombier, serrurier, peintre…',
-    /** Version courte pour la barre étroite de l'en-tête. */
-    exempleCourt: 'Métier, travaux…',
+    exemple: 'Métier, travaux…',
     bouton: 'Rechercher',
     titre: 'Tous les métiers',
     resultats: (texte: string) => `Résultats pour « ${texte} »`,
@@ -150,8 +152,7 @@ export const textes = {
   erreurs: {
     resume: 'Corrigez les erreurs suivantes :',
     reseau: 'Connexion au service impossible. Vérifiez votre réseau, puis réessayez.',
-    serveur: 'Le service rencontre un problème. Réessayez dans quelques minutes.',
-    inattendue: 'Le service a renvoyé une réponse inattendue. Rechargez la page.',
+    inattendue: 'Une erreur est survenue. Réessayez dans un instant.',
     sessionExpiree: 'Connectez-vous pour continuer.',
     interdit: 'Votre compte ne permet pas cette action.',
     conflit:
@@ -182,25 +183,10 @@ export const textes = {
     validiteMax: 'Choisissez une date dans les 30 prochains jours.',
     budgetInverse: 'Saisissez un maximum au moins égal au minimum.',
     prixMax: 'Saisissez un prix de 100 000 € au maximum.',
-    siret: 'Saisissez les 14 chiffres du SIRET.',
+    siret: 'Saisissez les 14 chiffres de ce numéro.',
   },
-  accueil: {
-    titre: 'Un artisan vérifié pour vos travaux',
-    titreArtisan: 'Vos prochains chantiers',
-    titreAdmin: 'Administration',
-    metiers: 'Les métiers',
-    dernieresClient: 'Vos dernières demandes',
-    dernieresArtisan: 'Dernières demandes disponibles',
-    toutVoir: 'Tout voir',
-    garantiesTitre: 'Nos garanties',
-    garanties: [
-      ['verifie', 'SIRET contrôlé'],
-      ['cadenas', 'Adresse masquée avant accord'],
-      ['photo', 'Photos sans position GPS'],
-    ] as const,
-    artisanTitre: 'Vous êtes artisan ?',
-    artisanLien: 'Créer un compte artisan',
-  },
+  accueil,
+  securite,
   connexion: {
     titre: 'Se connecter',
     email: 'Adresse e-mail',
@@ -350,6 +336,10 @@ export const textes = {
     cgu: 'Conditions générales d’utilisation',
     confidentialite: 'Politique de confidentialité',
     mentions: 'Mentions légales',
+    lienCgu: 'Conditions d’utilisation',
+    lienConfidentialite: 'Confidentialité',
+    contact: 'Contact',
+    droits: `© ${NOM_APPLICATION}`,
     piedDePage: 'Informations légales',
   },
   inscription: {
@@ -424,13 +414,15 @@ export const textes = {
     urgenceAide: '« Urgent » si les travaux ne peuvent pas attendre quelques jours.',
     adresse: 'Adresse de l’intervention',
     adresseChoix: 'Adresse',
-    adresseAide: 'Avant votre accord, les artisans ne voient que la ville et le code postal.',
+    adresseAide:
+      'Votre adresse reste privée jusqu’à ce que vous choisissiez un artisan. D’ici là, seuls la ville et le code postal sont visibles.',
     nouvelleAdresse: 'Une autre adresse',
     rue: 'Numéro et rue',
     codePostal: 'Code postal',
     ville: 'Ville',
     photos: 'Photos',
-    photosAide: '5 photos au maximum, JPEG, PNG ou WebP, 5 Mo chacune.',
+    photosAide:
+      '5 photos au maximum, JPEG, PNG ou WebP, 5 Mo chacune. Vos photos ne révèlent pas où vous habitez.',
     tropDePhotos: 'Choisissez 5 photos au maximum.',
     envoyer: 'Publier la demande',
     photosRefusees: (noms: string) =>
@@ -460,7 +452,7 @@ export const textes = {
     valableJusquau: (date: string) => `Valable jusqu’au ${date}`,
     duree: (heures: string) => `${heures} de travail`,
     tarif: (prix: string) => `${prix} de l’heure`,
-    verifie: 'Vérifié',
+    verifie: 'Artisan vérifié : entreprise déclarée et en activité',
     titreDetail: (artisan: string) => `Offre de ${artisan}`,
     prix: 'Prix proposé',
     dureeEstimee: 'Durée estimée',
@@ -555,12 +547,12 @@ export const textes = {
     envoyee: 'Offre envoyée',
   },
   profil: {
-    creation: 'Notre équipe contrôle votre SIRET avant vos premières offres.',
+    creation: 'Notre équipe vérifie votre entreprise avant vos premières offres.',
     nomAffichage: 'Nom affiché aux clients',
     nomAffichageAide: 'Le nom de votre entreprise, ou le vôtre.',
     siret: 'Numéro SIRET',
-    siretAide:
-      'Le numéro à 14 chiffres de votre entreprise, écrit sur votre Kbis ou votre avis de situation. Jamais montré aux clients.',
+    siretEnregistre: 'Numéro d’entreprise',
+    siretAide: '14 chiffres, sur votre Kbis ou avis de situation. Jamais montré aux clients.',
     ville: 'Ville d’intervention',
     villeAide: 'La ville où vous travaillez le plus.',
     description: 'Présentation',
@@ -575,7 +567,7 @@ export const textes = {
     reexamenAide:
       'Corrigez ce qui est indiqué, demandez un nouvel examen, puis ajoutez au besoin un document.',
     reexamenDemande: 'Votre profil repart en vérification.',
-    verifie: 'Votre profil est vérifié.',
+    verifie: 'Artisan vérifié : entreprise déclarée et en activité.',
     metiersTitre: 'Mes métiers',
     metiersAide: 'Vous voyez les demandes de ces métiers.',
     metiersVide: 'Ajoutez au moins un métier pour voir des demandes.',
@@ -698,9 +690,9 @@ export const textes = {
     titre: 'Paiement',
     montant: 'Montant',
     payeLe: 'Payé le',
-    clotureLe: 'Versé ou remboursé le',
+    clotureLe: 'Envoyé ou remboursé le',
     payer: (prix: string) => `Payer ${prix}`,
-    aide: `${NOM_APPLICATION} garde l’argent et le verse à l’artisan quand vous confirmez la fin de la mission. Votre carte est saisie chez notre prestataire de paiement : nous ne la voyons pas.`,
+    aide: 'Paiement sécurisé : l’artisan est payé quand le travail est terminé. Votre carte est saisie chez notre prestataire de paiement : nous ne la voyons pas.',
     recu: 'Paiement reçu. L’artisan peut commencer.',
     attente: 'Paiement en cours de confirmation. La page se met à jour toute seule.',
     client: {
@@ -711,48 +703,48 @@ export const textes = {
     },
     artisan: {
       aPayer: 'Le client n’a pas encore payé : vous pourrez commencer après son paiement.',
-      PAYE: 'Le client a payé. L’argent vous sera versé quand il confirmera la fin de la mission.',
+      PAYE: 'Le client a payé. Vous serez payé quand il confirmera la fin de la mission.',
       LIBERE: 'Le client a confirmé la fin de la mission : l’argent vous revient.',
       REMBOURSE: 'Le paiement a été remboursé au client.',
     },
     litige: 'Paiement contesté : notre équipe examine la situation et décide.',
     confirmer: 'Confirmer la fin et payer l’artisan',
     confirmerTitre: 'Confirmer la fin de la mission ?',
-    confirmerTexte: 'L’argent sera versé à l’artisan. C’est définitif.',
+    confirmerTexte: 'L’artisan sera payé. C’est définitif.',
     confirme: 'Merci. L’argent revient maintenant à l’artisan.',
     versementClient: {
       EN_ATTENTE_COMPTE:
-        'L’artisan n’a pas encore activé la réception de ses paiements : l’argent lui sera versé après son activation. Vous n’avez rien à faire.',
-      EN_COURS: 'Le versement à l’artisan est en cours.',
-      A_RELANCER: 'Le versement à l’artisan est en cours.',
-      EFFECTUE: 'L’argent a été versé à l’artisan.',
-      ANNULE: 'Le versement à l’artisan est annulé.',
+        'L’artisan n’a pas encore activé la réception de ses paiements : il sera payé ensuite. Vous n’avez rien à faire.',
+      EN_COURS: 'Le paiement de l’artisan est en cours.',
+      A_RELANCER: 'Le paiement de l’artisan est en cours.',
+      EFFECTUE: 'L’artisan a été payé.',
+      ANNULE: 'Le paiement de l’artisan est annulé.',
     },
     versementArtisan: {
       EN_ATTENTE_COMPTE: 'L’argent vous attend : activez la réception de vos paiements.',
-      EN_COURS: 'Votre versement est en cours.',
-      A_RELANCER: 'Votre versement a pris du retard : une nouvelle tentative est prévue.',
-      EFFECTUE: 'Le versement est fait sur votre compte de paiement.',
-      ANNULE: 'Le versement est annulé.',
+      EN_COURS: 'L’argent est en route vers votre compte.',
+      A_RELANCER: 'Votre paiement a pris du retard : une nouvelle tentative est prévue.',
+      EFFECTUE: 'L’argent est arrivé sur votre compte de paiement.',
+      ANNULE: 'Ce paiement est annulé.',
     },
     compteInactifClient:
-      'L’artisan n’a pas encore activé la réception de ses paiements : après la fin de la mission, le versement attendra son activation.',
+      'L’artisan n’a pas encore activé la réception de ses paiements : après la fin de la mission, son argent attendra cette activation.',
     compteInactifArtisan:
-      'Votre compte de versement n’est pas actif : après la fin de la mission, l’argent attendra son activation.',
-    activerCompte: 'Activer mes versements',
+      'Vous n’avez pas encore activé la réception de vos paiements : après la fin de la mission, l’argent attendra.',
+    activerCompte: 'Recevoir mes paiements',
     vide: 'Aucun paiement pour l’instant. Un client paie après avoir accepté votre offre.',
     mission: (id: number) => `Mission n° ${id}`,
   },
   versements: {
     detail: 'Mon paiement',
     confirmee: 'Fin de la mission confirmée',
-    effectue: 'Argent versé',
-    annule: 'Versement annulé',
+    effectue: 'Argent reçu',
+    annule: 'Paiement annulé',
     compte: 'Recevoir mes paiements',
     aide: 'Votre identité et votre compte bancaire sont saisis chez notre prestataire de paiement. Nous ne les voyons pas et ne les gardons pas.',
     inactif: 'Le paiement en ligne n’est pas activé sur le site.',
     sansCompte:
-      'Vous n’avez pas encore de compte de versement. Sans lui, l’argent de vos missions reste en attente.',
+      'Vous n’avez pas encore indiqué où recevoir votre argent. Sans cela, l’argent de vos missions reste en attente.',
     etats: {
       EN_ATTENTE: 'Votre inscription n’est pas terminée : l’argent de vos missions attend.',
       ACTIF: 'Votre compte est actif : vous recevez l’argent après la fin confirmée d’une mission.',
@@ -763,13 +755,12 @@ export const textes = {
     activer: 'Recevoir mes paiements',
     continuer: 'Continuer mon inscription',
     historique: 'Historique',
-    vide: 'Aucun versement pour l’instant. L’argent arrive après la fin d’une mission.',
+    vide: 'Aucun paiement pour l’instant. L’argent arrive après la fin d’une mission.',
     voirMissions: 'Voir mes missions',
     brut: 'Payé par le client',
     commission: 'Commission du site',
     net: 'Vous recevez',
     creeLe: 'Fin confirmée le',
-    clotureLe: 'Versé ou annulé le',
   },
   versementsAdmin: {
     vide: 'Aucun versement ne correspond.',
@@ -779,6 +770,7 @@ export const textes = {
     tentatives: 'Tentatives',
     erreur: 'Dernière erreur',
     tenteLe: 'Dernière tentative le',
+    clotureLe: 'Versé ou annulé le',
     relancer: 'Relancer',
     relancerNom: (id: number) => `Relancer le versement n° ${id}`,
     relance: (id: number) => `Le versement n° ${id} a été relancé : son statut est à jour.`,
@@ -924,9 +916,9 @@ export const textes = {
     'Cette offre a expire': 'Cette offre a expiré.',
     'Vous avez deja fait une offre sur cette demande':
       'Vous avez déjà fait une offre sur cette demande.',
-    'Ce numero SIRET est deja utilise': 'Ce SIRET est déjà utilisé par un autre compte.',
-    "Le numero SIRET n'est pas valide": 'Ce SIRET n’est pas valide. Vérifiez les 14 chiffres.',
-    'Le numero SIRET doit contenir exactement 14 chiffres': 'Le SIRET contient 14 chiffres.',
+    'Ce numero SIRET est deja utilise': 'Ce numéro est déjà utilisé par un autre compte.',
+    "Le numero SIRET n'est pas valide": 'Ce numéro n’est pas valide. Vérifiez les 14 chiffres.',
+    'Le numero SIRET doit contenir exactement 14 chiffres': 'Ce numéro contient 14 chiffres.',
     "Fixez d'abord la date d'intervention": 'Fixez d’abord la date d’intervention.',
     "La date d'intervention doit etre dans le futur": 'Choisissez une date à venir.',
     'Seules les images JPEG, PNG et WebP sont acceptees':
@@ -948,7 +940,7 @@ export const textes = {
     'Seule une mission planifiee ou en cours peut etre annulee':
       'Cette mission est déjà terminée ou annulée.',
     "Le fichier a ete refuse par l'analyse antivirus":
-      'Ce fichier a été refusé par l’analyse antivirus.',
+      'Ce fichier semble dangereux : nous ne l’avons pas gardé. Choisissez-en un autre.',
     'La mission est deja payee': 'Cette mission est déjà payée.',
     "Le paiement de la mission n'est pas recu": 'Le paiement de la mission n’est pas encore reçu.',
     "Le paiement est conteste : l'administration tranche":
@@ -966,7 +958,7 @@ export const textes = {
     'Ce compte est temporairement verrouille':
       'Trop d’essais : ce compte est bloqué quelques minutes. Réessayez plus tard.',
     "Cet etablissement est ferme selon l'Annuaire des entreprises":
-      'Cette entreprise est fermée selon l’Annuaire des entreprises. Vérifiez le SIRET.',
+      'Cette entreprise est fermée selon l’Annuaire des entreprises. Vérifiez le numéro.',
     "L'image est illisible ou abîmée": 'Cette photo est illisible. Choisissez-en une autre.',
     "L'image ne peut pas dépasser 25 millions de pixels":
       'Cette photo est trop grande. Choisissez-en une de 25 millions de pixels au maximum.',
@@ -983,6 +975,22 @@ export const textes = {
     'Seule une demande en brouillon ou publiee peut etre annulee':
       'Cette demande ne peut plus être annulée : un artisan a été choisi ou elle est déjà close.',
     "Ce message n'attend aucune moderation": 'Ce message a déjà été traité.',
+    "Pas de telephone ni d'email dans les messages : ils figurent sur la fiche de la mission":
+      'N’écrivez ni téléphone ni adresse e-mail : les coordonnées sont dans le résumé de la mission.',
+    'La mission est finie : la conversation se lit seulement':
+      'La mission est finie : vous pouvez relire les messages, plus en écrire.',
+    'Vous avez deja donne votre avis sur cette mission':
+      'Vous avez déjà donné votre avis sur cette mission.',
+    'Vous ne pouvez pas signaler votre propre message':
+      'Vous ne pouvez pas signaler votre propre message.',
+    'Terminez ou annulez vos missions planifiees ou en cours avant de supprimer votre compte':
+      'Terminez ou annulez vos missions planifiées ou en cours avant de supprimer votre compte.',
+    'Mot de passe incorrect': 'Ce mot de passe est incorrect.',
+    "Ce lien n'est plus valable": 'Ce lien n’est plus valable. Demandez-en un nouveau.',
+    "La date d'expiration doit etre dans le futur": 'Choisissez une date à venir.',
+    'Une offre ne peut pas etre valable plus de 30 jours':
+      'Choisissez une date dans les 30 prochains jours.',
+    'Le fichier ne peut pas depasser 5 Mo': 'Ce fichier dépasse 5 Mo. Choisissez-en un plus léger.',
     'La mission doit etre payee avant de commencer':
       'Le client doit payer la mission avant que vous commenciez.',
   } as Record<string, string>,

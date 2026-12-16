@@ -74,12 +74,18 @@ describe('erreurs', () => {
     [409, {}, textes.erreurs.conflit],
     [404, {}, textes.erreurs.introuvable],
     [413, {}, textes.erreurs.fichierTropGros],
-    [500, {}, textes.erreurs.serveur],
+    [500, {}, textes.erreurs.inattendue],
     [429, { 'Retry-After': '42' }, 'Trop de tentatives. Réessayez dans 42 secondes.'],
     [429, { 'Retry-After': '3600' }, 'Trop de tentatives. Réessayez dans 60 minutes.'],
   ])('explique un refus %i', async (statut, entetes, message) => {
     fauxServeur({ 'GET /api/x': [statut, refus('brut'), entetes as Record<string, string>] });
     expect((await echec(appeler('GET', '/api/x', { schema }))).message).toBe(message);
+  });
+
+  it('ne montre jamais un message technique encore inconnu du site', async () => {
+    fauxServeur({ 'GET /api/x': [400, refus('JSON parse error: null')] });
+    const erreur = await echec(appeler('GET', '/api/x', { schema }));
+    expect(erreur.message).toBe(textes.erreurs.inattendue);
   });
 
   it('garde l’explication du serveur quand un quota est atteint', async () => {
