@@ -2,7 +2,13 @@ import { expect, test } from '@playwright/test';
 import type { Browser, Locator, Page } from '@playwright/test';
 import { COMPTES, MOT_DE_PASSE, preparer } from '../captures/donnees';
 import type { Etat } from '../captures/donnees';
-import { administrateur, connecter, nouveauVisiteur, verifierAccessibilite } from './outils';
+import {
+  administrateur,
+  connecter,
+  nouveauVisiteur,
+  verifierAccessibilite,
+  verifierVocabulaire,
+} from './outils';
 
 /** Clarté des écrans : champs obligatoires conformes à l'API, titres, largeurs, taille des boutons. */
 
@@ -193,6 +199,7 @@ for (const role of ['client', 'artisan', 'admin'] as const) {
       await page.setViewportSize({ width: 1280, height: 860 });
       await page.goto(chemin);
       await verifierAccessibilite(page);
+      if (role !== 'admin') await verifierVocabulaire(page);
       titres.push(await page.title());
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
       if (/\/\d+$/.test(chemin)) await verifierPageDeDetail(page, chemin);
@@ -268,6 +275,38 @@ test('l’historique s’ouvre à la demande, et une notification mène à sa se
   await page.goto(`/missions/${etat.mission}#messages`);
   await expect(page.getByRole('heading', { name: 'Messages' })).toBeFocused();
   await expect(page.getByLabel('Votre message')).toBeInViewport();
+  await page.context().close();
+});
+
+test('chaque tuile de l’accueil ouvre le formulaire dans le bon domaine', async ({ browser }) => {
+  const page = await ouvrirSession(browser, 'client');
+  await page.goto('/');
+  const tuiles = page.getByRole('region', { name: 'De quoi avez-vous besoin ?' }).getByRole('link');
+  // Six domaines dans le catalogue, plus « Autre besoin ».
+  await expect(tuiles).toHaveCount(7);
+  for (const nom of await tuiles.allInnerTexts()) {
+    await page.goto('/');
+    await tuiles.filter({ hasText: nom }).click();
+    const metier = page.getByLabel('Métier');
+    const attendu = nom === 'Autre besoin' ? 'Choisir…' : `${nom} : choisissez le travail`;
+    await expect(metier.locator('option:checked')).toHaveText(attendu);
+    if (nom !== 'Autre besoin')
+      await expect(metier.locator('optgroup').first()).toHaveAttribute('label', nom);
+  }
+  await page.context().close();
+});
+
+test('la recherche trouve un métier et le choisit dans le formulaire', async ({ browser }) => {
+  const page = await ouvrirSession(browser, 'client');
+  await page.goto('/');
+  await page.getByRole('searchbox', { name: 'Rechercher un artisan' }).fill('plombier');
+  await page.getByRole('button', { name: 'Rechercher' }).click();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Résultats pour « plombier »' }),
+  ).toBeVisible();
+  await verifierAccessibilite(page);
+  await page.getByRole('link', { name: /Fuite d’eau/ }).click();
+  await expect(page.getByLabel('Métier').locator('option:checked')).toHaveText(/Fuite d’eau/);
   await page.context().close();
 });
 

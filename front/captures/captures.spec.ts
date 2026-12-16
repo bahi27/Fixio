@@ -113,6 +113,8 @@ const ecransPublics: [string, string | null, string][] = [
   ['08-confirmation-email', null, '/confirmation-email#jeton=UnJetonQuiNExistePas'],
   ['09-mentions-legales', null, '/mentions-legales'],
   ['10-page-introuvable', null, '/inconnue'],
+  ['11-securite', null, '/securite'],
+  ['12-contact', null, '/contact'],
 ];
 
 const ecransClient = (e: Etat): [string, string, string][] => [
