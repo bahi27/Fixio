@@ -1,105 +1,89 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { choisirEcran } from '../tests/site';
+import { afterEach, describe, expect, it } from 'vitest';
 import { textes } from '../textes';
-import { LienSection } from './LienSection';
-import { CorpsDetail, PageDetail } from './PageDetail';
+import { BoiteEtape } from './BoiteEtape';
+import { PageDetail } from './PageDetail';
+import type { Etape } from './prochaineEtape';
+import { HistoriqueSimple, ResumeDetail, SectionDetail } from './SectionDetail';
 
 const { detail: t } = textes;
+const VERS_MESSAGES: Etape = {
+  titre: 'Écrivez à l’artisan',
+  explication: 'Convenez d’une date.',
+  bouton: { libelle: 'Écrire', vers: '#messages' },
+};
 
 const ouvrir = (adresse = '/missions/4') =>
   render(
     <MemoryRouter initialEntries={[adresse]}>
       <PageDetail
-        titre="Mission : fuite sous l’évier"
-        parents={[{ chemin: '/missions', titre: 'Mes missions' }]}
+        retour={{ chemin: '/missions', titre: 'Mes missions' }}
+        titre="Fuite sous l’évier"
+        sousTitre={['Mission', 'Lyon', '15 juin 2030']}
         statut="PLANIFIEE"
       >
-        <CorpsDetail
-          reperes={[['Prix', '120 €']]}
-          etape="L’artisan intervient demain."
-          action={<LienSection section="messages" texte="Écrire" />}
-          autresActions={<button type="button">Changer la date</button>}
-          sections={[
-            { id: 'resume', titre: 'Résumé', contenu: <p>Contenu du résumé</p> },
-            { id: 'messages', titre: 'Messages', contenu: <p>Contenu des messages</p> },
-          ]}
-          zoneSensible={<button type="button">Annuler</button>}
-        />
+        <BoiteEtape etape={VERS_MESSAGES} />
+        <ResumeDetail lignes={[['Prix', '120 €']]} actions={<button>Annuler la mission</button>} />
+        <SectionDetail id="messages" titre="Messages">
+          <p>Aucun message</p>
+        </SectionDetail>
+        <HistoriqueSimple evenements={[{ date: '2030-06-15T10:00:00Z', quoi: 'Mission créée' }]} />
       </PageDetail>
     </MemoryRouter>,
   );
 
-const affiche = (texte: string) => !screen.getByText(texte).closest('[hidden]');
-
-beforeEach(() => choisirEcran(true));
 afterEach(cleanup);
 
-describe('en-tête d’une page de détail', () => {
-  it('donne un seul h1, le titre de l’onglet, le statut et le chemin vers la liste', () => {
+describe('page de détail', () => {
+  it('commence par le retour à la liste, un seul h1, le sous-titre et le statut', () => {
     ouvrir();
+    const retour = screen.getByRole('link', { name: 'Mes missions' });
+    expect(retour.getAttribute('href')).toBe('/missions');
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(document.title).toBe(`Mission : fuite sous l’évier | ${textes.commun.marque}`);
+    expect(screen.getByText('Mission · Lyon · 15 juin 2030')).toBeTruthy();
     expect(screen.getByText(textes.statuts.PLANIFIEE)).toBeTruthy();
-    const filAriane = within(screen.getByRole('navigation', { name: t.filAriane }));
-    expect(filAriane.getByRole('link', { name: 'Mes missions' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: t.retourListe }).getAttribute('href')).toBe(
-      '/missions',
-    );
+    expect(document.title).toBe(`Fuite sous l’évier · Mission | ${textes.commun.marque}`);
   });
 
-  it('dit la prochaine étape et n’a qu’une action principale', () => {
+  it('garde ses titres dans l’ordre prévu, la prochaine étape en premier', () => {
+    ouvrir();
+    const titres = screen.getAllByRole('heading', { level: 2, hidden: true });
+    expect(titres.map((titre) => titre.textContent)).toEqual([
+      t.prochaineEtape,
+      t.resume,
+      'Messages',
+      t.historique,
+    ]);
+  });
+
+  it('n’a qu’un bouton principal, dans la boîte « Prochaine étape »', () => {
     ouvrir();
     const etape = within(screen.getByRole('region', { name: t.prochaineEtape }));
-    expect(etape.getByText('L’artisan intervient demain.')).toBeTruthy();
+    expect(etape.getByRole('link', { name: 'Écrire' })).toBeTruthy();
     expect(document.querySelectorAll('.bouton-principal')).toHaveLength(1);
-    expect(etape.getByText(t.autresActions)).toBeTruthy();
-    const zone = within(screen.getByRole('region', { name: t.zoneSensible }));
-    expect(zone.getByRole('button', { name: 'Annuler' })).toBeTruthy();
   });
 
-  it('referme le menu des autres actions quand la personne passe à autre chose', () => {
+  it('range une action secondaire en bas de sa section', () => {
     ouvrir();
-    const menu = screen.getByText(t.autresActions).closest('details');
-    if (!menu) throw new Error('Menu absent');
-    menu.open = true;
-    act(() => screen.getByRole('button', { name: 'Changer la date' }).focus());
-    expect(menu.open).toBe(true);
-    act(() => screen.getByRole('link', { name: 'Écrire' }).focus());
-    expect(menu.open).toBe(false);
+    const resume = screen.getByRole('region', { name: t.resume });
+    const annuler = within(resume).getByRole('button', { name: 'Annuler la mission' });
+    expect(resume.lastElementChild?.contains(annuler)).toBe(true);
   });
-});
 
-describe('sections d’une page de détail', () => {
-  it('grand écran : un menu montre une seule section à la fois', () => {
+  it('replie l’historique au départ', () => {
     ouvrir();
-    expect(affiche('Contenu du résumé')).toBe(true);
-    expect(affiche('Contenu des messages')).toBe(false);
-    const menu = within(screen.getByRole('navigation', { name: t.sections }));
-    fireEvent.click(menu.getByRole('link', { name: 'Messages' }));
-    expect(affiche('Contenu du résumé')).toBe(false);
-    expect(affiche('Contenu des messages')).toBe(true);
+    expect(screen.getByText('Mission créée').closest('details')?.open).toBe(false);
+  });
+
+  it('un lien vers une section y déplace la lecture', () => {
+    ouvrir();
+    fireEvent.click(screen.getByRole('link', { name: 'Écrire' }));
     expect(document.activeElement?.textContent).toBe('Messages');
   });
 
-  it('petit écran : des sections repliables, la première ouverte', () => {
-    choisirEcran(false);
-    ouvrir();
-    const messages = screen.getByRole('button', { name: 'Messages' });
-    expect(affiche('Contenu du résumé')).toBe(true);
-    expect(messages.getAttribute('aria-expanded')).toBe('false');
-    fireEvent.click(messages);
-    expect(affiche('Contenu des messages')).toBe(true);
-    expect(affiche('Contenu du résumé')).toBe(true);
-  });
-
-  it('petit écran : un lien rouvre une section repliée', () => {
-    choisirEcran(false);
+  it('une adresse reçue par notification ouvre la page sur la bonne section', () => {
     ouvrir('/missions/4#messages');
-    fireEvent.click(screen.getByRole('button', { name: 'Messages' }));
-    expect(affiche('Contenu des messages')).toBe(false);
-    fireEvent.click(screen.getByRole('link', { name: 'Écrire' }));
-    expect(affiche('Contenu des messages')).toBe(true);
+    expect(document.activeElement?.textContent).toBe('Messages');
   });
 });

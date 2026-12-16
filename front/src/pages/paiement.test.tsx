@@ -164,7 +164,9 @@ describe('paiements en administration', () => {
       'POST /api/admin/paiements/9/liberation': [200, { ...recu, statut: 'LIBERE' }],
     });
     ouvrirSite('/admin/paiements/9');
-    expect(await screen.findByText(textes.suite.paiement.litige)).toBeTruthy();
+    expect(
+      await screen.findByText('Versez l’argent à l’artisan ou remboursez le client'),
+    ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: ta.libererNom(9) }));
     fireEvent.click(fenetre(ta.libererTitre(9)).getByRole('button', { name: ta.liberer }));
     expect(await screen.findByText(ta.libere(9))).toBeTruthy();

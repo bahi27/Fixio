@@ -2,30 +2,33 @@ import { useQuery } from '@tanstack/react-query';
 import { annulerDemande, lireDemande, lireOffresRecues, publierDemande } from '../api/demandes';
 import type { Demande, OffreRecue } from '../api/schemas';
 import { Action, ActionConfirmee } from '../composants/Action';
-import { Besoin } from '../composants/Besoin';
+import { BoiteEtape } from '../composants/BoiteEtape';
 import { Chargement, Donnees } from '../composants/Donnees';
-import { LienPrincipal } from '../composants/LienPrincipal';
-import { LienSection } from '../composants/LienSection';
+import { useMetiers } from '../composants/metiers';
 import { OffresRecues } from '../composants/OffresRecues';
-import { CorpsDetail, PageDetail } from '../composants/PageDetail';
+import { PageDetail } from '../composants/PageDetail';
 import { useIdentifiant } from '../composants/parametres';
 import { PhotosDemande } from '../composants/PhotosDemande';
+import { etapeDemandeClient } from '../composants/prochaineEtape';
+import { resumeDemande, sousTitreDemande } from '../composants/resumeDemande';
+import { HistoriqueSimple, ResumeDetail, SectionDetail } from '../composants/SectionDetail';
 import { pageDecrite } from '../composants/sections';
-import { sectionHistorique, sectionResume } from '../composants/sectionsCommunes';
-import type { SectionDetail } from '../composants/SectionsDetail';
-import { suiteDemande } from '../composants/suiteDemande';
-import type { ActionDemande } from '../composants/suiteDemande';
-import { formaterDate, formaterFourchette } from '../format';
 import { textes } from '../textes';
 
 const { demandes: t, detail: titres } = textes;
 
 export function DemandeClient() {
   const id = useIdentifiant();
+  const metiers = useMetiers().data;
   const requete = useQuery({ queryKey: ['demande', id], queryFn: () => lireDemande(id) });
-  const titre = requete.data ? t.titreDetail(requete.data.titre) : t.detail;
+  const { data } = requete;
   return (
-    <PageDetail titre={titre} parents={[pageDecrite('/demandes')]} statut={requete.data?.statut}>
+    <PageDetail
+      retour={pageDecrite('/demandes')}
+      titre={data?.titre ?? t.detail}
+      sousTitre={data ? sousTitreDemande(data, metiers) : []}
+      statut={data?.statut}
+    >
       <Donnees requete={requete}>{(demande) => <Contenu demande={demande} />}</Donnees>
     </PageDetail>
   );
@@ -33,24 +36,24 @@ export function DemandeClient() {
 
 /** Les offres déjà reçues décident de la prochaine étape. */
 function Contenu({ demande }: { demande: Demande }) {
-  const { id, statut } = demande;
+  const metiers = useMetiers().data;
   const { enChargement, recues } = usePremieresOffres(demande);
   if (enChargement) return <Chargement />;
   const enAttente = recues.some((offre) => offre.statut === 'EN_ATTENTE');
-  const [etape, action] = suiteDemande(demande, enAttente);
-  const annulable = statut === 'BROUILLON' || statut === 'PUBLIEE';
   return (
-    <CorpsDetail
-      reperes={reperes(demande)}
-      etape={etape}
-      action={<ActionPrincipale action={action} id={id} />}
-      sections={sections(demande, recues)}
-      zoneSensible={annulable && <Annulation id={id} />}
-    />
+    <>
+      <BoiteEtape etape={etapeDemandeClient(demande, enAttente)}>
+        {() => <Publication id={demande.id} />}
+      </BoiteEtape>
+      <ResumeDetail lignes={resumeDemande(demande, metiers)} />
+      <Probleme demande={demande} />
+      {demande.statut !== 'BROUILLON' && <Offres demandeId={demande.id} />}
+      <HistoriqueSimple evenements={evenements(demande, recues)} />
+    </>
   );
 }
 
-/** Même lecture que la première page de la section « Offres reçues ». Un brouillon n'en a pas. */
+/** Même lecture que la première page de la section « Offres ». Un brouillon n'en a pas. */
 function usePremieresOffres({ id, statut }: Demande) {
   const publiee = statut !== 'BROUILLON';
   const requete = useQuery({
@@ -61,23 +64,25 @@ function usePremieresOffres({ id, statut }: Demande) {
   return { enChargement: publiee && requete.isPending, recues: requete.data?.elements ?? [] };
 }
 
-const reperes = (demande: Demande): [string, string][] => [
-  [t.budget, formaterFourchette(demande.budgetMinCentimes, demande.budgetMaxCentimes)],
-  [t.dateSouhaitee, formaterDate(demande.dateInterventionSouhaitee)],
-  [t.lieu, demande.ville],
-];
-
-/** Un brouillon n'a pas d'offre : ses photos, encore modifiables, passent devant. */
-function sections(demande: Demande, recues: OffreRecue[]): SectionDetail[] {
-  const resume = sectionResume(<Besoin demande={demande} />);
-  const contenuPhotos = <PhotosDemande demande={demande} />;
-  const photos = { id: 'photos', titre: titres.photos, contenu: contenuPhotos };
-  const historique = sectionHistorique(evenements(demande, recues));
-  if (demande.statut === 'BROUILLON') return [resume, photos, historique];
-  const contenuOffres = <OffresRecues demandeId={demande.id} />;
-  const offres = { id: 'offres', titre: titres.offres, contenu: contenuOffres };
-  return [resume, offres, historique, photos];
+function Probleme({ demande }: { demande: Demande }) {
+  const annulable = demande.statut === 'BROUILLON' || demande.statut === 'PUBLIEE';
+  return (
+    <SectionDetail
+      id="description"
+      titre={titres.description}
+      actions={annulable && <Annulation id={demande.id} />}
+    >
+      <p className="texte-libre">{demande.description}</p>
+      <PhotosDemande demande={demande} />
+    </SectionDetail>
+  );
 }
+
+const Offres = ({ demandeId }: { demandeId: number }) => (
+  <SectionDetail id="offres" titre={titres.offres}>
+    <OffresRecues demandeId={demandeId} />
+  </SectionDetail>
+);
 
 const evenements = (demande: Demande, recues: OffreRecue[]) => [
   { date: demande.creeLe, quoi: t.creee, qui: titres.vous },
@@ -88,18 +93,9 @@ const evenements = (demande: Demande, recues: OffreRecue[]) => [
   })),
 ];
 
-function ActionPrincipale({ action, id }: { action: ActionDemande; id: number }) {
-  switch (action) {
-    case 'PUBLIER':
-      return <Action libelle={t.publier} action={() => publierDemande(id)} reussite={t.publiee} />;
-    case 'VOIR_OFFRES':
-      return <LienSection section="offres" texte={t.voirOffres} />;
-    case 'VOIR_MISSIONS':
-      return <LienPrincipal vers="/missions" texte={t.voirMissions} />;
-    case 'NOUVELLE_DEMANDE':
-      return <LienPrincipal vers="/demandes/nouvelle" texte={textes.navigation.deposer} />;
-  }
-}
+const Publication = ({ id }: { id: number }) => (
+  <Action libelle={t.publier} action={() => publierDemande(id)} reussite={t.publiee} />
+);
 
 const Annulation = ({ id }: { id: number }) => (
   <ActionConfirmee

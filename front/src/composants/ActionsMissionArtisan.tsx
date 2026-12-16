@@ -5,7 +5,6 @@ import {
   planifierMission,
   terminerMission,
 } from '../api/missions';
-import type { Mission } from '../api/schemas';
 import { dateHeureFuture } from '../regles';
 import { textes } from '../textes';
 import { Action, ActionConfirmee } from './Action';
@@ -14,21 +13,18 @@ import { useAnnoncer } from './annonce';
 import type { Apparence } from './Bouton';
 import { Champ } from './Champ';
 import { Formulaire } from './Formulaire';
-import { LienPrincipal } from './LienPrincipal';
-import { LienSection } from './LienSection';
-import type { ActionArtisan } from './suiteMission';
 import { useFormulaire } from './useFormulaire';
 
-const { missions: t, paiement, detail } = textes;
+const { missions: t } = textes;
 const schemaDate = z.object({ datePlanifiee: dateHeureFuture });
 
 interface Proprietes {
-  action: ActionArtisan;
-  mission: Mission;
+  action: 'PLANIFIER' | 'COMMENCER' | 'TERMINER';
+  id: number;
 }
 
 /** Action principale de l'artisan. Le serveur refuse ce que l'état de la mission ne permet pas. */
-export function ActionMissionArtisan({ action, mission: { id } }: Proprietes) {
+export function ActionMissionArtisan({ action, id }: Proprietes) {
   switch (action) {
     case 'PLANIFIER':
       return <Planification id={id} libelle={t.planifier} />;
@@ -38,14 +34,6 @@ export function ActionMissionArtisan({ action, mission: { id } }: Proprietes) {
       );
     case 'TERMINER':
       return <Fin id={id} />;
-    case 'ECRIRE':
-      return <LienSection section="messages" texte={t.ecrireClient} />;
-    case 'ACTIVER_VERSEMENTS':
-      return <LienPrincipal vers="/artisan/versements" texte={paiement.activerCompte} />;
-    case 'VOIR_VERSEMENT':
-      return <LienPrincipal vers={`/artisan/versements/${id}`} texte={detail.voirVersement} />;
-    case 'VOIR_DEMANDES':
-      return <LienPrincipal vers="/artisan/demandes" texte={textes.artisan.voirDemandes} />;
   }
 }
 

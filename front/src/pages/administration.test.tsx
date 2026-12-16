@@ -118,7 +118,7 @@ describe('comptes', () => {
       'POST /api/admin/utilisateurs/2/suspension': [200, compte(2, 'CLIENT', 'SUSPENDU')],
     });
     ouvrirSite('/admin/comptes/2');
-    await screen.findByRole('heading', { name: comptes.titreDetail('c2***@exemple.fr') });
+    await screen.findByRole('heading', { name: 'c2***@exemple.fr' });
     cliquer(comptes.suspendreNom('c2***@exemple.fr'));
     const dialogue = fenetre(comptes.suspendreTitre('c2***@exemple.fr'));
     fireEvent.click(dialogue.getByRole('button', { name: comptes.suspendre, hidden: true }));
@@ -131,7 +131,7 @@ describe('comptes', () => {
   it('ne propose pas de suspendre un administrateur', async () => {
     fauxServeur(compteOuvert(3, 'ADMIN', 'ACTIF'));
     ouvrirSite('/admin/comptes/3');
-    await screen.findByRole('heading', { name: comptes.titreDetail('c3***@exemple.fr') });
+    await screen.findByRole('heading', { name: 'c3***@exemple.fr' });
     expect(
       screen.queryByRole('button', { name: comptes.suspendreNom('c3***@exemple.fr') }),
     ).toBeNull();

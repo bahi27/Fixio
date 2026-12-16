@@ -13,13 +13,6 @@ HTMLDialogElement.prototype.close = function () {
   this.open = false;
 };
 
-/** jsdom n'a pas de taille d'écran : grand écran par défaut, petit avec `choisirEcran(false)`. */
-export function choisirEcran(grand: boolean) {
-  const ecran = { matches: grand, addEventListener: () => {}, removeEventListener: () => {} };
-  window.matchMedia = () => ecran as unknown as MediaQueryList;
-}
-choisirEcran(true);
-
 /** Ouvre le vrai site, avec ses routes et ses gardes, à l'adresse donnée. */
 export function ouvrirSite(adresse: string) {
   const requetes = creerRequetes();

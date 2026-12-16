@@ -6,6 +6,7 @@ import { textes } from '../textes';
 import { Chronologie } from './Chronologie';
 import type { Evenement } from './Chronologie';
 import { Donnees } from './Donnees';
+import { HistoriqueDetail } from './SectionDetail';
 
 const { detail: t, journal } = textes;
 
@@ -25,14 +26,16 @@ export function HistoriqueAdmin({ cible, cibleId, creation }: Proprietes) {
     queryFn: () => lireJournal(filtres, 0),
   });
   return (
-    <Donnees requete={requete}>
-      {({ elements, total }) => (
-        <>
-          <Chronologie evenements={[creation, ...elements.map(versEvenement)]} />
-          {total > 0 && <Link to={cheminJournal(filtres)}>{t.toutLeJournal}</Link>}
-        </>
-      )}
-    </Donnees>
+    <HistoriqueDetail>
+      <Donnees requete={requete}>
+        {({ elements, total }) => (
+          <>
+            <Chronologie evenements={[creation, ...elements.map(versEvenement)]} />
+            {total > 0 && <Link to={cheminJournal(filtres)}>{t.toutLeJournal}</Link>}
+          </>
+        )}
+      </Donnees>
+    </HistoriqueDetail>
   );
 }
 

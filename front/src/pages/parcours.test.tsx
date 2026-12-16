@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { oublierJetonCsrf } from '../api/client';
+import { ARTISAN_ADMIN } from '../composants/prochaineEtape';
 import { fauxServeur, pageDe, refus, utilisateur } from '../tests/serveur';
 import { ouvrirSite } from '../tests/site';
 import { textes } from '../textes';
@@ -152,13 +153,13 @@ it('explique un conflit en haut de la page et relit la page', async () => {
     'GET /api/csrf': [200, { jetonCsrf: 'abc' }],
     'PUT /api/admin/artisans/9/verification': [409, refus('modifie')],
   });
-  const { approuverNom, approuver, titreDetail } = textes.admin;
+  const { approuverNom, approuver } = textes.admin;
   ouvrirSite('/admin/artisans/9');
-  await titre(titreDetail(artisan.nomAffichage));
+  await titre(artisan.nomAffichage);
   cliquer(approuverNom(artisan.nomAffichage));
   cliquer(approuver);
   expect(await screen.findByText(textes.erreurs.conflit)).toBeTruthy();
-  expect(await screen.findByText(textes.suite.artisan.VERIFIE)).toBeTruthy();
+  expect(await screen.findByText(ARTISAN_ADMIN.VERIFIE.explication)).toBeTruthy();
 });
 
 describe('filtre des listes de la personne', () => {

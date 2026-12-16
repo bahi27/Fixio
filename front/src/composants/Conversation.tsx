@@ -11,7 +11,7 @@ import { ActionConfirmee } from './Action';
 import { ChampLong } from './Champ';
 import { Donnees } from './Donnees';
 import { Formulaire } from './Formulaire';
-import { missionOuverte } from './suiteMission';
+import { missionOuverte } from './prochaineEtape';
 import { useFormulaire } from './useFormulaire';
 
 const { conversation: t } = textes;
