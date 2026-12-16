@@ -205,7 +205,7 @@ for (const role of ['client', 'artisan', 'admin'] as const) {
       if (/\/\d+$/.test(chemin)) await verifierPageDeDetail(page, chemin);
       for (const width of LARGEURS) await verifierMiseEnPage(page, chemin, width);
       // Le serveur accepte 120 requêtes par minute et par compte.
-      await page.waitForTimeout(4_000);
+      await page.waitForTimeout(7_000);
     }
     expect(new Set(titres).size, titres.join(' | ')).toBe(titres.length);
     await page.context().close();
