@@ -1,7 +1,7 @@
 # Vocabulaire
 
 Un mot par idée, le même partout dans le site. Le code garde parfois un mot plus ancien ou plus
-technique : la dernière colonne fait le lien. Les textes du site sont tous dans `front/src/textes.ts`.
+technique : la dernière colonne fait le lien. Les textes du site sont tous dans `front/src/textes/`.
 
 ## Les mots du métier
 

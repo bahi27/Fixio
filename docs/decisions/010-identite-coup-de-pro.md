@@ -11,4 +11,5 @@ police système. Les icônes PNG sont le rendu de `front/public/favicon.svg` par
 trois fichiers.
 
 **Conséquences.** La brique est proche du rouge : une erreur a toujours une icône et un texte. La
-couleur est aussi écrite dans `config.ts` (vérifié par un test) et dans l'en-tête des e-mails.
+couleur est aussi écrite dans l'en-tête des e-mails ; un test échoue si elle y diffère, ou si une
+couleur est écrite dans `front/src` ailleurs que dans `tokens.css`.
