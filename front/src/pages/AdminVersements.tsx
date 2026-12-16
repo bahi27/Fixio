@@ -61,7 +61,7 @@ function suivi(v: VersementAdmin): [string, string][] {
   if (v.transfertExterne) resultat.push([paiementsAdmin.reference, v.transfertExterne]);
   if (v.derniereErreur) resultat.push([t.erreur, v.derniereErreur]);
   if (v.tenteLe) resultat.push([t.tenteLe, formaterDate(v.tenteLe)]);
-  if (v.clotureLe) resultat.push([versements.clotureLe, formaterDate(v.clotureLe)]);
+  if (v.clotureLe) resultat.push([t.clotureLe, formaterDate(v.clotureLe)]);
   return resultat;
 }
 

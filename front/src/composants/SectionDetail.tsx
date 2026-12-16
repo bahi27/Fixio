@@ -1,10 +1,9 @@
-import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { useLocation } from 'react-router-dom';
 import { textes } from '../textes';
 import { Chronologie } from './Chronologie';
 import type { Evenement } from './Chronologie';
 import { Details } from './Details';
+import { useSectionVisee } from './useSectionVisee';
 
 interface Section {
   /** Aussi dans l'adresse (`#messages`) : une notification mène à la bonne section. */
@@ -17,14 +16,9 @@ interface Section {
 
 /** Une partie d'une page de détail. Y aller par un lien y déplace la lecture. */
 export function SectionDetail({ id, titre, actions, children }: Section) {
-  const enTete = useRef<HTMLHeadingElement>(null);
-  const { hash, key } = useLocation();
-  useEffect(() => {
-    if (hash === `#${id}`) enTete.current?.focus();
-  }, [hash, key, id]);
   return (
     <section className="detail-section" id={id} aria-labelledby={`titre-${id}`}>
-      <h2 id={`titre-${id}`} ref={enTete} tabIndex={-1}>
+      <h2 id={`titre-${id}`} ref={useSectionVisee(id)} tabIndex={-1}>
         {titre}
       </h2>
       {children}

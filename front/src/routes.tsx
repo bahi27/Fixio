@@ -39,9 +39,10 @@ import { Notifications } from './pages/Notifications';
 import { NouvelleDemande } from './pages/NouvelleDemande';
 import { PageEnErreur } from './pages/PageEnErreur';
 import { PageIntrouvable } from './pages/PageIntrouvable';
-import { Cgu, Confidentialite, MentionsLegales } from './pages/PagesLegales';
+import { Cgu, Confidentialite, Contact, MentionsLegales } from './pages/PagesLegales';
 import { ProfilArtisan } from './pages/ProfilArtisan';
 import { Recherche } from './pages/Recherche';
+import { Securite } from './pages/Securite';
 import { Reinitialisation } from './pages/Reinitialisation';
 
 const client: RouteObject[] = [
@@ -83,7 +84,7 @@ const artisan: RouteObject[] = [
   { path: '/artisan/versements/:missionId', element: <VersementArtisan /> },
 ];
 
-/** Liens reçus par e-mail et pages légales : ouverts à tous. */
+/** Liens reçus par e-mail, pages légales et page Sécurité : ouverts à tous. */
 const publiques: RouteObject[] = [
   { path: '/mot-de-passe-oublie', element: <MotDePasseOublie /> },
   { path: '/reinitialisation', element: <Reinitialisation /> },
@@ -91,6 +92,8 @@ const publiques: RouteObject[] = [
   { path: '/cgu', element: <Cgu /> },
   { path: '/confidentialite', element: <Confidentialite /> },
   { path: '/mentions-legales', element: <MentionsLegales /> },
+  { path: '/contact', element: <Contact /> },
+  { path: '/securite', element: <Securite /> },
 ];
 
 const compte: RouteObject[] = [

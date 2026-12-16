@@ -24,6 +24,10 @@ export const MENTIONS_LEGALES: readonly Section[] = [
   ],
 ];
 
+export const CONTACT: readonly Section[] = [
+  ['Nous écrire', ['Adresse e-mail : À REMPLIR.', 'Adresse postale : À REMPLIR.']],
+];
+
 export const CONFIDENTIALITE: readonly Section[] = [
   [
     'Responsable du traitement',

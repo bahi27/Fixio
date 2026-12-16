@@ -5,9 +5,10 @@ import { Logo } from './Logo';
 const { legal } = textes;
 
 const LIENS = [
-  ['/cgu', legal.cgu],
-  ['/confidentialite', legal.confidentialite],
+  ['/cgu', legal.lienCgu],
+  ['/confidentialite', legal.lienConfidentialite],
   ['/mentions-legales', legal.mentions],
+  ['/contact', legal.contact],
 ] as const;
 
 export function PiedDePage() {
@@ -15,6 +16,7 @@ export function PiedDePage() {
     <footer className="pied-de-page">
       <div className="largeur">
         <Logo inverse />
+        <p>{legal.droits}</p>
         <nav aria-label={legal.piedDePage}>
           <ul>
             {LIENS.map(([chemin, texte]) => (
