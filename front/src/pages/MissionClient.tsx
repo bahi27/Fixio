@@ -5,17 +5,16 @@ import type { Mission, MissionClient as Detail } from '../api/schemas';
 import { ActionConfirmee } from '../composants/Action';
 import { AvisMission } from '../composants/AvisMission';
 import { Confirmation, Payer } from '../composants/BlocPaiement';
+import { BoiteEtape } from '../composants/BoiteEtape';
 import { Chargement, Donnees } from '../composants/Donnees';
-import { LienPrincipal } from '../composants/LienPrincipal';
-import { LienSection } from '../composants/LienSection';
-import { CorpsDetail, PageDetail } from '../composants/PageDetail';
+import { historiqueMission } from '../composants/historiqueMission';
+import { PageDetail } from '../composants/PageDetail';
 import { useIdentifiant } from '../composants/parametres';
-import { reperesMission } from '../composants/ResumeMission';
+import { etapeMissionClient } from '../composants/prochaineEtape';
+import { ResumeMission, sousTitreMission } from '../composants/ResumeMission';
+import { HistoriqueSimple, SectionDetail } from '../composants/SectionDetail';
 import { pageDecrite } from '../composants/sections';
-import type { SectionDetail } from '../composants/SectionsDetail';
-import { sectionsMission } from '../composants/sectionsMission';
-import { missionOuverte, suiteClient } from '../composants/suiteMission';
-import type { ActionClient } from '../composants/suiteMission';
+import { SectionsMission } from '../composants/SectionsMission';
 import { useSuiviPaiement } from '../composants/useSuiviPaiement';
 import { textes } from '../textes';
 
@@ -24,12 +23,13 @@ const { missions: t, detail: titres } = textes;
 export function MissionClient() {
   const id = useIdentifiant();
   const requete = useQuery({ queryKey: ['mission', id], queryFn: () => lireMissionClient(id) });
-  const titre = requete.data ? t.titreDetail(requete.data.titreDemande) : t.detail;
+  const { data } = requete;
   return (
     <PageDetail
-      titre={titre}
-      parents={[pageDecrite('/missions')]}
-      statut={requete.data?.mission.statut}
+      retour={pageDecrite('/missions')}
+      titre={data?.titreDemande ?? t.detail}
+      sousTitre={data ? sousTitreMission(data.mission) : []}
+      statut={data?.mission.statut}
     >
       <Donnees requete={requete}>{(detail) => <Contenu detail={detail} />}</Donnees>
     </PageDetail>
@@ -40,53 +40,46 @@ export function MissionClient() {
 function Contenu({ detail }: { detail: Detail }) {
   const { mission, adresse, artisanNomAffichage: nom, artisanTelephone: telephone } = detail;
   const { requete: paiement, retour } = useSuiviPaiement('clients', mission.id);
-  const { enAttente, avisDonne, section: avis } = useAvis(mission);
-  if (paiement.isPending || enAttente) return <Chargement />;
-  const [etape, action] = suiteClient({ mission, suivi: paiement.data, retour, avisDonne });
-  const ecrire = <LienSection section="messages" texte={t.ecrireArtisan} apparence="secondaire" />;
-  const contact = { mission, adresse, role: t.artisan, nom, telephone };
+  const avis = useAvis(mission);
+  if (paiement.isPending || avis.isLoading) return <Chargement />;
+  const { data: suivi } = paiement;
   return (
-    <CorpsDetail
-      reperes={reperesMission(contact)}
-      etape={etape}
-      action={<ActionPrincipale action={action} mission={mission} />}
-      autresActions={missionOuverte(mission) && action !== 'ECRIRE' && ecrire}
-      sections={sectionsMission({ cote: 'clients', contact, paiement, avis })}
-      zoneSensible={mission.statut === 'PLANIFIEE' && <Annulation id={mission.id} />}
-    />
+    <>
+      <Etape situation={{ mission, suivi, retour, avisDonne: Boolean(avis.data?.avis) }} />
+      <ResumeMission
+        contact={{ mission, adresse, role: t.artisan, nom, telephone }}
+        actions={mission.statut === 'PLANIFIEE' && <Annulation id={mission.id} />}
+      />
+      <SectionsMission cote="clients" mission={mission} autre={t.artisan} paiement={paiement} />
+      {mission.statut === 'TERMINEE' && <SectionAvis missionId={mission.id} requete={avis} />}
+      <HistoriqueSimple evenements={historiqueMission(mission, suivi?.paiement, 'clients')} />
+    </>
   );
 }
 
 /** Le client donne son avis une fois la mission terminée. */
-function useAvis({ id, statut }: Mission) {
-  const terminee = statut === 'TERMINEE';
-  const requete = useQuery({
+const useAvis = ({ id, statut }: Mission) =>
+  useQuery({
     queryKey: ['avis-mission', id],
     queryFn: () => lireAvisDeLaMission(id),
-    enabled: terminee,
+    enabled: statut === 'TERMINEE',
   });
-  const contenu = <AvisMission missionId={id} requete={requete} />;
-  const section: SectionDetail = { id: 'avis', titre: titres.avis, contenu };
-  return {
-    enAttente: terminee && requete.isPending,
-    avisDonne: Boolean(requete.data?.avis),
-    section: terminee ? section : undefined,
-  };
-}
 
-function ActionPrincipale({ action, mission }: { action: ActionClient; mission: Mission }) {
-  switch (action) {
-    case 'PAYER':
-      return <Payer mission={mission} />;
-    case 'CONFIRMER':
-      return <Confirmation missionId={mission.id} />;
-    case 'ECRIRE':
-      return <LienSection section="messages" texte={t.ecrireArtisan} />;
-    case 'NOTER':
-      return <LienSection section="avis" texte={t.donnerAvis} />;
-    case 'NOUVELLE_DEMANDE':
-      return <LienPrincipal vers="/demandes/nouvelle" texte={textes.navigation.deposer} />;
-  }
+const SectionAvis = (proprietes: Parameters<typeof AvisMission>[0]) => (
+  <SectionDetail id="avis" titre={titres.avis}>
+    <AvisMission {...proprietes} />
+  </SectionDetail>
+);
+
+function Etape({ situation }: { situation: Parameters<typeof etapeMissionClient>[0] }) {
+  const { mission } = situation;
+  return (
+    <BoiteEtape etape={etapeMissionClient(situation)}>
+      {(action) =>
+        action === 'PAYER' ? <Payer mission={mission} /> : <Confirmation missionId={mission.id} />
+      }
+    </BoiteEtape>
+  );
 }
 
 const Annulation = ({ id }: { id: number }) => (

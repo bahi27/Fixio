@@ -2,20 +2,18 @@ import { useQuery } from '@tanstack/react-query';
 import { lireMonOffre, retirerOffre } from '../api/artisan';
 import type { DemandeArtisan, OffreArtisan as Offre } from '../api/schemas';
 import { ActionConfirmee } from '../composants/Action';
-import { Besoin } from '../composants/Besoin';
+import { BoiteEtape } from '../composants/BoiteEtape';
 import { demandeLisible, useDemandeDisponible } from '../composants/CartesDemandes';
-import { Details } from '../composants/Details';
 import { Donnees } from '../composants/Donnees';
-import { LienPrincipal } from '../composants/LienPrincipal';
-import { CorpsDetail, PageDetail } from '../composants/PageDetail';
+import { PageDetail } from '../composants/PageDetail';
 import { useIdentifiant } from '../composants/parametres';
+import { OFFRE_ARTISAN } from '../composants/prochaineEtape';
+import { HistoriqueSimple, ResumeDetail, SectionDetail } from '../composants/SectionDetail';
 import { pageDecrite } from '../composants/sections';
-import { sectionHistorique, sectionResume } from '../composants/sectionsCommunes';
-import type { SectionDetail } from '../composants/SectionsDetail';
-import { formaterDate, formaterDuree, formaterPrixCourt } from '../format';
+import { formaterDate, formaterDuree, formaterPrix } from '../format';
 import { textes } from '../textes';
 
-const { artisan: t, offresRecues, detail: titres, demandes, suite } = textes;
+const { artisan: t, offresRecues, detail: titres, demandes } = textes;
 
 /** Une offre envoyée. Le titre de la demande n'est plus lisible une fois l'offre écartée. */
 export function OffreArtisan() {
@@ -26,8 +24,9 @@ export function OffreArtisan() {
   const demande = useDemandeDisponible(offre?.demandeId ?? 0, lisible).data?.demande;
   return (
     <PageDetail
-      titre={titreOffre(offre, demande)}
-      parents={[pageDecrite('/artisan/offres')]}
+      retour={pageDecrite('/artisan/offres')}
+      titre={demande?.titre ?? (offre ? t.offreSansTitre(offre.demandeId) : t.offre)}
+      sousTitre={sousTitre(offre, demande)}
       statut={offre?.statut}
     >
       <Donnees requete={requete}>{(lue) => <Contenu offre={lue} demande={demande} />}</Donnees>
@@ -35,10 +34,11 @@ export function OffreArtisan() {
   );
 }
 
-function titreOffre(offre?: Offre, demande?: DemandeArtisan): string {
-  if (demande) return t.titreOffre(demande.titre);
-  return offre ? t.offreSansTitre(offre.demandeId) : t.offre;
-}
+const sousTitre = (offre?: Offre, demande?: DemandeArtisan) => [
+  titres.votreOffre,
+  ...(demande ? [demande.ville] : []),
+  ...(offre ? [t.envoyeeLe(formaterDate(offre.creeLe))] : []),
+];
 
 interface Proprietes {
   offre: Offre;
@@ -46,53 +46,44 @@ interface Proprietes {
 }
 
 function Contenu({ offre, demande }: Proprietes) {
-  const reperes: [string, string][] = [
-    [offresRecues.prix, formaterPrixCourt(offre.prixProposeCentimes)],
-    [offresRecues.valable, formaterDate(offre.dateExpiration)],
-  ];
-  if (demande) reperes.push([demandes.lieu, demande.ville]);
   return (
-    <CorpsDetail
-      reperes={reperes}
-      etape={suite.offreArtisan[offre.statut]}
-      action={<ActionPrincipale offre={offre} />}
-      sections={sections(offre, demande)}
-      zoneSensible={offre.statut === 'EN_ATTENTE' && <Retrait offre={offre} />}
-    />
+    <>
+      <BoiteEtape etape={OFFRE_ARTISAN[offre.statut]} />
+      <ResumeDetail lignes={resume(offre, demande)} />
+      {demande && (
+        <SectionDetail id="description" titre={titres.description}>
+          <p className="texte-libre">{demande.description}</p>
+        </SectionDetail>
+      )}
+      <MonOffre offre={offre} />
+      <HistoriqueSimple evenements={[{ date: offre.creeLe, quoi: t.envoyee, qui: titres.vous }]} />
+    </>
   );
 }
 
-function sections(offre: Offre, demande?: DemandeArtisan): SectionDetail[] {
-  const besoin = demande && {
-    id: 'demande',
-    titre: titres.demande,
-    contenu: <Besoin demande={demande} />,
-  };
+const MonOffre = ({ offre }: { offre: Offre }) => (
+  <SectionDetail
+    id="offre"
+    titre={titres.votreOffre}
+    actions={offre.statut === 'EN_ATTENTE' && <Retrait offre={offre} />}
+  >
+    <p className="texte-libre">{offre.description ?? t.sansMessage}</p>
+  </SectionDetail>
+);
+
+function resume(offre: Offre, demande?: DemandeArtisan): [string, string][] {
+  const travaux: [string, string][] = demande
+    ? [
+        [demandes.dateSouhaitee, formaterDate(demande.dateInterventionSouhaitee)],
+        [demandes.lieu, `${demande.codePostal} ${demande.ville}`],
+      ]
+    : [];
   return [
-    sectionResume(<Resume offre={offre} />),
-    ...(besoin ? [besoin] : []),
-    sectionHistorique([{ date: offre.creeLe, quoi: t.envoyee, qui: titres.vous }]),
-  ];
-}
-
-function Resume({ offre }: { offre: Offre }) {
-  const lignes: [string, string][] = [
-    [offresRecues.prix, formaterPrixCourt(offre.prixProposeCentimes)],
+    [offresRecues.prix, formaterPrix(offre.prixProposeCentimes)],
     [offresRecues.dureeEstimee, formaterDuree(offre.dureeEstimeeHeures)],
+    [offresRecues.valable, formaterDate(offre.dateExpiration)],
+    ...travaux,
   ];
-  if (offre.description) lignes.push([t.message, offre.description]);
-  return <Details lignes={lignes} />;
-}
-
-function ActionPrincipale({ offre: { statut, demandeId } }: { offre: Offre }) {
-  if (statut === 'EN_ATTENTE') {
-    return <LienPrincipal vers={`/artisan/demandes/${demandeId}`} texte={titres.voirDemande} />;
-  }
-  return statut === 'ACCEPTEE' ? (
-    <LienPrincipal vers="/artisan/missions" texte={demandes.voirMissions} />
-  ) : (
-    <LienPrincipal vers="/artisan/demandes" texte={t.voirDemandes} />
-  );
 }
 
 const Retrait = ({ offre }: { offre: Offre }) => (

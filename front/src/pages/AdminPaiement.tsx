@@ -4,18 +4,19 @@ import { Link } from 'react-router-dom';
 import { libererPaiement, lirePaiementAdmin, rembourserPaiement } from '../api/admin';
 import type { PaiementAdmin } from '../api/schemas';
 import { ActionConfirmee } from '../composants/Action';
-import { Details } from '../composants/Details';
+import type { Apparence } from '../composants/Bouton';
+import { BoiteEtape } from '../composants/BoiteEtape';
 import { Donnees } from '../composants/Donnees';
-import { cheminJournal } from '../composants/HistoriqueAdmin';
-import { LienPrincipal } from '../composants/LienPrincipal';
-import { CorpsDetail, PageDetail } from '../composants/PageDetail';
+import { HistoriqueAdmin } from '../composants/HistoriqueAdmin';
+import { PageDetail } from '../composants/PageDetail';
 import { useIdentifiant } from '../composants/parametres';
+import { etapePaiementAdmin } from '../composants/prochaineEtape';
+import { ResumeDetail } from '../composants/SectionDetail';
 import { pageDecrite } from '../composants/sections';
-import { sectionJournal, sectionResume } from '../composants/sectionsCommunes';
 import { formaterDate, formaterPrix } from '../format';
 import { textes } from '../textes';
 
-const { admin, paiementsAdmin: t, paiement: argent, detail: titres, suite } = textes;
+const { admin, paiementsAdmin: t, paiement: argent, detail: titres } = textes;
 
 /** Un paiement : en cas de désaccord, l'administration verse ou rembourse. */
 export function AdminPaiement() {
@@ -27,8 +28,11 @@ export function AdminPaiement() {
   const paiement = requete.data;
   return (
     <PageDetail
-      titre={paiement ? t.titreDetail(paiement.id, paiement.missionId) : t.detail}
-      parents={[pageDecrite('/admin/paiements')]}
+      retour={pageDecrite('/admin/paiements')}
+      titre={paiement ? t.numero(paiement.id) : t.detail}
+      sousTitre={
+        paiement ? [argent.mission(paiement.missionId), formaterDate(paiement.creeLe)] : []
+      }
       statut={paiement?.statut}
     >
       <Donnees requete={requete}>{(lu) => <Contenu paiement={lu} />}</Donnees>
@@ -40,62 +44,60 @@ interface Proprietes {
   paiement: PaiementAdmin;
 }
 
-/** Un paiement libéré reste remboursable tant que l'artisan n'est pas versé : le serveur vérifie. */
 function Contenu({ paiement }: Proprietes) {
-  const { id, statut, litigeLe, montantCentimes, payeLe, creeLe, missionId } = paiement;
-  const remboursable = statut === 'PAYE' || statut === 'LIBERE';
-  const conteste = litigeLe && statut === 'PAYE';
+  const { id, creeLe } = paiement;
+  const etape = etapePaiementAdmin(paiement);
   return (
-    <CorpsDetail
-      reperes={[
-        [argent.montant, formaterPrix(montantCentimes)],
-        payeLe ? [t.payeLe, formaterDate(payeLe)] : [admin.creeLe, formaterDate(creeLe)],
-        [t.mission, `n° ${missionId}`],
-      ]}
-      etape={conteste ? suite.paiement.litige : suite.paiement[statut]}
-      action={<ActionPrincipale paiement={paiement} />}
-      sections={sections(paiement)}
-      zoneSensible={remboursable && <Remboursement id={id} />}
-    />
+    <>
+      <BoiteEtape etape={etape}>{() => <Liberation id={id} />}</BoiteEtape>
+      <ResumeDetail
+        lignes={lignes(paiement)}
+        actions={<Decisions paiement={paiement} sansVerser={Boolean(etape.bouton)} />}
+      />
+      <HistoriqueAdmin
+        cible="PAIEMENT"
+        cibleId={id}
+        creation={{ date: creeLe, quoi: t.cree, qui: admin.roles.CLIENT }}
+      />
+    </>
   );
 }
 
-const sections = (paiement: PaiementAdmin) => [
-  sectionResume(<Details lignes={lignes(paiement)} />),
-  sectionJournal({
-    cible: 'PAIEMENT',
-    cibleId: paiement.id,
-    creation: { date: paiement.creeLe, quoi: t.cree, qui: admin.roles.CLIENT },
-  }),
-];
+/** Un paiement libéré reste remboursable tant que l'artisan n'est pas versé : le serveur vérifie. */
+const Decisions = ({
+  paiement: { id, statut },
+  sansVerser,
+}: Proprietes & { sansVerser: boolean }) => (
+  <>
+    {statut === 'PAYE' && !sansVerser && <Liberation id={id} apparence="secondaire" />}
+    {(statut === 'PAYE' || statut === 'LIBERE') && <Remboursement id={id} />}
+  </>
+);
 
 function lignes(p: PaiementAdmin): [string, ReactNode][] {
   const resultat: [string, ReactNode][] = [
+    [argent.montant, formaterPrix(p.montantCentimes)],
     [t.client, <Link to={`/admin/comptes/${p.clientId}`}>{titres.compte(p.clientId)}</Link>],
     [t.artisan, <Link to={`/admin/artisans/${p.profilArtisanId}`}>n° {p.profilArtisanId}</Link>],
   ];
   if (p.paiementExterne) resultat.push([t.reference, p.paiementExterne]);
-  if (p.litigeLe) resultat.push([t.litigeLe, formaterDate(p.litigeLe)]);
+  if (p.payeLe) resultat.push([t.payeLe, formaterDate(p.payeLe)]);
   if (p.clotureLe) resultat.push([t.clotureLe, formaterDate(p.clotureLe)]);
+  else if (p.litigeLe) resultat.push([t.litigeLe, formaterDate(p.litigeLe)]);
   return resultat;
 }
 
-function ActionPrincipale({ paiement: { id, statut } }: Proprietes) {
-  if (statut !== 'PAYE') {
-    const journal = cheminJournal({ cible: 'PAIEMENT', cibleId: String(id) });
-    return <LienPrincipal vers={journal} texte={titres.voirJournal} />;
-  }
-  return (
-    <ActionConfirmee
-      libelle={t.liberer}
-      nomComplet={t.libererNom(id)}
-      titre={t.libererTitre(id)}
-      texte={t.libererTexte}
-      action={() => libererPaiement(id)}
-      reussite={t.libere(id)}
-    />
-  );
-}
+const Liberation = ({ id, apparence }: { id: number; apparence?: Apparence }) => (
+  <ActionConfirmee
+    libelle={t.liberer}
+    nomComplet={t.libererNom(id)}
+    titre={t.libererTitre(id)}
+    texte={t.libererTexte}
+    apparence={apparence}
+    action={() => libererPaiement(id)}
+    reussite={t.libere(id)}
+  />
+);
 
 const Remboursement = ({ id }: { id: number }) => (
   <ActionConfirmee

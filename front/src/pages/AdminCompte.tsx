@@ -1,20 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { lireCompte, reactiverCompte, suspendreCompte } from '../api/admin';
 import type { Compte } from '../api/schemas';
 import { Action } from '../composants/Action';
 import { ActionMotif } from '../composants/ActionMotif';
-import { Details } from '../composants/Details';
+import { BoiteEtape } from '../composants/BoiteEtape';
 import { Donnees } from '../composants/Donnees';
-import { cheminJournal } from '../composants/HistoriqueAdmin';
-import { LienPrincipal } from '../composants/LienPrincipal';
-import { CorpsDetail, PageDetail } from '../composants/PageDetail';
+import { HistoriqueAdmin, cheminJournal } from '../composants/HistoriqueAdmin';
+import { PageDetail } from '../composants/PageDetail';
 import { useIdentifiant } from '../composants/parametres';
+import { COMPTE_ADMIN } from '../composants/prochaineEtape';
+import { ResumeDetail } from '../composants/SectionDetail';
 import { pageDecrite } from '../composants/sections';
-import { sectionJournal, sectionResume } from '../composants/sectionsCommunes';
 import { formaterDate } from '../format';
 import { textes } from '../textes';
 
-const { admin, comptes: t, suite } = textes;
+const { admin, comptes: t } = textes;
 
 export function AdminCompte() {
   const id = useIdentifiant();
@@ -22,8 +23,9 @@ export function AdminCompte() {
   const compte = requete.data;
   return (
     <PageDetail
-      titre={compte ? t.titreDetail(compte.emailMasque) : t.detail}
-      parents={[pageDecrite('/admin/comptes')]}
+      retour={pageDecrite('/admin/comptes')}
+      titre={compte?.emailMasque ?? t.detail}
+      sousTitre={compte ? [t.type(admin.roles[compte.role]), formaterDate(compte.creeLe)] : []}
       statut={compte?.statut}
     >
       <Donnees requete={requete}>{(lu) => <Contenu compte={lu} />}</Donnees>
@@ -31,53 +33,48 @@ export function AdminCompte() {
   );
 }
 
-/** Un compte administrateur ne se suspend pas : aucun bouton ne le propose. */
 function Contenu({ compte }: { compte: Compte }) {
-  const suspensible = compte.statut === 'ACTIF' && compte.role !== 'ADMIN';
+  const { id, role, creeLe } = compte;
   return (
-    <CorpsDetail
-      reperes={[
-        [admin.role, admin.roles[compte.role]],
-        [admin.creeLe, formaterDate(compte.creeLe)],
-      ]}
-      etape={suite.compte[compte.statut]}
-      action={<ActionPrincipale compte={compte} />}
-      sections={sections(compte)}
-      zoneSensible={suspensible && <Suspension compte={compte} />}
-    />
+    <>
+      <BoiteEtape etape={COMPTE_ADMIN[compte.statut]}>
+        {() => <Reactivation compte={compte} />}
+      </BoiteEtape>
+      <ResumeDetail lignes={resume(compte)} actions={<ActionsSecondaires compte={compte} />} />
+      <HistoriqueAdmin
+        cible="UTILISATEUR"
+        cibleId={id}
+        creation={{ date: creeLe, quoi: t.cree, qui: admin.roles[role] }}
+      />
+    </>
   );
 }
 
-const sections = ({ id, emailMasque, role, creeLe }: Compte) => [
-  sectionResume(
-    <Details
-      lignes={[
-        [t.numeroIntitule, String(id)],
-        [t.emailMasque, emailMasque],
-        [admin.role, admin.roles[role]],
-      ]}
-    />,
-  ),
-  sectionJournal({
-    cible: 'UTILISATEUR',
-    cibleId: id,
-    creation: { date: creeLe, quoi: t.cree, qui: admin.roles[role] },
-  }),
+const resume = ({ id, emailMasque, role, creeLe }: Compte): [string, string][] => [
+  [t.numeroIntitule, String(id)],
+  [t.emailMasque, emailMasque],
+  [admin.role, admin.roles[role]],
+  [admin.creeLe, formaterDate(creeLe)],
 ];
 
-function ActionPrincipale({ compte: { id, emailMasque, statut } }: { compte: Compte }) {
-  if (statut !== 'SUSPENDU') {
-    return <LienPrincipal vers={cheminJournal({ acteurId: String(id) })} texte={t.voirActions} />;
-  }
-  return (
-    <Action
-      libelle={t.reactiver}
-      nomComplet={t.reactiverNom(emailMasque)}
-      action={() => reactiverCompte(id)}
-      reussite={t.reactive(emailMasque)}
-    />
-  );
-}
+/** Un compte administrateur ne se suspend pas : aucun bouton ne le propose. */
+const ActionsSecondaires = ({ compte }: { compte: Compte }) => (
+  <>
+    <Link to={cheminJournal({ acteurId: String(compte.id) })} className="bouton bouton-secondaire">
+      {t.voirActions}
+    </Link>
+    {compte.statut === 'ACTIF' && compte.role !== 'ADMIN' && <Suspension compte={compte} />}
+  </>
+);
+
+const Reactivation = ({ compte: { id, emailMasque } }: { compte: Compte }) => (
+  <Action
+    libelle={t.reactiver}
+    nomComplet={t.reactiverNom(emailMasque)}
+    action={() => reactiverCompte(id)}
+    reussite={t.reactive(emailMasque)}
+  />
+);
 
 const Suspension = ({ compte: { id, emailMasque } }: { compte: Compte }) => (
   <ActionMotif

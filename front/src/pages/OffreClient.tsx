@@ -4,18 +4,17 @@ import { accepterOffre, lireDemande, lireOffreRecue } from '../api/demandes';
 import type { OffreRecue } from '../api/schemas';
 import { ActionConfirmee } from '../composants/Action';
 import { useAnnoncer } from '../composants/annonce';
-import { Details } from '../composants/Details';
+import { BoiteEtape } from '../composants/BoiteEtape';
 import { Donnees } from '../composants/Donnees';
-import { LienPrincipal } from '../composants/LienPrincipal';
 import { Confiance } from '../composants/OffresRecues';
-import { CorpsDetail, PageDetail } from '../composants/PageDetail';
+import { PageDetail } from '../composants/PageDetail';
 import { useIdentifiant } from '../composants/parametres';
-import { pageDecrite } from '../composants/sections';
-import { sectionHistorique, sectionResume } from '../composants/sectionsCommunes';
-import { formaterDate, formaterDuree, formaterPrix, formaterPrixCourt } from '../format';
+import { OFFRE_CLIENT } from '../composants/prochaineEtape';
+import { HistoriqueSimple, ResumeDetail, SectionDetail } from '../composants/SectionDetail';
+import { formaterDate, formaterDuree, formaterPrix } from '../format';
 import { textes } from '../textes';
 
-const { offresRecues: t, demandes, suite } = textes;
+const { offresRecues: t, demandes, detail } = textes;
 
 const nomArtisan = (offre?: OffreRecue) => offre?.artisan?.nomAffichage ?? t.artisan;
 
@@ -23,15 +22,14 @@ const nomArtisan = (offre?: OffreRecue) => offre?.artisan?.nomAffichage ?? t.art
 export function OffreClient() {
   const demandeId = useIdentifiant();
   const offreId = useIdentifiant('offreId');
-  const requete = useQuery({
-    queryKey: ['offre-recue', demandeId, offreId],
-    queryFn: () => lireOffreRecue(demandeId, offreId),
-  });
+  const requete = useOffreRecue(demandeId, offreId);
+  const { data } = requete;
   return (
     <PageDetail
-      titre={t.titreDetail(nomArtisan(requete.data))}
-      parents={[pageDecrite('/demandes'), useDemandeParente(demandeId)]}
-      statut={requete.data?.statut}
+      retour={useDemandeParente(demandeId)}
+      titre={t.titreDetail(nomArtisan(data))}
+      sousTitre={data ? sousTitre(data) : []}
+      statut={data?.statut}
     >
       <Donnees requete={requete}>
         {(offre) => <Contenu offre={offre} demandeId={demandeId} />}
@@ -40,13 +38,23 @@ export function OffreClient() {
   );
 }
 
-/** Lien du fil d'Ariane vers les offres de la demande. */
+const useOffreRecue = (demandeId: number, offreId: number) =>
+  useQuery({
+    queryKey: ['offre-recue', demandeId, offreId],
+    queryFn: () => lireOffreRecue(demandeId, offreId),
+  });
+
+const sousTitre = ({ artisan, dateExpiration }: OffreRecue) => [
+  detail.offre,
+  ...(artisan ? [artisan.villeIntervention] : []),
+  t.valableJusquau(formaterDate(dateExpiration)),
+];
+
+/** On revient aux offres de la demande, pour les comparer. */
 function useDemandeParente(id: number) {
   const { data } = useQuery({ queryKey: ['demande', id], queryFn: () => lireDemande(id) });
-  return { chemin: cheminOffres(id), titre: data?.titre ?? demandes.detail };
+  return { chemin: `/demandes/${id}#offres`, titre: data?.titre ?? demandes.detail };
 }
-
-const cheminOffres = (demandeId: number) => `/demandes/${demandeId}#offres`;
 
 interface Proprietes {
   offre: OffreRecue;
@@ -55,44 +63,39 @@ interface Proprietes {
 
 function Contenu({ offre, demandeId }: Proprietes) {
   return (
-    <CorpsDetail
-      reperes={[
-        [t.prix, formaterPrixCourt(offre.prixProposeCentimes)],
-        [t.dureeEstimee, formaterDuree(offre.dureeEstimeeHeures)],
-        [t.artisan, nomArtisan(offre)],
-      ]}
-      etape={suite.offreRecue[offre.statut]}
-      action={<ActionPrincipale offre={offre} demandeId={demandeId} />}
-      sections={[
-        sectionResume(<Resume offre={offre} />),
-        sectionHistorique([{ date: offre.creeLe, quoi: t.recue, qui: nomArtisan(offre) }]),
-      ]}
-    />
-  );
-}
-
-function Resume({ offre }: { offre: OffreRecue }) {
-  const { artisan, description } = offre;
-  const lignes: [string, string][] = [[t.valable, formaterDate(offre.dateExpiration)]];
-  if (artisan) lignes.push([t.ville, artisan.villeIntervention]);
-  if (artisan?.tarifHoraireIndicatifCentimes) {
-    lignes.push([t.tarifHoraire, formaterPrixCourt(artisan.tarifHoraireIndicatifCentimes)]);
-  }
-  if (description) lignes.push([t.message, description]);
-  return (
     <>
-      {artisan && <Confiance artisan={artisan} />}
-      <Details lignes={lignes} />
+      <BoiteEtape etape={OFFRE_CLIENT[offre.statut]}>
+        {() => <Acceptation offre={offre} demandeId={demandeId} />}
+      </BoiteEtape>
+      <ResumeDetail lignes={resume(offre)} />
+      <Message offre={offre} />
+      <HistoriqueSimple
+        evenements={[{ date: offre.creeLe, quoi: t.recue, qui: nomArtisan(offre) }]}
+      />
     </>
   );
 }
 
-function ActionPrincipale({ offre, demandeId }: Proprietes) {
-  if (offre.statut === 'EN_ATTENTE') return <Acceptation offre={offre} demandeId={demandeId} />;
-  if (offre.statut === 'ACCEPTEE') {
-    return <LienPrincipal vers="/missions" texte={demandes.voirMissions} />;
-  }
-  return <LienPrincipal vers={cheminOffres(demandeId)} texte={t.autresOffres} />;
+const Message = ({ offre: { artisan, description } }: { offre: OffreRecue }) => (
+  <SectionDetail id="offre" titre={detail.offreArtisan}>
+    {artisan && (
+      <p>
+        <Confiance artisan={artisan} />
+      </p>
+    )}
+    <p className="texte-libre">{description ?? t.sansMessage}</p>
+  </SectionDetail>
+);
+
+function resume(offre: OffreRecue): [string, string][] {
+  const tarif = offre.artisan?.tarifHoraireIndicatifCentimes;
+  return [
+    [t.prix, formaterPrix(offre.prixProposeCentimes)],
+    [t.dureeEstimee, formaterDuree(offre.dureeEstimeeHeures)],
+    [t.valable, formaterDate(offre.dateExpiration)],
+    ...(offre.artisan ? [[t.ville, offre.artisan.villeIntervention] as [string, string]] : []),
+    ...(tarif ? [[t.tarifHoraire, formaterPrix(tarif)] as [string, string]] : []),
+  ];
 }
 
 function Acceptation({ offre, demandeId }: Proprietes) {

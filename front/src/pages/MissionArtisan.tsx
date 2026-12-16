@@ -6,15 +6,16 @@ import {
   AnnulationArtisan,
   Planification,
 } from '../composants/ActionsMissionArtisan';
+import { BoiteEtape } from '../composants/BoiteEtape';
 import { Chargement, Donnees } from '../composants/Donnees';
-import { LienSection } from '../composants/LienSection';
-import { CorpsDetail, PageDetail } from '../composants/PageDetail';
+import { historiqueMission } from '../composants/historiqueMission';
+import { PageDetail } from '../composants/PageDetail';
 import { useIdentifiant } from '../composants/parametres';
-import { reperesMission } from '../composants/ResumeMission';
+import { etapeMissionArtisan, missionOuverte } from '../composants/prochaineEtape';
+import { ResumeMission, sousTitreMission } from '../composants/ResumeMission';
+import { HistoriqueSimple } from '../composants/SectionDetail';
 import { pageDecrite } from '../composants/sections';
-import { sectionsMission } from '../composants/sectionsMission';
-import { missionOuverte, suiteArtisan } from '../composants/suiteMission';
-import type { ActionArtisan } from '../composants/suiteMission';
+import { SectionsMission } from '../composants/SectionsMission';
 import { useSuiviPaiement } from '../composants/useSuiviPaiement';
 import { textes } from '../textes';
 
@@ -23,12 +24,13 @@ const { missions: t } = textes;
 export function MissionArtisan() {
   const id = useIdentifiant();
   const requete = useQuery({ queryKey: ['mission', id], queryFn: () => lireMissionArtisan(id) });
-  const titre = requete.data ? t.titreDetail(requete.data.titreDemande) : t.detail;
+  const { data } = requete;
   return (
     <PageDetail
-      titre={titre}
-      parents={[pageDecrite('/artisan/missions')]}
-      statut={requete.data?.mission.statut}
+      retour={pageDecrite('/artisan/missions')}
+      titre={data?.titreDemande ?? t.detail}
+      sousTitre={data ? sousTitreMission(data.mission) : []}
+      statut={data?.mission.statut}
     >
       <Donnees requete={requete}>{(detail) => <Contenu detail={detail} />}</Donnees>
     </PageDetail>
@@ -40,29 +42,27 @@ function Contenu({ detail }: { detail: Detail }) {
   const { mission, adresse, clientPrenom: nom, clientTelephone: telephone } = detail;
   const { requete: paiement } = useSuiviPaiement('artisans', mission.id);
   if (paiement.isPending) return <Chargement />;
-  const [etape, action] = suiteArtisan({ mission, suivi: paiement.data });
-  const contact = { mission, adresse, role: t.client, nom, telephone };
-  return (
-    <CorpsDetail
-      reperes={reperesMission(contact)}
-      etape={etape}
-      action={<ActionMissionArtisan action={action} mission={mission} />}
-      autresActions={autresActions(mission, action)}
-      sections={sectionsMission({ cote: 'artisans', contact, paiement })}
-      zoneSensible={missionOuverte(mission) && <AnnulationArtisan id={mission.id} />}
-    />
-  );
-}
-
-/** Null quand il ne reste rien à proposer : le menu disparaît. */
-function autresActions(mission: Mission, principale: ActionArtisan) {
-  const deplacer = mission.statut === 'PLANIFIEE' && mission.datePlanifiee;
-  const ecrire = missionOuverte(mission) && principale !== 'ECRIRE';
-  if (!deplacer && !ecrire) return null;
+  const { data: suivi } = paiement;
   return (
     <>
-      {deplacer && <Planification id={mission.id} libelle={t.deplacer} apparence="secondaire" />}
-      {ecrire && <LienSection section="messages" texte={t.ecrireClient} apparence="secondaire" />}
+      <BoiteEtape etape={etapeMissionArtisan({ mission, suivi })}>
+        {(action) => <ActionMissionArtisan action={action} id={mission.id} />}
+      </BoiteEtape>
+      <ResumeMission
+        contact={{ mission, adresse, role: t.client, nom, telephone }}
+        actions={missionOuverte(mission) && <ActionsSecondaires mission={mission} />}
+      />
+      <SectionsMission cote="artisans" mission={mission} autre={t.client} paiement={paiement} />
+      <HistoriqueSimple evenements={historiqueMission(mission, suivi?.paiement, 'artisans')} />
     </>
   );
 }
+
+const ActionsSecondaires = ({ mission: { id, statut, datePlanifiee } }: { mission: Mission }) => (
+  <>
+    {statut === 'PLANIFIEE' && datePlanifiee && (
+      <Planification id={id} libelle={t.deplacer} apparence="secondaire" />
+    )}
+    <AnnulationArtisan id={id} />
+  </>
+);

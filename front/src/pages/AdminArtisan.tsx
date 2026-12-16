@@ -9,17 +9,18 @@ import {
 import type { ArtisanAVerifier, DocumentVerification } from '../api/schemas';
 import { ActionConfirmee } from '../composants/Action';
 import { ActionMotif } from '../composants/ActionMotif';
-import { Details } from '../composants/Details';
+import { BoiteEtape } from '../composants/BoiteEtape';
 import { Donnees } from '../composants/Donnees';
-import { LienPrincipal } from '../composants/LienPrincipal';
-import { CorpsDetail, PageDetail } from '../composants/PageDetail';
+import { HistoriqueAdmin } from '../composants/HistoriqueAdmin';
+import { PageDetail } from '../composants/PageDetail';
 import { useIdentifiant } from '../composants/parametres';
+import { ARTISAN_ADMIN } from '../composants/prochaineEtape';
+import { ResumeDetail, SectionDetail } from '../composants/SectionDetail';
 import { pageDecrite } from '../composants/sections';
-import { sectionJournal, sectionResume } from '../composants/sectionsCommunes';
 import { formaterDate } from '../format';
 import { textes } from '../textes';
 
-const { admin: t, detail: titres, suite } = textes;
+const { admin: t, detail: titres } = textes;
 
 /** Profil d'un artisan à vérifier : l'annuaire, les documents, puis la décision. */
 export function AdminArtisan() {
@@ -28,8 +29,9 @@ export function AdminArtisan() {
   const artisan = requete.data;
   return (
     <PageDetail
-      titre={artisan ? t.titreDetail(artisan.nomAffichage) : t.verification}
-      parents={[pageDecrite('/admin/artisans')]}
+      retour={pageDecrite('/admin/artisans')}
+      titre={artisan?.nomAffichage ?? t.verification}
+      sousTitre={artisan ? [t.profil, artisan.villeIntervention, formaterDate(artisan.creeLe)] : []}
       statut={artisan?.statutVerification}
     >
       <Donnees requete={requete}>{(lu) => <Contenu artisan={lu} />}</Donnees>
@@ -42,44 +44,46 @@ interface Proprietes {
 }
 
 function Contenu({ artisan }: Proprietes) {
-  const aDecider = artisan.statutVerification === 'EN_ATTENTE';
-  const revenir = <LienPrincipal vers="/admin/artisans" texte={t.voirLesAutres} />;
   return (
-    <CorpsDetail
-      reperes={[
-        [t.annuaire, t.annuaires[artisan.resultatAnnuaire]],
-        [t.inscription, formaterDate(artisan.creeLe)],
-        [t.ville, artisan.villeIntervention],
-      ]}
-      etape={suite.artisan[artisan.statutVerification]}
-      action={aDecider ? <Approbation artisan={artisan} /> : revenir}
-      autresActions={aDecider && <Refus artisan={artisan} />}
-      sections={sections(artisan)}
-    />
+    <>
+      <BoiteEtape etape={ARTISAN_ADMIN[artisan.statutVerification]}>
+        {() => <Approbation artisan={artisan} />}
+      </BoiteEtape>
+      <ResumeDetail lignes={resume(artisan)} />
+      <Dossier artisan={artisan} />
+      <HistoriqueAdmin
+        cible="PROFIL_ARTISAN"
+        cibleId={artisan.id}
+        creation={{ date: artisan.creeLe, quoi: t.profilCree, qui: t.roles.ARTISAN }}
+      />
+    </>
   );
 }
 
-const sections = (artisan: ArtisanAVerifier) => [
-  sectionResume(<Resume artisan={artisan} />),
-  { id: 'documents', titre: titres.documents, contenu: <Documents profilId={artisan.id} /> },
-  sectionJournal({
-    cible: 'PROFIL_ARTISAN',
-    cibleId: artisan.id,
-    creation: { date: artisan.creeLe, quoi: t.profilCree, qui: t.roles.ARTISAN },
-  }),
+const resume = (artisan: ArtisanAVerifier): [string, string][] => [
+  [t.siret, artisan.numeroSiret],
+  [t.annuaire, t.annuaires[artisan.resultatAnnuaire]],
+  [t.ville, artisan.villeIntervention],
+  [t.inscription, formaterDate(artisan.creeLe)],
 ];
 
-function Resume({ artisan }: Proprietes) {
+/** Le refus suit les documents : c'est après les avoir lus qu'on refuse. */
+function Dossier({ artisan }: Proprietes) {
+  const aDecider = artisan.statutVerification === 'EN_ATTENTE';
   return (
     <>
-      {artisan.description && <p className="texte-libre">{artisan.description}</p>}
-      <Details
-        lignes={[
-          [t.siret, artisan.numeroSiret],
-          [t.annuaire, t.annuaires[artisan.resultatAnnuaire]],
-          [t.ville, artisan.villeIntervention],
-        ]}
-      />
+      {artisan.description && (
+        <SectionDetail id="presentation" titre={textes.profil.description}>
+          <p className="texte-libre">{artisan.description}</p>
+        </SectionDetail>
+      )}
+      <SectionDetail
+        id="documents"
+        titre={titres.documents}
+        actions={aDecider && <Refus artisan={artisan} />}
+      >
+        <Documents profilId={artisan.id} />
+      </SectionDetail>
     </>
   );
 }

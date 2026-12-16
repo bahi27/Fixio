@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import type { Mission, MissionClient } from '../api/schemas';
-import { formaterDate, formaterPrixCourt } from '../format';
+import { formaterDate, formaterPrix } from '../format';
 import { textes } from '../textes';
-import { Details } from './Details';
+import { ResumeDetail } from './SectionDetail';
 
 const { missions: t, detail } = textes;
 
@@ -15,26 +15,21 @@ export interface Contact {
   telephone: string | null;
 }
 
-/** Prix, date et interlocuteur : l'essentiel de toute mission. */
-export const reperesMission = ({ mission, role, nom }: Contact): [string, ReactNode][] => [
-  [detail.prix, formaterPrixCourt(mission.prixFinalCentimes)],
-  [detail.date, mission.datePlanifiee ? formaterDate(mission.datePlanifiee) : detail.aFixer],
-  [role, nom ?? t.nonAffiche],
-];
-
 /** Coordonnées pendant la mission seulement ; le serveur ne les envoie plus ensuite. */
-export function ResumeMission({ mission, adresse, role, nom, telephone }: Contact) {
+export function ResumeMission({ contact, actions }: { contact: Contact; actions?: ReactNode }) {
+  const { mission, adresse, role, nom, telephone } = contact;
   return (
-    <>
-      <Details
-        lignes={[
-          [role, nom ?? t.nonAffiche],
-          [t.telephone, adresse ? <Telephone numero={telephone} /> : t.nonAffiche],
-          [t.adresse, adresse ? formaterAdresse(adresse) : mission.ville],
-        ]}
-      />
-      {!adresse && <p className="discret">{t.coordonneesMasquees}</p>}
-    </>
+    <ResumeDetail
+      lignes={[
+        [detail.prix, formaterPrix(mission.prixFinalCentimes)],
+        [detail.date, mission.datePlanifiee ? formaterDate(mission.datePlanifiee) : detail.aFixer],
+        [role, nom ?? t.nonAffiche],
+        [t.telephone, adresse ? <Telephone numero={telephone} /> : t.nonAffiche],
+        [t.adresse, adresse ? formaterAdresse(adresse) : mission.ville],
+      ]}
+      note={!adresse && t.coordonneesMasquees}
+      actions={actions}
+    />
   );
 }
 
@@ -45,3 +40,10 @@ function Telephone({ numero }: { numero: string | null }) {
 
 const formaterAdresse = ({ rue, codePostal, ville }: NonNullable<Contact['adresse']>) =>
   `${rue}, ${codePostal} ${ville}`;
+
+/** Type, ville et date, sous le titre. */
+export const sousTitreMission = ({ ville, datePlanifiee }: Mission) => [
+  t.detail,
+  ville,
+  datePlanifiee ? formaterDate(datePlanifiee) : t.aPlanifier,
+];
