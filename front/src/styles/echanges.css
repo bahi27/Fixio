@@ -6,11 +6,11 @@
   gap: 0.25rem;
   margin-left: var(--espace-1);
   font-size: var(--taille-petit);
-  color: var(--texte-secondaire);
+  color: var(--couleur-texte-secondaire);
 }
 
 .note .icone {
-  color: var(--attente);
+  color: var(--couleur-attente);
 }
 
 .etoiles {
@@ -19,11 +19,11 @@
 }
 
 .etoiles .pleine {
-  color: var(--attente);
+  color: var(--couleur-attente);
 }
 
 .etoiles .vide {
-  color: var(--bordure-champ);
+  color: var(--couleur-bordure-champ);
 }
 
 .cloche {
@@ -38,8 +38,8 @@
   min-width: 1.4rem;
   padding: 0 0.35rem;
   border-radius: var(--rayon-pilule);
-  background: var(--couleur-principale);
-  color: var(--surface);
+  background: var(--couleur-marque);
+  color: var(--couleur-surface);
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.4rem;
@@ -50,21 +50,21 @@
   display: inline-block;
   padding: 0 var(--espace-1);
   border-radius: var(--rayon-pilule);
-  background: var(--couleur-principale-fond);
-  color: var(--couleur-principale-survol);
+  background: var(--couleur-teinte);
+  color: var(--couleur-marque-survol);
   font-size: var(--taille-petit);
   font-weight: 600;
 }
 
 .notification {
   padding: var(--espace-2);
-  border: 1px solid var(--bordure);
+  border: 1px solid var(--couleur-bordure);
   border-radius: var(--rayon-grand);
-  background: var(--surface);
+  background: var(--couleur-surface);
 }
 
 .notification.non-lue {
-  border-left: 4px solid var(--couleur-principale);
+  border-left: 4px solid var(--couleur-marque);
 }
 
 .fil-messages {
@@ -80,12 +80,12 @@
   max-width: 85%;
   padding: var(--espace-1) var(--espace-2);
   border-radius: var(--rayon-grand);
-  background: var(--surface);
+  background: var(--couleur-surface);
 }
 
 .message-moi {
   align-self: flex-end;
-  background: var(--couleur-principale-fond);
+  background: var(--couleur-teinte);
 }
 
 .message p {
@@ -94,7 +94,7 @@
 
 .message-entete {
   font-size: var(--taille-petit);
-  color: var(--texte-secondaire);
+  color: var(--couleur-texte-secondaire);
 }
 
 .cases {
@@ -115,7 +115,7 @@
   flex-shrink: 0;
   width: 1.25rem;
   height: 1.25rem;
-  accent-color: var(--couleur-principale);
+  accent-color: var(--couleur-marque);
 }
 
 .avis {

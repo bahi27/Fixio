@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, test } from 'vitest';
-import { COULEUR_THEME, NOM_APPLICATION } from '../config';
+import { NOM_APPLICATION } from '../config/marque';
 
 const RACINE = resolve(import.meta.dirname, '../../..');
 /** Anciens noms, écrits en deux morceaux pour que ce fichier ne se signale pas lui-même. */
@@ -32,9 +32,13 @@ test('le nom s’écrit exactement « Coup de Pro », le même sur le site et da
   expect(serveur).toContain(`    nom: ${NOM_APPLICATION}\n`);
 });
 
-test('la couleur de la barre du navigateur est la couleur principale du site', () => {
+test('les courriels ont la même couleur de marque que le site', () => {
   const couleurs = lireSiPresent('front/src/styles/tokens.css');
-  expect(couleurs).toContain(`--couleur-principale: ${COULEUR_THEME.toLowerCase()};`);
+  const courriel = lireSiPresent(
+    'app/src/main/java/fr/bahi27/app/courriel/MiseEnPageCourriel.java',
+  );
+  expect(couleurs).toContain('--couleur-marque: #c2410c;');
+  expect(courriel).toContain('COULEUR_MARQUE = "#C2410C"');
 });
 
 /** Un fichier supprimé mais pas encore validé figure toujours dans la liste de Git. */

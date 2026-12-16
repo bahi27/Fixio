@@ -1,7 +1,8 @@
+import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
-import { COULEUR_THEME, NOM_APPLICATION } from './src/config.ts';
+import { NOM_APPLICATION } from './src/config/marque.ts';
 
 // Le navigateur ne voit qu'une origine : /api est transmis au serveur, comme le proxy en production.
 const proxy = { '/api': { target: process.env.BAHI27_API ?? 'http://localhost:8080' } };
@@ -15,6 +16,10 @@ const entetes = {
   'Referrer-Policy': 'same-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
 };
+
+const couleurs = readFileSync(new URL('./src/styles/tokens.css', import.meta.url), 'utf8');
+const COULEUR_THEME = /--couleur-marque: (#\w+);/.exec(couleurs)?.[1];
+if (!COULEUR_THEME) throw new Error('--couleur-marque est absente de tokens.css');
 
 const icone = (taille: number) => ({
   src: `/icon-${taille}.png`,
@@ -33,7 +38,7 @@ const manifeste = JSON.stringify({
   icons: [icone(192), icone(512)],
 });
 
-/** index.html et manifest.json prennent le nom et la couleur dans src/config.ts. */
+/** index.html et manifest.json : nom de config/marque.ts, couleur de styles/tokens.css. */
 const identite: Plugin = {
   name: 'identite',
   transformIndexHtml: (page) =>

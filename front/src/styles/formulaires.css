@@ -16,7 +16,7 @@ fieldset {
 }
 
 .etoile {
-  color: var(--erreur);
+  color: var(--couleur-erreur);
   font-weight: 700;
 }
 
@@ -27,7 +27,7 @@ fieldset {
 
 .mention-obligatoire {
   margin-bottom: var(--espace-2);
-  color: var(--texte-secondaire);
+  color: var(--couleur-texte-secondaire);
   font-size: var(--taille-petit);
 }
 
@@ -46,32 +46,32 @@ legend {
   min-height: var(--hauteur-bouton);
   margin-top: 0.375rem;
   padding: 0.625rem 0.875rem;
-  border: 1px solid var(--bordure-champ);
+  border: 1px solid var(--couleur-bordure-champ);
   border-radius: var(--rayon);
-  background: var(--surface);
-  color: var(--texte);
+  background: var(--couleur-surface);
+  color: var(--couleur-texte);
   font: inherit;
 }
 
 .champ input:hover,
 .champ textarea:hover,
 .champ select:hover {
-  border-color: var(--texte);
+  border-color: var(--couleur-texte);
 }
 
 .champ input[type='file'] {
   padding: 0.5rem;
   border-style: dashed;
-  background: var(--fond);
+  background: var(--couleur-fond);
 }
 
 .champ input[type='file']::file-selector-button {
   margin-right: var(--espace-2);
   padding: 0.5rem 1rem;
-  border: 1px solid var(--bordure-champ);
+  border: 1px solid var(--couleur-bordure-champ);
   border-radius: var(--rayon);
-  background: var(--surface);
-  color: var(--texte);
+  background: var(--couleur-surface);
+  color: var(--couleur-texte);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -84,11 +84,11 @@ legend {
 .champ-en-erreur input,
 .champ-en-erreur textarea,
 .champ-en-erreur select {
-  border: 2px solid var(--erreur);
+  border: 2px solid var(--couleur-erreur);
 }
 
 .erreur-champ {
-  color: var(--erreur);
+  color: var(--couleur-erreur);
   font-size: var(--taille-petit);
   font-weight: 600;
 }
@@ -107,9 +107,9 @@ fieldset > .champ:last-child {
 
 .etape {
   padding: var(--espace-3);
-  border: 1px solid var(--bordure);
+  border: 1px solid var(--couleur-bordure);
   border-radius: var(--rayon-grand);
-  background: var(--surface);
+  background: var(--couleur-surface);
 }
 
 .etape legend {
@@ -133,8 +133,8 @@ fieldset > .champ:last-child {
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
-  background: var(--couleur-principale);
-  color: var(--surface);
+  background: var(--couleur-marque);
+  color: var(--couleur-surface);
   font-size: var(--taille-petit);
 }
 
@@ -151,14 +151,14 @@ fieldset > .champ:last-child {
   gap: 0.75rem;
   min-height: var(--hauteur-bouton);
   padding: 0.75rem var(--espace-2);
-  border: 1px solid var(--bordure-champ);
+  border: 1px solid var(--couleur-bordure-champ);
   border-radius: var(--rayon);
   cursor: pointer;
 }
 
 .option-carte:has(input:checked) {
-  border: 2px solid var(--couleur-principale);
-  background: var(--couleur-principale-fond);
+  border: 2px solid var(--couleur-marque);
+  background: var(--couleur-teinte);
 }
 
 .option-carte input {
@@ -166,7 +166,7 @@ fieldset > .champ:last-child {
   width: 1.25rem;
   height: 1.25rem;
   margin: 0;
-  accent-color: var(--couleur-principale);
+  accent-color: var(--couleur-marque);
 }
 
 .option-carte span {
@@ -174,7 +174,7 @@ fieldset > .champ:last-child {
 }
 
 .option-carte small {
-  color: var(--texte-secondaire);
+  color: var(--couleur-texte-secondaire);
   font-size: var(--taille-petit);
   font-weight: 400;
 }
@@ -233,10 +233,10 @@ fieldset > .champ:last-child {
   border: 0;
   border-radius: var(--rayon);
   background: transparent;
-  color: var(--texte);
+  color: var(--couleur-texte);
   cursor: pointer;
 }
 
 .bouton-oeil:hover {
-  background: var(--fond);
+  background: var(--couleur-fond);
 }

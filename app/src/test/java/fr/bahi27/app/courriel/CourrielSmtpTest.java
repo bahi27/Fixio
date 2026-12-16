@@ -46,11 +46,18 @@ class CourrielSmtpTest {
   }
 
   @Test
-  void la_version_html_porte_le_nom_sur_la_couleur_du_site_sans_aucune_image() throws Exception {
+  void la_version_html_porte_le_nom_en_texte_sans_aucune_image() throws Exception {
     String brut = brut(envoyer("Corps\n"));
 
-    assertThat(brut).contains("text/plain", "text/html", "background:#C2410C", ">Essai</div>");
+    assertThat(brut)
+        .contains("text/plain", "text/html", "<span style=\"color:#C2410C\">Essai</span></div>");
     assertThat(brut).doesNotContain("<img", "url(", "<link");
+  }
+
+  @Test
+  void le_dernier_mot_du_nom_prend_la_couleur_de_la_marque() {
+    assertThat(MiseEnPageCourriel.html("Coup de Pro", "Bonjour"))
+        .contains("Coup de <span style=\"color:#C2410C\">Pro</span></div>");
   }
 
   @Test

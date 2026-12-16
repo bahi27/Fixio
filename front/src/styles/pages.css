@@ -34,10 +34,10 @@
   gap: 0.75rem;
   height: 100%;
   padding: var(--espace-3) var(--espace-1);
-  border: 1px solid var(--bordure);
+  border: 1px solid var(--couleur-bordure);
   border-radius: var(--rayon-grand);
-  background: var(--surface);
-  color: var(--texte);
+  background: var(--couleur-surface);
+  color: var(--couleur-texte);
   font-weight: 600;
   text-align: center;
   text-decoration: none;
@@ -63,7 +63,7 @@
   gap: 0.875rem;
   padding: var(--espace-2);
   border-radius: var(--rayon-grand);
-  background: var(--surface);
+  background: var(--couleur-surface);
   font-weight: 600;
 }
 
@@ -75,7 +75,7 @@
   gap: var(--espace-2);
   padding: var(--espace-3);
   border-radius: var(--rayon-grand);
-  background: var(--couleur-principale-fond);
+  background: var(--couleur-teinte);
 }
 
 .bandeau-artisan h2 {
@@ -106,9 +106,9 @@
   gap: 0.75rem;
   height: 100%;
   padding: var(--espace-3);
-  border: 1px solid var(--bordure);
+  border: 1px solid var(--couleur-bordure);
   border-radius: var(--rayon-grand);
-  background: var(--surface);
+  background: var(--couleur-surface);
   box-shadow: var(--ombre);
 }
 
@@ -137,8 +137,8 @@
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 50%;
-  background: var(--couleur-principale-fond);
-  color: var(--couleur-principale);
+  background: var(--couleur-teinte);
+  color: var(--couleur-marque);
   font-weight: 700;
 }
 
@@ -153,7 +153,7 @@
   display: grid;
   gap: 0.25rem;
   padding: 0;
-  color: var(--texte-secondaire);
+  color: var(--couleur-texte-secondaire);
   font-size: var(--taille-petit);
   list-style: none;
 }
@@ -161,7 +161,7 @@
 .offre-message {
   padding: 0.75rem;
   border-radius: var(--rayon);
-  background: var(--fond);
+  background: var(--couleur-fond);
   font-size: var(--taille-petit);
 }
 
@@ -195,9 +195,9 @@
   align-items: center;
   gap: 0.875rem;
   padding: var(--espace-2);
-  border: 1px solid var(--bordure);
+  border: 1px solid var(--couleur-bordure);
   border-radius: var(--rayon-grand);
-  background: var(--surface);
+  background: var(--couleur-surface);
   box-shadow: var(--ombre);
 }
 
@@ -247,14 +247,14 @@
 .zone-danger {
   margin-top: var(--espace-5);
   padding: var(--espace-3);
-  border: 1px solid var(--erreur);
+  border: 1px solid var(--couleur-erreur);
   border-radius: var(--rayon);
 }
 
 /* Pages legales : l'avertissement "modele" ne peut pas passer inapercu. */
 .avertissement-modele {
-  color: var(--attente);
-  background: var(--attente-fond);
+  color: var(--couleur-attente);
+  background: var(--couleur-attente-fond);
 }
 
 .page-legale section + section {
@@ -264,7 +264,7 @@
 .pied-de-page {
   margin-top: var(--espace-5);
   padding: var(--espace-4) 0;
-  background: var(--texte);
+  background: var(--couleur-texte);
 }
 
 .pied-de-page .largeur {
@@ -288,5 +288,5 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--hauteur-bouton);
-  color: var(--surface);
+  color: var(--couleur-surface);
 }

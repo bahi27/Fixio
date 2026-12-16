@@ -13,9 +13,9 @@
 .carte {
   margin-bottom: var(--espace-2);
   padding: var(--espace-3);
-  border: 1px solid var(--bordure);
+  border: 1px solid var(--couleur-bordure);
   border-radius: var(--rayon-grand);
-  background: var(--surface);
+  background: var(--couleur-surface);
   box-shadow: var(--ombre);
 }
 
@@ -83,8 +83,8 @@
   aspect-ratio: 4 / 3;
   margin-bottom: 0.75rem;
   border-radius: var(--rayon-grand);
-  background: var(--surface);
-  color: var(--couleur-principale);
+  background: var(--couleur-surface);
+  color: var(--couleur-marque);
 }
 
 .vignette img {
@@ -119,7 +119,7 @@
 }
 
 .annonce-titre a {
-  color: var(--texte);
+  color: var(--couleur-texte);
   text-decoration: none;
 }
 
@@ -137,8 +137,9 @@
 }
 
 .annonce-titre a:focus-visible::after {
-  outline: 3px solid var(--focus);
-  box-shadow: 0 0 0 5px var(--texte);
+  outline: 3px solid var(--couleur-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--couleur-texte);
 }
 
 .annonce-titre a:hover {
@@ -155,7 +156,7 @@
   flex-wrap: wrap;
   gap: 0.25rem 0.75rem;
   margin: 0;
-  color: var(--texte-secondaire);
+  color: var(--couleur-texte-secondaire);
   font-size: var(--taille-petit);
 }
 
@@ -179,7 +180,7 @@
   min-height: 10rem;
   border-radius: var(--rayon);
   object-fit: cover;
-  background: var(--fond);
+  background: var(--couleur-fond);
 }
 
 .photos li {
@@ -235,11 +236,11 @@
   gap: 0.875rem;
   height: 100%;
   padding: var(--espace-2);
-  border: 1px solid var(--bordure);
+  border: 1px solid var(--couleur-bordure);
   border-radius: var(--rayon-grand);
-  background: var(--surface);
+  background: var(--couleur-surface);
   box-shadow: var(--ombre);
-  color: var(--texte);
+  color: var(--couleur-texte);
   text-decoration: none;
   transition: box-shadow 0.15s;
 }
@@ -250,7 +251,7 @@
 
 .carte-metier > .icone {
   margin-left: auto;
-  color: var(--texte-secondaire);
+  color: var(--couleur-texte-secondaire);
 }
 
 .carte-metier-texte {
@@ -258,7 +259,7 @@
 }
 
 .carte-metier-texte small {
-  color: var(--texte-secondaire);
+  color: var(--couleur-texte-secondaire);
   font-size: var(--taille-petit);
 }
 
@@ -269,8 +270,8 @@
   width: 3rem;
   height: 3rem;
   border-radius: var(--rayon-grand);
-  background: var(--couleur-principale-fond);
-  color: var(--couleur-principale);
+  background: var(--couleur-teinte);
+  color: var(--couleur-marque);
 }
 
 .pastille-icone .icone {
@@ -286,7 +287,7 @@
 .avec-icone-bloc > .icone {
   width: 1.5rem;
   height: 1.5rem;
-  color: var(--couleur-principale);
+  color: var(--couleur-marque);
 }
 
 .avec-icone-bloc p {
