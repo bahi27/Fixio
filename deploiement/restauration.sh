@@ -1,5 +1,5 @@
 #!/bin/sh
-# Restauration de Mainforte a partir d'une sauvegarde de deploiement/sauvegarde.sh.
+# Restauration de Coup de Pro a partir d'une sauvegarde de deploiement/sauvegarde.sh.
 # DESTRUCTIF : la base cible est videe puis rechargee, les fichiers sont remplaces.
 #
 # Usage : BAHI27_RESTAURATION_CONFIRMEE=oui deploiement/restauration.sh <bahi27-date.dump>

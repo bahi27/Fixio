@@ -92,6 +92,13 @@ public class OffreClientService {
     return new PageResultat<>(recues, offres.total());
   }
 
+  public OffreRecue consulterRecue(Long clientId, Long demandeId, Long offreId) {
+    Demande demande = demandeService.trouverSienne(clientId, demandeId);
+    Offre offre = trouverOffreDeLaDemande(demandeId, offreId);
+    Map<Long, ArtisanPublic> artisans = artisansDe(List.of(offre), demande.getSpecialiteId());
+    return new OffreRecue(offre, artisans.get(offre.getArtisanId()));
+  }
+
   private Map<Long, ArtisanPublic> artisansDe(List<Offre> offres, Long specialiteId) {
     List<Long> profilIds = new ArrayList<>();
     for (Offre offre : offres) {

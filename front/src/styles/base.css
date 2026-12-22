@@ -13,8 +13,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--fond);
-  color: var(--texte);
+  background: var(--couleur-fond);
+  color: var(--couleur-texte);
   font-family: var(--police);
   font-size: var(--taille-texte);
   line-height: 1.5;
@@ -26,9 +26,11 @@ h1,
 h2,
 h3 {
   margin: 0 0 var(--espace-2);
-  font-weight: 700;
+  font-family: var(--police-titres);
+  font-weight: 800;
   line-height: 1.25;
   letter-spacing: -0.01em;
+  word-spacing: 0.08em;
 }
 
 h1 {
@@ -49,7 +51,7 @@ p {
 }
 
 a {
-  color: var(--accent);
+  color: var(--couleur-marque-survol);
   text-underline-offset: 0.2em;
 }
 
@@ -57,11 +59,11 @@ img {
   max-width: 100%;
 }
 
-/* Jaune entouré d'un anneau sombre : visible sur le blanc comme sur l’accent. */
+/* Le jaune seul se voit mal sur le blanc : un anneau sombre remplit l'espace qui le sépare. */
 :focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 0;
-  box-shadow: 0 0 0 5px var(--texte);
+  outline: 3px solid var(--couleur-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--couleur-texte);
 }
 
 /* Titres et messages reçoivent le focus pour la lecture, sans être des commandes. */
@@ -102,7 +104,7 @@ main section {
   z-index: 20;
   padding: var(--espace-1) var(--espace-2);
   border-radius: var(--rayon);
-  background: var(--surface);
+  background: var(--couleur-surface);
 }
 
 .evitement:focus {
@@ -148,7 +150,7 @@ main section {
   gap: var(--espace-1);
   min-height: var(--hauteur-bouton);
   padding: 0.5rem 1.25rem;
-  border: 1px solid transparent;
+  border: 2px solid transparent;
   border-radius: var(--rayon);
   font: inherit;
   font-weight: 600;
@@ -161,42 +163,42 @@ main section {
 }
 
 .bouton-principal {
-  background: var(--accent);
-  color: var(--surface);
+  background: var(--couleur-marque);
+  color: var(--couleur-surface);
 }
 
 .bouton-principal:hover {
-  background: var(--accent-fonce);
+  background: var(--couleur-marque-survol);
 }
 
 .bouton-secondaire {
-  border-color: var(--bordure-champ);
-  background: var(--surface);
-  color: var(--texte);
+  border-color: var(--couleur-marque);
+  background: var(--couleur-surface);
+  color: var(--couleur-marque-survol);
 }
 
 .bouton-secondaire:hover {
-  background: var(--fond-doux);
+  background: var(--couleur-teinte);
 }
 
 .bouton-danger {
-  border-color: var(--erreur);
-  background: var(--surface);
-  color: var(--erreur);
+  border-color: var(--couleur-erreur);
+  background: var(--couleur-surface);
+  color: var(--couleur-erreur);
 }
 
 .bouton-danger:hover {
-  background: var(--erreur-fond);
+  background: var(--couleur-erreur-fond);
 }
 
 .bouton-discret {
   padding-inline: 0.75rem;
   background: transparent;
-  color: var(--texte);
+  color: var(--couleur-texte);
 }
 
 .bouton-discret:hover {
-  background: var(--fond-doux);
+  background: var(--couleur-fond);
 }
 
 .bouton-large {
@@ -221,14 +223,14 @@ main section {
 
 .description-page {
   margin-bottom: var(--espace-3);
-  color: var(--texte-secondaire);
+  color: var(--couleur-texte-secondaire);
 }
 
 .page-etroite > .description-page {
   text-align: center;
 }
 
-/* Pastilles de statut : le mot dit l'état, la couleur l'appuie. */
+/* Pastilles de statut : le mot et l'icône disent l'état, la couleur l'appuie. */
 
 .statut {
   display: inline-flex;
@@ -246,44 +248,36 @@ main section {
   margin-top: var(--espace-1);
 }
 
-.statut::before {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: currentcolor;
-  content: '';
-}
-
 .statut-neutre {
-  background: var(--neutre-fond);
-  color: var(--neutre);
+  background: var(--couleur-neutre-fond);
+  color: var(--couleur-neutre);
 }
 
 .statut-actif {
-  background: var(--accent-pale);
-  color: var(--accent);
+  background: var(--couleur-teinte);
+  color: var(--couleur-marque);
 }
 
 .statut-positif {
-  background: var(--succes-fond);
-  color: var(--succes);
+  background: var(--couleur-succes-fond);
+  color: var(--couleur-succes);
 }
 
 .statut-attente {
-  background: var(--attente-fond);
-  color: var(--attente);
+  background: var(--couleur-attente-fond);
+  color: var(--couleur-attente);
 }
 
 .statut-negatif {
-  background: var(--erreur-fond);
-  color: var(--erreur);
+  background: var(--couleur-erreur-fond);
+  color: var(--couleur-erreur);
 }
 
 .badge-verifie {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  color: var(--succes);
+  color: var(--couleur-succes);
   font-size: var(--taille-petit);
   font-weight: 600;
 }
@@ -300,12 +294,23 @@ main section {
 }
 
 .alerte {
-  border: 1px solid var(--erreur);
-  background: var(--erreur-fond);
+  border: 1px solid var(--couleur-erreur);
+  background: var(--couleur-erreur-fond);
 }
 
 .alerte a {
-  color: var(--erreur);
+  color: var(--couleur-erreur);
+}
+
+/* La brique et le rouge sont proches : une erreur a toujours une icône et un texte. */
+.avec-erreur {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.avec-erreur > .icone {
+  margin-top: 0.125em;
+  color: var(--couleur-erreur);
 }
 
 .alerte > :last-child,
@@ -318,19 +323,19 @@ main section {
 }
 
 .reussite {
-  border: 1px solid var(--succes);
-  background: var(--succes-fond);
-  color: var(--succes);
+  border: 1px solid var(--couleur-succes);
+  background: var(--couleur-succes-fond);
+  color: var(--couleur-succes);
   font-weight: 600;
 }
 
 .information {
-  background: var(--accent-pale);
+  background: var(--couleur-teinte);
 }
 
 .discret,
 .vide {
-  color: var(--texte-secondaire);
+  color: var(--couleur-texte-secondaire);
 }
 
 .discret {
@@ -339,7 +344,7 @@ main section {
 }
 
 .chargement {
-  color: var(--texte-secondaire);
+  color: var(--couleur-texte-secondaire);
 }
 
 .etat-vide {
@@ -347,7 +352,7 @@ main section {
   justify-items: center;
   gap: var(--espace-1);
   padding: var(--espace-4) var(--espace-2);
-  border: 1px dashed var(--bordure);
+  border: 1px dashed var(--couleur-bordure);
   border-radius: var(--rayon-grand);
   text-align: center;
 }
@@ -355,7 +360,7 @@ main section {
 .etat-vide .icone {
   width: 2.5rem;
   height: 2.5rem;
-  color: var(--texte-secondaire);
+  color: var(--couleur-texte-secondaire);
 }
 
 .etat-vide p {
@@ -375,7 +380,7 @@ main section {
   justify-content: space-between;
   gap: 0 var(--espace-2);
   padding: 0.625rem 0;
-  border-bottom: 1px solid var(--bordure);
+  border-bottom: 1px solid var(--couleur-bordure);
 }
 
 .details > div:last-child {
@@ -383,7 +388,7 @@ main section {
 }
 
 .details dt {
-  color: var(--texte-secondaire);
+  color: var(--couleur-texte-secondaire);
 }
 
 .details dd {
@@ -411,9 +416,9 @@ main section {
   align-items: center;
   min-height: var(--hauteur-bouton);
   padding: 0 var(--espace-2);
-  border: 1px solid var(--bordure-champ);
+  border: 1px solid var(--couleur-bordure-champ);
   border-radius: var(--rayon-pilule);
-  color: var(--texte);
+  color: var(--couleur-texte);
   text-decoration: none;
 }
 
@@ -424,11 +429,11 @@ dialog {
   border: 0;
   border-radius: var(--rayon-grand);
   box-shadow: var(--ombre-fenetre);
-  color: var(--texte);
+  color: var(--couleur-texte);
 }
 
 dialog::backdrop {
-  background: var(--voile);
+  background: var(--couleur-voile);
 }
 
 dialog .actions {

@@ -11,6 +11,7 @@ import fr.bahi27.domain.common.EvenementAudit;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RegleMetierException;
+import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.common.Transaction;
 import fr.bahi27.domain.mission.StatutMission;
 import fr.bahi27.domain.payment.DemandePaiement;
@@ -161,6 +162,18 @@ public class SequestreService {
     Long profilId =
         transaction.executer(() -> profils.consulterHabilitation(utilisateurId).profilId());
     return versements.service().listerPourArtisan(profilId, page);
+  }
+
+  /** Pas encore de versement ou mission d'un autre artisan : introuvable dans les deux cas. */
+  public TransfertArtisan consulterVersementPourArtisan(Long utilisateurId, Long missionId) {
+    return transaction.executer(
+        () -> {
+          participation.deLArtisan(utilisateurId, missionId);
+          return paiements
+              .trouverParMission(missionId)
+              .flatMap(paiement -> versements.service().duPaiement(paiement.getId()))
+              .orElseThrow(() -> new RessourceIntrouvableException("Versement introuvable"));
+        });
   }
 
   /**

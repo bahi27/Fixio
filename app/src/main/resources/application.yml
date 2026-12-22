@@ -46,9 +46,9 @@ springdoc:
     path: /swagger-ui.html
 bahi27:
   # Nom affiche de l'application : emails et titre de la documentation de l'API. C'est le seul
-  # endroit a changer cote serveur (cote site : front/src/config.ts).
+  # endroit a changer cote serveur (cote site : front/src/config/marque.ts).
   application:
-    nom: Mainforte
+    nom: Coup de Pro
   # Protection contre les abus : connexion, inscription et emails par adresse IP, le reste par utilisateur
   # (ou par adresse IP sans jeton). Au-dela : 429 avec Retry-After.
   limites:

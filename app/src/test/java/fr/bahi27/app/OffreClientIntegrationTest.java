@@ -75,6 +75,39 @@ class OffreClientIntegrationTest {
   }
 
   @Test
+  void le_detail_d_une_offre_montre_les_memes_champs_publics_que_la_liste() throws Exception {
+    String client = comptes.inscrireEtConnecter("detail.client@exemple.fr", "CLIENT");
+    Long demandeId = demandes.creerEtPublier(client, specialiteId, "Fuite", "1 rue A");
+    Long autreDemande = demandes.creerEtPublier(client, specialiteId, "Evier", "1 rue A");
+    proposer(
+        comptes.creerArtisan(
+            "detail.artisan@exemple.fr",
+            specialiteId,
+            true,
+            NOM_LEGAL,
+            PRENOM_LEGAL,
+            TELEPHONE_ARTISAN),
+        demandeId,
+        45_000);
+    String liste = lister(client, demandeId, "").body();
+    Long offreId = ComptesDeTest.premierId(liste);
+    String intrus = comptes.inscrireEtConnecter("detail.intrus@exemple.fr", "CLIENT");
+
+    HttpResponse<String> detail = lister(client, demandeId, "/" + offreId);
+
+    assertThat(detail.statusCode()).isEqualTo(200);
+    assertThat(liste).contains(detail.body());
+    assertThat(detail.body())
+        .doesNotContain(NOM_LEGAL, PRENOM_LEGAL, TELEPHONE_ARTISAN, "\"email\"")
+        .doesNotContainPattern("\\d{14}");
+    assertThat(lister(client, autreDemande, "/" + offreId).statusCode()).isEqualTo(404);
+    assertThat(lister(client, demandeId, "/999999").statusCode()).isEqualTo(404);
+    HttpResponse<String> refus = lister(intrus, demandeId, "/" + offreId);
+    assertThat(refus.statusCode()).isEqualTo(404);
+    assertThat(refus.body()).doesNotContain("45000");
+  }
+
+  @Test
   void la_liste_est_paginee_et_bornee() throws Exception {
     String client = comptes.inscrireEtConnecter("recues.page@exemple.fr", "CLIENT");
     Long demandeId = demandes.creerEtPublier(client, specialiteId, "Fuite", "1 rue A");
@@ -109,6 +142,9 @@ class OffreClientIntegrationTest {
     assertThat(lister(artisan, 1L, "").statusCode()).isEqualTo(403);
     assertThat(lister(admin, 1L, "").statusCode()).isEqualTo(403);
     assertThat(lister(null, 1L, "").statusCode()).isEqualTo(401);
+    assertThat(lister(artisan, 1L, "/1").statusCode()).isEqualTo(403);
+    assertThat(lister(admin, 1L, "/1").statusCode()).isEqualTo(403);
+    assertThat(lister(null, 1L, "/1").statusCode()).isEqualTo(401);
   }
 
   private HttpResponse<String> lister(String jeton, Long demandeId, String parametres)

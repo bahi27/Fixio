@@ -2,7 +2,7 @@ import { useId } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
-import type { Filtres as Criteres } from '../api/admin';
+import type { Filtres as Criteres } from '../api/client';
 import type { Page } from '../api/schemas';
 import { textes } from '../textes';
 import { Bouton } from './Bouton';
@@ -52,11 +52,12 @@ interface Choix {
 /** Liste déroulante d'un critère ; le premier choix, vide, ne filtre rien. */
 export function FiltreChoix({ nom, etiquette, options }: Choix) {
   const id = useId();
-  const [parametres] = useSearchParams();
+  const choisi = useSearchParams()[0].get(nom) ?? '';
   return (
     <div className="champ">
       <label htmlFor={id}>{etiquette}</label>
-      <select id={id} name={nom} defaultValue={parametres.get(nom) ?? ''}>
+      {/* La clé remet la liste à jour quand un lien retire le filtre. */}
+      <select key={choisi} id={id} name={nom} defaultValue={choisi}>
         <option value="">{textes.admin.tous}</option>
         {options.map(([valeur, libelle]) => (
           <option key={valeur} value={valeur}>

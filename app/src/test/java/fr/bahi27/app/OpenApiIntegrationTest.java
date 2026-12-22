@@ -45,7 +45,7 @@ class OpenApiIntegrationTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     assertThat(response.body()).contains("\"openapi\":\"3.");
-    assertThat(response.body()).contains("\"title\":\"Mainforte API\"");
+    assertThat(response.body()).contains("\"title\":\"Coup de Pro API\"");
     assertThat(response.body()).contains("\"version\":\"0.0.1-SNAPSHOT\"");
   }
 

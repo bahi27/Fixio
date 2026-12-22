@@ -106,6 +106,23 @@ class DemandeClientIntegrationTest {
   }
 
   @Test
+  void le_client_filtre_ses_demandes_par_statut_sans_voir_celles_des_autres() throws Exception {
+    String jeton = comptes.inscrireEtConnecter("filtre@exemple.fr", "CLIENT");
+    Long adresseId = comptes.ajouterAdresse(jeton, "1 rue A", "75001", "Paris");
+    String autre = comptes.inscrireEtConnecter("filtre.autre@exemple.fr", "CLIENT");
+    requetes.envoyer("POST", DEMANDES, corps("Brouillon", adresseId, 1, 2), jeton);
+
+    assertThat(requetes.envoyer("GET", DEMANDES + "?statut=BROUILLON", null, jeton).body())
+        .contains("\"total\":1");
+    assertThat(requetes.envoyer("GET", DEMANDES + "?statut=PUBLIEE", null, jeton).body())
+        .contains("\"total\":0");
+    assertThat(requetes.envoyer("GET", DEMANDES + "?statut=BROUILLON", null, autre).body())
+        .contains("\"total\":0");
+    assertThat(requetes.envoyer("GET", DEMANDES + "?statut=PERDUE", null, jeton).statusCode())
+        .isEqualTo(400);
+  }
+
+  @Test
   void les_donnees_invalides_sont_refusees_avec_400() throws Exception {
     String jeton = comptes.inscrireEtConnecter("invalide@exemple.fr", "CLIENT");
     Long adresseId = comptes.ajouterAdresse(jeton, "1 rue A", "75001", "Paris");

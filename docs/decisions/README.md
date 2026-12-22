@@ -13,4 +13,8 @@ conséquences. Une décision qui change donne un nouveau fichier ; l'ancien le s
 | [006](006-webhooks-a-deux-secrets.md) | Une adresse de webhook, deux secrets |
 | [007](007-index-mesures.md) | Index PostgreSQL choisis après mesure |
 | [008](008-nom-du-produit-et-nom-de-code.md) | Nom du produit séparé du nom de code |
-| [009](009-couleur-principale.md) | Couleur principale : un bleu vif |
+| [009](009-couleur-principale.md) | Couleur principale : un bleu vif (remplacée par la 010) |
+| [010](010-identite-coup-de-pro.md) | Identité « Coup de Pro » : brique, logo, police des titres |
+| [011](011-gabarit-des-pages-de-detail.md) | Un seul gabarit pour les pages de détail (remplacée par la 013) |
+| [012](012-promesses-de-securite.md) | Ne promettre que ce que le code fait |
+| [013](013-pages-de-detail-en-un-seul-fil.md) | Pages de détail en un seul fil |

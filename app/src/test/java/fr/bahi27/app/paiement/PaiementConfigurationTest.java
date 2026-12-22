@@ -26,6 +26,7 @@ class PaiementConfigurationTest {
   void chaque_mode_donne_son_adaptateur() {
     MockEnvironment env = new MockEnvironment();
     env.setProperty("bahi27.stripe.cle-secrete", "sk_test_x");
+    env.setProperty("bahi27.application.nom", "Essai");
     env.setProperty("bahi27.stripe.secret-webhook", "whsec_x");
 
     assertThat(pour("inactif", env)).isInstanceOf(PaiementInactif.class);
@@ -39,6 +40,7 @@ class PaiementConfigurationTest {
   void une_cle_live_exige_un_choix_explicite() {
     MockEnvironment env = new MockEnvironment();
     env.setProperty("bahi27.stripe.cle-secrete", "sk_live_x");
+    env.setProperty("bahi27.application.nom", "Essai");
     env.setProperty("bahi27.stripe.secret-webhook", "whsec_x");
     assertThatThrownBy(() -> pour("stripe", env)).hasMessage(PaiementConfiguration.LIVE_REFUSE);
 

@@ -28,16 +28,24 @@ export function ChampPhotos() {
   );
 }
 
-/** Le métier choisi depuis la recherche arrive dans l'adresse : `?metier=12`. */
+/** Choisi avant d'arriver : `?metier=12` depuis la recherche, `?domaine=1` depuis l'accueil. */
+function useChoixDAvance() {
+  const [parametres] = useSearchParams();
+  return {
+    choisi: parametres.get('metier') ?? '',
+    domaine: Number(parametres.get('domaine')),
+  };
+}
+
 export function ChampsBesoin() {
   const metiers = useMetiers();
-  const choisi = useSearchParams()[0].get('metier') ?? '';
+  const choix = useChoixDAvance();
   return (
     <Etape numero={1} titre={t.etapeBesoin}>
       <Champ nom="titre" etiquette={t.champTitre} aide={t.champTitreAide} maxLength={120} />
       <Donnees requete={metiers}>
         {(liste) => (
-          <ChampMetier etiquette={t.metier} aide={t.metierAide} metiers={liste} choisi={choisi} />
+          <ChampMetier etiquette={t.metier} aide={t.metierAide} metiers={liste} {...choix} />
         )}
       </Donnees>
       <ChampLong

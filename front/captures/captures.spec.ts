@@ -8,11 +8,12 @@ import type { Etat } from './donnees';
  * Captures d'écran pour comparer deux versions du site : `CAPTURES=avant npm run captures`.
  * Les pages sont ouvertes par leur adresse, sans dépendre d'aucun libellé.
  */
-const DOSSIER = `../docs/captures/${process.env.CAPTURES ?? 'apres'}`;
+const DOSSIER =
+  process.env.CAPTURES_DOSSIER ?? `../docs/captures/${process.env.CAPTURES ?? 'apres'}`;
 /** Adresse du site construit : 5173 par défaut, une autre si ce port est déjà pris. */
 const SITE = process.env.CAPTURES_SITE ?? 'http://localhost:5173';
 /** Téléphone, tablette, ordinateur. */
-const LARGEURS = [360, 768, 1280];
+const LARGEURS = [390, 768, 1280];
 const ADMIN = process.env.BAHI27_ADMIN_EMAIL ?? '';
 
 let etat: Etat;
@@ -55,12 +56,17 @@ async function chargerTout(page: Page) {
     window.scrollTo(0, 0);
   });
   await page.waitForLoadState('networkidle');
+  // Une photo cachée n'est jamais chargée : l'attendre bloquerait tout.
   await page.evaluate(() =>
-    Promise.all([...document.images].map((image) => image.decode().catch(() => undefined))),
+    Promise.all(
+      [...document.images]
+        .filter((image) => image.offsetParent)
+        .map((image) => image.decode().catch(() => undefined)),
+    ),
   );
 }
 
-/** Défauts mesurables : débordement, commandes de moins de 48 px, titres et boutons principaux. */
+/** Défauts mesurables : débordement, commandes de moins de 44 px, titres et boutons principaux. */
 async function relever(page: Page, ecran: string) {
   return page.evaluate((nom) => {
     const visibles = (selecteur: string) =>
@@ -73,7 +79,7 @@ async function relever(page: Page, ecran: string) {
       boutonsPrincipaux: visibles('main .bouton-principal').map((e) => e.innerText.trim()),
       petits: visibles(commandes)
         .filter(
-          (e) => e.getBoundingClientRect().height < 47.5 && e.getBoundingClientRect().width > 2,
+          (e) => e.getBoundingClientRect().height < 43.5 && e.getBoundingClientRect().width > 2,
         )
         .map((e) => `${e.innerText.trim() || e.id} (${Math.round(e.offsetHeight)} px)`),
     };
@@ -107,6 +113,8 @@ const ecransPublics: [string, string | null, string][] = [
   ['08-confirmation-email', null, '/confirmation-email#jeton=UnJetonQuiNExistePas'],
   ['09-mentions-legales', null, '/mentions-legales'],
   ['10-page-introuvable', null, '/inconnue'],
+  ['11-securite', null, '/securite'],
+  ['12-contact', null, '/contact'],
 ];
 
 const ecransClient = (e: Etat): [string, string, string][] => [
@@ -114,6 +122,7 @@ const ecransClient = (e: Etat): [string, string, string][] => [
   ['21-mes-demandes', COMPTES.client, '/demandes'],
   ['22-nouvelle-demande', COMPTES.client, '/demandes/nouvelle'],
   ['23-demande-et-offres', COMPTES.client, `/demandes/${e.demandeAvecOffres}`],
+  ['23b-offre-recue', COMPTES.client, `/demandes/${e.demandeAvecOffres}/offres/${e.offreRecue}`],
   ['24-demande-brouillon', COMPTES.client, `/demandes/${e.demandeBrouillon}`],
   ['25-missions-client', COMPTES.client, '/missions'],
   ['26-mission-client', COMPTES.client, `/missions/${e.mission}`],
@@ -127,10 +136,12 @@ const ecransArtisan = (e: Etat): [string, string, string][] => [
   ['41-demandes-disponibles', COMPTES.artisan, '/artisan/demandes'],
   ['42-demande-artisan', COMPTES.artisan, `/artisan/demandes/${e.demandeDisponible}`],
   ['43-mes-offres', COMPTES.artisan, '/artisan/offres'],
+  ['43b-offre-envoyee', COMPTES.artisan, `/artisan/offres/${e.offreEnvoyee}`],
   ['44-missions-artisan', COMPTES.artisan, '/artisan/missions'],
   ['45-mission-artisan', COMPTES.artisan, `/artisan/missions/${e.mission}`],
   ['46-paiements-artisan', COMPTES.artisan, '/artisan/paiements'],
   ['47-versements-artisan', COMPTES.artisan, '/artisan/versements'],
+  ['47b-versement-artisan', COMPTES.artisan, `/artisan/versements/${e.missionVersee}`],
   ['48-profil-artisan', COMPTES.artisan, '/artisan/profil'],
   ['49-artisan-non-verifie', COMPTES.nouvelArtisan, '/artisan/demandes'],
   ['50-profil-non-verifie', COMPTES.nouvelArtisan, '/artisan/profil'],
@@ -138,20 +149,23 @@ const ecransArtisan = (e: Etat): [string, string, string][] => [
 
 const PAGES_ADMIN = ['artisans', 'comptes', 'demandes', 'offres', 'missions', 'avis', 'messages'];
 const PAGES_ARGENT = ['paiements', 'versements', 'comptes-versement', 'journal'];
-const ecransAdmin: [string, string, string][] = [
+const ecransAdmin = (e: Etat): [string, string, string][] => [
   ['60-accueil-admin', ADMIN, '/'],
   ...[...PAGES_ADMIN, ...PAGES_ARGENT].map((nom, rang): [string, string, string] => [
     `${61 + rang}-admin-${nom}`,
     ADMIN,
     `/admin/${nom}`,
   ]),
+  ['80-artisan-a-verifier', ADMIN, `/admin/artisans/${e.artisanAVerifier}`],
+  ['81-compte', ADMIN, `/admin/comptes/${e.compte}`],
+  ['82-paiement', ADMIN, `/admin/paiements/${e.paiement}`],
 ];
 
 const ecrans = (e: Etat) => [
   ...ecransPublics,
   ...ecransClient(e),
   ...ecransArtisan(e),
-  ...ecransAdmin,
+  ...ecransAdmin(e),
 ];
 
 test('captures de chaque écran', async ({ browser }) => {

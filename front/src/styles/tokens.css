@@ -1,52 +1,62 @@
 :root {
-  /* Une seule couleur d’accent. Vert : réussite. Rouge : erreur ou action qui détruit. */
-  --accent: #1d4ed8;
-  --accent-fonce: #1e3a8a;
-  --accent-pale: #eff4ff;
-  --texte: #1a1f2b;
-  --texte-secondaire: #4a5468;
-  --fond: #ffffff;
-  --fond-doux: #f6f7f9;
-  --surface: #ffffff;
-  --bordure: #e3e6eb;
+  /*
+   * Une seule couleur de marque. Vert : réussite. Rouge : erreur ou action qui détruit ; il est proche
+   * de la brique, donc toujours accompagné d'une icône et d'un texte.
+   */
+  --couleur-marque: #c2410c;
+  --couleur-marque-survol: #9a3412;
+  --couleur-teinte: #fff1e8;
+  /* « Pro » dans le logo posé sur un fond sombre. */
+  --couleur-marque-claire: #fdba8c;
+  --couleur-texte: #1f2430;
+  --couleur-texte-secondaire: #5a5348;
+  --couleur-fond: #f7f5f2;
+  --couleur-surface: #ffffff;
+  --couleur-bordure: #e4ded6;
   /* Contour des champs : plus foncé que les autres bordures pour rester visible (3:1). */
-  --bordure-champ: #6b7488;
+  --couleur-bordure-champ: #7a7166;
 
   /* Pastilles de statut : texte foncé sur fond pâle, 4,5:1 au moins. */
-  --succes: #0f6b3a;
-  --succes-fond: #e8f3ec;
-  --erreur: #b3261e;
-  --erreur-fond: #fbeeed;
-  --attente: #7a4600;
-  --attente-fond: #fdf1dc;
-  --neutre: #4a5468;
-  --neutre-fond: #eef0f3;
+  --couleur-succes: #0f6b3a;
+  --couleur-succes-fond: #e8f3ec;
+  --couleur-erreur: #b3261e;
+  --couleur-erreur-fond: #fbeeed;
+  --couleur-attente: #7a4600;
+  --couleur-attente-fond: #fdf1dc;
+  --couleur-neutre: #5a5348;
+  --couleur-neutre-fond: #efebe5;
 
-  --focus: #f5b800;
+  --couleur-focus: #f5b800;
 
   --police: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* Titres et logo seulement. Fichiers servis par le site : la CSP interdit tout appel externe. */
+  --police-titres: 'Plus Jakarta Sans Variable', var(--police);
   --taille-texte: 1rem;
+  --taille-accueil: 1.125rem;
   --taille-petit: 0.875rem;
   --taille-titre: 1.75rem;
   --taille-titre-accueil: 2.5rem;
 
-  --rayon: 8px;
+  --rayon: 10px;
   --rayon-grand: 12px;
   --rayon-pilule: 999px;
-  --ombre: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 6%);
-  --ombre-survol: 0 6px 16px rgb(16 24 40 / 10%);
-  --ombre-fenetre: 0 20px 40px rgb(16 24 40 / 18%);
+  --ombre: 0 1px 2px rgb(31 36 48 / 6%), 0 1px 3px rgb(31 36 48 / 6%);
+  --ombre-survol: 0 6px 16px rgb(31 36 48 / 10%);
+  --ombre-fenetre: 0 20px 40px rgb(31 36 48 / 18%);
   /* Fond assombri derrière une fenêtre de confirmation. */
-  --voile: rgb(26 31 43 / 55%);
+  --couleur-voile: rgb(31 36 48 / 55%);
 
-  --hauteur-bouton: 48px;
+  --hauteur-bouton: 44px;
+  --hauteur-bouton-accueil: 52px;
   --hauteur-entete: 4.5rem;
   --espace-1: 0.5rem;
   --espace-2: 1rem;
   --espace-3: 1.5rem;
   --espace-4: 2.5rem;
   --espace-5: 4rem;
-  --largeur: 72rem;
+  /* 1120 px de contenu, plus les marges des côtés. */
+  --largeur: 73rem;
+  --largeur-detail: 52rem;
   --largeur-texte: 40rem;
   --largeur-formulaire: 34rem;
   --largeur-carte: 15rem;

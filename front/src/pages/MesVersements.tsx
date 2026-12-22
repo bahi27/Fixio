@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import type { CompteVersement, Versement } from '../api/schemas';
 import {
   activerCompteVersement,
@@ -8,7 +8,7 @@ import {
   lireVersements,
 } from '../api/versements';
 import { Action } from '../composants/Action';
-import { Details } from '../composants/Details';
+import { CarteResume } from '../composants/CarteResume';
 import { Donnees } from '../composants/Donnees';
 import { Liste } from '../composants/Liste';
 import { identifierParMission, useListePaginee } from '../composants/listePaginee';
@@ -86,27 +86,15 @@ function Historique() {
   );
 }
 
-function Fiche({ versement }: { versement: Versement }) {
-  const { missionId, statut } = versement;
-  return (
-    <article className="offre">
-      <h3>
-        <Link to={`/artisan/missions/${missionId}`}>{textes.paiement.mission(missionId)}</Link>
-      </h3>
-      <Statut valeur={statut} />
-      <p>{textes.paiement.versementArtisan[statut]}</p>
-      <Details lignes={lignes(versement)} />
-    </article>
-  );
-}
-
-function lignes(versement: Versement): [string, string][] {
-  const resultat: [string, string][] = [
-    [t.brut, formaterPrix(versement.montantBrutCentimes)],
-    [t.commission, formaterPrix(versement.commissionCentimes)],
-    [t.net, formaterPrix(versement.montantNetCentimes)],
-    [t.creeLe, formaterDate(versement.creeLe)],
-  ];
-  if (versement.clotureLe) resultat.push([t.clotureLe, formaterDate(versement.clotureLe)]);
-  return resultat;
-}
+const Fiche = ({ versement }: { versement: Versement }) => (
+  <CarteResume
+    titre={textes.paiement.mission(versement.missionId)}
+    lien={`/artisan/versements/${versement.missionId}`}
+    niveau={3}
+    statut={versement.statut}
+    lignes={[
+      [t.net, formaterPrix(versement.montantNetCentimes)],
+      [t.creeLe, formaterDate(versement.creeLe)],
+    ]}
+  />
+);

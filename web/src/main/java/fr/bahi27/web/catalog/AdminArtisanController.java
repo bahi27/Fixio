@@ -53,6 +53,11 @@ public class AdminArtisanController {
         ArtisanAVerifierReponse::depuis);
   }
 
+  @GetMapping("/{profilId}")
+  public ArtisanAVerifierReponse consulter(@PathVariable Long profilId) {
+    return ArtisanAVerifierReponse.depuis(profilArtisanService.consulterParId(profilId));
+  }
+
   @PutMapping("/{profilId}/verification")
   public ProfilArtisanReponse verifier(
       HttpServletRequest requete,

@@ -1,13 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
-import { accepterOffre, lireOffresRecues } from '../api/demandes';
+import { Link } from 'react-router-dom';
+import { lireOffresRecues } from '../api/demandes';
 import type { OffreRecue } from '../api/schemas';
-import { formaterDateCourte, formaterDuree, formaterPrix, formaterPrixCourt } from '../format';
+import { formaterDateCourte, formaterDuree, formaterPrixCourt } from '../format';
 import { textes } from '../textes';
-import { ActionConfirmee } from './Action';
 import { Avatar } from './Avatar';
-import { useAnnoncer } from './annonce';
 import { Icone } from './Icone';
+import type { NomIcone } from './Icone';
 import { Liste } from './Liste';
 import { Note } from './Note';
 import { usePage } from './parametres';
@@ -23,63 +22,62 @@ export function OffresRecues({ demandeId }: { demandeId: number }) {
     queryFn: () => lireOffresRecues(demandeId, page),
   });
   return (
-    <section>
-      <h2>{t.titre}</h2>
-      <Liste
-        requete={requete}
-        vide={t.vide}
-        siVide={<LienVers chemin="/demandes" texte={t.voirDemandes} />}
-        grille
-      >
-        {(offre) => <Offre offre={offre} demandeId={demandeId} />}
-      </Liste>
-    </section>
+    <Liste
+      requete={requete}
+      vide={t.vide}
+      siVide={<LienVers chemin="/demandes" texte={t.voirDemandes} />}
+      grille
+    >
+      {(offre) => <Offre offre={offre} lien={`/demandes/${demandeId}/offres/${offre.id}`} />}
+    </Liste>
   );
 }
 
-/** Carte d'une offre : le prix en grand, l'artisan, le délai, un seul bouton. */
-function Offre({ offre, demandeId }: { offre: OffreRecue; demandeId: number }) {
-  const enAttente = offre.statut === 'EN_ATTENTE';
+/** Carte d'une offre : le prix en grand, l'artisan, le délai. On l'accepte sur sa page. */
+function Offre({ offre, lien }: { offre: OffreRecue; lien: string }) {
   return (
-    <article className="offre">
-      <Artisan offre={offre} />
-      {!enAttente && <Statut valeur={offre.statut} />}
+    <article className="offre carte-resume">
+      <Artisan offre={offre} lien={lien} />
+      {offre.statut !== 'EN_ATTENTE' && <Statut valeur={offre.statut} />}
       <p className="offre-prix">{formaterPrixCourt(offre.prixProposeCentimes)}</p>
       <Conditions offre={offre} />
-      {offre.description && <p className="offre-message texte-libre">{offre.description}</p>}
-      {enAttente && <Acceptation offre={offre} demandeId={demandeId} />}
     </article>
   );
 }
 
-function Artisan({ offre: { artisan } }: { offre: OffreRecue }) {
+function Artisan({ offre: { artisan }, lien }: { offre: OffreRecue; lien: string }) {
   const nom = artisan?.nomAffichage ?? t.artisan;
   return (
     <div className="offre-artisan">
       <Avatar nom={nom} />
       <div>
-        <h3>{nom}</h3>
-        {artisan && (
-          <>
-            <span className="badge-verifie">
-              <Icone nom="verifie" />
-              {t.verifie}
-            </span>
-            <Note moyenne={artisan.noteMoyenne} nombre={artisan.nombreAvis} />
-          </>
-        )}
+        <h3 className="titre-lien">
+          <Link to={lien}>{t.titreDetail(nom)}</Link>
+        </h3>
+        {artisan && <Confiance artisan={artisan} />}
       </div>
     </div>
   );
 }
 
+/** Ce qui aide à choisir : artisan vérifié, note moyenne. */
+export function Confiance({ artisan }: { artisan: NonNullable<OffreRecue['artisan']> }) {
+  return (
+    <>
+      <span className="badge-verifie">
+        <Icone nom="verifie" />
+        {t.verifie}
+      </span>
+      <Note moyenne={artisan.noteMoyenne} nombre={artisan.nombreAvis} />
+    </>
+  );
+}
+
 function Conditions({ offre }: { offre: OffreRecue }) {
-  const tarif = offre.artisan?.tarifHoraireIndicatifCentimes;
-  const lignes: [Parameters<typeof Icone>[0]['nom'], string][] = [
+  const lignes: [NomIcone, string][] = [
     ['horloge', t.duree(formaterDuree(offre.dureeEstimeeHeures))],
     ['calendrier', t.valableJusquau(formaterDateCourte(offre.dateExpiration))],
   ];
-  if (tarif) lignes.push(['offres', t.tarif(formaterPrixCourt(tarif))]);
   return (
     <ul className="offre-conditions">
       {lignes.map(([icone, texte]) => (
@@ -89,26 +87,5 @@ function Conditions({ offre }: { offre: OffreRecue }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-function Acceptation({ offre, demandeId }: { offre: OffreRecue; demandeId: number }) {
-  const naviguer = useNavigate();
-  const annoncer = useAnnoncer();
-  const artisan = offre.artisan?.nomAffichage ?? t.artisan;
-  const accepter = async () => {
-    const { missionId } = await accepterOffre(demandeId, offre.id);
-    annoncer(t.acceptee, { chemin: `/missions/${missionId}` });
-    await naviguer(`/missions/${missionId}`);
-  };
-  return (
-    <ActionConfirmee
-      large
-      libelle={t.accepter}
-      nomComplet={t.accepterOffre(artisan)}
-      titre={t.confirmationTitre}
-      texte={t.confirmation(artisan, formaterPrix(offre.prixProposeCentimes))}
-      action={accepter}
-    />
   );
 }

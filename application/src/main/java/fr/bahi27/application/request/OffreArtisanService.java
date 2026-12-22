@@ -8,8 +8,10 @@ import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.common.Transaction;
 import fr.bahi27.domain.request.Demande;
+import fr.bahi27.domain.request.FiltreOffres;
 import fr.bahi27.domain.request.Offre;
 import fr.bahi27.domain.request.OffreRepository;
+import fr.bahi27.domain.request.StatutOffre;
 import java.time.Instant;
 import java.util.List;
 
@@ -80,12 +82,19 @@ public class OffreArtisanService {
         });
   }
 
-  public PageResultat<Offre> listerSiennes(Long artisanUtilisateurId, PageRequete page) {
+  public Offre consulterSienne(Long artisanUtilisateurId, Long offreId) {
+    Long profilId = demandeArtisanService.habilitation(artisanUtilisateurId).profilId();
+    return trouverSienne(profilId, offreId);
+  }
+
+  /** statut nul : toutes ses offres. */
+  public PageResultat<Offre> listerSiennes(
+      Long artisanUtilisateurId, StatutOffre statut, PageRequete page) {
     Long profilId = demandeArtisanService.habilitation(artisanUtilisateurId).profilId();
     if (profilId == null) {
       return new PageResultat<>(List.of(), 0);
     }
-    return offreRepository.trouverParArtisan(profilId, page);
+    return offreRepository.rechercher(new FiltreOffres(statut, null, profilId), page);
   }
 
   private void verifierPeutProposer(Demande demande, Long profilId) {

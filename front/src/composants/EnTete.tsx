@@ -6,16 +6,16 @@ import { useSession } from '../auth/session';
 import { textes } from '../textes';
 import { Cloche } from './Cloche';
 import { Icone } from './Icone';
+import { Logo } from './Logo';
 import { MenuCompte } from './MenuCompte';
 import { Navigation } from './Navigation';
 import { Recherche } from './Recherche';
 
 const { navigation } = textes;
 
-/** En-tête fixe : logo, recherche, compte. Sur un petit écran, le menu se replie. */
+/** En-tête fixe : logo, puis le menu. Sur un petit écran, le menu se replie. */
 export function EnTete() {
   const { data: utilisateur } = useSession();
-  const { pathname } = useLocation();
   const [ouvert, setOuvert] = useState(false);
   const bouton = useRef<HTMLButtonElement>(null);
   const fermer = () => setOuvert(false);
@@ -23,7 +23,7 @@ export function EnTete() {
     <header className="en-tete">
       <div className="largeur en-tete-barre">
         <Logo />
-        {estClient(utilisateur) && pathname !== '/' && <Recherche />}
+        {utilisateur?.role === 'CLIENT' && <Recherche />}
         <BoutonMenu bouton={bouton} ouvert={ouvert} basculer={() => setOuvert(!ouvert)} />
         <Menu {...{ utilisateur, ouvert, fermer, bouton }} />
       </div>
@@ -31,7 +31,7 @@ export function EnTete() {
   );
 }
 
-/** Visiteur ou client : ceux qui cherchent un artisan. */
+/** Visiteur ou client : ceux qui déposent des demandes. */
 const estClient = (utilisateur: Utilisateur | null | undefined) =>
   !utilisateur || utilisateur.role === 'CLIENT';
 
@@ -57,18 +57,6 @@ function BoutonMenu({ bouton, ouvert, basculer }: Bascule) {
   );
 }
 
-function Logo() {
-  return (
-    <Link to="/" className="marque">
-      <svg className="marque-symbole" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-        <rect width="32" height="32" rx="8" />
-        <path d="M8 24V8h4.4l3.6 6.2L19.6 8H24v16h-4.2v-8.8L16 21.4l-3.8-6.2V24z" />
-      </svg>
-      {textes.commun.marque}
-    </Link>
-  );
-}
-
 interface Volet {
   utilisateur: Utilisateur | null | undefined;
   ouvert: boolean;
@@ -88,7 +76,9 @@ function Menu({ utilisateur, ouvert, fermer, bouton }: Volet) {
       {utilisateur && <Navigation role={utilisateur.role} />}
       {utilisateur && utilisateur.role !== 'ADMIN' && <Cloche />}
       {utilisateur ? <MenuCompte utilisateur={utilisateur} /> : <Visiteur />}
-      {estClient(utilisateur) && pathname !== '/demandes/nouvelle' && <Deposer />}
+      {estClient(utilisateur) && pathname !== '/demandes/nouvelle' && (
+        <Deposer visiteur={!utilisateur} />
+      )}
     </div>
   );
 }
@@ -107,23 +97,31 @@ function useFermeture(ouvert: boolean, fermer: () => void, bouton: Volet['bouton
   };
 }
 
-/** Bouton principal sur l'accueil et « Mes demandes » ; ailleurs, la page a sa propre action. */
-function Deposer() {
-  const enAvant = ['/', '/demandes'].includes(useLocation().pathname);
+/** Principal pour un visiteur, sur l'accueil et « Mes demandes » ; ailleurs, la page a sa propre action. */
+function Deposer({ visiteur }: { visiteur: boolean }) {
+  const { pathname } = useLocation();
+  const enAvant = visiteur || ['/', '/demandes'].includes(pathname);
   const apparence = enAvant ? 'bouton-principal' : 'bouton-secondaire';
   return (
     <Link to="/demandes/nouvelle" className={`bouton ${apparence}`}>
-      <Icone nom="plus" />
       {navigation.deposer}
     </Link>
   );
 }
 
+/** Avant la connexion : ce qu'est le service, puis l'entrée. */
 function Visiteur() {
   return (
-    <Link to="/connexion" className="lien-menu">
-      <Icone nom="utilisateur" />
-      {navigation.connexion}
-    </Link>
+    <>
+      <Link to="/#comment-ca-marche" className="lien-menu lien-presentation">
+        {navigation.commentCaMarche}
+      </Link>
+      <Link to="/#artisans" className="lien-menu lien-presentation">
+        {navigation.pourLesArtisans}
+      </Link>
+      <Link to="/connexion" className="bouton bouton-secondaire">
+        {navigation.connexion}
+      </Link>
+    </>
   );
 }

@@ -13,5 +13,10 @@ export const activerCompteVersement = () =>
 export const actualiserCompteVersement = () =>
   appeler('POST', `${COMPTE}/actualisation`, { schema: schemaCompteVersement });
 
+const VERSEMENTS = '/api/artisans/moi/versements';
+
+export const lireVersement = (missionId: number) =>
+  appeler('GET', `${VERSEMENTS}/${missionId}`, { schema: schemaVersement });
+
 export const lireVersements = (page: number) =>
-  appeler('GET', `/api/artisans/moi/versements?page=${page}`, { schema: pageDe(schemaVersement) });
+  appeler('GET', `${VERSEMENTS}?page=${page}`, { schema: pageDe(schemaVersement) });

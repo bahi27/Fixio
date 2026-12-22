@@ -168,16 +168,18 @@ class MissionRepositoryJpaTest {
 
     for (Long utilisateur : new Long[] {client, artisan}) {
       PageResultat<Mission> page =
-          repository.trouverParUtilisateur(utilisateur, new PageRequete(0, 1));
+          repository.trouverParUtilisateur(utilisateur, null, new PageRequete(0, 1));
       assertThat(page.total()).isEqualTo(2);
       assertThat(page.elements()).extracting(Mission::getId).containsExactly(seconde);
-      assertThat(repository.trouverParUtilisateur(utilisateur, new PageRequete(1, 1)).elements())
+      assertThat(
+              repository.trouverParUtilisateur(utilisateur, null, new PageRequete(1, 1)).elements())
           .extracting(Mission::getId)
           .containsExactly(premiere);
     }
     assertThat(
             repository
-                .trouverParUtilisateur(offres.creerUtilisateur("CLIENT"), new PageRequete(0, 20))
+                .trouverParUtilisateur(
+                    offres.creerUtilisateur("CLIENT"), null, new PageRequete(0, 20))
                 .total())
         .isZero();
   }

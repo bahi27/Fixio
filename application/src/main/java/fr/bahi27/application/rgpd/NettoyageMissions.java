@@ -22,7 +22,7 @@ public class NettoyageMissions {
   /** A appeler avant toute ecriture : refuse si une mission est planifiee ou en cours. */
   public List<Mission> verifierAucuneEnCours(Long utilisateurId) {
     List<Mission> missions =
-        Pages.toutes(page -> missionRepository.trouverParUtilisateur(utilisateurId, page));
+        Pages.toutes(page -> missionRepository.trouverParUtilisateur(utilisateurId, null, page));
     boolean enCours =
         missions.stream()
             .anyMatch(

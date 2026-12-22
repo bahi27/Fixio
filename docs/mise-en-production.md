@@ -1,6 +1,6 @@
-# Mise en production de Mainforte
+# Mise en production de Coup de Pro
 
-Écrit pour la personne qui installe et exploite Mainforte. La voie recommandée est un serveur
+Écrit pour la personne qui installe et exploite Coup de Pro. La voie recommandée est un serveur
 unique avec Docker Compose (`deploiement/docker-compose.prod.exemple.yml`). Une
 installation sans Docker reste possible : voir la fin du document.
 
@@ -178,7 +178,7 @@ docker run --rm --network bahi27_default --env-file /opt/bahi27/sauvegarde.env \
 ### 11. Validation juridique
 
 - [ ] Faire valider les textes MODÈLES (CGU, confidentialité, mentions légales,
-      `front/src/textesLegaux.ts`) et compléter les passages entre crochets.
+      `front/src/textes/legaux.ts`) et compléter chaque « À REMPLIR ».
 - [ ] Confirmer les durées de conservation :
   - adresses IP du journal d'audit : 90 jours ;
   - documents des artisans : 7 jours après la décision ;

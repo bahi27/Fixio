@@ -27,7 +27,8 @@ interface MissionSpringData
           union all
           select o.id from OffreEntity o, ProfilArtisanEntity p
           where p.id = o.artisanId and p.utilisateurId = :utilisateurId)
+      and (:statut is null or m.statut = :statut)
       """)
   Page<MissionEntity> trouverParUtilisateur(
-      @Param("utilisateurId") Long utilisateurId, Pageable page);
+      @Param("utilisateurId") Long utilisateurId, @Param("statut") String statut, Pageable page);
 }

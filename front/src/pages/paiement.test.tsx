@@ -95,15 +95,15 @@ describe('paiement du client', () => {
   it('en litige : ni confirmation, ni versement possible', async () => {
     fauxServeur(missionClient('TERMINEE', suivi(paiement('PAYE', true), true)));
     ouvrirSite('/missions/4');
-    expect(await screen.findByText(t.litige)).toBeTruthy();
+    expect((await screen.findAllByText(t.litige)).length).toBeGreaterThan(0);
     expect(screen.queryByRole('button', { name: t.confirmer })).toBeNull();
   });
 
-  it('paiement en ligne désactivé et rien de payé : aucun bloc de paiement', async () => {
+  it('paiement en ligne désactivé et rien de payé : aucune section Paiement', async () => {
     fauxServeur(missionClient('PLANIFIEE', suivi(null, false)));
     ouvrirSite('/missions/4');
-    expect(await screen.findByRole('heading', { name: 'Fuite' })).toBeTruthy();
-    await waitFor(() => expect(screen.queryByRole('heading', { name: t.titre })).toBeNull());
+    expect(await screen.findByRole('heading', { name: 'Résumé' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: t.titre })).toBeNull();
     expect(screen.queryByRole('button', { name: /Payer/ })).toBeNull();
   });
 });
@@ -159,11 +159,14 @@ describe('paiements en administration', () => {
       [SESSION]: connecte('ADMIN'),
       [NON_LUES]: [200, { nombre: 0 }],
       'GET /api/csrf': CSRF,
-      'GET /api/admin/paiements?page=0': [200, pageDe(recu)],
+      'GET /api/admin/paiements/9': [200, recu],
+      'GET /api/admin/audit?cible=PAIEMENT&cibleId=9&page=0': [200, pageDe()],
       'POST /api/admin/paiements/9/liberation': [200, { ...recu, statut: 'LIBERE' }],
     });
-    ouvrirSite('/admin/paiements');
-    expect(await screen.findByText(t.litige)).toBeTruthy();
+    ouvrirSite('/admin/paiements/9');
+    expect(
+      await screen.findByText('Versez l’argent à l’artisan ou remboursez le client'),
+    ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: ta.libererNom(9) }));
     fireEvent.click(fenetre(ta.libererTitre(9)).getByRole('button', { name: ta.liberer }));
     expect(await screen.findByText(ta.libere(9))).toBeTruthy();

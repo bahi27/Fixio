@@ -1,24 +1,32 @@
 import { Link } from 'react-router-dom';
 import { textes } from '../textes';
+import { Logo } from './Logo';
 
 const { legal } = textes;
+
+const LIENS = [
+  ['/cgu', legal.lienCgu],
+  ['/confidentialite', legal.lienConfidentialite],
+  ['/mentions-legales', legal.mentions],
+  ['/contact', legal.contact],
+] as const;
 
 export function PiedDePage() {
   return (
     <footer className="pied-de-page">
-      <nav aria-label={legal.piedDePage} className="largeur">
-        <ul>
-          <li>
-            <Link to="/cgu">{legal.cgu}</Link>
-          </li>
-          <li>
-            <Link to="/confidentialite">{legal.confidentialite}</Link>
-          </li>
-          <li>
-            <Link to="/mentions-legales">{legal.mentions}</Link>
-          </li>
-        </ul>
-      </nav>
+      <div className="largeur">
+        <Logo inverse />
+        <p>{legal.droits}</p>
+        <nav aria-label={legal.piedDePage}>
+          <ul>
+            {LIENS.map(([chemin, texte]) => (
+              <li key={chemin}>
+                <Link to={chemin}>{texte}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
     </footer>
   );
 }

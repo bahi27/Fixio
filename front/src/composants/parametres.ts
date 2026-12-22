@@ -8,7 +8,7 @@ export function usePage(): number {
 }
 
 /** Identifiant de l'adresse. Une valeur illisible devient 0, que le serveur ne connaît pas. */
-export function useIdentifiant(): number {
-  const { id = '' } = useParams();
-  return /^\d{1,15}$/.test(id) ? Number(id) : 0;
+export function useIdentifiant(nom = 'id'): number {
+  const lu = useParams()[nom] ?? '';
+  return /^\d{1,15}$/.test(lu) ? Number(lu) : 0;
 }

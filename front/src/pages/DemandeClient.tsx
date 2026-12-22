@@ -1,109 +1,109 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
-import { annulerDemande, lireDemande, publierDemande } from '../api/demandes';
-import type { Demande } from '../api/schemas';
+import { annulerDemande, lireDemande, lireOffresRecues, publierDemande } from '../api/demandes';
+import type { Demande, OffreRecue } from '../api/schemas';
 import { Action, ActionConfirmee } from '../composants/Action';
-import { Details } from '../composants/Details';
-import { Donnees } from '../composants/Donnees';
-import { nomMetier, useMetiers } from '../composants/metiers';
+import { BoiteEtape } from '../composants/BoiteEtape';
+import { Chargement, Donnees } from '../composants/Donnees';
+import { useMetiers } from '../composants/metiers';
 import { OffresRecues } from '../composants/OffresRecues';
-import { Page } from '../composants/Page';
+import { PageDetail } from '../composants/PageDetail';
 import { useIdentifiant } from '../composants/parametres';
 import { PhotosDemande } from '../composants/PhotosDemande';
-import { Statut } from '../composants/Statut';
-import { formaterDate, formaterFourchette } from '../format';
+import { etapeDemandeClient } from '../composants/prochaineEtape';
+import { resumeDemande, sousTitreDemande } from '../composants/resumeDemande';
+import { HistoriqueSimple, ResumeDetail, SectionDetail } from '../composants/SectionDetail';
+import { pageDecrite } from '../composants/sections';
 import { textes } from '../textes';
 
-const { demandes: t } = textes;
+const { demandes: t, detail: titres } = textes;
 
 export function DemandeClient() {
   const id = useIdentifiant();
+  const metiers = useMetiers().data;
   const requete = useQuery({ queryKey: ['demande', id], queryFn: () => lireDemande(id) });
+  const { data } = requete;
   return (
-    <Page titre={requete.data?.titre ?? t.detail}>
+    <PageDetail
+      retour={pageDecrite('/demandes')}
+      titre={data?.titre ?? t.detail}
+      sousTitre={data ? sousTitreDemande(data, metiers) : []}
+      statut={data?.statut}
+    >
       <Donnees requete={requete}>{(demande) => <Contenu demande={demande} />}</Donnees>
-    </Page>
+    </PageDetail>
   );
 }
 
+/** Les offres déjà reçues décident de la prochaine étape. */
 function Contenu({ demande }: { demande: Demande }) {
+  const metiers = useMetiers().data;
+  const { enChargement, recues } = usePremieresOffres(demande);
+  if (enChargement) return <Chargement />;
+  const enAttente = recues.some((offre) => offre.statut === 'EN_ATTENTE');
   return (
     <>
-      <Suite demande={demande} />
-      <div className="fiche">
-        <div className="fiche-principale">
-          <PhotosDemande demande={demande} />
-          <Besoin description={demande.description} />
-        </div>
-        <Resume demande={demande} />
-      </div>
-      {demande.statut !== 'BROUILLON' && <OffresRecues demandeId={demande.id} />}
+      <BoiteEtape etape={etapeDemandeClient(demande, enAttente)}>
+        {() => <Publication id={demande.id} />}
+      </BoiteEtape>
+      <ResumeDetail lignes={resumeDemande(demande, metiers)} />
+      <Probleme demande={demande} />
+      {demande.statut !== 'BROUILLON' && <Offres demandeId={demande.id} />}
+      <HistoriqueSimple evenements={evenements(demande, recues)} />
     </>
   );
 }
 
-/** Ce qu'il reste à faire, selon l'état de la demande. */
-function Suite({ demande }: { demande: Demande }) {
-  if (demande.masquee) return <p className="information">{t.masquee}</p>;
-  if (demande.statut === 'ATTRIBUEE') {
-    return (
-      <p className="information">
-        {t.attribuee} <Link to="/missions">{textes.navigation.mesMissions}</Link>
-      </p>
-    );
-  }
-  if (demande.statut !== 'BROUILLON') return null;
+/** Même lecture que la première page de la section « Offres ». Un brouillon n'en a pas. */
+function usePremieresOffres({ id, statut }: Demande) {
+  const publiee = statut !== 'BROUILLON';
+  const requete = useQuery({
+    queryKey: ['offres-recues', id, 0],
+    queryFn: () => lireOffresRecues(id, 0),
+    enabled: publiee,
+  });
+  return { enChargement: publiee && requete.isPending, recues: requete.data?.elements ?? [] };
+}
+
+function Probleme({ demande }: { demande: Demande }) {
+  const annulable = demande.statut === 'BROUILLON' || demande.statut === 'PUBLIEE';
   return (
-    <div className="information bandeau-action">
-      <p>{t.brouillonAide}</p>
-      <Action libelle={t.publier} action={() => publierDemande(demande.id)} reussite={t.publiee} />
-    </div>
+    <SectionDetail
+      id="description"
+      titre={titres.description}
+      actions={annulable && <Annulation id={demande.id} />}
+    >
+      <p className="texte-libre">{demande.description}</p>
+      <PhotosDemande demande={demande} />
+    </SectionDetail>
   );
 }
 
-export function Besoin({ description }: { description: string }) {
-  return (
-    <section>
-      <h2>{t.besoin}</h2>
-      <p className="texte-libre">{description}</p>
-    </section>
-  );
-}
+const Offres = ({ demandeId }: { demandeId: number }) => (
+  <SectionDetail id="offres" titre={titres.offres}>
+    <OffresRecues demandeId={demandeId} />
+  </SectionDetail>
+);
 
-/** Résumé à côté des photos : statut, budget, informations pratiques, annulation. */
-function Resume({ demande }: { demande: Demande }) {
-  const metiers = useMetiers();
-  const { budgetMinCentimes, budgetMaxCentimes } = demande;
-  return (
-    <aside className="fiche-resume" aria-label={t.detail}>
-      <Statut valeur={demande.statut} />
-      <p className="fiche-prix">{formaterFourchette(budgetMinCentimes, budgetMaxCentimes)}</p>
-      <Details
-        lignes={[
-          [t.metier, nomMetier(metiers.data, demande.specialiteId)],
-          [t.dateSouhaitee, formaterDate(demande.dateInterventionSouhaitee)],
-          [t.urgence, textes.urgences[demande.urgence]],
-          [t.lieu, `${demande.codePostal} ${demande.ville}`],
-        ]}
-      />
-      <Annulation demande={demande} />
-    </aside>
-  );
-}
+const evenements = (demande: Demande, recues: OffreRecue[]) => [
+  { date: demande.creeLe, quoi: t.creee, qui: titres.vous },
+  ...recues.map(({ creeLe, artisan }) => ({
+    date: creeLe,
+    quoi: t.offreRecue,
+    qui: artisan?.nomAffichage,
+  })),
+];
 
-function Annulation({ demande: { id, statut } }: { demande: Demande }) {
-  if (statut !== 'BROUILLON' && statut !== 'PUBLIEE') return null;
-  return (
-    <div className="actions">
-      <ActionConfirmee
-        large
-        libelle={t.annulerAction}
-        titre={t.annulerTitre}
-        texte={t.annulerConfirmation}
-        apparence="danger"
-        action={() => annulerDemande(id)}
-        reussite={t.annulee}
-      />
-    </div>
-  );
-}
+const Publication = ({ id }: { id: number }) => (
+  <Action libelle={t.publier} action={() => publierDemande(id)} reussite={t.publiee} />
+);
+
+const Annulation = ({ id }: { id: number }) => (
+  <ActionConfirmee
+    libelle={t.annulerAction}
+    titre={t.annulerTitre}
+    texte={t.annulerConfirmation}
+    apparence="danger"
+    action={() => annulerDemande(id)}
+    reussite={t.annulee}
+  />
+);

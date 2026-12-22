@@ -77,3 +77,12 @@ export const SECTIONS: Record<Role, Section[]> = {
 /** La page `/demandes/12` appartient à la section de `/demandes`. */
 export const contient = ({ pages }: Section, adresse: string): boolean =>
   pages.some(({ chemin }) => adresse === chemin || adresse.startsWith(`${chemin}/`));
+
+const PAGES = Object.values(SECTIONS).flatMap((sections) => sections.flatMap(({ pages }) => pages));
+
+/** Page décrite ici : son titre sert aussi au fil d'Ariane des pages de détail. */
+export function pageDecrite(chemin: string): PageDeSection {
+  const trouvee = PAGES.find((decrite) => decrite.chemin === chemin);
+  if (!trouvee) throw new Error(`Page absente de sections.ts : ${chemin}`);
+  return trouvee;
+}

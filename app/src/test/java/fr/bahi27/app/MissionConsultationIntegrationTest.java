@@ -124,6 +124,16 @@ class MissionConsultationIntegrationTest {
   }
 
   @Test
+  void chacun_filtre_ses_missions_par_statut_et_un_statut_inconnu_est_refuse() throws Exception {
+    for (String[] cote : new String[][] {{CLIENT, client}, {ARTISAN, artisan}}) {
+      assertThat(obtenir(cote[0] + "?statut=PLANIFIEE", cote[1]).body())
+          .contains("\"total\":1", "\"id\":" + missionId);
+      assertThat(obtenir(cote[0] + "?statut=TERMINEE", cote[1]).body()).contains("\"total\":0");
+      assertThat(obtenir(cote[0] + "?statut=PERDUE", cote[1]).statusCode()).isEqualTo(400);
+    }
+  }
+
+  @Test
   void chacun_liste_ses_missions_paginees_sans_coordonnees() throws Exception {
     Long seconde =
         missions.creer(

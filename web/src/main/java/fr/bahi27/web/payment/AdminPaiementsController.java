@@ -38,6 +38,11 @@ public class AdminPaiementsController {
         PaiementAdminReponse::depuis);
   }
 
+  @GetMapping("/{paiementId}")
+  public PaiementAdminReponse consulter(@PathVariable Long paiementId) {
+    return PaiementAdminReponse.depuis(service.consulter(paiementId));
+  }
+
   @PostMapping("/{paiementId}/liberation")
   public PaiementAdminReponse liberer(HttpServletRequest requete, @PathVariable Long paiementId) {
     return PaiementAdminReponse.depuis(service.liberer(ActeurCourant.depuis(requete), paiementId));

@@ -12,6 +12,7 @@ import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.common.Transaction;
 import fr.bahi27.domain.mission.Mission;
 import fr.bahi27.domain.mission.MissionRepository;
+import fr.bahi27.domain.mission.StatutMission;
 import fr.bahi27.domain.notification.TypeNotification;
 import java.time.Instant;
 import java.util.function.BiConsumer;
@@ -47,8 +48,10 @@ public class MissionArtisanService {
     this.reglesPaiement = reglesPaiement;
   }
 
-  public PageResultat<Mission> listerSiennes(Long utilisateurId, PageRequete page) {
-    return missionRepository.trouverParUtilisateur(utilisateurId, page);
+  /** statut nul : toutes ses missions. */
+  public PageResultat<Mission> listerSiennes(
+      Long utilisateurId, StatutMission statut, PageRequete page) {
+    return missionRepository.trouverParUtilisateur(utilisateurId, statut, page);
   }
 
   /** Les coordonnees du client ne sont lues que tant que la mission peut encore evoluer. */

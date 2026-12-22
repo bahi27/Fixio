@@ -122,9 +122,9 @@ describe('pages légales', () => {
     ouvrirSite('/mentions-legales');
     await titre(textes.legal.mentions);
     expect(screen.getByText(textes.legal.modele)).toBeTruthy();
-    fireEvent.click(screen.getByRole('link', { name: textes.legal.confidentialite }));
+    fireEvent.click(screen.getByRole('link', { name: textes.legal.lienConfidentialite }));
     await titre(textes.legal.confidentialite);
-    fireEvent.click(screen.getByRole('link', { name: textes.legal.cgu }));
+    fireEvent.click(screen.getByRole('link', { name: textes.legal.lienCgu }));
     await titre(textes.legal.cgu);
     expect(screen.getByText(textes.legal.modele)).toBeTruthy();
   });

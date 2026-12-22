@@ -6,6 +6,7 @@ import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.mission.FiltreMissions;
 import fr.bahi27.domain.mission.Mission;
 import fr.bahi27.domain.mission.MissionRepository;
+import fr.bahi27.domain.mission.StatutMission;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -39,10 +40,12 @@ public class FakeMissionRepository implements MissionRepository {
   }
 
   @Override
-  public PageResultat<Mission> trouverParUtilisateur(Long utilisateurId, PageRequete page) {
+  public PageResultat<Mission> trouverParUtilisateur(
+      Long utilisateurId, StatutMission statut, PageRequete page) {
     List<Mission> trouvees = new ArrayList<>();
     for (Mission mission : missions.values()) {
-      if (participe.test(mission.getOffreId(), utilisateurId)) {
+      if (participe.test(mission.getOffreId(), utilisateurId)
+          && (statut == null || mission.getStatut() == statut)) {
         trouvees.addFirst(copier(mission, mission.getId()));
       }
     }

@@ -2,6 +2,7 @@ package fr.bahi27.web.mission;
 
 import fr.bahi27.application.mission.MissionClientService;
 import fr.bahi27.domain.common.PageRequete;
+import fr.bahi27.domain.mission.StatutMission;
 import fr.bahi27.web.common.PageReponse;
 import fr.bahi27.web.common.PaginationRequete;
 import fr.bahi27.web.common.UtilisateurCourant;
@@ -27,11 +28,12 @@ public class MissionClientController {
   @GetMapping
   public PageReponse<MissionReponse> lister(
       HttpServletRequest requete,
+      @RequestParam(required = false) StatutMission statut,
       @RequestParam(defaultValue = "0") int page,
       @RequestParam(defaultValue = "20") int taille) {
     PageRequete pageRequete = PaginationRequete.versPageRequete(page, taille);
     return PageReponse.depuis(
-        missionClientService.listerSiennes(clientId(requete), pageRequete),
+        missionClientService.listerSiennes(clientId(requete), statut, pageRequete),
         pageRequete,
         MissionReponse::depuis);
   }

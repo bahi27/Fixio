@@ -69,6 +69,7 @@ function Demasquage({ demande: { id, titre } }: { demande: DemandeAdmin }) {
     <Action
       libelle={t.demasquer}
       nomComplet={t.demasquerNom(titre)}
+      apparence="secondaire"
       action={() => demasquerDemande(id)}
       reussite={t.demasque(titre)}
     />

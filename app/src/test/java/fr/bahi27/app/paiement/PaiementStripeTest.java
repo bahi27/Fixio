@@ -52,7 +52,8 @@ class PaiementStripeTest {
         new PaiementStripe(
             java.net.http.HttpClient.newHttpClient(),
             JsonMapper.builder().build(),
-            new PaiementStripe.ConfigurationStripe(api, "sk_test_secret", Duration.ofSeconds(2)),
+            new PaiementStripe.ConfigurationStripe(
+                api, "sk_test_secret", Duration.ofSeconds(2), "Essai"),
             List.of(new SignatureStripe("whsec_connect"), signature),
             Clock.fixed(MAINTENANT, ZoneOffset.UTC));
   }
@@ -96,7 +97,7 @@ class PaiementStripeTest {
     assertThat(appel.get("corps"))
         .contains("mode=payment", "client_reference_id=7", "unit_amount%5D=12000")
         .contains("currency%5D=eur", "success_url=https%3A%2F%2Fsite%2Fretour")
-        .contains("name%5D=Mission+n%C2%B0+4");
+        .contains("name%5D=Essai+%3A+Mission+n%C2%B0+4");
   }
 
   @Test

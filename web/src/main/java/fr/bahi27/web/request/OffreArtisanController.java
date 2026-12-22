@@ -2,6 +2,7 @@ package fr.bahi27.web.request;
 
 import fr.bahi27.application.request.OffreArtisanService;
 import fr.bahi27.domain.common.PageRequete;
+import fr.bahi27.domain.request.StatutOffre;
 import fr.bahi27.web.common.PageReponse;
 import fr.bahi27.web.common.PaginationRequete;
 import fr.bahi27.web.common.UtilisateurCourant;
@@ -42,13 +43,20 @@ public class OffreArtisanController {
   @GetMapping("/offres")
   public PageReponse<OffreArtisanReponse> lister(
       HttpServletRequest requete,
+      @RequestParam(required = false) StatutOffre statut,
       @RequestParam(defaultValue = "0") int page,
       @RequestParam(defaultValue = "20") int taille) {
     PageRequete pageRequete = PaginationRequete.versPageRequete(page, taille);
     return PageReponse.depuis(
-        offreArtisanService.listerSiennes(artisanId(requete), pageRequete),
+        offreArtisanService.listerSiennes(artisanId(requete), statut, pageRequete),
         pageRequete,
         OffreArtisanReponse::depuis);
+  }
+
+  @GetMapping("/offres/{offreId}")
+  public OffreArtisanReponse consulter(HttpServletRequest requete, @PathVariable Long offreId) {
+    return OffreArtisanReponse.depuis(
+        offreArtisanService.consulterSienne(artisanId(requete), offreId));
   }
 
   @PutMapping("/offres/{offreId}")

@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { appeler } from './client';
+import { appeler, cheminFiltre as chemin } from './client';
+import type { Filtres } from './client';
 import {
   pageDe,
   schemaArtisanAVerifier,
@@ -17,16 +18,13 @@ import {
 const RACINE = '/api/admin';
 const ARTISANS = `${RACINE}/artisans`;
 
-/** Filtres lus dans l'adresse : seuls les critères renseignés partent au serveur. */
-export type Filtres = Record<string, string>;
-
-const chemin = (racine: string, filtres: Filtres, page: number) =>
-  `${racine}?${new URLSearchParams({ ...filtres, page: String(page) }).toString()}`;
-
 export const lireArtisansAVerifier = (page: number) =>
   appeler('GET', `${ARTISANS}?statut=EN_ATTENTE&page=${page}`, {
     schema: pageDe(schemaArtisanAVerifier),
   });
+
+export const lireArtisan = (profilId: number) =>
+  appeler('GET', `${ARTISANS}/${profilId}`, { schema: schemaArtisanAVerifier });
 
 export const approuverArtisan = (profilId: number) =>
   appeler('PUT', `${ARTISANS}/${profilId}/verification`, {
@@ -51,6 +49,9 @@ export const lireComptes = (filtres: Filtres, page: number) =>
   appeler('GET', chemin(`${RACINE}/utilisateurs`, filtres, page), {
     schema: pageDe(schemaCompte),
   });
+
+export const lireCompte = (id: number) =>
+  appeler('GET', `${RACINE}/utilisateurs/${id}`, { schema: schemaCompte });
 
 export const suspendreCompte = (id: number, motif: string | null) =>
   appeler('POST', `${RACINE}/utilisateurs/${id}/suspension`, {
@@ -96,6 +97,9 @@ export const lirePaiementsAdmin = (filtres: Filtres, page: number) =>
   appeler('GET', chemin(`${RACINE}/paiements`, filtres, page), {
     schema: pageDe(schemaPaiementAdmin),
   });
+
+export const lirePaiementAdmin = (id: number) =>
+  appeler('GET', `${RACINE}/paiements/${id}`, { schema: schemaPaiementAdmin });
 
 export const libererPaiement = (id: number) =>
   appeler('POST', `${RACINE}/paiements/${id}/liberation`, { schema: schemaPaiementAdmin });

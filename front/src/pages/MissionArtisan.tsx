@@ -1,113 +1,68 @@
 import { useQuery } from '@tanstack/react-query';
-import { z } from 'zod';
-import {
-  annulerMissionArtisan,
-  demarrerMission,
-  lireMissionArtisan,
-  planifierMission,
-  terminerMission,
-} from '../api/missions';
+import { lireMissionArtisan } from '../api/missions';
 import type { Mission, MissionArtisan as Detail } from '../api/schemas';
-import { Action, ActionConfirmee } from '../composants/Action';
-import { useAnnoncer } from '../composants/annonce';
-import { BlocPaiement } from '../composants/BlocPaiement';
-import { Champ } from '../composants/Champ';
-import { Conversation } from '../composants/Conversation';
-import { Donnees } from '../composants/Donnees';
-import { FicheMission } from '../composants/FicheMission';
-import { Formulaire } from '../composants/Formulaire';
-import { Page } from '../composants/Page';
+import {
+  ActionMissionArtisan,
+  AnnulationArtisan,
+  Planification,
+} from '../composants/ActionsMissionArtisan';
+import { BoiteEtape } from '../composants/BoiteEtape';
+import { Chargement, Donnees } from '../composants/Donnees';
+import { historiqueMission } from '../composants/historiqueMission';
+import { PageDetail } from '../composants/PageDetail';
 import { useIdentifiant } from '../composants/parametres';
-import { useFormulaire } from '../composants/useFormulaire';
-import { dateHeureFuture } from '../regles';
+import { etapeMissionArtisan, missionOuverte } from '../composants/prochaineEtape';
+import { ResumeMission, sousTitreMission } from '../composants/ResumeMission';
+import { HistoriqueSimple } from '../composants/SectionDetail';
+import { pageDecrite } from '../composants/sections';
+import { SectionsMission } from '../composants/SectionsMission';
+import { useSuiviPaiement } from '../composants/useSuiviPaiement';
 import { textes } from '../textes';
 
 const { missions: t } = textes;
-const schemaDate = z.object({ datePlanifiee: dateHeureFuture });
 
 export function MissionArtisan() {
   const id = useIdentifiant();
   const requete = useQuery({ queryKey: ['mission', id], queryFn: () => lireMissionArtisan(id) });
+  const { data } = requete;
   return (
-    <Page titre={requete.data?.titreDemande ?? t.detail}>
+    <PageDetail
+      retour={pageDecrite('/artisan/missions')}
+      titre={data?.titreDemande ?? t.detail}
+      sousTitre={data ? sousTitreMission(data.mission) : []}
+      statut={data?.mission.statut}
+    >
       <Donnees requete={requete}>{(detail) => <Contenu detail={detail} />}</Donnees>
-    </Page>
+    </PageDetail>
   );
 }
 
+/** Le paiement décide de la prochaine étape : elle ne s'affiche qu'une fois connue. */
 function Contenu({ detail }: { detail: Detail }) {
+  const { mission, adresse, clientPrenom: nom, clientTelephone: telephone } = detail;
+  const { requete: paiement } = useSuiviPaiement('artisans', mission.id);
+  if (paiement.isPending) return <Chargement />;
+  const { data: suivi } = paiement;
   return (
     <>
-      <FicheMission
-        mission={detail.mission}
-        adresse={detail.adresse}
-        role={t.client}
-        nom={detail.clientPrenom}
-        telephone={detail.clientTelephone}
-      >
-        <BlocPaiement cote="artisans" mission={detail.mission} />
-        <Etapes mission={detail.mission} />
-        <Conversation cote="artisans" mission={detail.mission} autre={t.client} />
-      </FicheMission>
+      <BoiteEtape etape={etapeMissionArtisan({ mission, suivi })}>
+        {(action) => <ActionMissionArtisan action={action} id={mission.id} />}
+      </BoiteEtape>
+      <ResumeMission
+        contact={{ mission, adresse, role: t.client, nom, telephone }}
+        actions={missionOuverte(mission) && <ActionsSecondaires mission={mission} />}
+      />
+      <SectionsMission cote="artisans" mission={mission} autre={t.client} paiement={paiement} />
+      <HistoriqueSimple evenements={historiqueMission(mission, suivi?.paiement, 'artisans')} />
     </>
   );
 }
 
-/** Actions possibles dans l'état actuel. Le serveur refuse les autres. */
-function Etapes({ mission }: { mission: Mission }) {
-  const { statut, datePlanifiee } = mission;
-  if (statut !== 'PLANIFIEE' && statut !== 'EN_COURS') return null;
-  return (
-    <section>
-      <h2>{t.suite}</h2>
-      {statut === 'PLANIFIEE' && <Planification mission={mission} />}
-      <div className="actions">
-        {statut === 'PLANIFIEE' && datePlanifiee && <Demarrage id={mission.id} />}
-        {statut === 'EN_COURS' && <Fin id={mission.id} />}
-        <Annulation id={mission.id} />
-      </div>
-    </section>
-  );
-}
-
-function Planification({ mission: { id, datePlanifiee } }: { mission: Mission }) {
-  const annoncer = useAnnoncer();
-  const etat = useFormulaire(schemaDate, async (valeurs) => {
-    await planifierMission(id, valeurs.datePlanifiee);
-    annoncer(t.planifieeOk);
-  });
-  return (
-    <Formulaire
-      etat={etat}
-      envoi={datePlanifiee ? t.deplacer : t.planifier}
-      apparence={datePlanifiee ? 'secondaire' : 'principal'}
-    >
-      <Champ nom="datePlanifiee" type="datetime-local" etiquette={t.date} aide={t.dateAide} />
-    </Formulaire>
-  );
-}
-
-const Demarrage = ({ id }: { id: number }) => (
-  <Action libelle={t.demarrer} action={() => demarrerMission(id)} reussite={t.demarree} />
-);
-
-const Fin = ({ id }: { id: number }) => (
-  <ActionConfirmee
-    libelle={t.terminer}
-    titre={t.terminerTitre}
-    texte={t.terminerConfirmation}
-    action={() => terminerMission(id)}
-    reussite={t.terminee}
-  />
-);
-
-const Annulation = ({ id }: { id: number }) => (
-  <ActionConfirmee
-    libelle={t.annulerAction}
-    titre={t.annulerTitre}
-    texte={t.annulerConfirmation}
-    apparence="danger"
-    action={() => annulerMissionArtisan(id)}
-    reussite={t.annulee}
-  />
+const ActionsSecondaires = ({ mission: { id, statut, datePlanifiee } }: { mission: Mission }) => (
+  <>
+    {statut === 'PLANIFIEE' && datePlanifiee && (
+      <Planification id={id} libelle={t.deplacer} apparence="secondaire" />
+    )}
+    <AnnulationArtisan id={id} />
+  </>
 );

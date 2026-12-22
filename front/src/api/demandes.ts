@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { appeler, rien } from './client';
+import { appeler, cheminFiltre, rien } from './client';
+import type { Filtres } from './client';
 import { pageDe, schemaAcceptation, schemaDemande, schemaOffreRecue, schemaPhoto } from './schemas';
 import type { Urgence } from './schemas';
 
@@ -18,8 +19,8 @@ export interface NouvelleDemande {
 
 export const cheminPhotos = (demandeId: number) => `${RACINE}/${demandeId}/pieces-jointes`;
 
-export const lireDemandes = (page: number) =>
-  appeler('GET', `${RACINE}?page=${page}`, { schema: pageDe(schemaDemande) });
+export const lireDemandes = (filtres: Filtres, page: number) =>
+  appeler('GET', cheminFiltre(RACINE, filtres, page), { schema: pageDe(schemaDemande) });
 
 export const lireDemande = (id: number) =>
   appeler('GET', `${RACINE}/${id}`, { schema: schemaDemande });
@@ -49,6 +50,9 @@ export const lireOffresRecues = (demandeId: number, page: number) =>
   appeler('GET', `${RACINE}/${demandeId}/offres?page=${page}`, {
     schema: pageDe(schemaOffreRecue),
   });
+
+export const lireOffreRecue = (demandeId: number, offreId: number) =>
+  appeler('GET', `${RACINE}/${demandeId}/offres/${offreId}`, { schema: schemaOffreRecue });
 
 export const accepterOffre = (demandeId: number, offreId: number) =>
   appeler('POST', `${RACINE}/${demandeId}/offres/${offreId}/acceptation`, {

@@ -2,21 +2,23 @@ import { Link } from 'react-router-dom';
 import { lireDemandes } from '../api/demandes';
 import { CarteDemandeClient } from '../composants/CartesDemandes';
 import { Icone } from '../composants/Icone';
-import { Liste } from '../composants/Liste';
-import { PageDeSection } from '../composants/PageDeSection';
+import { ListeParStatut } from '../composants/ListeParStatut';
 import { textes } from '../textes';
-import { useListePaginee } from '../composants/listePaginee';
 
-const { demandes } = textes;
+const STATUTS = ['BROUILLON', 'PUBLIEE', 'ATTRIBUEE', 'TERMINEE', 'ANNULEE'] as const;
 
 export function MesDemandes() {
-  const requete = useListePaginee(['demandes'], lireDemandes);
   return (
-    <PageDeSection>
-      <Liste requete={requete} vide={demandes.vide} siVide={<LienDeposer />} grille>
-        {(demande) => <CarteDemandeClient demande={demande} />}
-      </Liste>
-    </PageDeSection>
+    <ListeParStatut
+      cle="demandes"
+      chemin="/demandes"
+      lire={lireDemandes}
+      choix={STATUTS}
+      vide={textes.demandes.vide}
+      siVide={<LienDeposer />}
+    >
+      {(demande) => <CarteDemandeClient demande={demande} />}
+    </ListeParStatut>
   );
 }
 

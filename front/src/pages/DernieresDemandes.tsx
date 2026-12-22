@@ -13,7 +13,7 @@ const { accueil } = textes;
 const NOMBRE_CARTES = 4;
 
 export function DernieresClient() {
-  const requete = useQuery({ queryKey: ['demandes', 0], queryFn: () => lireDemandes(0) });
+  const requete = useQuery({ queryKey: ['demandes', {}, 0], queryFn: () => lireDemandes({}, 0) });
   const demandes = requete.data?.elements.slice(0, NOMBRE_CARTES) ?? [];
   if (demandes.length === 0) return null;
   return (

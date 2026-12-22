@@ -1,5 +1,7 @@
 # 009. Couleur principale : un bleu vif
 
+> Remplacée par la décision [010](010-identite-coup-de-pro.md).
+
 **Contexte.** La couleur devait être celle que le marché utilise le plus. Relevé du 2026-12-15 :
 MesDépanneurs, Yoojo et Houzz sont en bleu vif ; TaskRabbit est en vert.
 
