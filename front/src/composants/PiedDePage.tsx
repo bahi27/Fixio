@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { textes } from '../textes';
+import { LienContact } from './LienContact';
 import { Logo } from './Logo';
 
 const { legal } = textes;
@@ -16,17 +17,23 @@ export function PiedDePage() {
     <footer className="pied-de-page">
       <div className="largeur">
         <Logo inverse />
-        <p>{legal.droits}</p>
-        <nav aria-label={legal.piedDePage}>
-          <ul>
-            {LIENS.map(([chemin, texte]) => (
-              <li key={chemin}>
-                <Link to={chemin}>{texte}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <p>
+          {legal.droits} · <LienContact />
+        </p>
+        <LiensLegaux />
       </div>
     </footer>
   );
 }
+
+const LiensLegaux = () => (
+  <nav aria-label={legal.piedDePage}>
+    <ul>
+      {LIENS.map(([chemin, texte]) => (
+        <li key={chemin}>
+          <Link to={chemin}>{texte}</Link>
+        </li>
+      ))}
+    </ul>
+  </nav>
+);

@@ -137,18 +137,6 @@ export const textes = {
     aucun: 'Aucun métier ne correspond.',
     tous: 'Voir tous les métiers',
   },
-  /** Noms du catalogue enregistrés sans accents, réécrits pour l'affichage. */
-  catalogue: {
-    Electricite: 'Électricité',
-    Maconnerie: 'Maçonnerie',
-    Debouchage: 'Débouchage',
-    'Depannage electrique': 'Dépannage électrique',
-    "Fuite d'eau": 'Fuite d’eau',
-    'Pose de fenetres': 'Pose de fenêtres',
-    'Tableau electrique': 'Tableau électrique',
-    'Peinture interieure': 'Peinture intérieure',
-    'Porte interieure': 'Porte intérieure',
-  } as Record<string, string>,
   erreurs: {
     resume: 'Corrigez les erreurs suivantes :',
     reseau: 'Connexion au service impossible. Vérifiez votre réseau, puis réessayez.',

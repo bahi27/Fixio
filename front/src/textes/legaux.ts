@@ -1,9 +1,12 @@
+import { EDITEUR } from '../config/editeur';
 import { NOM_APPLICATION } from '../config/marque';
+
+const { hebergeur } = EDITEUR;
 
 /**
  * Textes légaux MODÈLES : rédigés pour donner une structure, ils ne valent pas conseil juridique.
- * Ils doivent être relus et complétés par un juriste avant toute mise en ligne. Chaque
- * « À REMPLIR » attend une information réelle de l'éditeur : ne rien inventer.
+ * Ils doivent être relus et complétés par un juriste avant toute mise en ligne. Les informations
+ * sur l'éditeur viennent toutes de config/editeur.ts.
  */
 export type Section = readonly [titre: string, paragraphes: readonly string[]];
 
@@ -11,11 +14,17 @@ export const MENTIONS_LEGALES: readonly Section[] = [
   [
     'Éditeur du site',
     [
-      'Raison sociale : À REMPLIR. Forme juridique et capital : À REMPLIR. SIREN : À REMPLIR. Siège : À REMPLIR.',
-      'Adresse du site : À REMPLIR. Directeur de la publication : À REMPLIR. Contact : À REMPLIR.',
+      `Raison sociale : ${EDITEUR.raisonSociale}. Forme juridique et capital : ${EDITEUR.formeJuridique}. SIREN : ${EDITEUR.siren}. Siège : ${EDITEUR.siege}.`,
+      `Adresse du site : ${EDITEUR.adresseSite}. Directeur de la publication : ${EDITEUR.directeurPublication}. Contact : ${EDITEUR.contact}.`,
     ],
   ],
-  ['Hébergement', ['Hébergeur : À REMPLIR. Adresse : À REMPLIR. Téléphone : À REMPLIR.']],
+  [
+    'Hébergement',
+    [
+      `Hébergeur : ${hebergeur.nom}, ${hebergeur.adresse}. Téléphone : ${hebergeur.telephone}.`,
+      `Lieu du serveur : ${EDITEUR.lieuServeur} (provisoire).`,
+    ],
+  ],
   [
     'Propriété intellectuelle',
     [
@@ -25,14 +34,29 @@ export const MENTIONS_LEGALES: readonly Section[] = [
 ];
 
 export const CONTACT: readonly Section[] = [
-  ['Nous écrire', ['Adresse e-mail : À REMPLIR.', 'Adresse postale : À REMPLIR.']],
+  [
+    'Nous écrire',
+    [
+      'Pour toute question sur le service, vos données ou un problème avec une mission, écrivez-nous à l’adresse e-mail indiquée plus bas.',
+      `Adresse postale : ${EDITEUR.siege}.`,
+    ],
+  ],
+];
+
+/** Tant que le serveur est hors de l'Union européenne, la personne doit le savoir avant de s'inscrire. */
+const TRANSFERT_HORS_UNION: Section = [
+  'Hébergement hors de l’Union européenne',
+  [
+    `Vos données sont hébergées hors de l’Union européenne, sur un serveur situé à ${EDITEUR.lieuServeur}, tant que ce serveur n’a pas été déplacé. L’Australie ne fait pas l’objet d’une décision d’adéquation de la Commission européenne.`,
+    'Garanties encadrant ce transfert : À REMPLIR.',
+  ],
 ];
 
 export const CONFIDENTIALITE: readonly Section[] = [
   [
     'Responsable du traitement',
     [
-      'Raison sociale : À REMPLIR. Adresse : À REMPLIR. Délégué ou référent à la protection des données : À REMPLIR.',
+      `Raison sociale : ${EDITEUR.raisonSociale}. Adresse : ${EDITEUR.siege}. Contact : ${EDITEUR.contact}. Délégué ou référent à la protection des données : À REMPLIR.`,
     ],
   ],
   [
@@ -47,19 +71,21 @@ export const CONFIDENTIALITE: readonly Section[] = [
   [
     'Destinataires',
     [
-      'Les données ne sont ni vendues ni cédées. Prestataires techniques : hébergeur (À REMPLIR), envoi d’e-mails (À REMPLIR), paiement (À REMPLIR).',
+      `Les données ne sont ni vendues ni cédées. Prestataires techniques : hébergeur (${hebergeur.nom}), envoi d’e-mails (${EDITEUR.envoiCourriels}). Paiement en ligne : ${EDITEUR.paiementEnLigne}.`,
     ],
   ],
+  ...(EDITEUR.serveurHorsUnionEuropeenne ? [TRANSFERT_HORS_UNION] : []),
   [
     'Durées de conservation',
     [
-      'Compte : tant qu’il est actif, puis pendant une durée à définir après la dernière connexion (À REMPLIR). Après suppression du compte, l’historique des missions est conservé sans nom, sans coordonnées et sans adresse précise.',
+      `Compte : tant qu’il est actif, puis pendant une durée à définir après la dernière connexion (${EDITEUR.conservationCompte}).`,
+      'Après suppression du compte, l’historique des missions est conservé sans nom, sans coordonnées et sans adresse précise.',
     ],
   ],
   [
     'Vos droits',
     [
-      'Depuis « Mon compte », vous pouvez télécharger toutes vos données (portabilité) et supprimer votre compte (effacement). Pour les droits d’accès, de rectification, de limitation et d’opposition, écrivez à l’adresse de contact (À REMPLIR).',
+      `Depuis « Mon compte », vous pouvez télécharger toutes vos données (portabilité) et supprimer votre compte (effacement). Pour les droits d’accès, de rectification, de limitation et d’opposition, écrivez à ${EDITEUR.contact}.`,
       'Vous pouvez saisir la CNIL (www.cnil.fr) si vous estimez que vos droits ne sont pas respectés.',
     ],
   ],
@@ -75,7 +101,7 @@ export const CGU: readonly Section[] = [
   [
     'Objet',
     [
-      `${NOM_APPLICATION} met en relation des particuliers ayant des travaux à faire (clients) et des artisans professionnels. L’éditeur du site (raison sociale : À REMPLIR) n’est pas partie au contrat de travaux conclu entre eux.`,
+      `${NOM_APPLICATION} met en relation des particuliers ayant des travaux à faire (clients) et des artisans professionnels. L’éditeur du site (raison sociale : ${EDITEUR.raisonSociale}) n’est pas partie au contrat de travaux conclu entre eux.`,
     ],
   ],
   [
@@ -94,13 +120,13 @@ export const CGU: readonly Section[] = [
   [
     'Responsabilité',
     [
-      'L’artisan est seul responsable des travaux et de leurs garanties légales. Limites de responsabilité de l’éditeur : À REMPLIR.',
+      `L’artisan est seul responsable des travaux et de leurs garanties légales. Limites de responsabilité de l’éditeur : ${EDITEUR.limitesResponsabilite}.`,
     ],
   ],
   [
     'Résiliation et droit applicable',
     [
-      'Chacun peut supprimer son compte à tout moment depuis « Mon compte ». Les présentes conditions sont soumises au droit français. Médiateur de la consommation : À REMPLIR.',
+      `Chacun peut supprimer son compte à tout moment depuis « Mon compte ». Les présentes conditions sont soumises au droit français. Médiateur de la consommation : ${EDITEUR.mediateur}.`,
     ],
   ],
 ];

@@ -1,39 +1,56 @@
 import { Link } from 'react-router-dom';
+import type { Metiers } from '../api/metiers';
 import { textes } from '../textes';
-import { Icone } from './Icone';
-import type { NomIcone } from './Icone';
-import { iconeCategorie, useMetiers } from './metiers';
+import { memeNom, useMetiers } from './metiers';
 
 const { besoins: t } = textes.accueil;
 const FORMULAIRE = '/demandes/nouvelle';
 
-/** Une tuile par domaine du catalogue. « Autre besoin » ouvre le formulaire sans rien choisir. */
+/**
+ * Domaines mis en avant sur l'accueil, dans cet ordre, avec leur dessin. Un domaine absent du catalogue
+ * n'est pas affiché ; « Autre besoin » ouvre le formulaire, qui propose tout le catalogue.
+ */
+export const METIERS_EN_AVANT = [
+  ['Plomberie', 'metier-plomberie.svg'],
+  ['Électricité', 'metier-electricite.svg'],
+  ['Serrurerie', 'metier-serrurerie.svg'],
+  ['Chauffage', 'metier-chauffage.svg'],
+  ['Peinture', 'metier-peinture.svg'],
+  ['Menuiserie', 'metier-menuiserie.svg'],
+  ['Électroménager', 'metier-electromenager.svg'],
+] as const;
+
+interface Tuile {
+  nom: string;
+  dessin: string;
+  vers: string;
+}
+
+function tuiles(categories: Metiers['categories']): Tuile[] {
+  const presentes = METIERS_EN_AVANT.flatMap(([nom, dessin]) => {
+    const categorie = categories.find((candidate) => memeNom(candidate.nom, nom));
+    return categorie
+      ? [{ nom: categorie.nom, dessin, vers: `${FORMULAIRE}?domaine=${categorie.id}` }]
+      : [];
+  });
+  return [...presentes, { nom: t.autre, dessin: 'metier-autre.svg', vers: FORMULAIRE }];
+}
+
 export function TuilesMetiers() {
-  const metiers = useMetiers();
-  const categories = metiers.data?.categories ?? [];
+  const categories = useMetiers().data?.categories ?? [];
   return (
     <section aria-labelledby="titre-besoins">
       <h2 id="titre-besoins">{t.titre}</h2>
-      <p>{t.aide}</p>
       <ul className="tuiles">
-        {categories.map(({ id, nom }) => (
-          <li key={id}>
-            <Tuile nom={nom} icone={iconeCategorie(nom)} vers={`${FORMULAIRE}?domaine=${id}`} />
+        {tuiles(categories).map((tuile) => (
+          <li key={tuile.nom}>
+            <Link to={tuile.vers} className="tuile">
+              <img src={`/illustrations/${tuile.dessin}`} alt="" width={64} height={64} />
+              {tuile.nom}
+            </Link>
           </li>
         ))}
-        <li>
-          <Tuile nom={t.autre} icone="plus" vers={FORMULAIRE} />
-        </li>
       </ul>
     </section>
   );
 }
-
-const Tuile = ({ nom, icone, vers }: { nom: string; icone: NomIcone; vers: string }) => (
-  <Link to={vers} className="tuile">
-    <span className="pastille-icone">
-      <Icone nom={icone} />
-    </span>
-    {nom}
-  </Link>
-);

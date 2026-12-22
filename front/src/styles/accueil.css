@@ -1,0 +1,248 @@
+/* Accueil : texte plus grand que dans les pages de travail, une idée par bloc. */
+
+.accueil {
+  font-size: var(--taille-accueil);
+  line-height: 1.55;
+}
+
+.accueil .bouton {
+  min-height: var(--hauteur-bouton-accueil);
+}
+
+.accueil section {
+  margin-top: var(--espace-5);
+}
+
+.accueil h2 {
+  font-size: 1.75rem;
+}
+
+/* Haut de page : texte à gauche, dessin à droite, sur un fond teinté qui va d'un bord à l'autre. */
+.accueil .accueil-haut {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: var(--espace-4);
+  align-items: center;
+  margin-top: calc(-1 * var(--espace-4));
+  padding: var(--espace-4) 0;
+  background: var(--couleur-teinte);
+  /* Le fond déborde de la colonne sans créer de défilement horizontal. */
+  box-shadow: 0 0 0 100vmax var(--couleur-teinte);
+  clip-path: inset(0 -100vmax);
+}
+
+.accueil-haut h1 {
+  max-width: 14ch;
+  font-size: var(--taille-titre-accueil);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.accueil-accroche {
+  color: var(--couleur-texte-secondaire);
+  font-size: 1.25rem;
+}
+
+.accueil-haut .bouton {
+  margin: var(--espace-1) 0 var(--espace-3);
+  font-size: 1.125rem;
+}
+
+.accueil-gratuit {
+  color: var(--couleur-texte-secondaire);
+  font-size: var(--taille-texte);
+}
+
+.accueil-haut img {
+  width: 100%;
+  height: auto;
+}
+
+@media (width <= 52rem) {
+  .accueil .accueil-haut {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espace-2);
+  }
+}
+
+.tuiles,
+.trois-colonnes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--espace-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trois-colonnes {
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: var(--espace-3);
+  margin-top: var(--espace-3);
+}
+
+.trois-colonnes h3 {
+  margin: 0.75rem 0 0.25rem;
+}
+
+.trois-colonnes p {
+  margin: 0;
+}
+
+.tuile {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+  height: 100%;
+  padding: var(--espace-2);
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon-grand);
+  background: var(--couleur-surface);
+  color: var(--couleur-texte);
+  font-weight: 600;
+  text-decoration: none;
+  transition: box-shadow 0.15s;
+}
+
+.tuile:hover {
+  border-color: var(--couleur-marque);
+  box-shadow: var(--ombre-survol);
+}
+
+.tuile img {
+  flex: none;
+  border-radius: var(--rayon);
+}
+
+/* Aperçus de l'application dans « Comment ça marche » : de petites cartes, pas de vraies commandes. */
+.apercu {
+  padding: var(--espace-3);
+  border-radius: var(--rayon-grand);
+  background: var(--couleur-neutre-fond);
+}
+
+.apercu-ecran {
+  min-height: 11rem;
+  padding: var(--espace-2);
+  border-radius: var(--rayon);
+  background: var(--couleur-surface);
+  font-size: var(--taille-petit);
+}
+
+.apercu p,
+.apercu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.apercu-question {
+  margin-bottom: 0.5rem !important;
+  font-weight: 700;
+}
+
+.apercu-champ,
+.apercu-offres li {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon);
+}
+
+.apercu-photos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.apercu-photo {
+  display: grid;
+  place-items: center;
+  min-height: 3.5rem;
+  border-radius: var(--rayon);
+  background: var(--couleur-teinte);
+  color: var(--couleur-marque);
+}
+
+.apercu-ajout {
+  border: 1px dashed var(--couleur-bordure-champ);
+  background: transparent;
+  color: var(--couleur-texte-secondaire);
+}
+
+.apercu-offres {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.apercu-offres li {
+  display: flex;
+  justify-content: space-between;
+}
+
+.apercu-offres .apercu-choisie {
+  border: 2px solid var(--couleur-marque);
+  background: var(--couleur-teinte);
+}
+
+.apercu-suivi {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.apercu-suivi li {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.apercu-puce {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--couleur-bordure-champ);
+  border-radius: var(--rayon-pilule);
+}
+
+.apercu-faite .apercu-puce {
+  border-color: var(--couleur-succes);
+  background: var(--couleur-succes);
+  color: var(--couleur-surface);
+}
+
+.apercu-puce .icone {
+  width: 0.875rem;
+  height: 0.875rem;
+  stroke-width: 3;
+}
+
+.lien-suite {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hauteur-bouton);
+  margin-top: var(--espace-2);
+  font-weight: 600;
+}
+
+.bandeau-artisan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-2) var(--espace-3);
+  padding: var(--espace-3);
+  border-radius: var(--rayon-grand);
+  background: var(--couleur-texte);
+  color: var(--couleur-surface);
+}
+
+.accueil .bandeau-artisan h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+}
+
+.bandeau-artisan p {
+  margin: 0;
+  font-size: var(--taille-texte);
+}

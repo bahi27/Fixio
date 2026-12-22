@@ -8,7 +8,8 @@ import { NOM_APPLICATION } from '../config/marque';
 export const accueil = {
   titre: 'Un pro de confiance pour vos réparations',
   accroche:
-    'Décrivez votre problème. Recevez des offres d’artisans vérifiés près de chez vous. Choisissez la meilleure.',
+    'Serrure, fuite, panne, peinture : décrivez votre problème et recevez des offres d’artisans vérifiés près de chez vous.',
+  illustration: 'Une maison où travaillent plusieurs artisans',
   deposer: 'Déposer une demande',
   gratuit: 'Gratuit pour les particuliers. Vous ne payez qu’après avoir choisi une offre.',
   besoins: {
@@ -33,25 +34,23 @@ export const accueil = {
     ],
     lien: 'En savoir plus sur la sécurité',
   },
-  exemples: {
-    titre: 'Exemples de demandes',
-    aide: 'Exemples pour illustrer le service.',
-    resume: (budget: number, offres: number) => `Budget ${budget} € · ${offres} offres reçues`,
-    /** Exemples fixes, écrits à la main : ce ne sont ni de vraies demandes ni des statistiques. */
-    liste: [
-      { metier: 'Plomberie', titre: 'Fuite sous l’évier de la cuisine', budget: 150, offres: 3 },
-      {
-        metier: 'Électricité',
-        titre: 'Prise de courant qui ne marche plus',
-        budget: 80,
-        offres: 2,
-      },
-      {
-        metier: 'Serrurerie',
-        titre: 'Porte claquée, clés restées à l’intérieur',
-        budget: 120,
-        offres: 4,
-      },
+  /** Valeurs fixes des petits écrans de « Comment ça marche » : une illustration, pas de vraies données. */
+  apercus: {
+    demande: {
+      question: 'Que faut-il réparer ?',
+      reponse: 'Changer la serrure de l’entrée',
+      photo: '+ Photo',
+    },
+    offres: [
+      ['Jeudi à 9 h', '95 €'],
+      ['Vendredi à 14 h', '110 €'],
+      ['Lundi à 10 h', '90 €'],
+    ],
+    suivi: [
+      ['Offre acceptée', true],
+      ['Rendez-vous jeudi à 9 h', true],
+      ['Travail terminé', true],
+      ['Donner votre avis', false],
     ],
   },
   artisans: {

@@ -12,6 +12,7 @@ import './styles/formulaires.css';
 import './styles/cartes.css';
 import './styles/entete.css';
 import './styles/pages.css';
+import './styles/accueil.css';
 import './styles/detail.css';
 import './styles/echanges.css';
 

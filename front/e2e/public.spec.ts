@@ -119,8 +119,12 @@ test('la présentation mène à ses parties, à la page Sécurité et aux pages 
   ).toBeVisible();
   const pied = page.getByRole('contentinfo');
   await expect(pied).toContainText('© Coup de Pro');
+  await expect(pied.getByRole('link', { name: 'contact@coupdepro.com' })).toHaveAttribute(
+    'href',
+    'mailto:contact@coupdepro.com',
+  );
   for (const nom of ['Conditions d’utilisation', 'Confidentialité', 'Mentions légales', 'Contact'])
-    await expect(pied.getByRole('link', { name: nom })).toBeVisible();
+    await expect(pied.getByRole('link', { name: nom, exact: true })).toBeVisible();
 });
 
 test('une tuile demande la connexion, puis ouvre le formulaire', async ({ page }) => {

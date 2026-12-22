@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
 import { Icone } from '../composants/Icone';
-import { iconeCategorie } from '../composants/metiers';
 import { useSectionVisee } from '../composants/useSectionVisee';
 import { textes } from '../textes';
+import { Apercu } from './Apercus';
 
-const { etapes, confiance, exemples, artisans } = textes.accueil;
+const { etapes, confiance, artisans } = textes.accueil;
 
 export function Etapes() {
   return (
@@ -12,13 +12,13 @@ export function Etapes() {
       <h2 id="comment-ca-marche" ref={useSectionVisee('comment-ca-marche')} tabIndex={-1}>
         {etapes.titre}
       </h2>
-      <ol className="trois-colonnes">
+      <ol className="trois-colonnes etapes">
         {etapes.liste.map(([titre, texte], rang) => (
           <li key={titre}>
-            <span className="numero-etape" aria-hidden="true">
-              {rang + 1}
-            </span>
-            <h3>{titre}</h3>
+            <Apercu rang={rang} />
+            <h3>
+              {rang + 1}. {titre}
+            </h3>
             <p>{texte}</p>
           </li>
         ))}
@@ -51,27 +51,6 @@ export function Confiance() {
       <Link to="/securite" className="lien-suite">
         {confiance.lien}
       </Link>
-    </section>
-  );
-}
-
-export function Exemples() {
-  return (
-    <section aria-labelledby="titre-exemples">
-      <h2 id="titre-exemples">{exemples.titre}</h2>
-      <p>{exemples.aide}</p>
-      <ul className="trois-colonnes">
-        {exemples.liste.map(({ metier, titre, budget, offres }) => (
-          <li key={titre} className="carte-exemple">
-            <span className="pastille-texte avec-icone">
-              <Icone nom={iconeCategorie(metier)} />
-              {metier}
-            </span>
-            <h3>{titre}</h3>
-            <p>{exemples.resume(budget, offres)}</p>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
