@@ -8,13 +8,8 @@ import type { AdressesCreees, Resultat } from '../api/creationDemande';
 import { schemaUrgence } from '../api/schemas';
 import type { Adresse } from '../api/schemas';
 import { useAnnoncer } from '../composants/annonce';
-import {
-  ChampPhotos,
-  ChampsAdresse,
-  ChampsBesoin,
-  ChampsBudget,
-  NOUVELLE,
-} from '../composants/ChampsDemande';
+import { ChampPhotos } from '../composants/ChampPhotos';
+import { ChampsAdresse, ChampsBesoin, ChampsBudget, NOUVELLE } from '../composants/ChampsDemande';
 import { Donnees } from '../composants/Donnees';
 import { Etape } from '../composants/Etape';
 import { Formulaire } from '../composants/Formulaire';

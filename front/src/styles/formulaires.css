@@ -240,3 +240,28 @@ fieldset > .champ:last-child {
 .bouton-oeil:hover {
   background: var(--couleur-fond);
 }
+
+/* Photos déjà choisies dans le formulaire de demande, avant l'envoi. */
+.photos-choisies ul {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photos-choisies li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-1);
+  padding-left: var(--espace-2);
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon);
+  background: var(--couleur-surface);
+}
+
+.photos-choisies span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
