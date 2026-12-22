@@ -7,6 +7,9 @@
 
 .accueil .bouton {
   min-height: var(--hauteur-bouton-accueil);
+  /* Texte de 18 px : sur un écran de 320 px, il doit pouvoir passer à la ligne plutôt que déborder. */
+  white-space: normal;
+  text-align: center;
 }
 
 .accueil section {
