@@ -12,14 +12,23 @@ public interface Paiement {
 
   SessionPaiement ouvrir(DemandePaiement demande);
 
+  /** Etat d'une session deja ouverte, relu chez le prestataire. */
+  SessionLue lireSession(String session);
+
+  /** Rend une session ouverte impayable ; PrestataireIndisponibleException si c'est refuse. */
+  void expirerSession(String session);
+
   /** Remboursement integral du paiement chez le prestataire. */
   void rembourser(String paiementExterne, long montantCentimes, String cleIdempotence);
 
   /** Verifie la signature et lit l'evenement ; RegleMetierException si elle est fausse. */
   EvenementPaiement lireEvenement(String corps, String signature);
 
-  /** Cree le compte de versement d'un artisan ; rend son identifiant chez le prestataire. */
-  String creerCompteVersement(Long profilArtisanId, String cleIdempotence);
+  /**
+   * Cree le compte de versement d'un artisan ; rend son identifiant chez le prestataire. L'adresse
+   * e-mail est exigee par le prestataire pour un compte qui recoit des transferts.
+   */
+  String creerCompteVersement(Long profilArtisanId, String email, String cleIdempotence);
 
   /** Lien a usage unique vers l'inscription de l'artisan chez le prestataire. */
   String lienActivation(String compteExterne, String urlRetour, String urlRafraichir);
