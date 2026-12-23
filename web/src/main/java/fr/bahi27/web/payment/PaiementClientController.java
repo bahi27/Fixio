@@ -1,6 +1,7 @@
 package fr.bahi27.web.payment;
 
 import fr.bahi27.application.payment.SequestreService;
+import fr.bahi27.application.payment.SessionsPaiement;
 import fr.bahi27.domain.payment.SessionPaiement;
 import fr.bahi27.web.common.ActeurCourant;
 import fr.bahi27.web.common.UtilisateurCourant;
@@ -18,9 +19,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class PaiementClientController {
 
   private final SequestreService service;
+  private final SessionsPaiement sessions;
 
-  public PaiementClientController(SequestreService service) {
+  public PaiementClientController(SequestreService service, SessionsPaiement sessions) {
     this.service = service;
+    this.sessions = sessions;
   }
 
   @GetMapping
@@ -33,8 +36,21 @@ public class PaiementClientController {
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   public SessionPaiementReponse payer(HttpServletRequest requete, @PathVariable Long missionId) {
-    SessionPaiement session = service.payer(clientId(requete), missionId);
+    SessionPaiement session = sessions.payer(clientId(requete), missionId);
     return new SessionPaiementReponse(session.url(), session.payee());
+  }
+
+  /**
+   * Retour de la page du prestataire : le serveur relit la session chez lui et confirme sans
+   * attendre le webhook. Le navigateur ne fait que demander ; il ne decide jamais du paiement.
+   */
+  @PostMapping("/verification")
+  public PaiementDeLaMissionReponse verifier(
+      HttpServletRequest requete, @PathVariable Long missionId) {
+    Long clientId = clientId(requete);
+    sessions.verifierRetour(clientId, missionId);
+    return PaiementDeLaMissionReponse.depuis(
+        service.estActif(), service.consulterPourClient(clientId, missionId));
   }
 
   @PostMapping("/fin")

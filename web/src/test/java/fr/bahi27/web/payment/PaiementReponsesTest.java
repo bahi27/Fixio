@@ -47,6 +47,22 @@ class PaiementReponsesTest {
   }
 
   @Test
+  void le_paiement_en_trop_vu_par_l_administration_n_a_que_ces_champs() {
+    assertThat(noms(PaiementEnTropReponse.class))
+        .containsExactly(
+            "id",
+            "paiementId",
+            "paiementExterne",
+            "montantCentimes",
+            "devise",
+            "motif",
+            "statut",
+            "tentatives",
+            "creeLe",
+            "rembourseLe");
+  }
+
+  @Test
   void le_suivi_vu_par_les_deux_participants_n_a_que_ces_champs() {
     assertThat(noms(PaiementDeLaMissionReponse.class))
         .containsExactly("enLigne", "paiement", "versement", "compteArtisanActif");
