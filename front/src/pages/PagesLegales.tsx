@@ -1,4 +1,6 @@
+import type { ReactNode } from 'react';
 import { Page } from '../composants/Page';
+import { LienContact } from '../composants/LienContact';
 import { textes } from '../textes';
 import { CGU, CONFIDENTIALITE, CONTACT, MENTIONS_LEGALES } from '../textes/legaux';
 import type { Section } from '../textes/legaux';
@@ -6,7 +8,13 @@ import type { Section } from '../textes/legaux';
 const { legal } = textes;
 
 /** Texte modèle : l'avertissement est en tête de chaque page, impossible à manquer. */
-function PageLegale({ titre, sections }: { titre: string; sections: readonly Section[] }) {
+interface Proprietes {
+  titre: string;
+  sections: readonly Section[];
+  children?: ReactNode;
+}
+
+function PageLegale({ titre, sections, children }: Proprietes) {
   return (
     <Page titre={titre} classe="page-etroite page-legale">
       <p className="information avertissement-modele">
@@ -20,6 +28,7 @@ function PageLegale({ titre, sections }: { titre: string; sections: readonly Sec
           ))}
         </section>
       ))}
+      {children}
     </Page>
   );
 }
@@ -34,4 +43,10 @@ export const MentionsLegales = () => (
   <PageLegale titre={legal.mentions} sections={MENTIONS_LEGALES} />
 );
 
-export const Contact = () => <PageLegale titre={legal.contact} sections={CONTACT} />;
+export const Contact = () => (
+  <PageLegale titre={legal.contact} sections={CONTACT}>
+    <p>
+      <LienContact />
+    </p>
+  </PageLegale>
+);

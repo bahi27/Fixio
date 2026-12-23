@@ -47,7 +47,8 @@ Internet ──443──> Caddy (HTTPS automatique, en-têtes de sécurité)
 
 ### 3. DNS
 
-- [ ] Enregistrement `A` (et `AAAA` en IPv6) du domaine vers l'adresse du serveur.
+- [ ] Enregistrement `A` (et `AAAA` en IPv6) du domaine et de `www.<domaine>` vers l'adresse du serveur
+      (Caddy renvoie `www` vers le domaine).
 - [ ] Attendre la propagation : `dig +short exemple.fr` doit rendre l'adresse du
       serveur. Caddy ne peut obtenir le certificat qu'à cette condition.
 

@@ -35,6 +35,20 @@ describe('recherche d’un métier', () => {
 
   it('donne une icône d’après le nom de la catégorie, et une icône neutre sinon', () => {
     expect(iconeCategorie('Électricité')).toBe('electricite');
-    expect(iconeCategorie('Jardinage')).toBe('outil');
+    expect(iconeCategorie('Bricolage')).toBe('outil');
+  });
+
+  it.each([
+    ['Chauffage', 'chauffage'],
+    ['Électroménager', 'electromenager'],
+    ['Vitrerie', 'vitrerie'],
+    ['Carrelage et sols', 'carrelage'],
+    ['Toiture', 'toiture'],
+    ['Jardinage', 'jardinage'],
+    ['Nettoyage', 'nettoyage'],
+    ['Informatique', 'informatique'],
+    ['Déménagement', 'demenagement'],
+  ])('donne à %s sa propre icône', (nom, icone) => {
+    expect(iconeCategorie(nom)).toBe(icone);
   });
 });

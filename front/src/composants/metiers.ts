@@ -2,36 +2,30 @@ import { useQuery } from '@tanstack/react-query';
 import { lireMetiers } from '../api/metiers';
 import type { Metiers } from '../api/metiers';
 import type { Specialite } from '../api/schemas';
-import { textes } from '../textes';
 import type { NomIcone } from './Icone';
 
 /** Le catalogue change rarement : une lecture par heure suffit. */
 export function useMetiers() {
-  return useQuery({
-    queryKey: ['metiers'],
-    queryFn: lireMetiers,
-    staleTime: 3_600_000,
-    select: accentuer,
-  });
+  return useQuery({ queryKey: ['metiers'], queryFn: lireMetiers, staleTime: 3_600_000 });
 }
 
-const nomAffiche = (nom: string) => textes.catalogue[nom] ?? nom;
-
-function accentuer({ categories, specialites }: Metiers): Metiers {
-  return {
-    categories: categories.map((categorie) => ({ ...categorie, nom: nomAffiche(categorie.nom) })),
-    specialites: specialites.map((specialite) => ({
-      ...specialite,
-      nom: nomAffiche(specialite.nom),
-    })),
-  };
-}
+/** Même domaine, aux accents et aux majuscules près. */
+export const memeNom = (a: string, b: string) => normaliser(a) === normaliser(b);
 
 export function nomMetier(metiers: Metiers | undefined, id: number): string {
   return metiers?.specialites.find((specialite) => specialite.id === id)?.nom ?? '…';
 }
 
 const ICONES: [RegExp, NomIcone][] = [
+  [/chauffage|radiateur|chaudiere/, 'chauffage'],
+  [/electromenager|lave-|refrigerateur/, 'electromenager'],
+  [/vitr|miroir/, 'vitrerie'],
+  [/carrel|faience/, 'carrelage'],
+  [/toit|gouttiere/, 'toiture'],
+  [/jardin|haie|elagage|pelouse/, 'jardinage'],
+  [/nettoy/, 'nettoyage'],
+  [/informatique|ordinateur|wifi/, 'informatique'],
+  [/demenag|meuble/, 'demenagement'],
   [/plomb|sanitaire|eau|chauffe/, 'plomberie'],
   [/electri/, 'electricite'],
   [/serrur|blindage/, 'serrurerie'],

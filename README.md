@@ -81,5 +81,5 @@ publiée ne se modifie jamais : on en ajoute une nouvelle.
 
 ## Licence
 
-Aucune licence n'est accordée pour l'instant : tous droits réservés. Les bibliothèques utilisées
-gardent leur propre licence.
+Tous droits réservés : voir [LICENSE](LICENSE). Les bibliothèques utilisées gardent leur propre
+licence.

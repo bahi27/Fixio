@@ -2,6 +2,7 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import { fauxServeur, pageDe, refus, utilisateur } from '../tests/serveur';
 import { ouvrirSite } from '../tests/site';
+import { METIERS_EN_AVANT } from '../composants/TuilesMetiers';
 import { textes } from '../textes';
 
 const { accueil } = textes;
@@ -18,7 +19,7 @@ const CATALOGUE = {
 
 afterEach(cleanup);
 
-test('un visiteur voit une tuile par domaine, puis les explications du service', async () => {
+test('un visiteur voit les domaines mis en avant, dans l’ordre, puis les explications', async () => {
   fauxServeur({ 'GET /api/auth/session': [401, refus('')], ...CATALOGUE });
   ouvrirSite('/');
   const besoins = await screen.findByRole('region', { name: accueil.besoins.titre });
@@ -32,9 +33,37 @@ test('un visiteur voit une tuile par domaine, puis les explications du service',
     ['Peinture', '/demandes/nouvelle?domaine=2'],
     [accueil.besoins.autre, '/demandes/nouvelle'],
   ]);
-  for (const { titre } of [accueil.etapes, accueil.confiance, accueil.exemples, accueil.artisans]) {
+  expect(screen.getByRole('img', { name: accueil.illustration })).toBeTruthy();
+  for (const { titre } of [accueil.etapes, accueil.confiance, accueil.artisans]) {
     expect(screen.getByRole('heading', { level: 2, name: titre })).toBeTruthy();
   }
+});
+
+test('les huit tuiles suivent l’ordre fixé, quel que soit l’ordre du catalogue', async () => {
+  const noms = METIERS_EN_AVANT.map(([nom]) => nom);
+  const catalogue = [...noms, 'Vitrerie'].reverse().map((nom, rang) => ({ id: rang + 1, nom }));
+  fauxServeur({
+    'GET /api/auth/session': [401, refus('')],
+    'GET /api/categories?page=0&taille=50': [200, pageDe(...catalogue)],
+    'GET /api/specialites?page=0&taille=50': [200, pageDe()],
+  });
+  ouvrirSite('/');
+  const besoins = await screen.findByRole('region', { name: accueil.besoins.titre });
+  await waitFor(() => expect(within(besoins).getAllByRole('link')).toHaveLength(8));
+  expect(
+    within(besoins)
+      .getAllByRole('link')
+      .map(({ textContent }) => textContent),
+  ).toEqual([
+    'Plomberie',
+    'Électricité',
+    'Serrurerie',
+    'Chauffage',
+    'Peinture',
+    'Menuiserie',
+    'Électroménager',
+    accueil.besoins.autre,
+  ]);
 });
 
 test('un client retrouve les tuiles sans les explications', async () => {

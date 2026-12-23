@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { oublierJetonCsrf } from '../api/client';
 import { fauxServeur, refus, utilisateur } from '../tests/serveur';
 import { ouvrirSite } from '../tests/site';
+import { EDITEUR } from '../config/editeur';
 import { textes } from '../textes';
 
 const SESSION = 'GET /api/auth/session';
@@ -127,5 +128,25 @@ describe('pages légales', () => {
     fireEvent.click(screen.getByRole('link', { name: textes.legal.lienCgu }));
     await titre(textes.legal.cgu);
     expect(screen.getByText(textes.legal.modele)).toBeTruthy();
+  });
+
+  it('donnent l’adresse de contact en lien e-mail, sur la page Contact et dans le pied de page', async () => {
+    fauxServeur({ [SESSION]: visiteur });
+    ouvrirSite('/contact');
+    await titre(textes.legal.contact);
+    const liens = screen.getAllByRole('link', { name: EDITEUR.contact });
+    expect(liens.map((lien) => lien.getAttribute('href'))).toEqual([
+      'mailto:contact@coupdepro.com',
+      'mailto:contact@coupdepro.com',
+    ]);
+  });
+
+  it('disent que les données sont hébergées hors de l’Union européenne', async () => {
+    fauxServeur({ [SESSION]: visiteur });
+    ouvrirSite('/confidentialite');
+    await titre(textes.legal.confidentialite);
+    expect(
+      screen.getByRole('heading', { name: 'Hébergement hors de l’Union européenne' }),
+    ).toBeTruthy();
   });
 });

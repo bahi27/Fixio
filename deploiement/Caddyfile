@@ -17,6 +17,12 @@
 	}
 }
 
+# www.<domaine> renvoie de facon permanente vers <domaine>, chemin et parametres compris : une seule
+# adresse pour le site et pour les cookies. Le DNS de www doit aussi pointer vers ce serveur.
+www.{$BAHI27_DOMAINE} {
+	redir https://{$BAHI27_DOMAINE}{uri} permanent
+}
+
 {$BAHI27_DOMAINE} {
 	encode zstd gzip
 

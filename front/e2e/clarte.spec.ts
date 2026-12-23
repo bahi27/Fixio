@@ -192,12 +192,13 @@ const ecrans: Record<'client' | 'artisan' | 'admin', (e: Etat) => string[]> = {
 
 for (const role of ['client', 'artisan', 'admin'] as const) {
   test(`chaque écran ${role} a son titre, tient dans la page et passe axe`, async ({ browser }) => {
-    test.setTimeout(240_000);
+    // Une attente d'une minute au plus, si la limite de requêtes est atteinte (voir ouvrirEcran).
+    test.setTimeout(420_000);
     const page = await ouvrirSession(browser, role);
     const titres: string[] = [];
     for (const chemin of ecrans[role](etat)) {
       await page.setViewportSize({ width: 1280, height: 860 });
-      await page.goto(chemin);
+      await ouvrirEcran(page, chemin);
       await verifierAccessibilite(page);
       if (role !== 'admin') await verifierVocabulaire(page);
       titres.push(await page.title());
@@ -210,6 +211,19 @@ for (const role of ['client', 'artisan', 'admin'] as const) {
     expect(new Set(titres).size, titres.join(' | ')).toBe(titres.length);
     await page.context().close();
   });
+}
+
+/**
+ * Le test enchaîne les écrans d'un compte plus vite qu'une personne, juste après la préparation des
+ * données. Si le serveur répond « Trop de tentatives » (120 requêtes par minute et par compte), on attend
+ * la minute suivante et on recharge : la limite reste celle de la production.
+ */
+async function ouvrirEcran(page: Page, chemin: string) {
+  await page.goto(chemin);
+  await page.waitForLoadState('networkidle');
+  if ((await page.getByText(/^Trop de tentatives/).count()) === 0) return;
+  await page.waitForTimeout(61_000);
+  await page.goto(chemin);
 }
 
 /** Gabarit des pages de détail : retour, prochaine étape en premier, un bouton principal au plus. */
@@ -282,8 +296,16 @@ test('chaque tuile de l’accueil ouvre le formulaire dans le bon domaine', asyn
   const page = await ouvrirSession(browser, 'client');
   await page.goto('/');
   const tuiles = page.getByRole('region', { name: 'De quoi avez-vous besoin ?' }).getByRole('link');
-  // Six domaines dans le catalogue, plus « Autre besoin ».
-  await expect(tuiles).toHaveCount(7);
+  await expect(tuiles).toHaveText([
+    'Plomberie',
+    'Électricité',
+    'Serrurerie',
+    'Chauffage',
+    'Peinture',
+    'Menuiserie',
+    'Électroménager',
+    'Autre besoin',
+  ]);
   for (const nom of await tuiles.allInnerTexts()) {
     await tuiles.filter({ hasText: nom }).click();
     const metier = page.getByLabel('Métier');
@@ -306,8 +328,8 @@ test('la recherche trouve un métier et le choisit dans le formulaire', async ({
     page.getByRole('heading', { level: 1, name: 'Résultats pour « plombier »' }),
   ).toBeVisible();
   await verifierAccessibilite(page);
-  await page.getByRole('link', { name: /Fuite d’eau/ }).click();
-  await expect(page.getByLabel('Métier').locator('option:checked')).toHaveText(/Fuite d’eau/);
+  await page.getByRole('link', { name: /Fuite d'eau/ }).click();
+  await expect(page.getByLabel('Métier').locator('option:checked')).toHaveText(/Fuite d'eau/);
   await page.context().close();
 });
 
