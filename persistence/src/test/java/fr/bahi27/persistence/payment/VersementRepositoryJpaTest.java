@@ -51,7 +51,7 @@ class VersementRepositoryJpaTest {
   @BeforeEach
   void preparer() {
     missions = new MissionsDeTest(jdbcTemplate);
-    missions.vider("transfert_artisan", "compte_versement", "paiement_mission");
+    missions.vider("transfert_artisan", "compte_versement", "paiement_en_trop", "paiement_mission");
   }
 
   @Test

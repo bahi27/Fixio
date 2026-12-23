@@ -43,7 +43,7 @@ class PaiementMissionRepositoryJpaTest {
   @BeforeEach
   void preparer() {
     missions = new MissionsDeTest(jdbcTemplate);
-    missions.vider("paiement_mission", "evenement_paiement");
+    missions.vider("paiement_en_trop", "paiement_mission", "evenement_paiement");
   }
 
   @Test
