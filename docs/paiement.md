@@ -15,8 +15,8 @@ Exemple : une mission à 120 €, commission de 10 %.
  Client          Coup de Pro                      Stripe                     Artisan
    │                 │                              │                          │
    │                 │<── « Recevoir mes paiements » ──────────────────────────│ 1
-   │                 │── crée un compte Express ───>│<── identité et IBAN ─────│
-   │                 │<── account.updated (ACTIF) ──│                          │
+   │                 │── crée son compte (v2) ─────>│<── identité et IBAN ─────│
+   │                 │<── account.updated, relu ────│                          │
    │── payer ───────>│── page Checkout ────────────>│                          │ 2
    │── carte, 120 € ───────────────────────────────>│ solde de la plateforme   │
    │                 │<── checkout.session… (PAYE) ─│                          │
@@ -39,6 +39,29 @@ Exemple : une mission à 120 €, commission de 10 %.
 les montants et les états. Jamais de carte, d'IBAN ni de pièce d'identité reçus par
 Stripe.
 
+**Ce que Coup de Pro envoie à Stripe** : le prix et le numéro du paiement ; pour le compte de
+l'artisan, son adresse e-mail (Stripe l'exige pour la configuration `recipient`) et le numéro
+de son profil. La page Confidentialité le dit.
+
+## API Stripe
+
+- **Une seule version**, `ClientStripe.VERSION_API` (`2026-12-16.endive`), envoyée dans
+  l'en-tête `Stripe-Version` de **chaque** appel. La changer, c'est relire ce document.
+- **Comptes des artisans : API v2** (Accounts v2). `POST /v2/core/accounts` en JSON : France,
+  tableau de bord Express, frais et pertes à la charge de la plateforme (`application`),
+  configuration `recipient` avec la capacité `stripe_balance.stripe_transfers`. Stripe refuse
+  désormais l'ancien `POST /v1/accounts` aux nouvelles intégrations Connect.
+- **Lien d'inscription** : `POST /v2/core/account_links` (`account_onboarding`).
+- **État du compte** : `GET /v2/core/accounts/{id}?include[0]=configuration.recipient`.
+  Seul le statut `active` de `stripe_transfers` rend le compte actif ; `restricted`,
+  `rejected`, `unsupported` le rendent « à compléter » ; tout le reste, absent compris, le
+  laisse en attente. Un webhook `account.updated` ne fait que dire quel compte relire.
+- **Paiements, remboursements, transferts** : API v1 (Checkout, `/v1/refunds`,
+  `/v1/transfers`), inchangée.
+- **Clé d'idempotence du compte** : `compte-versement-v2-<profil>`. L'API v2 rejoue une création
+  réussie mais refait une création refusée : un refus ne bloque pas l'essai suivant, et un double
+  clic rend le même compte.
+
 ## États
 
 **Paiement du client**
@@ -51,6 +74,36 @@ Stripe.
 | `REMBOURSE` | client remboursé | |
 
 Le **litige** est un drapeau posé par-dessus l'état.
+
+**Jamais deux paiements.** Avant d'ouvrir une page de paiement, Coup de Pro relit la
+précédente chez Stripe :
+
+| Session précédente | Ce que fait Coup de Pro |
+| --- | --- |
+| payée (webhook en retard) | applique le paiement, n'ouvre rien |
+| encore ouverte | rend la même page |
+| terminée, paiement différé pas encore réglé | refuse : « Paiement en cours de confirmation. Ne payez pas une seconde fois. » |
+| expirée | ouvre une nouvelle page |
+
+Deux clics simultanés ouvrent deux sessions, mais une seule est enregistrée : l'autre est
+expirée chez Stripe avant que son adresse soit donnée. Au retour (`?paiement=retour`), le
+serveur relit la session chez Stripe et confirme sans attendre le webhook ; le navigateur ne
+fait que demander. Webhook et retour peuvent arriver dans n'importe quel ordre : le même
+paiement Stripe ne compte qu'une fois.
+
+**Argent reçu en trop**
+
+Un second paiement réussi de la même mission, ou un paiement d'un autre montant ou d'une
+autre devise que le prix, ne paie pas la mission. Il est relevé (journal :
+« Paiement reçu en trop »), puis remboursé aussitôt (« Paiement en trop remboursé »).
+
+| État | Sens | Suite |
+| --- | --- | --- |
+| `A_REMBOURSER` | remboursement pas encore fait ou refusé | Paiements → « Argent reçu en trop » → « Relancer le remboursement » |
+| `REMBOURSE` | rendu au client | définitif |
+
+Chaque essai a sa propre clé (`remboursement-en-trop-<n°>-<essai>`) : un refus gardé par
+Stripe ne bloque pas la relance, et Stripe refuse de rendre plus que le paiement.
 
 **Compte de versement de l'artisan**
 
@@ -85,6 +138,9 @@ Le **litige** est un drapeau posé par-dessus l'état.
 | Litige après le versement | rien d'automatique | répondre dans Stripe ; annuler le versement si besoin |
 | Remboursement total fait dans Stripe | paiement `REMBOURSE`, versement en attente abandonné | si l'artisan était déjà payé : annuler le versement |
 | Remboursement ou annulation **partiels** faits dans Stripe | ignorés | à éviter : Coup de Pro ne connaît que des montants entiers |
+| Le client paie deux fois (webhook en retard, deux onglets) | second paiement remboursé tout seul | si le remboursement échoue : « Relancer le remboursement » |
+| Montant ou devise payés différents du prix | mission non payée, argent remboursé | vérifier le prix de la mission |
+| Stripe ne répond pas au retour du client | le paiement reste en attente ; le webhook le confirmera | rien |
 
 - **Ne pas rembourser un litige** sans regarder Stripe : la banque a pu déjà reprendre
   l'argent au profit du client.
@@ -92,6 +148,12 @@ Le **litige** est un drapeau posé par-dessus l'état.
   Stripe.
 - Chaque action d'argent est dans le journal d'audit : montants et états, sans identifiant
   Stripe ni donnée personnelle.
+
+**Diagnostic.** Quand Stripe refuse un appel, le journal de l'application écrit le chemin, le
+statut, `type`, `code`, `param` et l'en-tête `Request-Id` de l'erreur : de quoi la retrouver
+dans le tableau de bord Stripe (Développeurs → Journaux). Jamais la clé, ni le message de
+Stripe, qui peut citer une adresse e-mail. Un webhook à la signature invalide écrit un
+avertissement.
 
 ## Commission
 
@@ -119,13 +181,18 @@ Les noms des menus et des droits sont ceux de Stripe, qui les change parfois.
 
 1. Créer le compte Stripe de la plateforme, au nom de la société qui exploite le site.
    Rester en **mode test**.
-2. **Activer Connect**, choisir les comptes Express et remplir le profil de la plateforme
-   (nom, logo, couleurs vus par les artisans).
+2. **Activer Connect** et remplir le profil de la plateforme (nom, logo, couleurs vus par les
+   artisans). Les comptes sont créés avec l'API v2 (Accounts v2) et le tableau de bord
+   Express.
 3. Créer une **clé restreinte** avec seulement les droits de ces appels :
-   - créer des sessions Checkout et des remboursements ;
+   - créer, lire et expirer des sessions Checkout ; créer des remboursements ;
    - lire les PaymentIntents ;
-   - créer et lire les comptes connectés, créer leurs liens d'inscription ;
+   - créer et lire les comptes (Accounts v2), créer leurs liens d'inscription (Account Links
+     v2) ;
    - créer et annuler des transferts.
+
+   Si une clé restreinte ne propose pas les droits des comptes v2, le noter et utiliser la
+   clé secrète de test pour la recette : à trancher avant le live.
 
    Un droit manquant se voit à la recette : le site répond « Le service de paiement ne
    répond pas », ou le versement reste « À relancer ».
@@ -146,10 +213,14 @@ Les noms des menus et des droits sont ceux de Stripe, qui les change parfois.
 Avec les cartes et données de test de la documentation Stripe.
 
 1. **Compte de l'artisan.** Cliquer « Recevoir mes paiements ». Si Coup de Pro répond que le
-   service de paiement ne répond pas, lire l'erreur dans les journaux de l'API côté
-   Stripe : la France peut exiger aussi la capacité `card_payments`
-   (`docs/decisions/002-comptes-express-et-transferts-separes.md`). Dans ce cas, corriger le code avant d'aller plus loin.
-2. Finir l'inscription : l'état passe à « Actif » au retour sur le site.
+   service de paiement ne répond pas, lire la ligne « Stripe refuse » du journal de
+   l'application (`type`, `code`, `param`, `request-id`), puis la requête dans Stripe. Points
+   non vérifiés hors du vrai Stripe : un jeton de compte (`account_token`) exigé pour la
+   France, un champ attendu par le lien d'inscription. Corriger le code avant d'aller plus loin.
+   Cliquer une seconde fois juste après : un seul compte dans Stripe.
+2. Finir l'inscription : l'état passe à « Actif » au retour sur le site. Vérifier aussi que
+   Stripe envoie bien `account.updated` pour ce compte v2 (Webhooks → événements) ; sinon,
+   l'état ne change qu'au retour de l'artisan sur « Mes versements ».
 3. Parcours complet : paiement, mission, confirmation. Le versement est « Versé », et le
    montant dans Stripe est le net.
 4. Même parcours avec un artisan **sans** compte : le client et l'artisan lisent que
@@ -158,6 +229,11 @@ Avec les cartes et données de test de la documentation Stripe.
 6. Annuler un versement fait, puis rembourser le client.
 7. Ouvrir un litige avec la carte de test prévue : « Contesté le » apparaît dans Paiements.
 8. Renvoyer un événement depuis Stripe : aucun effet en double.
+9. **Double paiement.** Ouvrir la page de paiement, revenir en arrière, recliquer « Payer » :
+   même page Stripe. Désactiver le webhook, payer : au retour, la mission est payée quand même.
+   Réactiver le webhook et renvoyer l'événement : rien de plus.
+10. **Paiement en trop.** Payer dans deux onglets ouverts avant le premier paiement (si Stripe
+    le permet encore) : le second est remboursé, visible dans « Argent reçu en trop ».
 
 ### 3. Aspects légaux et de conformité (à faire valider)
 
@@ -172,7 +248,8 @@ Avec les cartes et données de test de la documentation Stripe.
 - **Commission :** affichage avant la mission, facturation à l'artisan, TVA. Coup de Pro
   n'émet **aucune facture**.
 - **Déclaration annuelle des revenus des vendeurs** par les plateformes (DAC7).
-- **Données personnelles :** citer Stripe dans la politique de confidentialité.
+- **Données personnelles :** Stripe est cité dans la politique de confidentialité, avec
+  l'adresse e-mail de l'artisan qui lui est transmise. Faire valider la formulation.
 
 ### 4. Passage en mode live
 

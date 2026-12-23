@@ -196,8 +196,8 @@ D'ici là, garder `BAHI27_PAIEMENT_MODE=inactif`. Le détail de chaque point est
 En **mode test**, sur une installation de recette accessible en HTTPS :
 
 - [ ] Créer le compte Stripe au nom de la société, puis **activer Connect** dans le
-      tableau de bord : remplir le profil de la plateforme, choisir les comptes Express,
-      renseigner le nom et le logo que verront les artisans.
+      tableau de bord : remplir le profil de la plateforme (comptes créés avec l'API v2,
+      tableau de bord Express), renseigner le nom et le logo que verront les artisans.
 - [ ] **Déclarer les deux webhooks** vers `https://<domaine>/api/paiements/webhook` : un
       pour « Votre compte », un pour « Comptes connectés ».
 - [ ] Poser les clés et les deux secrets dans `prod.env`, choisir
