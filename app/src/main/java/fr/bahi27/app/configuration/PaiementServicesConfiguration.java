@@ -6,9 +6,11 @@ import fr.bahi27.application.mission.ReglesPaiement;
 import fr.bahi27.application.notification.LiensApplication;
 import fr.bahi27.application.payment.AdministrationPaiementsService;
 import fr.bahi27.application.payment.CompteVersementService;
+import fr.bahi27.application.payment.ConfirmationPaiements;
 import fr.bahi27.application.payment.ReceptionEvenementsPaiement;
 import fr.bahi27.application.payment.RemboursementPaiements;
 import fr.bahi27.application.payment.SequestreService;
+import fr.bahi27.application.payment.SessionsPaiement;
 import fr.bahi27.application.payment.VersementService;
 import fr.bahi27.domain.common.Audit;
 import fr.bahi27.domain.common.Transaction;
@@ -16,8 +18,10 @@ import fr.bahi27.domain.payment.Commission;
 import fr.bahi27.domain.payment.CompteVersementRepository;
 import fr.bahi27.domain.payment.EvenementPaiementRepository;
 import fr.bahi27.domain.payment.Paiement;
+import fr.bahi27.domain.payment.PaiementEnTropRepository;
 import fr.bahi27.domain.payment.PaiementMissionRepository;
 import fr.bahi27.domain.payment.TransfertArtisanRepository;
+import fr.bahi27.domain.user.UtilisateurRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -54,11 +58,41 @@ public class PaiementServicesConfiguration {
   public CompteVersementService compteVersementService(
       CompteVersementRepository comptes,
       ProfilArtisanService profils,
+      UtilisateurRepository utilisateurs,
       Paiement paiement,
       LiensApplication liens,
       Audit audit,
       Transaction transaction) {
-    return new CompteVersementService(comptes, profils, paiement, liens, audit, transaction);
+    return new CompteVersementService(
+        comptes,
+        new CompteVersementService.Artisans(profils, utilisateurs),
+        paiement,
+        liens,
+        audit,
+        transaction);
+  }
+
+  @Bean
+  public ConfirmationPaiements confirmationPaiements(
+      PaiementMissionRepository paiements,
+      PaiementEnTropRepository enTrop,
+      Paiement paiement,
+      Transaction transaction,
+      Audit audit) {
+    return new ConfirmationPaiements(paiements, enTrop, paiement, transaction, audit);
+  }
+
+  @Bean
+  public SessionsPaiement sessionsPaiement(
+      PaiementMissionRepository paiements,
+      ParticipationMission participation,
+      Paiement paiement,
+      Transaction transaction,
+      LiensApplication liens,
+      ConfirmationPaiements confirmation,
+      Audit audit) {
+    return new SessionsPaiement(
+        paiements, participation, paiement, transaction, liens, confirmation, audit);
   }
 
   @Bean
@@ -74,10 +108,9 @@ public class PaiementServicesConfiguration {
       ProfilArtisanService profils,
       Paiement paiement,
       Transaction transaction,
-      LiensApplication liens,
       SequestreService.Versements versements) {
     return new SequestreService(
-        paiements, participation, profils, paiement, transaction, liens, versements);
+        paiements, participation, profils, paiement, transaction, versements);
   }
 
   @Bean
@@ -95,9 +128,10 @@ public class PaiementServicesConfiguration {
       EvenementPaiementRepository evenements,
       Paiement paiement,
       Transaction transaction,
-      SequestreService.Versements versements) {
+      SequestreService.Versements versements,
+      ConfirmationPaiements confirmation) {
     return new ReceptionEvenementsPaiement(
-        paiements, evenements, paiement, transaction, versements);
+        paiements, evenements, paiement, transaction, versements, confirmation);
   }
 
   @Bean

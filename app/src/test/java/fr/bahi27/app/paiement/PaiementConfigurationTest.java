@@ -70,8 +70,10 @@ class PaiementConfigurationTest {
   void l_adaptateur_inactif_refuse_aussi_tout_versement() {
     Paiement inactif = new PaiementInactif();
     DemandeTransfert transfert = new DemandeTransfert(1L, 2L, "acct", "pi", 100);
-    assertThatThrownBy(() -> inactif.creerCompteVersement(1L, "k"))
+    assertThatThrownBy(() -> inactif.creerCompteVersement(1L, "a@exemple.fr", "k"))
         .isInstanceOf(RegleMetierException.class);
+    assertThatThrownBy(() -> inactif.lireSession("cs")).isInstanceOf(RegleMetierException.class);
+    assertThatThrownBy(() -> inactif.expirerSession("cs")).isInstanceOf(RegleMetierException.class);
     assertThatThrownBy(() -> inactif.lienActivation("acct", "r", "f"))
         .isInstanceOf(RegleMetierException.class);
     assertThatThrownBy(() -> inactif.etatCompte("acct")).isInstanceOf(RegleMetierException.class);
@@ -84,7 +86,7 @@ class PaiementConfigurationTest {
   @Test
   void la_simulation_active_le_compte_tout_de_suite_et_accepte_le_transfert() {
     Paiement simule = new PaiementSimule();
-    assertThat(simule.creerCompteVersement(9L, "k")).isEqualTo("acct_simulation_9");
+    assertThat(simule.creerCompteVersement(9L, "a@exemple.fr", "k")).isEqualTo("acct_simulation_9");
     assertThat(simule.lienActivation("acct", "https://retour", "https://encore"))
         .isEqualTo("https://retour");
     assertThat(simule.etatCompte("acct")).isEqualTo(EtatCompteVersement.ACTIF);

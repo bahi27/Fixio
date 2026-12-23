@@ -6,6 +6,7 @@ import fr.bahi27.domain.payment.DemandeTransfert;
 import fr.bahi27.domain.payment.EtatCompteVersement;
 import fr.bahi27.domain.payment.EvenementPaiement;
 import fr.bahi27.domain.payment.Paiement;
+import fr.bahi27.domain.payment.SessionLue;
 import fr.bahi27.domain.payment.SessionPaiement;
 
 /** Aucun prestataire configure : les missions se deroulent sans paiement en ligne. */
@@ -24,6 +25,16 @@ public class PaiementInactif implements Paiement {
   }
 
   @Override
+  public SessionLue lireSession(String session) {
+    throw new RegleMetierException(INACTIF);
+  }
+
+  @Override
+  public void expirerSession(String session) {
+    throw new RegleMetierException(INACTIF);
+  }
+
+  @Override
   public void rembourser(String paiementExterne, long montantCentimes, String cleIdempotence) {
     throw new RegleMetierException(INACTIF);
   }
@@ -34,7 +45,7 @@ public class PaiementInactif implements Paiement {
   }
 
   @Override
-  public String creerCompteVersement(Long profilArtisanId, String cleIdempotence) {
+  public String creerCompteVersement(Long profilArtisanId, String email, String cleIdempotence) {
     throw new RegleMetierException(INACTIF);
   }
 

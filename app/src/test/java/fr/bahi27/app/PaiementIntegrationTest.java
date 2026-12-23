@@ -49,6 +49,7 @@ class PaiementIntegrationTest {
   private static final String SIGNER = "signer au moment de l'envoi";
   private static final List<String> APPELS_STRIPE = new CopyOnWriteArrayList<>();
   private static volatile int statutStripe = 200;
+  private static volatile String sessionRelue = "{\"id\":\"cs_test_1\",\"status\":\"open\"}";
   private static final HttpServer FAUX_STRIPE = fauxStripe();
 
   @Container @ServiceConnection
@@ -79,6 +80,7 @@ class PaiementIntegrationTest {
   @BeforeEach
   void preparer() throws Exception {
     statutStripe = 200;
+    sessionRelue = "{\"id\":\"cs_test_1\",\"status\":\"open\",\"url\":\"https://x\"}";
     requetes = new RequetesHttp(port);
     comptes = new ComptesDeTest(requetes, utilisateurRepository, passwordHasher);
     missions = new MissionsDeTest(requetes);
@@ -260,6 +262,54 @@ class PaiementIntegrationTest {
     assertThat(requetes.envoyer("GET", chemin, null, null).statusCode()).isEqualTo(401);
   }
 
+  @Test
+  void au_retour_le_serveur_relit_la_session_et_confirme_sans_attendre_le_webhook()
+      throws Exception {
+    assertThat(payer(client).statusCode()).isEqualTo(201);
+    sessionRelue = session("pi_retour");
+    String verification = chemin(CLIENT) + "/verification";
+
+    HttpResponse<String> verifie = requetes.envoyer("POST", verification, null, client);
+
+    assertThat(verifie.statusCode()).isEqualTo(200);
+    assertThat(verifie.body()).contains("\"statut\":\"PAYE\"").doesNotContain("pi_retour");
+    assertThat(webhook(sessionPayee("evt_apres", "pi_retour"), SIGNER).statusCode()).isEqualTo(204);
+    assertThat(compter("SELECT count(*) FROM paiement_en_trop WHERE paiement_id = ?", paiementId()))
+        .isZero();
+    String intrus = comptes.inscrireEtConnecter(email("pay.verif"), "CLIENT");
+    assertThat(requetes.envoyer("POST", verification, null, intrus).statusCode()).isEqualTo(404);
+    assertThat(requetes.envoyer("POST", verification, null, artisan).statusCode()).isEqualTo(403);
+    assertThat(requetes.envoyer("POST", verification, null, null).statusCode()).isEqualTo(401);
+  }
+
+  @Test
+  void un_second_paiement_est_rembourse_et_l_administration_le_voit_et_relance() throws Exception {
+    payerEtConfirmer();
+    statutStripe = 500;
+    assertThat(webhook(sessionPayee("evt_double", "pi_double"), SIGNER).statusCode())
+        .isEqualTo(204);
+    String admin = comptes.connecterAdministrateur(email("pay.entrop"));
+    String racine = "/api/admin/paiements/en-trop";
+    String liste = requetes.envoyer("GET", racine, null, admin).body();
+    assertThat(liste).contains("\"motif\":\"SECOND_PAIEMENT\"", "\"statut\":\"A_REMBOURSER\"");
+    String relance = racine + "/" + ComptesDeTest.premierId(liste) + "/remboursement";
+    assertThat(requetes.envoyer("POST", relance, null, admin).statusCode()).isEqualTo(503);
+
+    statutStripe = 200;
+    HttpResponse<String> rendu = requetes.envoyer("POST", relance, null, admin);
+
+    assertThat(rendu.statusCode()).isEqualTo(200);
+    assertThat(rendu.body()).contains("\"statut\":\"REMBOURSE\"", "\"tentatives\":3");
+    assertThat(APPELS_STRIPE).anyMatch(appel -> appel.contains("payment_intent=pi_double"));
+    assertThat(lire(CLIENT, client).body()).contains("\"statut\":\"PAYE\"");
+    assertThat(requetes.envoyer("POST", racine + "/999999/remboursement", null, admin).statusCode())
+        .isEqualTo(404);
+    assertThat(requetes.envoyer("GET", racine, null, client).statusCode()).isEqualTo(403);
+    assertThat(requetes.envoyer("GET", racine, null, null).statusCode()).isEqualTo(401);
+    assertThat(requetes.envoyer("GET", racine + "?taille=51", null, admin).statusCode())
+        .isEqualTo(400);
+  }
+
   private void payerEtConfirmer() throws Exception {
     assertThat(payer(client).statusCode()).isEqualTo(201);
     assertThat(webhook(sessionPayee("evt_ok_" + missionId), SIGNER).statusCode()).isEqualTo(204);
@@ -296,10 +346,28 @@ class PaiementIntegrationTest {
   }
 
   private String sessionPayee(String evenementId) {
+    return sessionPayee(evenementId, "pi_" + missionId);
+  }
+
+  private String sessionPayee(String evenementId, String paiementExterne) {
     return """
-        {"id":"%s","type":"checkout.session.completed","data":{"object":{"id":"cs_x",
-        "payment_status":"paid","client_reference_id":"%d","payment_intent":"pi_%d"}}}"""
-        .formatted(evenementId, paiementId(), missionId);
+        {"id":"%s","type":"checkout.session.completed","data":{"object":%s}}"""
+        .formatted(evenementId, session(paiementExterne));
+  }
+
+  /** Session Checkout payee du prix de la mission, telle que Stripe la decrit. */
+  private String session(String paiementExterne) {
+    return """
+        {"id":"cs_x","status":"complete","payment_status":"paid","client_reference_id":"%d",
+        "payment_intent":"%s","amount_total":%d,"currency":"eur"}"""
+        .formatted(paiementId(), paiementExterne, montant());
+  }
+
+  private long montant() {
+    return jdbcTemplate.queryForObject(
+        "SELECT montant_centimes FROM paiement_mission WHERE mission_id = ?",
+        Long.class,
+        missionId);
   }
 
   private String charge(String evenementId, String type) {
@@ -339,11 +407,13 @@ class PaiementIntegrationTest {
             String premierChamp = corps.split("&")[0];
             APPELS_STRIPE.add(chemin + " " + cle + " " + premierChamp);
             String reponse =
-                "{\"id\":\"cs_test_"
-                    + APPELS_STRIPE.size()
-                    + "\",\"url\":\"https://checkout.stripe.test/"
-                    + APPELS_STRIPE.size()
-                    + "\"}";
+                "GET".equals(echange.getRequestMethod())
+                    ? sessionRelue
+                    : "{\"id\":\"cs_test_"
+                        + APPELS_STRIPE.size()
+                        + "\",\"url\":\"https://checkout.stripe.test/"
+                        + APPELS_STRIPE.size()
+                        + "\"}";
             byte[] octets = reponse.getBytes(StandardCharsets.UTF_8);
             echange.sendResponseHeaders(statutStripe, octets.length);
             echange.getResponseBody().write(octets);

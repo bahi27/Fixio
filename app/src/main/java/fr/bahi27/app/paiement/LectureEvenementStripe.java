@@ -2,6 +2,7 @@ package fr.bahi27.app.paiement;
 
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.payment.EvenementPaiement;
+import fr.bahi27.domain.payment.PaiementRecu;
 import fr.bahi27.domain.payment.TypeEvenementPaiement;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
@@ -9,7 +10,8 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * Traduit un evenement Stripe deja authentifie. Le paiement est retrouve par notre identifiant
- * ({@code client_reference_id} de la session) ou par la reference Stripe du paiement.
+ * ({@code client_reference_id} de la session) ou par la reference Stripe du paiement. Pour un
+ * compte d'artisan, seul son identifiant est lu : son etat est relu avec l'API v2 des comptes.
  */
 final class LectureEvenementStripe {
 
@@ -36,7 +38,7 @@ final class LectureEvenementStripe {
     }
     return switch (nom) {
       case "checkout.session.completed", "checkout.session.async_payment_succeeded" ->
-          sessionPayee(id, objet, paiementExterne);
+          sessionPayee(id, objet);
       case "charge.refunded" ->
           total(objet, "refunded")
               ? new EvenementPaiement(id, TypeEvenementPaiement.REMBOURSE, null, paiementExterne)
@@ -59,12 +61,12 @@ final class LectureEvenementStripe {
     return objet.path(champ).asBoolean(false);
   }
 
-  /** Compte connecte d'un artisan : son etat est relu sur l'objet de l'evenement. */
+  /** Compte connecte d'un artisan : l'evenement dit seulement lequel a change. */
   private static EvenementPaiement compte(String id, JsonNode compte) {
-    EvenementPaiement.Connect connect =
-        new EvenementPaiement.Connect(
-            texte(compte, "id"), EtatCompteStripe.lire(compte), null, null);
-    return new EvenementPaiement(id, TypeEvenementPaiement.COMPTE_MIS_A_JOUR, null, null, connect);
+    return new EvenementPaiement(
+        id,
+        TypeEvenementPaiement.COMPTE_MIS_A_JOUR,
+        new EvenementPaiement.Connect(texte(compte, "id"), null, null));
   }
 
   /** Transfert : notre identifiant est dans ses metadonnees, s'il vient de nous. */
@@ -79,22 +81,17 @@ final class LectureEvenementStripe {
     }
     EvenementPaiement.Connect connect =
         new EvenementPaiement.Connect(
-            texte(transfert, "destination"), null, texte(transfert, "id"), transfertId);
-    return new EvenementPaiement(id, type, null, null, connect);
+            texte(transfert, "destination"), texte(transfert, "id"), transfertId);
+    return new EvenementPaiement(id, type, connect);
   }
 
   /** Une session terminee par un moyen differe (virement) n'est pas encore payee. */
-  private static EvenementPaiement sessionPayee(String id, JsonNode session, String externe) {
-    String reference = texte(session, "client_reference_id");
-    if (!"paid".equals(texte(session, "payment_status")) || reference == null) {
+  private static EvenementPaiement sessionPayee(String id, JsonNode session) {
+    PaiementRecu recu = SessionStripe.recu(session);
+    if (!SessionStripe.estPayee(session) || recu.paiementId() == null) {
       return ignore(id);
     }
-    try {
-      return new EvenementPaiement(
-          id, TypeEvenementPaiement.PAYE, Long.valueOf(reference), externe);
-    } catch (NumberFormatException etrangere) {
-      return ignore(id);
-    }
+    return EvenementPaiement.paye(id, recu);
   }
 
   private static EvenementPaiement ignore(String id) {

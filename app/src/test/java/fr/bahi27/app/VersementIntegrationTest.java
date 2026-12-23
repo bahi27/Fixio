@@ -108,8 +108,10 @@ class VersementIntegrationTest {
     HttpResponse<String> lien = requetes.envoyer("POST", COMPTE, null, artisan);
     assertThat(lien.statusCode()).isEqualTo(201);
     assertThat(lien.body()).contains("https://connect.stripe.test/setup/");
-    assertThat(appel("/v1/account_links")).contains("artisan%2Fversements%3Fretour%3D1");
-    assertThat(appel("/v1/accounts")).doesNotContain("email", "@");
+    assertThat(appel("/v2/core/account_links")).contains("artisan/versements?retour=1");
+    assertThat(appel("/v2/core/accounts"))
+        .contains("\"contact_email\":\"vers.artisan", "\"stripe_transfers\":{\"requested\":true}")
+        .doesNotContain("Legal", "siret", "telephone");
 
     assertThat(requetes.envoyer("POST", COMPTE + "/actualisation", null, artisan).body())
         .contains("\"etat\":\"ACTIF\"");
@@ -145,8 +147,9 @@ class VersementIntegrationTest {
     assertThat(get("/api/admin/versements?statut=EN_ATTENTE_COMPTE", admin).body())
         .contains("\"missionId\":" + missionId);
 
-    capaciteTransferts = "inactive";
+    capaciteTransferts = "pending";
     requetes.envoyer("POST", COMPTE, null, artisan);
+    capaciteTransferts = "active";
     webhookConnect(compteMisAJour("evt_compte_" + missionId, compteExterne(), "active"));
     reprise.reprendre();
 
@@ -184,6 +187,7 @@ class VersementIntegrationTest {
   @Test
   void les_webhooks_connect_sont_signes_dedoublonnes_et_appliques() throws Exception {
     activerCompte();
+    capaciteTransferts = "restricted";
     String corps = compteMisAJour("evt_restreint_" + missionId, compteExterne(), "inactive");
     assertThat(webhook(corps, signer(SECRET_CONNECT, corps)).statusCode()).isEqualTo(204);
     assertThat(webhook(corps, signer(SECRET_CONNECT, corps)).statusCode()).isEqualTo(204);
@@ -281,8 +285,9 @@ class VersementIntegrationTest {
     String paye =
         """
         {"id":"evt_paye_%d","type":"checkout.session.completed","data":{"object":{"id":"cs_x",
-        "payment_status":"paid","client_reference_id":"%d","payment_intent":"pi_%d"}}}"""
-            .formatted(missionId, paiementId(), missionId);
+        "status":"complete","payment_status":"paid","client_reference_id":"%d",
+        "payment_intent":"pi_%d","amount_total":%d,"currency":"eur"}}}"""
+            .formatted(missionId, paiementId(), missionId, montant());
     assertThat(webhook(paye, signer(SECRET, paye)).statusCode()).isEqualTo(204);
     Instant demain = Instant.now().plus(1, ChronoUnit.DAYS);
     assertThat(missions.planifier(artisan, missionId, demain).statusCode()).isEqualTo(200);
@@ -395,13 +400,14 @@ class VersementIntegrationTest {
 
   private static String reponse(String chemin) {
     int numero = NUMERO.incrementAndGet();
-    if (chemin.equals("/v1/accounts")) {
-      return "{\"id\":\"acct_test_" + numero + "\"}";
+    if (chemin.equals("/v2/core/accounts")) {
+      return "{\"id\":\"acct_test_" + numero + "\",\"object\":\"v2.core.account\"}";
     }
-    if (chemin.startsWith("/v1/accounts/")) {
-      return "{\"details_submitted\":true,\"capabilities\":{\"transfers\":\""
-          + capaciteTransferts
-          + "\"}}";
+    if (chemin.startsWith("/v2/core/accounts/")) {
+      return """
+          {"configuration":{"recipient":{"capabilities":{"stripe_balance":
+          {"stripe_transfers":{"status":"%s"}}}}}}"""
+          .formatted(capaciteTransferts);
     }
     if (chemin.startsWith("/v1/payment_intents/")) {
       return "{\"latest_charge\":\"ch_" + chemin.substring(chemin.lastIndexOf('/') + 1) + "\"}";

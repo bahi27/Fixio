@@ -6,6 +6,7 @@ import fr.bahi27.domain.payment.DemandeTransfert;
 import fr.bahi27.domain.payment.EtatCompteVersement;
 import fr.bahi27.domain.payment.EvenementPaiement;
 import fr.bahi27.domain.payment.Paiement;
+import fr.bahi27.domain.payment.SessionLue;
 import fr.bahi27.domain.payment.SessionPaiement;
 import java.util.UUID;
 
@@ -26,6 +27,17 @@ public class PaiementSimule implements Paiement {
     return new SessionPaiement("simulation-" + UUID.randomUUID(), demande.urlRetour(), true);
   }
 
+  /** Une session simulee est payee des son ouverture : elle n'est jamais relue. */
+  @Override
+  public SessionLue lireSession(String session) {
+    throw new RegleMetierException("Aucune session a relire en simulation");
+  }
+
+  @Override
+  public void expirerSession(String session) {
+    // Rien a expirer : la session simulee est deja payee.
+  }
+
   @Override
   public void rembourser(String paiementExterne, long montantCentimes, String cleIdempotence) {
     // Rien a rendre : aucun argent n'a ete encaisse.
@@ -37,7 +49,7 @@ public class PaiementSimule implements Paiement {
   }
 
   @Override
-  public String creerCompteVersement(Long profilArtisanId, String cleIdempotence) {
+  public String creerCompteVersement(Long profilArtisanId, String email, String cleIdempotence) {
     return "acct_simulation_" + profilArtisanId;
   }
 
