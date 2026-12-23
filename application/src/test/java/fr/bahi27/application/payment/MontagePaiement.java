@@ -16,6 +16,7 @@ public final class MontagePaiement {
       new FakeTransfertArtisanRepository(comptes);
   public final FakePaiement prestataire = new FakePaiement();
   public final FakeAudit audit = new FakeAudit();
+  public final FakePaiementEnTropRepository enTrop = new FakePaiementEnTropRepository();
   public final RemboursementPaiements remboursements =
       new RemboursementPaiements(paiements, prestataire, scenario.transaction, audit);
   public final VersementService versements =
@@ -28,20 +29,23 @@ public final class MontagePaiement {
   public final CompteVersementService comptesVersement =
       new CompteVersementService(
           comptes,
-          scenario.profilService,
+          new CompteVersementService.Artisans(scenario.profilService, scenario.utilisateurs),
           prestataire,
           NotificationsDeTest.LIENS,
           audit,
           scenario.transaction);
   public final SequestreService.Versements pourSequestre =
       new SequestreService.Versements(versements, comptesVersement, audit);
+  public final ConfirmationPaiements confirmation =
+      new ConfirmationPaiements(paiements, enTrop, prestataire, scenario.transaction, audit);
   public final ReceptionEvenementsPaiement reception =
       new ReceptionEvenementsPaiement(
           paiements,
           new FakeEvenementPaiementRepository(),
           prestataire,
           scenario.transaction,
-          pourSequestre);
+          pourSequestre,
+          confirmation);
   public final AdministrationPaiementsService administration =
       new AdministrationPaiementsService(
           paiements, remboursements, versements, audit, scenario.transaction);
@@ -52,8 +56,21 @@ public final class MontagePaiement {
           scenario.profilService,
           prestataire,
           scenario.transaction,
-          NotificationsDeTest.LIENS,
           pourSequestre);
+  public final SessionsPaiement sessions =
+      new SessionsPaiement(
+          paiements,
+          scenario.participation(),
+          prestataire,
+          scenario.transaction,
+          NotificationsDeTest.LIENS,
+          confirmation,
+          audit);
+
+  /** Tout appel au faux prestataire pendant une transaction fait echouer le test. */
+  public MontagePaiement() {
+    prestataire.dansUneTransaction = scenario.transaction::enCours;
+  }
 
   public ReglesPaiement regles() {
     return new ReglesPaiement(sequestre::exigerPaye, remboursements::apresAnnulation);

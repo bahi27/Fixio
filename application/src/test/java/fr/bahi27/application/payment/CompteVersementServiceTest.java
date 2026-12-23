@@ -14,6 +14,8 @@ import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.payment.CompteVersement;
 import fr.bahi27.domain.payment.EtatCompteVersement;
+import fr.bahi27.domain.payment.PrestataireIndisponibleException;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -50,7 +52,8 @@ class CompteVersementServiceTest {
         lien);
     assertEquals(lien, encore);
     assertEquals(1, montage.prestataire.comptes.size());
-    assertEquals("compte-versement-" + profilId, montage.prestataire.cles.getFirst());
+    assertEquals("compte-versement-v2-" + profilId, montage.prestataire.cles.getFirst());
+    assertEquals(scenario.artisan.getEmail(), montage.prestataire.emails.getFirst());
     CompteVersement compte = service.consulter(artisan.utilisateurId()).orElseThrow();
     assertEquals(EtatCompteVersement.EN_ATTENTE, compte.getEtat());
     assertEquals(ActionAudit.COMPTE_VERSEMENT_CREE, montage.audit.evenements().getFirst().action());
@@ -89,12 +92,13 @@ class CompteVersementServiceTest {
   }
 
   @Test
-  void un_evenement_de_compte_change_l_etat_et_un_compte_inconnu_est_ignore() {
+  void un_evenement_de_compte_fait_relire_l_etat_chez_le_prestataire_et_ignore_un_compte_inconnu() {
     service.activer(artisan);
     String externe = "acct_" + profilId;
+    montage.prestataire.etatCompte = EtatCompteVersement.RESTREINT;
 
-    montage.reception.recevoir("evt_c|COMPTE_MIS_A_JOUR|||" + externe + "|RESTREINT||", "signe");
-    montage.reception.recevoir("evt_x|COMPTE_MIS_A_JOUR|||acct_inconnu|ACTIF||", "signe");
+    montage.reception.recevoir("evt_c|COMPTE_MIS_A_JOUR|||" + externe + "||", "signe");
+    montage.reception.recevoir("evt_x|COMPTE_MIS_A_JOUR|||acct_inconnu||", "signe");
     service.appliquerEtat(null, EtatCompteVersement.ACTIF);
     service.appliquerEtat(externe, null);
 
@@ -102,5 +106,35 @@ class CompteVersementServiceTest {
         EtatCompteVersement.RESTREINT,
         service.consulter(artisan.utilisateurId()).orElseThrow().getEtat());
     assertFalse(service.estActifPourProfil(profilId));
+  }
+
+  @Test
+  void un_refus_du_prestataire_ne_bloque_pas_la_tentative_suivante() {
+    montage.prestataire.enPanne = true;
+    assertThrows(PrestataireIndisponibleException.class, () -> service.activer(artisan));
+    assertTrue(service.consulter(artisan.utilisateurId()).isEmpty());
+
+    montage.prestataire.enPanne = false;
+    service.activer(artisan);
+
+    assertEquals(
+        "acct_" + profilId,
+        service.consulter(artisan.utilisateurId()).orElseThrow().getCompteExterne());
+    assertEquals(List.of("compte-versement-v2-" + profilId), montage.prestataire.cles);
+  }
+
+  @Test
+  void un_double_clic_ne_cree_qu_un_compte() {
+    montage.prestataire.pendantCreationCompte = () -> service.activer(artisan);
+
+    service.activer(artisan);
+
+    assertEquals(1, service.lister(null, new PageRequete(0, 20)).total());
+    assertEquals(
+        1,
+        montage.audit.evenements().stream()
+            .filter(e -> e.action() == ActionAudit.COMPTE_VERSEMENT_CREE)
+            .count());
+    assertEquals(1, montage.prestataire.cles.stream().distinct().count());
   }
 }

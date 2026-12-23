@@ -36,6 +36,7 @@ class SequestreServiceTest {
   private final ReceptionEvenementsPaiement reception = montage.reception;
   private final AdministrationPaiementsService administration = montage.administration;
   private final SequestreService sequestre = montage.sequestre;
+  private final SessionsPaiement sessions = montage.sessions;
   private Long client;
   private Long artisan;
   private Long missionId;
@@ -52,7 +53,7 @@ class SequestreServiceTest {
   }
 
   private Long paye() {
-    sequestre.payer(client, missionId);
+    sessions.payer(client, missionId);
     Long id = paiements.trouverParMission(missionId).orElseThrow().getId();
     reception.recevoir("evt_paye|PAYE|" + id + "|pi_1", "signe");
     return id;
@@ -60,7 +61,7 @@ class SequestreServiceTest {
 
   @Test
   void le_client_paie_le_prix_de_la_mission_sur_la_page_du_prestataire() {
-    SessionPaiement session = sequestre.payer(client, missionId);
+    SessionPaiement session = sessions.payer(client, missionId);
 
     assertEquals("https://paiement.test/cs_1", session.url());
     assertEquals(45_000L, prestataire.ouvertures.getFirst().montantCentimes());
@@ -70,19 +71,17 @@ class SequestreServiceTest {
     PaiementMission enAttente = sequestre.consulterPourClient(client, missionId).paiement();
     assertEquals(StatutPaiement.EN_ATTENTE, enAttente.getStatut());
     assertEquals("cs_1", enAttente.getSessionExterne());
-    sequestre.payer(client, missionId);
-    assertEquals("cs_2", paiements.trouverParMission(missionId).orElseThrow().getSessionExterne());
   }
 
   @Test
   void autrui_ne_paie_ni_ne_lit_le_paiement_et_un_paiement_recu_ne_se_refait_pas() {
     Long intrus = scenario.autreClient.getId();
-    assertThrows(RessourceIntrouvableException.class, () -> sequestre.payer(intrus, missionId));
+    assertThrows(RessourceIntrouvableException.class, () -> sessions.payer(intrus, missionId));
     assertThrows(
         RessourceIntrouvableException.class,
         () -> sequestre.consulterPourArtisan(scenario.autreArtisan.getId(), missionId));
     paye();
-    assertThrows(RegleMetierException.class, () -> sequestre.payer(client, missionId));
+    assertThrows(RegleMetierException.class, () -> sessions.payer(client, missionId));
     assertTrue(sequestre.consulterPourArtisan(artisan, missionId).paiement().estPaye());
     assertEquals(1, sequestre.listerPourArtisan(artisan, new PageRequete(0, 20)).total());
   }
@@ -102,7 +101,7 @@ class SequestreServiceTest {
     prestataire.actif = false;
     sequestre.exigerPaye(missionId);
     remboursements.apresAnnulation(missionId);
-    assertThrows(RegleMetierException.class, () -> sequestre.payer(client, missionId));
+    assertThrows(RegleMetierException.class, () -> sessions.payer(client, missionId));
   }
 
   @Test
@@ -201,7 +200,7 @@ class SequestreServiceTest {
   @Test
   void la_simulation_accepte_le_paiement_sans_redirection() {
     prestataire.simulation = true;
-    sequestre.payer(client, missionId);
+    sessions.payer(client, missionId);
     assertTrue(paiements.trouverParMission(missionId).orElseThrow().estPaye());
     assertEquals(ActionAudit.PAIEMENT_RECU, audit.evenements().getLast().action());
   }

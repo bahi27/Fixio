@@ -16,6 +16,7 @@ import fr.bahi27.domain.payment.CompteVersement;
 import fr.bahi27.domain.payment.CompteVersementRepository;
 import fr.bahi27.domain.payment.EtatCompteVersement;
 import fr.bahi27.domain.payment.Paiement;
+import fr.bahi27.domain.user.UtilisateurRepository;
 import java.time.Instant;
 import java.util.Optional;
 
@@ -35,16 +36,21 @@ public class CompteVersementService {
   private final LiensApplication liens;
   private final Audit audit;
   private final Transaction transaction;
+  private final UtilisateurRepository utilisateurs;
+
+  /** Ou trouver l'artisan : son profil, et son adresse e-mail exigee par le prestataire. */
+  public record Artisans(ProfilArtisanService profils, UtilisateurRepository utilisateurs) {}
 
   public CompteVersementService(
       CompteVersementRepository comptes,
-      ProfilArtisanService profils,
+      Artisans artisans,
       Paiement prestataire,
       LiensApplication liens,
       Audit audit,
       Transaction transaction) {
     this.comptes = comptes;
-    this.profils = profils;
+    this.profils = artisans.profils();
+    this.utilisateurs = artisans.utilisateurs();
     this.prestataire = prestataire;
     this.liens = liens;
     this.audit = audit;
@@ -66,8 +72,11 @@ public class CompteVersementService {
   }
 
   /**
-   * Cree le compte s'il n'existe pas, puis rend un lien d'inscription neuf. La cle d'idempotence
-   * rend le meme compte si deux demandes se croisent.
+   * Cree le compte s'il n'existe pas, puis rend un lien d'inscription neuf. Deux demandes croisees
+   * envoient la meme cle d'idempotence : le prestataire rend le meme compte. Il rejoue une creation
+   * reussie mais refait une creation refusee : un refus ne bloque pas l'essai suivant. La cle
+   * change de prefixe avec l'API des comptes, pour ne jamais retomber sur une reponse de
+   * l'ancienne.
    */
   public String activer(Acteur artisan) {
     if (!prestataire.actif()) {
@@ -92,15 +101,25 @@ public class CompteVersementService {
   }
 
   private CompteVersement ouvrir(Acteur artisan, Long profilId) {
-    String externe = prestataire.creerCompteVersement(profilId, "compte-versement-" + profilId);
-    return transaction.executer(
-        () -> {
-          Instant maintenant = Instant.now();
-          CompteVersement compte =
-              comptes.sauvegarder(CompteVersement.ouvrir(profilId, externe, maintenant));
-          journaliser(artisan, ActionAudit.COMPTE_VERSEMENT_CREE, profilId, null, maintenant);
-          return compte;
-        });
+    String email =
+        transaction.executer(
+            () -> utilisateurs.trouverParId(artisan.utilisateurId()).orElseThrow().getEmail());
+    String externe =
+        prestataire.creerCompteVersement(profilId, email, "compte-versement-v2-" + profilId);
+    return transaction.executer(() -> enregistrer(artisan, profilId, externe));
+  }
+
+  /** Le double clic qui arrive second trouve le compte deja enregistre par le premier. */
+  private CompteVersement enregistrer(Acteur artisan, Long profilId, String externe) {
+    Optional<CompteVersement> existant = comptes.trouverParProfilArtisan(profilId);
+    if (existant.isPresent()) {
+      return existant.get();
+    }
+    Instant maintenant = Instant.now();
+    CompteVersement compte =
+        comptes.sauvegarder(CompteVersement.ouvrir(profilId, externe, maintenant));
+    journaliser(artisan, ActionAudit.COMPTE_VERSEMENT_CREE, profilId, null, maintenant);
+    return compte;
   }
 
   /** Page de retour : l'etat est relu chez le prestataire. Vide sans compte. */
@@ -111,6 +130,15 @@ public class CompteVersementService {
     }
     EtatCompteVersement etat = prestataire.etatCompte(compte.get().getCompteExterne());
     return Optional.of(appliquer(compte.get().getCompteExterne(), etat));
+  }
+
+  /** Etat relu chez le prestataire, hors transaction ; vide pour un compte inconnu. */
+  public Optional<EtatCompteVersement> relire(String compteExterne) {
+    if (compteExterne == null
+        || transaction.executer(() -> comptes.trouverParCompteExterne(compteExterne)).isEmpty()) {
+      return Optional.empty();
+    }
+    return Optional.of(prestataire.etatCompte(compteExterne));
   }
 
   /** Evenement du prestataire : un compte inconnu est ignore. */

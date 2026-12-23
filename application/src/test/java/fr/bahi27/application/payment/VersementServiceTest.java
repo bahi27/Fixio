@@ -50,7 +50,7 @@ class VersementServiceTest {
 
   /** Mission payee, faite, terminee : le paiement attend la confirmation du client. */
   private Long payeEtTerminee() {
-    montage.sequestre.payer(scenario.client.getId(), missionId);
+    montage.sessions.payer(scenario.client.getId(), missionId);
     Long id = montage.paiements.trouverParMission(missionId).orElseThrow().getId();
     montage.reception.recevoir("evt_paye|PAYE|" + id + "|pi_1", "signe");
     MissionArtisanService artisan = scenario.artisanAvec(montage.regles());
@@ -237,13 +237,13 @@ class VersementServiceTest {
     Long paiementId = confirmerFin();
     Long transfertId = transfert(paiementId).getId();
 
-    montage.reception.recevoir("evt_t1|TRANSFERT_CREE|||||tr_rattrape|" + transfertId, "signe");
+    montage.reception.recevoir("evt_t1|TRANSFERT_CREE||||tr_rattrape|" + transfertId, "signe");
 
     assertEquals("tr_rattrape", transfert(paiementId).getTransfertExterne());
     assertEquals(StatutTransfert.EFFECTUE, transfert(paiementId).getStatut());
-    montage.reception.recevoir("evt_t2|TRANSFERT_ANNULE|||||tr_rattrape|", "signe");
+    montage.reception.recevoir("evt_t2|TRANSFERT_ANNULE||||tr_rattrape|", "signe");
     assertEquals(StatutTransfert.ANNULE, transfert(paiementId).getStatut());
-    montage.reception.recevoir("evt_t3|TRANSFERT_CREE|||||tr_inconnu|", "signe");
+    montage.reception.recevoir("evt_t3|TRANSFERT_CREE||||tr_inconnu|", "signe");
   }
 
   @Test
