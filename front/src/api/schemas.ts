@@ -380,8 +380,23 @@ export const schemaPaiementAdmin = z.object({
   clotureLe: date.nullable(),
 });
 
+/** Argent reçu en trop (second paiement, montant inattendu), rendu au client. */
+export const schemaPaiementEnTrop = z.object({
+  id: identifiant,
+  paiementId: identifiant,
+  paiementExterne: z.string(),
+  montantCentimes: z.number().int(),
+  devise: z.string(),
+  motif: z.enum(['SECOND_PAIEMENT', 'MONTANT_INATTENDU']),
+  statut: z.enum(['A_REMBOURSER', 'REMBOURSE']),
+  tentatives: z.number().int().nonnegative(),
+  creeLe: date,
+  rembourseLe: date.nullable(),
+});
+
 export type Paiement = z.infer<typeof schemaPaiement>;
 export type PaiementAdmin = z.infer<typeof schemaPaiementAdmin>;
+export type PaiementEnTrop = z.infer<typeof schemaPaiementEnTrop>;
 export type PaiementDeLaMission = z.infer<typeof schemaPaiementDeLaMission>;
 export type CompteVersement = z.infer<typeof schemaCompteVersement>;
 export type CompteVersementAdmin = z.infer<typeof schemaCompteVersementAdmin>;

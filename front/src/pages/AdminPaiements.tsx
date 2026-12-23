@@ -4,6 +4,7 @@ import { CarteResume } from '../composants/CarteResume';
 import { FiltreChoix, Filtres, useListeFiltree } from '../composants/Filtres';
 import { Liste } from '../composants/Liste';
 import { PageDeSection } from '../composants/PageDeSection';
+import { PaiementsEnTrop } from '../composants/PaiementsEnTrop';
 import { formaterDate, formaterPrix } from '../format';
 import { textes } from '../textes';
 import { SuiteAdmin } from '../composants/SuiteListeVide';
@@ -23,6 +24,7 @@ export function AdminPaiements() {
   const requete = useListeFiltree('paiements-admin', CRITERES, lirePaiementsAdmin);
   return (
     <PageDeSection>
+      <PaiementsEnTrop />
       <Filtres>
         <FiltreChoix nom="statut" etiquette={admin.statut} options={STATUTS} />
         <FiltreChoix nom="litige" etiquette={t.litige} options={LITIGES} />

@@ -72,6 +72,7 @@ export const CONFIDENTIALITE: readonly Section[] = [
     'Destinataires',
     [
       `Les données ne sont ni vendues ni cédées. Prestataires techniques : hébergeur (${hebergeur.nom}), envoi d’e-mails (${EDITEUR.envoiCourriels}). Paiement en ligne : ${EDITEUR.paiementEnLigne}.`,
+      'Lorsque le paiement en ligne est activé, il passe par Stripe. Le client saisit sa carte sur la page de Stripe : nous ne la voyons jamais. Quand un artisan demande à recevoir ses paiements, son adresse e-mail est transmise à Stripe, qui l’exige pour ouvrir son compte de versement ; l’artisan donne ensuite son identité et ses coordonnées bancaires directement à Stripe. Finalité : payer les missions et verser les artisans (exécution du contrat).',
     ],
   ],
   ...(EDITEUR.serveurHorsUnionEuropeenne ? [TRANSFERT_HORS_UNION] : []),

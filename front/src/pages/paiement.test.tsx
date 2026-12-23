@@ -99,6 +99,21 @@ describe('paiement du client', () => {
     expect(screen.queryByRole('button', { name: t.confirmer })).toBeNull();
   });
 
+  it('au retour du prestataire, le serveur vérifie ; en attente, aucun bouton pour repayer', async () => {
+    const appels = fauxServeur({
+      ...missionClient('PLANIFIEE', suivi(paiement('EN_ATTENTE'), true)),
+      [`POST ${CLIENT}/paiement/verification`]: [200, suivi(paiement('EN_ATTENTE'), true)],
+    });
+    ouvrirSite('/missions/4?paiement=retour');
+    expect((await screen.findAllByText(t.attente)).length).toBeGreaterThan(0);
+    expect(t.attente).toContain('Ne payez pas une seconde fois');
+    expect(screen.queryByRole('button', { name: /Payer/ })).toBeNull();
+    expect(appels.some((a) => a.chemin === `${CLIENT}/paiement/verification`)).toBe(true);
+    expect(appels.some((a) => a.methode === 'GET' && a.chemin === `${CLIENT}/paiement`)).toBe(
+      false,
+    );
+  });
+
   it('paiement en ligne désactivé et rien de payé : aucune section Paiement', async () => {
     fauxServeur(missionClient('PLANIFIEE', suivi(null, false)));
     ouvrirSite('/missions/4');
@@ -153,6 +168,43 @@ describe('paiements en administration', () => {
     litigeLe: date,
     clotureLe: null,
   };
+
+  it('voit l’argent reçu en trop et relance un remboursement échoué', async () => {
+    const enTrop = {
+      id: 5,
+      paiementId: 9,
+      paiementExterne: 'pi_test_2',
+      montantCentimes: 12000,
+      devise: 'eur',
+      motif: 'SECOND_PAIEMENT',
+      statut: 'A_REMBOURSER',
+      tentatives: 1,
+      creeLe: date,
+      rembourseLe: null,
+    };
+    const appels = fauxServeur({
+      [SESSION]: connecte('ADMIN'),
+      [NON_LUES]: [200, { nombre: 0 }],
+      'GET /api/csrf': CSRF,
+      'GET /api/admin/paiements?page=0': [200, pageDe(recu)],
+      'GET /api/admin/paiements/en-trop?page=0': [200, pageDe(enTrop)],
+      'POST /api/admin/paiements/en-trop/5/remboursement': [
+        200,
+        { ...enTrop, statut: 'REMBOURSE', tentatives: 2, rembourseLe: date },
+      ],
+    });
+    ouvrirSite('/admin/paiements');
+    expect(await screen.findByRole('heading', { name: ta.enTrop.titre })).toBeTruthy();
+    expect(screen.getByText(new RegExp(ta.enTrop.motifs.SECOND_PAIEMENT))).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: ta.enTrop.relancerNom(5) }));
+    fireEvent.click(
+      fenetre(ta.enTrop.relancerTitre(5)).getByRole('button', { name: ta.enTrop.relancer }),
+    );
+    expect(await screen.findByText(ta.enTrop.relance(5))).toBeTruthy();
+    expect(appels.some((a) => a.chemin === '/api/admin/paiements/en-trop/5/remboursement')).toBe(
+      true,
+    );
+  });
 
   it('tranche un litige en versant le paiement à l’artisan', async () => {
     const appels = fauxServeur({

@@ -686,7 +686,7 @@ export const textes = {
     payer: (prix: string) => `Payer ${prix}`,
     aide: 'Paiement sécurisé : l’artisan est payé quand le travail est terminé. Votre carte est saisie chez notre prestataire de paiement : nous ne la voyons pas.',
     recu: 'Paiement reçu. L’artisan peut commencer.',
-    attente: 'Paiement en cours de confirmation. La page se met à jour toute seule.',
+    attente: 'Paiement en cours de confirmation. Ne payez pas une seconde fois.',
     client: {
       aPayer: 'La mission n’est pas encore payée : l’artisan commence après votre paiement.',
       PAYE: `${NOM_APPLICATION} garde l’argent jusqu’à ce que vous confirmiez la fin de la mission.`,
@@ -804,6 +804,24 @@ export const textes = {
     rembourserTexte:
       'Le prestataire rembourse le client et le versement en attente est abandonné. Cette décision est inscrite au journal.',
     rembourse: (id: number) => `Le remboursement du paiement n° ${id} est demandé.`,
+    enTrop: {
+      titre: 'Argent reçu en trop',
+      aide: 'Un client a payé deux fois, ou pas le bon montant : l’argent lui est rendu automatiquement. Un remboursement échoué se relance ici.',
+      numero: (id: number) => `Reçu en trop n° ${id}`,
+      motifs: {
+        SECOND_PAIEMENT: 'Second paiement de la même mission',
+        MONTANT_INATTENDU: 'Montant différent du prix',
+      },
+      statuts: { A_REMBOURSER: 'À rembourser', REMBOURSE: 'Remboursé' },
+      paiement: 'Paiement de la mission',
+      tentatives: 'Essais de remboursement',
+      relancer: 'Relancer le remboursement',
+      relancerNom: (id: number) => `Relancer le remboursement du reçu en trop n° ${id}`,
+      relancerTitre: (id: number) => `Rembourser le reçu en trop n° ${id} ?`,
+      relancerTexte:
+        'Le prestataire rend cet argent au client. Cette décision est inscrite au journal.',
+      relance: (id: number) => `Le reçu en trop n° ${id} est remboursé.`,
+    },
   },
   journal: {
     vide: 'Aucun événement ne correspond.',
@@ -837,6 +855,8 @@ export const textes = {
       PAIEMENT_LIBERE: 'Versement à l’artisan autorisé',
       PAIEMENT_REMBOURSE: 'Paiement remboursé',
       PAIEMENT_LITIGE: 'Paiement contesté',
+      PAIEMENT_EN_TROP_RECU: 'Paiement reçu en trop',
+      PAIEMENT_EN_TROP_REMBOURSE: 'Paiement en trop remboursé',
       COMPTE_VERSEMENT_CREE: 'Compte de versement créé',
       COMPTE_VERSEMENT_MIS_A_JOUR: 'État du compte de versement changé',
       VERSEMENT_PREVU: 'Versement prévu',

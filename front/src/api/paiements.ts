@@ -13,6 +13,12 @@ const paiement = (cote: Cote, missionId: number) =>
 export const lirePaiement = (cote: Cote, missionId: number) =>
   appeler('GET', paiement(cote, missionId), { schema: schemaPaiementDeLaMission });
 
+/** Au retour du prestataire : le serveur relit la session chez lui avant de répondre. */
+export const verifierPaiement = (missionId: number) =>
+  appeler('POST', `${paiement('clients', missionId)}/verification`, {
+    schema: schemaPaiementDeLaMission,
+  });
+
 /** Ouvre la page de paiement du prestataire ; en simulation, le paiement est déjà reçu. */
 export const payerMission = (missionId: number) =>
   appeler('POST', paiement('clients', missionId), { schema: schemaSessionPaiement });

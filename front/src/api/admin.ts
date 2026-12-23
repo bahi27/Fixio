@@ -11,6 +11,7 @@ import {
   schemaMission,
   schemaOffreAdmin,
   schemaPaiementAdmin,
+  schemaPaiementEnTrop,
   schemaCompteVersementAdmin,
   schemaVersementAdmin,
 } from './schemas';
@@ -106,6 +107,16 @@ export const libererPaiement = (id: number) =>
 
 export const rembourserPaiement = (id: number) =>
   appeler('POST', `${RACINE}/paiements/${id}/remboursement`, { schema: schemaPaiementAdmin });
+
+export const lirePaiementsEnTrop = (page: number) =>
+  appeler('GET', `${RACINE}/paiements/en-trop?page=${page}`, {
+    schema: pageDe(schemaPaiementEnTrop),
+  });
+
+export const rembourserEnTrop = (id: number) =>
+  appeler('POST', `${RACINE}/paiements/en-trop/${id}/remboursement`, {
+    schema: schemaPaiementEnTrop,
+  });
 
 export const lireComptesVersement = (filtres: Filtres, page: number) =>
   appeler('GET', chemin(`${RACINE}/comptes-versement`, filtres, page), {
