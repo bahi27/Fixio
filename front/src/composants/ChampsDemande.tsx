@@ -14,20 +14,6 @@ const { nouvelleDemande: t } = textes;
 /** Choix d'adresse qui ouvre la saisie d'une nouvelle. */
 export const NOUVELLE = 'nouvelle';
 
-export function ChampPhotos() {
-  return (
-    <Champ
-      nom="photos"
-      type="file"
-      etiquette={t.photos}
-      aide={t.photosAide}
-      accept="image/jpeg,image/png,image/webp"
-      multiple
-      facultatif
-    />
-  );
-}
-
 /** Choisi avant d'arriver : `?metier=12` depuis la recherche, `?domaine=1` depuis l'accueil. */
 function useChoixDAvance() {
   const [parametres] = useSearchParams();

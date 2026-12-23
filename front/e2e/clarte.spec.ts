@@ -3,9 +3,12 @@ import type { Browser, Locator, Page } from '@playwright/test';
 import { COMPTES, MOT_DE_PASSE, preparer } from '../captures/donnees';
 import type { Etat } from '../captures/donnees';
 import {
+  PHOTO,
   administrateur,
   connecter,
+  inscrire,
   nouveauVisiteur,
+  personne,
   verifierAccessibilite,
   verifierVocabulaire,
 } from './outils';
@@ -330,6 +333,25 @@ test('la recherche trouve un métier et le choisit dans le formulaire', async ({
   await verifierAccessibilite(page);
   await page.getByRole('link', { name: /Fuite d'eau/ }).click();
   await expect(page.getByLabel('Métier').locator('option:checked')).toHaveText(/Fuite d'eau/);
+  await page.context().close();
+});
+
+test('les photos s’ajoutent une à une sans effacer les précédentes', async ({ browser }) => {
+  // Un compte à lui : le compte client des autres tests est déjà près de la limite de requêtes.
+  const page = await nouveauVisiteur(browser);
+  await inscrire(page, personne('Photos', '0611223344'), 'client');
+  await page.goto('/demandes/nouvelle');
+  const champ = page.getByLabel('Photos');
+  const envoyees = () => champ.evaluate((saisie: HTMLInputElement) => saisie.files?.length);
+  await champ.setInputFiles({ ...PHOTO, name: 'evier.png' });
+  await champ.setInputFiles({ ...PHOTO, name: 'robinet.png' });
+  await expect(page.getByText('2 photos choisies sur 5.')).toBeVisible();
+  expect(await envoyees()).toBe(2);
+  await verifierAccessibilite(page);
+  await page.getByRole('button', { name: 'Retirer la photo evier.png' }).click();
+  await expect(page.getByText('1 photo choisie sur 5.')).toBeVisible();
+  await expect(page.getByText('robinet.png')).toBeVisible();
+  expect(await envoyees()).toBe(1);
   await page.context().close();
 });
 

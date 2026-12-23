@@ -410,7 +410,11 @@ export const textes = {
     ville: 'Ville',
     photos: 'Photos',
     photosAide:
-      '5 photos au maximum, JPEG, PNG ou WebP, 5 Mo chacune. Vos photos ne révèlent pas où vous habitez.',
+      '5 photos au maximum, JPEG, PNG ou WebP, 5 Mo chacune. Ajoutez-les une à une ou plusieurs à la fois. Vos photos ne révèlent pas où vous habitez.',
+    photosChoisies: (nombre: number) =>
+      nombre > 1 ? `${nombre} photos choisies sur 5.` : '1 photo choisie sur 5.',
+    retirer: 'Retirer',
+    retirerPhoto: (nom: string) => `Retirer la photo ${nom}`,
     tropDePhotos: 'Choisissez 5 photos au maximum.',
     envoyer: 'Publier la demande',
     photosRefusees: (noms: string) =>
