@@ -72,7 +72,8 @@ public class MessageMissionRepositoryJpa implements MessageMissionRepository {
         e.getCreeLe(),
         e.getSignaleLe(),
         e.getClasseLe(),
-        e.getMasqueLe());
+        e.getMasqueLe(),
+        e.getSupprimeLe());
   }
 
   private static MessageMissionEntity versEntite(MessageMission m) {
@@ -84,6 +85,7 @@ public class MessageMissionRepositoryJpa implements MessageMissionRepository {
         m.getCreeLe(),
         m.getSignaleLe(),
         m.getClasseLe(),
-        m.getMasqueLe());
+        m.getMasqueLe(),
+        m.getSupprimeLe());
   }
 }

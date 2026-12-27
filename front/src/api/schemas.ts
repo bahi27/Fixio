@@ -277,6 +277,8 @@ export const schemaMessage = z.object({
   creeLe: date,
   masque: z.boolean(),
   signaleParMoi: z.boolean(),
+  /** Supprimé par son auteur : le serveur n'envoie plus son texte. */
+  supprime: z.boolean().default(false),
 });
 
 export const schemaMessageSignale = z.object({

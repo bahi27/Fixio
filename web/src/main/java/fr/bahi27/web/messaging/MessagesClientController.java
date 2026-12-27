@@ -5,6 +5,7 @@ import fr.bahi27.web.common.PageReponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -47,5 +48,11 @@ public class MessagesClientController {
   public MessageReponse signaler(
       HttpServletRequest requete, @PathVariable Long missionId, @PathVariable Long messageId) {
     return conversation.signaler(requete, missionId, messageId);
+  }
+
+  @DeleteMapping("/{messageId}")
+  public MessageReponse supprimer(
+      HttpServletRequest requete, @PathVariable Long missionId, @PathVariable Long messageId) {
+    return conversation.supprimer(requete, missionId, messageId);
   }
 }

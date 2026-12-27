@@ -252,7 +252,7 @@ export const textes = {
   },
   conversation: {
     titre: 'Messages',
-    aide: 'Texte seul. Les numéros de téléphone et adresses e-mail sont refusés : les coordonnées sont dans le résumé de la mission.',
+    aide: 'Texte seul, sans téléphone ni e-mail : ils figurent sur la mission.',
     vide: 'Aucun message pour l’instant.',
     close: 'La mission est finie : vous pouvez relire les messages, plus en écrire.',
     champ: 'Votre message',
@@ -266,6 +266,12 @@ export const textes = {
     signalerTexte: 'Notre équipe lira ce message et pourra le masquer.',
     signale: 'Message signalé à notre équipe.',
     dejaSignale: 'Signalé',
+    supprime: 'Message supprimé',
+    supprimer: 'Supprimer',
+    supprimerMessage: (date: string) => `Supprimer votre message du ${date}`,
+    supprimerTitre: 'Supprimer ce message ?',
+    supprimerTexte: 'Il disparaît pour vous deux. Cette action est définitive.',
+    supprimeFait: 'Message supprimé.',
   },
   notifications: {
     titre: 'Notifications',

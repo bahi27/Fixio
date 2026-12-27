@@ -103,6 +103,28 @@ class MessageMissionTest {
         RegleMetierException.class, () -> MessageMission.ecrire(1L, null, "a", MAINTENANT));
   }
 
+  @Test
+  void seul_l_auteur_supprime_son_message_et_son_texte_disparait() {
+    MessageMission message = ecrire("Bonjour");
+
+    assertThrows(RegleMetierException.class, () -> message.supprimer(AUTRE, MAINTENANT));
+    message.supprimer(AUTEUR, MAINTENANT);
+
+    assertTrue(message.estSupprime());
+    assertEquals(MessageMission.CONTENU_SUPPRIME, message.getContenu());
+  }
+
+  @Test
+  void un_message_signale_garde_son_texte_jusqu_a_la_decision_de_l_administrateur() {
+    MessageMission message = ecrire("Grossier");
+    message.signaler(AUTRE, MAINTENANT);
+    message.supprimer(AUTEUR, MAINTENANT);
+
+    assertEquals("Grossier", message.getContenu());
+    message.masquer(MAINTENANT);
+    assertEquals(MessageMission.CONTENU_SUPPRIME, message.getContenu());
+  }
+
   private static MessageMission ecrire(String texte) {
     return MessageMission.ecrire(10L, AUTEUR, texte, MAINTENANT);
   }

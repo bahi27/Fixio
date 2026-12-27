@@ -116,4 +116,47 @@ class MessagerieServiceTest {
         List.of(ActionAudit.MESSAGE_MASQUE, ActionAudit.SIGNALEMENT_CLASSE),
         audit.evenements().stream().map(e -> e.action()).toList());
   }
+
+  @Test
+  void l_auteur_supprime_son_message_meme_mission_finie_et_le_texte_est_efface() {
+    MessageMission ecrit = service.ecrire(client, true, missionId, "Je serai en retard");
+    scenario.clientService.annuler(client, missionId);
+
+    service.supprimer(client, true, missionId, ecrit.getId());
+
+    MessageMission relu = depot.trouverParId(ecrit.getId()).orElseThrow();
+    assertTrue(relu.estSupprime());
+    assertEquals(MessageMission.CONTENU_SUPPRIME, relu.getContenu());
+  }
+
+  @Test
+  void le_message_de_l_autre_ne_se_supprime_pas() {
+    MessageMission ecrit = service.ecrire(artisan, false, missionId, "A demain");
+
+    assertThrows(
+        RegleMetierException.class,
+        () -> service.supprimer(client, true, missionId, ecrit.getId()));
+    assertThrows(
+        RessourceIntrouvableException.class,
+        () -> service.supprimer(scenario.autreClient.getId(), true, missionId, ecrit.getId()));
+    assertEquals("A demain", depot.trouverParId(ecrit.getId()).orElseThrow().getContenu());
+  }
+
+  @Test
+  void un_message_signale_puis_supprime_reste_lisible_par_l_admin_jusqu_a_sa_decision() {
+    MessageMission grossier = service.ecrire(artisan, false, missionId, "Message grossier");
+    service.signaler(client, true, missionId, grossier.getId());
+
+    service.supprimer(artisan, false, missionId, grossier.getId());
+    MessageMission attendu = moderation.listerSignales(PAGE).elements().getFirst();
+    moderation.classer(ADMIN, grossier.getId());
+
+    assertEquals("Message grossier", attendu.getContenu());
+    assertEquals(
+        MessageMission.CONTENU_SUPPRIME,
+        depot.trouverParId(grossier.getId()).orElseThrow().getContenu());
+    assertThrows(
+        RegleMetierException.class,
+        () -> service.signaler(client, true, missionId, grossier.getId()));
+  }
 }

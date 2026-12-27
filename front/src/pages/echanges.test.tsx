@@ -106,6 +106,29 @@ describe('mission du client', () => {
     );
     expect(appels.find((appel) => appel.methode === 'POST')?.corps).toEqual({ contenu: 'Merci' });
   });
+
+  it('on supprime son message après confirmation ; un message supprimé n’a plus de texte', async () => {
+    const supprime = { ...message(1, false, ''), contenu: null, supprime: true };
+    const appels = fauxServeur({
+      [SESSION]: connecte('CLIENT'),
+      [NON_LUES]: [200, { nombre: 0 }],
+      'GET /api/csrf': CSRF,
+      'GET /api/clients/moi/missions/4': [200, mission('TERMINEE')],
+      'GET /api/clients/moi/missions/4/avis': [200, { avis: null }],
+      'GET /api/clients/moi/missions/4/paiement': SANS_PAIEMENT,
+      'GET /api/clients/moi/missions/4/messages?page=0': [
+        200,
+        pageDe(message(2, true, 'Le mien'), supprime),
+      ],
+      'DELETE /api/clients/moi/missions/4/messages/2': [200, { ...supprime, id: 2, deMoi: true }],
+    });
+    ouvrirSite('/missions/4#messages');
+    expect(await screen.findByText(tc.supprime)).toBeTruthy();
+    expect(screen.queryAllByRole('button', { name: /Signaler le message/ })).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: /Supprimer votre message/ }));
+    fireEvent.click(await screen.findByRole('button', { name: tc.supprimer }));
+    await waitFor(() => expect(appels.some((appel) => appel.methode === 'DELETE')).toBe(true));
+  });
 });
 
 describe('notifications', () => {

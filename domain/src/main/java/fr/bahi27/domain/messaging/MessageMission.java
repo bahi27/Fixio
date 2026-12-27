@@ -7,6 +7,8 @@ import java.time.Instant;
 /**
  * Message texte entre le client et l'artisan d'une mission. Sans piece jointe ni coordonnee. Un
  * participant signale un message de l'autre ; l'administrateur le masque ou classe le signalement.
+ * L'auteur supprime le sien : son texte est efface, sauf s'il attend la moderation, qui l'efface
+ * apres sa decision.
  */
 public class MessageMission {
 
@@ -23,6 +25,7 @@ public class MessageMission {
   private Instant signaleLe;
   private Instant classeLe;
   private Instant masqueLe;
+  private Instant supprimeLe;
 
   public static MessageMission ecrire(
       Long missionId, Long auteurId, String contenu, Instant maintenant) {
@@ -33,7 +36,7 @@ public class MessageMission {
     if (DetecteurCoordonnees.contientCoordonnees(texte)) {
       throw new RegleMetierException(SANS_COORDONNEES);
     }
-    return new MessageMission(null, missionId, auteurId, texte, maintenant, null, null, null);
+    return new MessageMission(null, missionId, auteurId, texte, maintenant, null, null, null, null);
   }
 
   /** Reconstitue un message deja enregistre. */
@@ -45,7 +48,8 @@ public class MessageMission {
       Instant creeLe,
       Instant signaleLe,
       Instant classeLe,
-      Instant masqueLe) {
+      Instant masqueLe,
+      Instant supprimeLe) {
     if (missionId == null || auteurId == null || contenu == null) {
       throw new RegleMetierException("Un message exige une mission, un auteur et un texte");
     }
@@ -60,6 +64,7 @@ public class MessageMission {
     this.signaleLe = signaleLe;
     this.classeLe = classeLe;
     this.masqueLe = masqueLe;
+    this.supprimeLe = supprimeLe;
   }
 
   /**
@@ -70,6 +75,9 @@ public class MessageMission {
     if (auteurId.equals(participantId)) {
       throw new RegleMetierException("Vous ne pouvez pas signaler votre propre message");
     }
+    if (estSupprime()) {
+      throw new RegleMetierException("Ce message a ete supprime par son auteur");
+    }
     if (signaleLe == null && classeLe == null) {
       signaleLe = maintenant;
     }
@@ -79,6 +87,7 @@ public class MessageMission {
     if (masqueLe == null) {
       masqueLe = maintenant;
     }
+    effacerSiSupprime();
   }
 
   /** Le signalement est examine et sans suite : le message reste visible. */
@@ -87,6 +96,29 @@ public class MessageMission {
       throw new RegleMetierException("Ce message n'attend aucune moderation");
     }
     classeLe = maintenant;
+    effacerSiSupprime();
+  }
+
+  /**
+   * Seul l'auteur supprime son message, meme mission finie. Un message signale garde son texte pour
+   * l'administrateur jusqu'a sa decision ; les participants ne le voient deja plus.
+   */
+  public void supprimer(Long participantId, Instant maintenant) {
+    if (!auteurId.equals(participantId)) {
+      throw new RegleMetierException("Vous ne pouvez supprimer que vos propres messages");
+    }
+    if (supprimeLe == null) {
+      supprimeLe = maintenant;
+    }
+    if (!estEnAttenteDeModeration()) {
+      effacerContenu();
+    }
+  }
+
+  private void effacerSiSupprime() {
+    if (estSupprime()) {
+      effacerContenu();
+    }
   }
 
   /** Suppression du compte de l'auteur : son texte disparait, la conversation garde sa forme. */
@@ -100,6 +132,10 @@ public class MessageMission {
 
   public boolean estMasque() {
     return masqueLe != null;
+  }
+
+  public boolean estSupprime() {
+    return supprimeLe != null;
   }
 
   public Long getId() {
@@ -132,5 +168,9 @@ public class MessageMission {
 
   public Instant getMasqueLe() {
     return masqueLe;
+  }
+
+  public Instant getSupprimeLe() {
+    return supprimeLe;
   }
 }
