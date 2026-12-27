@@ -3,7 +3,11 @@ package fr.bahi27.domain.catalog;
 import fr.bahi27.domain.common.RegleMetierException;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 public class ProfilArtisan {
 
@@ -35,6 +39,7 @@ public class ProfilArtisan {
   private Instant modifieLe;
   private final List<ArtisanSpecialite> specialites = new ArrayList<>();
   private SuiviVerification suivi;
+  private final Set<MoyenPaiement> moyensPaiement = EnumSet.noneOf(MoyenPaiement.class);
 
   public ProfilArtisan(
       Long utilisateurId,
@@ -247,6 +252,12 @@ public class ProfilArtisan {
     modifieLe = maintenant;
   }
 
+  /** Remplace les moyens acceptes. Une liste vide est permise : seule l'offre en exige un. */
+  public void choisirMoyensPaiement(Collection<MoyenPaiement> moyens) {
+    moyensPaiement.clear();
+    moyensPaiement.addAll(moyens);
+  }
+
   public void ajouterSpecialite(
       Long specialiteId, Long tarifHoraireIndicatifCentimes, int anneesExperience) {
     if (trouverSpecialite(specialiteId) != null) {
@@ -259,21 +270,28 @@ public class ProfilArtisan {
 
   public void modifierSpecialite(
       Long specialiteId, Long tarifHoraireIndicatifCentimes, int anneesExperience) {
-    ArtisanSpecialite specialite = trouverSpecialite(specialiteId);
-    if (specialite == null) {
-      throw new RegleMetierException("Cette specialite n'est pas associee au profil");
-    }
+    ArtisanSpecialite specialite = exigerSpecialite(specialiteId);
     specialite.modifier(tarifHoraireIndicatifCentimes, anneesExperience);
     modifieLe = Instant.now();
   }
 
+  public void preciserMetier(Long specialiteId, String precision) {
+    ArtisanSpecialite specialite = exigerSpecialite(specialiteId);
+    specialite.preciser(precision);
+  }
+
   public void retirerSpecialite(Long specialiteId) {
+    ArtisanSpecialite specialite = exigerSpecialite(specialiteId);
+    specialites.remove(specialite);
+    modifieLe = Instant.now();
+  }
+
+  private ArtisanSpecialite exigerSpecialite(Long specialiteId) {
     ArtisanSpecialite specialite = trouverSpecialite(specialiteId);
     if (specialite == null) {
       throw new RegleMetierException("Cette specialite n'est pas associee au profil");
     }
-    specialites.remove(specialite);
-    modifieLe = Instant.now();
+    return specialite;
   }
 
   private ArtisanSpecialite trouverSpecialite(Long specialiteId) {
@@ -344,6 +362,11 @@ public class ProfilArtisan {
 
   public SuiviVerification getSuivi() {
     return suivi;
+  }
+
+  /** Dans l'ordre de l'enumeration : l'affichage ne change pas d'une lecture a l'autre. */
+  public Set<MoyenPaiement> getMoyensPaiement() {
+    return Collections.unmodifiableSet(EnumSet.copyOf(moyensPaiement));
   }
 
   public List<ArtisanSpecialite> getSpecialites() {

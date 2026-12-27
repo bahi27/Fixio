@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
-import { ecrireMessage, lireMessages, signalerMessage } from '../api/echanges';
+import { ecrireMessage, lireMessages, signalerMessage, supprimerMessage } from '../api/echanges';
 import type { Cote } from '../api/echanges';
 import type { Message, Mission } from '../api/schemas';
 import { formaterDateHeure } from '../format';
 import { texte } from '../regles';
 import { textes } from '../textes';
+import { EtatVide } from './Liste';
 import { ActionConfirmee } from './Action';
 import { ChampLong } from './Champ';
 import { Donnees } from './Donnees';
@@ -43,7 +44,7 @@ export function Conversation({ cote, mission, autre }: Proprietes) {
 }
 
 function Fil({ messages, ...contexte }: Proprietes & { messages: Message[] }) {
-  if (messages.length === 0) return <p className="discret">{t.vide}</p>;
+  if (messages.length === 0) return <EtatVide texte={t.vide} />;
   return (
     <ol className="fil-messages">
       {[...messages].reverse().map((message) => (
@@ -63,11 +64,35 @@ function Bulle({ message, cote, mission, autre }: Proprietes & { message: Messag
         <strong>{message.deMoi ? t.moi : autre}</strong>{' '}
         <time dateTime={message.creeLe}>{date}</time>
       </p>
-      <p className="texte-libre">{message.masque ? <em>{t.masque}</em> : message.contenu}</p>
-      {!message.deMoi && !message.masque && (
-        <Signalement message={message} cote={cote} missionId={mission.id} date={date} />
-      )}
+      <p className="texte-libre">{texteDe(message)}</p>
+      <Actions message={message} cote={cote} missionId={mission.id} date={date} />
     </>
+  );
+}
+
+function texteDe(message: Message) {
+  if (message.masque) return <em>{t.masque}</em>;
+  return message.supprime ? <em>{t.supprime}</em> : message.contenu;
+}
+
+/** On supprime ses propres messages, on signale ceux de l'autre. */
+function Actions(proprietes: Signaler) {
+  const { message } = proprietes;
+  if (message.supprime || message.masque) return null;
+  return message.deMoi ? <Suppression {...proprietes} /> : <Signalement {...proprietes} />;
+}
+
+function Suppression({ message, cote, missionId, date }: Signaler) {
+  return (
+    <ActionConfirmee
+      libelle={t.supprimer}
+      nomComplet={t.supprimerMessage(date)}
+      apparence="discret"
+      titre={t.supprimerTitre}
+      texte={t.supprimerTexte}
+      action={() => supprimerMessage(cote, missionId, message.id)}
+      reussite={t.supprimeFait}
+    />
   );
 }
 

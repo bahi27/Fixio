@@ -7,6 +7,8 @@ import fr.bahi27.domain.user.Role;
 import fr.bahi27.domain.user.Utilisateur;
 import fr.bahi27.domain.user.UtilisateurRepository;
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -76,8 +78,8 @@ public final class ComptesDeTest {
   }
 
   /**
-   * Inscrit un artisan avec un profil sur une specialite. S'il doit etre verifie, un ADMIN le
-   * verifie par l'API. Rend son jeton.
+   * Inscrit un artisan avec un profil sur une specialite, qui accepte virement et cheque. S'il doit
+   * etre verifie, un ADMIN le verifie par l'API. Rend son jeton.
    */
   public String creerArtisan(String email, Long specialiteId, boolean verifie) throws Exception {
     return creerArtisan(email, specialiteId, verifie, "Dupont", "Jean", "0611223344");
@@ -110,6 +112,13 @@ public final class ComptesDeTest {
                 .formatted(specialiteId),
             jeton);
     assertThat(specialites.statusCode()).isEqualTo(200);
+    HttpResponse<String> moyens =
+        requetes.envoyer(
+            "PUT",
+            "/api/artisans/moi/profil/moyens-paiement",
+            "{\"moyensPaiement\":[\"VIREMENT\",\"CHEQUE\"]}",
+            jeton);
+    assertThat(moyens.statusCode()).isEqualTo(200);
     if (verifie) {
       verifierParUnAdministrateur(premierId(profil.body()));
     }
@@ -127,16 +136,64 @@ public final class ComptesDeTest {
     assertThat(verification.statusCode()).isEqualTo(200);
   }
 
-  /** Specialites inserees par la migration de depart, dans l'ordre de leur identifiant. */
+  /**
+   * Specialites du catalogue, dans l'ordre alphabetique de la premiere page, sans Autre : il exige
+   * une precision (voir metierAutre).
+   */
   public Long specialite(int rang) throws Exception {
+    return Long.valueOf(specialitesSansAutre().get(rang)[0]);
+  }
+
+  /** Une specialite d'une autre categorie que specialite(0) : un artisan ne voit pas les deux. */
+  public Long specialiteDUneAutreCategorie() throws Exception {
+    List<String[]> toutes = specialitesSansAutre();
+    String premiere = toutes.getFirst()[1];
+    return toutes.stream()
+        .filter(specialite -> !specialite[1].equals(premiere))
+        .map(specialite -> Long.valueOf(specialite[0]))
+        .findFirst()
+        .orElseThrow();
+  }
+
+  /** Identifiant et categorie de chaque specialite de la premiere page, Autre exclu. */
+  private List<String[]> specialitesSansAutre() throws Exception {
     HttpResponse<String> reponse =
         requetes.envoyer("GET", "/api/specialites?taille=50", null, null);
     assertThat(reponse.statusCode()).isEqualTo(200);
-    Matcher matcher = PREMIER_ID.matcher(reponse.body());
-    for (int i = 0; i <= rang; i++) {
-      assertThat(matcher.find()).isTrue();
+    Matcher matcher =
+        Pattern.compile("\"id\":(\\d+),\"categorieId\":(\\d+),\"nom\":\"([^\"]*)\"")
+            .matcher(reponse.body());
+    List<String[]> specialites = new ArrayList<>();
+    while (matcher.find()) {
+      if (!matcher.group(3).equals("Autre")) {
+        specialites.add(new String[] {matcher.group(1), matcher.group(2)});
+      }
     }
-    return Long.valueOf(matcher.group(1));
+    return specialites;
+  }
+
+  /** Le metier general (ajoute par la migration V26) de la categorie de cette specialite. */
+  public Long metierGeneralDe(Long specialiteId) throws Exception {
+    String toutes = requetes.envoyer("GET", "/api/specialites?taille=50", null, null).body();
+    Matcher categorie =
+        Pattern.compile("\\{\"id\":" + specialiteId + ",\"categorieId\":(\\d+)").matcher(toutes);
+    assertThat(categorie.find()).isTrue();
+    String siennes =
+        requetes
+            .envoyer("GET", "/api/specialites?categorieId=" + categorie.group(1), null, null)
+            .body();
+    Matcher generale = Pattern.compile("\"id\":(\\d+)[^{}]*\"generale\":true").matcher(siennes);
+    assertThat(generale.find()).isTrue();
+    return Long.valueOf(generale.group(1));
+  }
+
+  /** Le metier Autre (migration V27) : son nom le place sur la premiere page du catalogue. */
+  public Long metierAutre() throws Exception {
+    String toutes = requetes.envoyer("GET", "/api/specialites?taille=50", null, null).body();
+    Matcher autre =
+        Pattern.compile("\"id\":(\\d+),\"categorieId\":\\d+,\"nom\":\"Autre\"").matcher(toutes);
+    assertThat(autre.find()).isTrue();
+    return Long.valueOf(autre.group(1));
   }
 
   public static Long premierId(String corps) {

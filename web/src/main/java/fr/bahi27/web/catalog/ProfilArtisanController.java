@@ -59,6 +59,14 @@ public class ProfilArtisanController {
         profilArtisanService.definirSpecialites(utilisateurId(requete), corps.versCommandes()));
   }
 
+  /** Le client paie l'artisan directement : il voit ces moyens sur chaque offre. */
+  @PutMapping("/moyens-paiement")
+  public ProfilArtisanReponse choisirMoyensPaiement(
+      HttpServletRequest requete, @Valid @RequestBody MoyensPaiementRequete corps) {
+    return ProfilArtisanReponse.depuis(
+        profilArtisanService.choisirMoyensPaiement(utilisateurId(requete), corps.moyensPaiement()));
+  }
+
   private Long utilisateurId(HttpServletRequest requete) {
     return UtilisateurCourant.depuis(requete).getId();
   }

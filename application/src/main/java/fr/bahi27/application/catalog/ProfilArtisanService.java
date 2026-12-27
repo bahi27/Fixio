@@ -1,6 +1,7 @@
 package fr.bahi27.application.catalog;
 
 import fr.bahi27.domain.catalog.ArtisanSpecialite;
+import fr.bahi27.domain.catalog.MoyenPaiement;
 import fr.bahi27.domain.catalog.NumeroSiret;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ProfilArtisanRepository;
@@ -19,6 +20,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** Cycle de vie du profil artisan : creation, mise a jour, specialites et verification. */
 public class ProfilArtisanService {
@@ -59,13 +61,14 @@ public class ProfilArtisanService {
   public HabilitationArtisan consulterHabilitation(Long utilisateurId) {
     return profilRepository
         .trouverParUtilisateur(utilisateurId)
-        .map(ProfilArtisanService::versHabilitation)
+        .map(this::versHabilitation)
         .orElse(HabilitationArtisan.sansProfil());
   }
 
   public ArtisanRetenu consulterRetenu(Long profilId) {
     ProfilArtisan profil = consulterParId(profilId);
-    return new ArtisanRetenu(profil.getUtilisateurId(), profil.getNomAffichage());
+    return new ArtisanRetenu(
+        profil.getUtilisateurId(), profil.getNomAffichage(), profil.getMoyensPaiement());
   }
 
   /** Profils publics des artisans d'une page d'offres, avec leur tarif pour la specialite. */
@@ -79,7 +82,8 @@ public class ProfilArtisanService {
               profil.getNoteMoyenne(),
               profil.getNombreAvis(),
               tarifPour(profil, specialiteId),
-              profil.getVilleIntervention()));
+              profil.getVilleIntervention(),
+              profil.getMoyensPaiement()));
     }
     return artisans;
   }
@@ -93,12 +97,34 @@ public class ProfilArtisanService {
     return null;
   }
 
-  private static HabilitationArtisan versHabilitation(ProfilArtisan profil) {
-    List<Long> specialiteIds = new ArrayList<>();
-    for (ArtisanSpecialite specialite : profil.getSpecialites()) {
-      specialiteIds.add(specialite.getSpecialiteId());
-    }
-    return new HabilitationArtisan(profil.getId(), profil.estVerifie(), specialiteIds);
+  private HabilitationArtisan versHabilitation(ProfilArtisan profil) {
+    return new HabilitationArtisan(
+        profil.getId(),
+        profil.estVerifie(),
+        metiersVisibles(profil),
+        !profil.getMoyensPaiement().isEmpty());
+  }
+
+  /**
+   * LA regle des metiers, ecrite ici seulement : un artisan voit les demandes de tous les metiers
+   * des categories qu'il a choisies, generaux ou precis, plus le metier Autre, que tous voient.
+   * Elle vaut pour la liste des demandes, l'acces a leur detail et l'envoi d'une offre
+   * (HabilitationArtisan).
+   */
+  private List<Long> metiersVisibles(ProfilArtisan profil) {
+    List<Long> siens =
+        profil.getSpecialites().stream().map(ArtisanSpecialite::getSpecialiteId).toList();
+    List<Long> categories =
+        specialiteRepository.trouverParIds(siens).stream()
+            .map(Specialite::getCategorieId)
+            .distinct()
+            .toList();
+    Stream<Specialite> autre =
+        specialiteRepository.trouverParNom(Specialite.AUTRE).filter(Specialite::estAutre).stream();
+    return Stream.concat(specialiteRepository.trouverParCategories(categories).stream(), autre)
+        .map(Specialite::getId)
+        .distinct()
+        .toList();
   }
 
   public ProfilArtisan consulter(Long utilisateurId) {
@@ -113,6 +139,13 @@ public class ProfilArtisanService {
     profil.changerVilleIntervention(commande.villeIntervention());
     profil.modifierDescription(commande.description());
     profil.definirDisponibilite(commande.disponible());
+    return profilRepository.sauvegarder(profil);
+  }
+
+  /** Comment le client peut payer l'artisan, directement : virement, carte, especes, cheque. */
+  public ProfilArtisan choisirMoyensPaiement(Long utilisateurId, List<MoyenPaiement> moyens) {
+    ProfilArtisan profil = consulter(utilisateurId);
+    profil.choisirMoyensPaiement(moyens);
     return profilRepository.sauvegarder(profil);
   }
 
@@ -131,7 +164,7 @@ public class ProfilArtisanService {
       Long utilisateurId, List<SpecialiteArtisanCommand> commandes) {
     ProfilArtisan profil = consulter(utilisateurId);
     verifierAbsenceDeDoublon(commandes);
-    commandes.forEach(commande -> verifierSpecialiteExiste(commande.specialiteId()));
+    commandes.forEach(commande -> trouverSpecialiteCitee(commande.specialiteId()));
     retirerSpecialitesAbsentes(profil, commandes);
     for (SpecialiteArtisanCommand commande : commandes) {
       appliquerSpecialite(profil, commande);
@@ -182,6 +215,12 @@ public class ProfilArtisanService {
     return noms;
   }
 
+  /** Un artisan qui a choisi Autre est presente par son vrai metier, qu'il a precise. */
+  private static String nomAffiche(ArtisanSpecialite specialite, Map<Long, String> noms) {
+    String precision = specialite.getPrecisionMetier();
+    return precision != null ? precision : noms.get(specialite.getSpecialiteId());
+  }
+
   private static ArtisanTrouve versArtisanTrouve(ProfilArtisan profil, Map<Long, String> noms) {
     List<ArtisanTrouve.SpecialiteTrouvee> specialites =
         profil.getSpecialites().stream()
@@ -189,7 +228,7 @@ public class ProfilArtisanService {
                 specialite ->
                     new ArtisanTrouve.SpecialiteTrouvee(
                         specialite.getSpecialiteId(),
-                        noms.get(specialite.getSpecialiteId()),
+                        nomAffiche(specialite, noms),
                         specialite.getTarifHoraireIndicatifCentimes(),
                         specialite.getAnneesExperience()))
             .toList();
@@ -204,6 +243,13 @@ public class ProfilArtisanService {
   }
 
   private void appliquerSpecialite(ProfilArtisan profil, SpecialiteArtisanCommand commande) {
+    ajouterOuModifier(profil, commande);
+    Specialite specialite = trouverSpecialiteCitee(commande.specialiteId());
+    profil.preciserMetier(
+        commande.specialiteId(), specialite.verifierPrecision(commande.precisionMetier()));
+  }
+
+  private void ajouterOuModifier(ProfilArtisan profil, SpecialiteArtisanCommand commande) {
     if (profilPossede(profil, commande.specialiteId())) {
       profil.modifierSpecialite(
           commande.specialiteId(),
@@ -243,8 +289,8 @@ public class ProfilArtisanService {
     }
   }
 
-  private void verifierSpecialiteExiste(Long specialiteId) {
-    specialiteRepository
+  private Specialite trouverSpecialiteCitee(Long specialiteId) {
+    return specialiteRepository
         .trouverParId(specialiteId)
         .orElseThrow(() -> new RegleMetierException("Specialite introuvable"));
   }

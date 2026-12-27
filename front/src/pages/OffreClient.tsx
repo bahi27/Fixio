@@ -7,6 +7,7 @@ import { useAnnoncer } from '../composants/annonce';
 import { BoiteEtape } from '../composants/BoiteEtape';
 import { Donnees } from '../composants/Donnees';
 import { Confiance } from '../composants/OffresRecues';
+import { MoyensPaiement } from '../composants/PaiementDirect';
 import { PageDetail } from '../composants/PageDetail';
 import { useIdentifiant } from '../composants/parametres';
 import { OFFRE_CLIENT } from '../composants/prochaineEtape';
@@ -84,6 +85,7 @@ const Message = ({ offre: { artisan, description } }: { offre: OffreRecue }) => 
       </p>
     )}
     <p className="texte-libre">{description ?? t.sansMessage}</p>
+    {artisan && <MoyensPaiement moyens={artisan.moyensPaiement} />}
   </SectionDetail>
 );
 

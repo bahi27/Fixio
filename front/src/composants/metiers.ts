@@ -12,8 +12,30 @@ export function useMetiers() {
 /** Même domaine, aux accents et aux majuscules près. */
 export const memeNom = (a: string, b: string) => normaliser(a) === normaliser(b);
 
-export function nomMetier(metiers: Metiers | undefined, id: number): string {
-  return metiers?.specialites.find((specialite) => specialite.id === id)?.nom ?? '…';
+/**
+ * Un métier général s'affiche sous le nom de sa catégorie, même si elle a été renommée. La précision
+ * écrite pour le métier Autre le remplace.
+ */
+export function nomMetier(
+  metiers: Metiers | undefined,
+  id: number,
+  precision?: string | null,
+): string {
+  if (precision) return precision;
+  const specialite = metiers?.specialites.find((candidate) => candidate.id === id);
+  if (!metiers || !specialite) return '…';
+  return specialite.generale ? nomCategorie(metiers, specialite) : specialite.nom;
+}
+
+/** Le métier Autre, ajouté par le serveur : il demande une précision et vient en dernier. */
+export const estAutre = ({ generale, nom }: Specialite) => generale && nom === 'Autre';
+
+/** Les choix proposés au client et à l'artisan : un métier général par catégorie, par nom. */
+export function metiersGeneraux(metiers: Metiers): Specialite[] {
+  const parNom = (a: Specialite, b: Specialite) =>
+    Number(estAutre(a)) - Number(estAutre(b)) ||
+    nomCategorie(metiers, a).localeCompare(nomCategorie(metiers, b), 'fr');
+  return metiers.specialites.filter(({ generale }) => generale).sort(parNom);
 }
 
 const ICONES: [RegExp, NomIcone][] = [
@@ -52,24 +74,31 @@ export function nomCategorie(metiers: Metiers, specialite: Specialite): string {
 }
 
 /**
- * Métiers qui répondent à une recherche libre. Chaque mot est réduit à ses cinq premières lettres :
- * « plombier » trouve « Plomberie », « serrurier » trouve « Serrurerie ».
+ * Métiers généraux qui répondent à une recherche libre. Chaque mot est réduit à ses cinq premières
+ * lettres : « plombier » trouve « Plomberie ». Les métiers précis d'une catégorie comptent aussi :
+ * « fuite » trouve « Plomberie ».
  */
 export function chercherMetiers(metiers: Metiers, texte: string): Specialite[] {
   const racines = normaliser(texte)
     .split(/[^a-z]+/)
     .filter((mot) => mot.length >= 3)
     .map((mot) => mot.slice(0, 5));
-  if (racines.length === 0) return metiers.specialites;
-  const score = (specialite: Specialite) => {
-    const cible = normaliser(`${nomCategorie(metiers, specialite)} ${specialite.nom}`);
+  const generaux = metiersGeneraux(metiers);
+  if (racines.length === 0) return generaux;
+  const score = (general: Specialite) => {
+    const cible = normaliser(motsDeLaCategorie(metiers, general));
     return racines.filter((racine) => cible.includes(racine)).length;
   };
-  return metiers.specialites
+  return generaux
     .map((specialite) => ({ specialite, points: score(specialite) }))
     .filter(({ points }) => points > 0)
     .sort((a, b) => b.points - a.points)
     .map(({ specialite }) => specialite);
+}
+
+function motsDeLaCategorie(metiers: Metiers, general: Specialite): string {
+  const memeCategorie = metiers.specialites.filter((s) => s.categorieId === general.categorieId);
+  return [nomCategorie(metiers, general), ...memeCategorie.map(({ nom }) => nom)].join(' ');
 }
 
 function normaliser(texte: string): string {

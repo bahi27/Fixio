@@ -17,6 +17,7 @@ class DemandeArtisanReponseTest {
         .containsExactly(
             "id",
             "specialiteId",
+            "precisionMetier",
             "titre",
             "description",
             "budgetMinCentimes",

@@ -62,7 +62,7 @@ class PieceJointeServiceTest {
     profilRepository = new FakeProfilArtisanRepository();
     FakeSpecialiteRepository specialites = new FakeSpecialiteRepository();
     specialiteId = specialites.sauvegarder(new Specialite(1L, "Fuite", null)).getId();
-    specialites.sauvegarder(new Specialite(1L, "Debouchage", null));
+    specialites.sauvegarder(new Specialite(2L, "Tableau", null));
     AdresseService adresseService = new AdresseService(new FakeAdresseRepository());
     TransactionDirecte transaction = new TransactionDirecte();
     demandeService =
@@ -70,7 +70,8 @@ class PieceJointeServiceTest {
             demandeRepository,
             offreRepository,
             adresseService,
-            new CatalogueService(new FakeCategorieMetierRepository(), specialites),
+            new CatalogueService(
+                new FakeCategorieMetierRepository(), specialites, new TransactionDirecte()),
             transaction);
     profilArtisanService =
         new ProfilArtisanService(
@@ -324,6 +325,7 @@ class PieceJointeServiceTest {
         10_000L,
         20_000L,
         NiveauUrgence.NORMALE,
-        Instant.now().plus(Duration.ofDays(3)));
+        Instant.now().plus(Duration.ofDays(3)),
+        null);
   }
 }

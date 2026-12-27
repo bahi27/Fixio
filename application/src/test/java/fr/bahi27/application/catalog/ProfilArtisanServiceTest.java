@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import fr.bahi27.domain.catalog.CategorieMetier;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
@@ -34,6 +35,8 @@ class ProfilArtisanServiceTest {
     specialiteRepository.sauvegarder(new Specialite(1L, "Fuite d'eau", null));
     specialiteRepository.sauvegarder(new Specialite(1L, "Debouchage", null));
     specialiteRepository.sauvegarder(new Specialite(2L, "Tableau electrique", null));
+    specialiteRepository.sauvegarder(
+        Specialite.generaleDe(new CategorieMetier(9L, Specialite.AUTRE, null, null, null)));
     service =
         new ProfilArtisanService(
             profilRepository, specialiteRepository, numeroSiret -> ResultatAnnuaire.ACTIF);
@@ -179,6 +182,21 @@ class ProfilArtisanServiceTest {
   }
 
   @Test
+  void un_artisan_qui_choisit_autre_precise_son_metier() {
+    service.creer(UTILISATEUR, commande(SIRET, "Marseille"));
+    SpecialiteArtisanCommand sansPrecision = specialite(4L, 4000L, 2);
+    SpecialiteArtisanCommand avecPrecision =
+        new SpecialiteArtisanCommand(4L, 4000L, 2, " Vitrier ");
+
+    assertThrows(
+        RegleMetierException.class,
+        () -> service.definirSpecialites(UTILISATEUR, List.of(sansPrecision)));
+    ProfilArtisan profil = service.definirSpecialites(UTILISATEUR, List.of(avecPrecision));
+
+    assertEquals("Vitrier", profil.getSpecialites().getFirst().getPrecisionMetier());
+  }
+
+  @Test
   void remplace_la_liste_en_modifiant_les_conservees_et_en_retirant_les_absentes() {
     service.creer(UTILISATEUR, commande(SIRET, "Marseille"));
     service.definirSpecialites(
@@ -241,6 +259,6 @@ class ProfilArtisanServiceTest {
 
   private static SpecialiteArtisanCommand specialite(
       Long specialiteId, Long tarifCentimes, int anneesExperience) {
-    return new SpecialiteArtisanCommand(specialiteId, tarifCentimes, anneesExperience);
+    return new SpecialiteArtisanCommand(specialiteId, tarifCentimes, anneesExperience, null);
   }
 }

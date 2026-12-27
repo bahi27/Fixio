@@ -1,6 +1,7 @@
 package fr.bahi27.application.request;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import fr.bahi27.application.catalog.CatalogueService;
@@ -9,6 +10,7 @@ import fr.bahi27.application.catalog.FakeSpecialiteRepository;
 import fr.bahi27.application.user.AdresseCommand;
 import fr.bahi27.application.user.AdresseService;
 import fr.bahi27.application.user.FakeAdresseRepository;
+import fr.bahi27.domain.catalog.CategorieMetier;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
@@ -37,6 +39,7 @@ class DemandeServiceTest {
   private AdresseService adresseService;
   private DemandeService demandeService;
   private Long specialiteId;
+  private Long autreId;
   private Long adresseId;
 
   @BeforeEach
@@ -47,9 +50,15 @@ class DemandeServiceTest {
     transaction = new TransactionDirecte();
     FakeSpecialiteRepository specialiteRepository = new FakeSpecialiteRepository();
     specialiteId = specialiteRepository.sauvegarder(new Specialite(1L, "Fuite", null)).getId();
+    autreId =
+        specialiteRepository
+            .sauvegarder(
+                Specialite.generaleDe(new CategorieMetier(9L, Specialite.AUTRE, null, null, null)))
+            .getId();
     adresseService = new AdresseService(adresseRepository);
     CatalogueService catalogueService =
-        new CatalogueService(new FakeCategorieMetierRepository(), specialiteRepository);
+        new CatalogueService(
+            new FakeCategorieMetierRepository(), specialiteRepository, new TransactionDirecte());
     demandeService =
         new DemandeService(
             demandeRepository, offreRepository, adresseService, catalogueService, transaction);
@@ -80,6 +89,42 @@ class DemandeServiceTest {
     demandeService.creer(AUTRE_CLIENT, commande(specialiteId, ajouterAdresse(AUTRE_CLIENT)));
     demandeService.annuler(CLIENT, premiere);
     demandeService.creer(CLIENT, commande(specialiteId, adresseId));
+  }
+
+  @Test
+  void le_metier_autre_exige_une_precision() {
+    for (String precision : new String[] {null, "  "}) {
+      RegleMetierException erreur =
+          assertThrows(
+              RegleMetierException.class,
+              () -> demandeService.creer(CLIENT, commande(autreId, adresseId, precision)));
+      assertEquals("Precisez votre besoin", erreur.getMessage());
+    }
+  }
+
+  @Test
+  void le_metier_autre_garde_la_precision_nettoyee() {
+    Demande demande =
+        demandeService.creer(CLIENT, commande(autreId, adresseId, "  Poser une etagere "));
+
+    assertEquals("Poser une etagere", demande.getPrecisionMetier());
+  }
+
+  @Test
+  void la_precision_refuse_un_telephone_un_email_et_plus_de_cent_caracteres() {
+    for (String precision : new String[] {"06 12 34 56 78", "moi@exemple.fr", "a".repeat(101)}) {
+      assertThrows(
+          RegleMetierException.class,
+          () -> demandeService.creer(CLIENT, commande(autreId, adresseId, precision)));
+    }
+  }
+
+  @Test
+  void la_precision_est_ignoree_pour_un_metier_du_catalogue() {
+    Demande demande =
+        demandeService.creer(CLIENT, commande(specialiteId, adresseId, "Texte en trop"));
+
+    assertNull(demande.getPrecisionMetier());
   }
 
   @Test
@@ -224,6 +269,10 @@ class DemandeServiceTest {
   }
 
   private static DemandeCommand commande(Long specialiteId, Long adresseId) {
+    return commande(specialiteId, adresseId, null);
+  }
+
+  private static DemandeCommand commande(Long specialiteId, Long adresseId, String precision) {
     return new DemandeCommand(
         specialiteId,
         adresseId,
@@ -232,7 +281,8 @@ class DemandeServiceTest {
         10_000L,
         20_000L,
         NiveauUrgence.NORMALE,
-        Instant.now().plus(Duration.ofDays(3)));
+        Instant.now().plus(Duration.ofDays(3)),
+        precision);
   }
 
   private DemandeCommand commandeAvecTitre(String titre, Long adresseId) {
@@ -244,6 +294,7 @@ class DemandeServiceTest {
         10_000L,
         20_000L,
         NiveauUrgence.URGENTE,
-        Instant.now().plus(Duration.ofDays(3)));
+        Instant.now().plus(Duration.ofDays(3)),
+        null);
   }
 }

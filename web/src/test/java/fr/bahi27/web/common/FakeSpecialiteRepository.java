@@ -36,6 +36,13 @@ public class FakeSpecialiteRepository implements SpecialiteRepository {
   }
 
   @Override
+  public List<Specialite> trouverParCategories(List<Long> categorieIds) {
+    return specialites.values().stream()
+        .filter(specialite -> categorieIds.contains(specialite.getCategorieId()))
+        .toList();
+  }
+
+  @Override
   public List<Specialite> trouverParIds(List<Long> ids) {
     return specialites.values().stream()
         .filter(specialite -> ids.contains(specialite.getId()))
@@ -66,6 +73,7 @@ public class FakeSpecialiteRepository implements SpecialiteRepository {
             specialite.getCategorieId(),
             specialite.getNom(),
             specialite.getDescription(),
+            specialite.estGenerale(),
             specialite.getCreeLe(),
             specialite.getModifieLe());
     specialites.put(id, enregistree);

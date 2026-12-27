@@ -65,7 +65,8 @@ public class MissionClientService {
         attribution.demandeId(),
         attribution.titreDemande(),
         artisan.nomAffichage(),
-        telephone);
+        telephone,
+        artisan.moyensPaiement());
   }
 
   /** Une fois le travail commence, seul l'artisan peut encore annuler ; il est prevenu apres. */
@@ -87,6 +88,16 @@ public class MissionClientService {
     mission.annuler(maintenant);
     attributionService.annulerDemande(sienne.attribution().demandeId(), maintenant);
     return new MissionAttribuee(missionRepository.sauvegarder(mission), sienne.attribution());
+  }
+
+  /** Paiement direct : le client dit s'il a paye l'artisan. L'artisan n'est pas notifie. */
+  public Mission declarerPaiementEnvoye(Long clientId, Long missionId, boolean envoye) {
+    return transaction.executer(
+        () -> {
+          Mission mission = trouverSienne(clientId, missionId).mission();
+          mission.declarerPaiementEnvoye(envoye, Instant.now());
+          return missionRepository.sauvegarder(mission);
+        });
   }
 
   /** Mission absente ou d'un autre client : meme reponse, son existence n'est pas revelee. */

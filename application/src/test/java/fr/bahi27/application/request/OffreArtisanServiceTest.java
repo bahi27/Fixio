@@ -9,6 +9,7 @@ import fr.bahi27.application.catalog.ProfilArtisanService;
 import fr.bahi27.application.notification.FauxCourriel;
 import fr.bahi27.application.notification.NotificationsDeTest;
 import fr.bahi27.application.user.FakeUtilisateurRepository;
+import fr.bahi27.domain.catalog.MoyenPaiement;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
@@ -29,6 +30,7 @@ import fr.bahi27.domain.user.StatutUtilisateur;
 import fr.bahi27.domain.user.Utilisateur;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -78,6 +80,21 @@ class OffreArtisanServiceTest {
     assertEquals(profilId, offre.getArtisanId());
     assertEquals(demandeId, offre.getDemandeId());
     assertEquals(1, transaction.nombreAppels());
+  }
+
+  @Test
+  void sans_moyen_de_paiement_choisi_l_artisan_ne_peut_pas_proposer_d_offre() {
+    Long profilId = creerArtisan(ARTISAN, true);
+    ProfilArtisan profil = profilRepository.trouverParId(profilId).orElseThrow();
+    profil.choisirMoyensPaiement(List.of());
+    profilRepository.sauvegarder(profil);
+    Long demandeId = demande(StatutDemande.PUBLIEE);
+
+    RegleMetierException refus =
+        assertThrows(
+            RegleMetierException.class,
+            () -> service.proposer(ARTISAN, demandeId, commande(45_000L)));
+    assertEquals(OffreArtisanService.SANS_MOYEN_PAIEMENT, refus.getMessage());
   }
 
   @Test
@@ -210,6 +227,7 @@ class OffreArtisanServiceTest {
     String siret = utilisateurId.equals(ARTISAN) ? "10000000000008" : "10000000000016";
     ProfilArtisan profil = new ProfilArtisan(utilisateurId, "Artisan", siret, "Lyon", null);
     profil.ajouterSpecialite(SPECIALITE, 4000L, 2);
+    profil.choisirMoyensPaiement(List.of(MoyenPaiement.VIREMENT));
     Long profilId = profilRepository.sauvegarder(profil).getId();
     if (verifie) {
       profilRepository.marquerVerifie(profilId);

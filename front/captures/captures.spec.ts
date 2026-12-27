@@ -139,16 +139,13 @@ const ecransArtisan = (e: Etat): [string, string, string][] => [
   ['43b-offre-envoyee', COMPTES.artisan, `/artisan/offres/${e.offreEnvoyee}`],
   ['44-missions-artisan', COMPTES.artisan, '/artisan/missions'],
   ['45-mission-artisan', COMPTES.artisan, `/artisan/missions/${e.mission}`],
-  ['46-paiements-artisan', COMPTES.artisan, '/artisan/paiements'],
-  ['47-versements-artisan', COMPTES.artisan, '/artisan/versements'],
-  ['47b-versement-artisan', COMPTES.artisan, `/artisan/versements/${e.missionVersee}`],
   ['48-profil-artisan', COMPTES.artisan, '/artisan/profil'],
   ['49-artisan-non-verifie', COMPTES.nouvelArtisan, '/artisan/demandes'],
   ['50-profil-non-verifie', COMPTES.nouvelArtisan, '/artisan/profil'],
 ];
 
 const PAGES_ADMIN = ['artisans', 'comptes', 'demandes', 'offres', 'missions', 'avis', 'messages'];
-const PAGES_ARGENT = ['paiements', 'versements', 'comptes-versement', 'journal'];
+const PAGES_ARGENT = ['journal'];
 const ecransAdmin = (e: Etat): [string, string, string][] => [
   ['60-accueil-admin', ADMIN, '/'],
   ...[...PAGES_ADMIN, ...PAGES_ARGENT].map((nom, rang): [string, string, string] => [
@@ -158,7 +155,6 @@ const ecransAdmin = (e: Etat): [string, string, string][] => [
   ]),
   ['80-artisan-a-verifier', ADMIN, `/admin/artisans/${e.artisanAVerifier}`],
   ['81-compte', ADMIN, `/admin/comptes/${e.compte}`],
-  ['82-paiement', ADMIN, `/admin/paiements/${e.paiement}`],
 ];
 
 const ecrans = (e: Etat) => [

@@ -27,6 +27,7 @@ public class Demande {
   private final Instant creeLe;
   private Instant modifieLe;
   private Instant masqueeLe;
+  private String precisionMetier;
 
   /** Nouvelle demande, toujours creee en BROUILLON. */
   public Demande(
@@ -214,7 +215,13 @@ public class Demande {
           "Une demande ouverte doit etre annulee avant d'etre anonymisee");
     }
     contenu = contenu.avecTextes(TITRE_SUPPRIME, CONTENU_SUPPRIME);
+    precisionMetier = null;
     modifieLe = maintenant;
+  }
+
+  /** Texte du client pour le metier Autre, deja verifie par Specialite.verifierPrecision. */
+  public void preciserMetier(String precision) {
+    precisionMetier = precision;
   }
 
   public boolean peutRecevoirOffre() {
@@ -353,6 +360,10 @@ public class Demande {
 
   public Instant getModifieLe() {
     return modifieLe;
+  }
+
+  public String getPrecisionMetier() {
+    return precisionMetier;
   }
 
   public Instant getMasqueeLe() {

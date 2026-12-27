@@ -2,9 +2,11 @@ package fr.bahi27.web.request;
 
 import fr.bahi27.application.catalog.ArtisanPublic;
 import fr.bahi27.application.request.OffreRecue;
+import fr.bahi27.domain.catalog.MoyenPaiement;
 import fr.bahi27.domain.request.Offre;
 import fr.bahi27.domain.request.StatutOffre;
 import java.time.Instant;
+import java.util.Set;
 
 /** Offre vue par le client ; l'artisan n'y apparait que par ses champs publics. */
 public record OffreRecueReponse(
@@ -23,7 +25,8 @@ public record OffreRecueReponse(
       double noteMoyenne,
       int nombreAvis,
       Long tarifHoraireIndicatifCentimes,
-      String villeIntervention) {}
+      String villeIntervention,
+      Set<MoyenPaiement> moyensPaiement) {}
 
   public static OffreRecueReponse depuis(OffreRecue recue) {
     Offre offre = recue.offre();
@@ -47,6 +50,7 @@ public record OffreRecueReponse(
         artisan.noteMoyenne(),
         artisan.nombreAvis(),
         artisan.tarifHoraireIndicatifCentimes(),
-        artisan.villeIntervention());
+        artisan.villeIntervention(),
+        artisan.moyensPaiement());
   }
 }

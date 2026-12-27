@@ -37,6 +37,9 @@ public class MessageMissionEntity {
   @Column(name = "masque_le")
   private Instant masqueLe;
 
+  @Column(name = "supprime_le")
+  private Instant supprimeLe;
+
   protected MessageMissionEntity() {
     // requis par JPA
   }
@@ -49,7 +52,8 @@ public class MessageMissionEntity {
       Instant creeLe,
       Instant signaleLe,
       Instant classeLe,
-      Instant masqueLe) {
+      Instant masqueLe,
+      Instant supprimeLe) {
     this.id = id;
     this.missionId = missionId;
     this.auteurId = auteurId;
@@ -58,6 +62,7 @@ public class MessageMissionEntity {
     this.signaleLe = signaleLe;
     this.classeLe = classeLe;
     this.masqueLe = masqueLe;
+    this.supprimeLe = supprimeLe;
   }
 
   public Long getId() {
@@ -90,5 +95,9 @@ public class MessageMissionEntity {
 
   public Instant getMasqueLe() {
     return masqueLe;
+  }
+
+  public Instant getSupprimeLe() {
+    return supprimeLe;
   }
 }

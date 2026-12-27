@@ -16,6 +16,7 @@ const besoin = {
   budgetMaxCentimes: 9000,
   urgence: 'NORMALE' as const,
   dateInterventionSouhaitee: date,
+  precisionMetier: null,
 };
 const demande = {
   ...besoin,

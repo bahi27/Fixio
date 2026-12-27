@@ -72,7 +72,8 @@ class DemandeArtisanIntegrationTest {
     demandes.ajouterPhoto(client, publiee, "evier.png");
     demandes.publier(client, publiee);
     demandes.creer(client, specialiteId, "Brouillon cache", RUE);
-    demandes.creerEtPublier(client, comptes.specialite(1), "Autre specialite", RUE);
+    demandes.creerEtPublier(
+        client, comptes.specialiteDUneAutreCategorie(), "Autre specialite", RUE);
     String artisan = comptes.creerArtisan("fuite.artisan@exemple.fr", specialiteId, true);
 
     HttpResponse<String> liste = requetes.envoyer("GET", DEMANDES, null, artisan);
@@ -108,7 +109,8 @@ class DemandeArtisanIntegrationTest {
   void une_demande_hors_de_portee_repond_404() throws Exception {
     String client = clientIdentifiable("portee.client@exemple.fr");
     Long brouillon = demandes.creer(client, specialiteId, "Brouillon", RUE);
-    Long autre = demandes.creerEtPublier(client, comptes.specialite(1), "Autre", RUE);
+    Long autre =
+        demandes.creerEtPublier(client, comptes.specialiteDUneAutreCategorie(), "Autre", RUE);
     Long publiee = demandes.creerEtPublier(client, specialiteId, "Publiee", RUE);
     String artisan = comptes.creerArtisan("portee.artisan@exemple.fr", specialiteId, true);
     String nonVerifie = comptes.creerArtisan("portee.nv@exemple.fr", specialiteId, false);

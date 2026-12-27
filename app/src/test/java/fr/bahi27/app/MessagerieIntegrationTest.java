@@ -160,6 +160,59 @@ class MessagerieIntegrationTest {
     assertThat(ecrire(ARTISAN, artisan, "Moi je peux").statusCode()).isEqualTo(201);
   }
 
+  @Test
+  void l_auteur_supprime_son_message_meme_mission_terminee_et_le_texte_quitte_la_base()
+      throws Exception {
+    Long messageId = ComptesDeTest.premierId(ecrire(CLIENT, client, "Code du portail 1234").body());
+    missions.planifier(artisan, missionId, MissionsDeTest.dans(1));
+    missions.agir(ARTISAN, artisan, missionId, "demarrage");
+    missions.agir(ARTISAN, artisan, missionId, "fin");
+
+    HttpResponse<String> supprime = supprimer(CLIENT, client, messageId);
+
+    assertThat(supprime.statusCode()).isEqualTo(200);
+    assertThat(lire(ARTISAN, artisan).body())
+        .contains("\"supprime\":true", "\"contenu\":null")
+        .doesNotContain("portail");
+    assertThat(contenuEnBase(messageId)).isEqualTo("Message supprime");
+  }
+
+  @Test
+  void le_message_de_l_autre_ne_se_supprime_pas() throws Exception {
+    Long messageId = ComptesDeTest.premierId(ecrire(CLIENT, client, "Bonjour").body());
+    String intrus = comptes.inscrireEtConnecter(email("msg.suppr.intrus"), "CLIENT");
+
+    assertThat(supprimer(ARTISAN, artisan, messageId).statusCode()).isEqualTo(400);
+    assertThat(supprimer(CLIENT, intrus, messageId).statusCode()).isEqualTo(404);
+    assertThat(supprimer(CLIENT, artisan, messageId).statusCode()).isEqualTo(403);
+    assertThat(supprimer(CLIENT, null, messageId).statusCode()).isEqualTo(401);
+    assertThat(contenuEnBase(messageId)).isEqualTo("Bonjour");
+  }
+
+  @Test
+  void un_message_signale_puis_supprime_reste_chez_l_admin_jusqu_a_sa_decision() throws Exception {
+    Long messageId = ComptesDeTest.premierId(ecrire(ARTISAN, artisan, "Propos vexants").body());
+    signaler(CLIENT, client, messageId);
+    supprimer(ARTISAN, artisan, messageId);
+    String admin = comptes.connecterAdministrateur(email("msg.suppr.admin"));
+
+    assertThat(lire(CLIENT, client).body()).doesNotContain("Propos vexants");
+    assertThat(requetes.envoyer("GET", "/api/admin/messages/signales", null, admin).body())
+        .contains("Propos vexants");
+    moderer(admin, messageId, "classer");
+    assertThat(contenuEnBase(messageId)).isEqualTo("Message supprime");
+  }
+
+  private HttpResponse<String> supprimer(String racine, String jeton, Long messageId)
+      throws Exception {
+    return requetes.envoyer("DELETE", chemin(racine) + "/" + messageId, null, jeton);
+  }
+
+  private String contenuEnBase(Long messageId) {
+    return jdbcTemplate.queryForObject(
+        "SELECT contenu FROM message_mission WHERE id = ?", String.class, messageId);
+  }
+
   private HttpResponse<String> ecrire(String racine, String jeton, String texte) throws Exception {
     String corps = "{\"contenu\":\"" + texte + "\"}";
     return requetes.envoyer("POST", chemin(racine), corps, jeton);

@@ -26,6 +26,11 @@ export const texteFacultatif = (maximum: number) =>
     .max(maximum, erreurs.tropLong(maximum))
     .transform((valeur) => valeur || null);
 
+/** Présente seulement si le métier Autre est choisi : vide, elle est refusée. */
+export const precisionMetier = texte(100)
+  .optional()
+  .transform((valeur) => valeur ?? null);
+
 export const choix = z
   .string()
   .regex(/^\d+$/, erreurs.choixObligatoire)
@@ -34,6 +39,9 @@ export const choix = z
 export const euros = converti(lireEuros, erreurs.montant).refine((valeur) => valeur > 0, {
   error: erreurs.montant,
 });
+
+/** Vide, il vaut null. */
+export const eurosFacultatif = z.union([z.literal('').transform(() => null), euros]);
 
 export const heures = converti(lireNombre, erreurs.nombre).refine((valeur) => valeur > 0, {
   error: erreurs.nombre,

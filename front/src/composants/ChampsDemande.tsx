@@ -23,17 +23,29 @@ function useChoixDAvance() {
   };
 }
 
-export function ChampsBesoin() {
+function MetierDuBesoin() {
   const metiers = useMetiers();
   const choix = useChoixDAvance();
   return (
+    <Donnees requete={metiers}>
+      {(liste) => (
+        <ChampMetier
+          etiquette={t.metier}
+          precision={t.precisionMetier}
+          aide={t.metierAide}
+          metiers={liste}
+          {...choix}
+        />
+      )}
+    </Donnees>
+  );
+}
+
+export function ChampsBesoin() {
+  return (
     <Etape numero={1} titre={t.etapeBesoin}>
       <Champ nom="titre" etiquette={t.champTitre} aide={t.champTitreAide} maxLength={120} />
-      <Donnees requete={metiers}>
-        {(liste) => (
-          <ChampMetier etiquette={t.metier} aide={t.metierAide} metiers={liste} {...choix} />
-        )}
-      </Donnees>
+      <MetierDuBesoin />
       <ChampLong
         nom="description"
         etiquette={t.description}
@@ -47,12 +59,12 @@ export function ChampsBesoin() {
 export function ChampsBudget() {
   return (
     <Etape numero={2} titre={t.etapeBudget}>
-      <Champ nom="budgetMinCentimes" etiquette={t.budgetMin} inputMode="decimal" />
       <Champ
-        nom="budgetMaxCentimes"
-        etiquette={t.budgetMax}
+        nom="budgetCentimes"
+        etiquette={t.budgetUnique}
         aide={t.budgetAide}
         inputMode="decimal"
+        facultatif
       />
       <ChampDate />
       <ChampUrgence />

@@ -92,12 +92,13 @@ class MigrationCatalogueTest {
     assertThat(
             base.queryForObject(
                 "SELECT count(*) FROM specialite WHERE categorie_id = ?", Long.class, chauffage))
-        .isEqualTo(4);
+        .isEqualTo(5); // dont son metier general, ajoute par V26
   }
 
   @Test
   void les_neuf_nouveaux_domaines_ont_chacun_des_metiers() {
-    assertThat(identifiant("SELECT count(*) FROM categorie_metier")).isEqualTo(15);
+    // 15 domaines, plus la categorie Autre ajoutee par V27.
+    assertThat(identifiant("SELECT count(*) FROM categorie_metier")).isEqualTo(16);
     assertThat(
             identifiant(
                 "SELECT count(*) FROM categorie_metier c WHERE NOT EXISTS"

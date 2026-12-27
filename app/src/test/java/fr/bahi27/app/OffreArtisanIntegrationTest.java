@@ -132,7 +132,8 @@ class OffreArtisanIntegrationTest {
   void un_artisan_non_verifie_recoit_403_et_une_demande_hors_portee_404() throws Exception {
     String client = comptes.inscrireEtConnecter("offre.portee.client@exemple.fr", "CLIENT");
     Long brouillon = demandes.creer(client, specialiteId, "Brouillon", "1 rue A");
-    Long autre = demandes.creerEtPublier(client, comptes.specialite(1), "Autre", "1 rue A");
+    Long autre =
+        demandes.creerEtPublier(client, comptes.specialiteDUneAutreCategorie(), "Autre", "1 rue A");
     Long publiee = demandes.creerEtPublier(client, specialiteId, "Publiee", "1 rue A");
     String artisan = comptes.creerArtisan("offre.portee@exemple.fr", specialiteId, true);
     String nonVerifie = comptes.creerArtisan("offre.nonverifie@exemple.fr", specialiteId, false);

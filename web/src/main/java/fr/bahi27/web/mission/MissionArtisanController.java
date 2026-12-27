@@ -8,6 +8,7 @@ import fr.bahi27.web.common.PaginationRequete;
 import fr.bahi27.web.common.UtilisateurCourant;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -70,6 +71,21 @@ public class MissionArtisanController {
   @PostMapping("/{missionId}/annulation")
   public MissionReponse annuler(HttpServletRequest requete, @PathVariable Long missionId) {
     return MissionReponse.depuis(missionArtisanService.annuler(artisanId(requete), missionId));
+  }
+
+  /** Paiement direct : « Paiement reçu ». */
+  @PutMapping("/{missionId}/paiement-recu")
+  public MissionReponse declarerPaiementRecu(
+      HttpServletRequest requete, @PathVariable Long missionId) {
+    return MissionReponse.depuis(
+        missionArtisanService.declarerPaiementRecu(artisanId(requete), missionId, true));
+  }
+
+  @DeleteMapping("/{missionId}/paiement-recu")
+  public MissionReponse annulerPaiementRecu(
+      HttpServletRequest requete, @PathVariable Long missionId) {
+    return MissionReponse.depuis(
+        missionArtisanService.declarerPaiementRecu(artisanId(requete), missionId, false));
   }
 
   private Long artisanId(HttpServletRequest requete) {

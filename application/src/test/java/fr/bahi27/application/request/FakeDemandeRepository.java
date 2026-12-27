@@ -106,6 +106,12 @@ public class FakeDemandeRepository implements DemandeRepository {
   }
 
   private static Demande copier(Demande demande, Long id) {
+    Demande copie = reconstituer(demande, id);
+    copie.preciserMetier(demande.getPrecisionMetier());
+    return copie;
+  }
+
+  private static Demande reconstituer(Demande demande, Long id) {
     return new Demande(
         id,
         demande.getClientId(),

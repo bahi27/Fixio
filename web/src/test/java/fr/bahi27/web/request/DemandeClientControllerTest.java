@@ -48,7 +48,8 @@ class DemandeClientControllerTest {
             new FakeDemandeRepository(),
             new FakeOffreRepository(),
             new AdresseService(adresses),
-            new CatalogueService(new FakeCategorieMetierRepository(), specialites),
+            new CatalogueService(
+                new FakeCategorieMetierRepository(), specialites, new TransactionDirecte()),
             new TransactionDirecte());
     controller = new DemandeClientController(service);
     requete = requetePour(client);
@@ -112,7 +113,8 @@ class DemandeClientControllerTest {
         10_000L,
         20_000L,
         NiveauUrgence.NORMALE,
-        Instant.now().plus(Duration.ofDays(3)));
+        Instant.now().plus(Duration.ofDays(3)),
+        null);
   }
 
   private static MockHttpServletRequest requetePour(Utilisateur utilisateur) {

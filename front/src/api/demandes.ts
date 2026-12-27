@@ -11,10 +11,11 @@ export interface NouvelleDemande {
   adresseId: number;
   titre: string;
   description: string;
-  budgetMinCentimes: number;
-  budgetMaxCentimes: number;
+  budgetMinCentimes: number | null;
+  budgetMaxCentimes: number | null;
   urgence: Urgence;
   dateInterventionSouhaitee: string;
+  precisionMetier: string | null;
 }
 
 export const cheminPhotos = (demandeId: number) => `${RACINE}/${demandeId}/pieces-jointes`;

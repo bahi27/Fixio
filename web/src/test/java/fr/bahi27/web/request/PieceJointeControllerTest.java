@@ -64,7 +64,8 @@ class PieceJointeControllerTest {
             demandes,
             offres,
             new AdresseService(adresses),
-            new CatalogueService(new FakeCategorieMetierRepository(), specialites),
+            new CatalogueService(
+                new FakeCategorieMetierRepository(), specialites, new TransactionDirecte()),
             transaction);
     PieceJointeService service =
         new PieceJointeService(
@@ -96,7 +97,8 @@ class PieceJointeControllerTest {
                     1L,
                     2L,
                     NiveauUrgence.NORMALE,
-                    Instant.now().plus(Duration.ofDays(2))))
+                    Instant.now().plus(Duration.ofDays(2)),
+                    null))
             .getId();
   }
 

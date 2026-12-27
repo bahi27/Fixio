@@ -6,6 +6,7 @@ import fr.bahi27.domain.catalog.CategorieMetierRepository;
 import fr.bahi27.domain.catalog.ProfilArtisanRepository;
 import fr.bahi27.domain.catalog.SpecialiteRepository;
 import fr.bahi27.domain.catalog.VerificationEntreprise;
+import fr.bahi27.domain.common.Transaction;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -16,8 +17,9 @@ public class CatalogueConfiguration {
   @Bean
   public CatalogueService catalogueService(
       CategorieMetierRepository categorieMetierRepository,
-      SpecialiteRepository specialiteRepository) {
-    return new CatalogueService(categorieMetierRepository, specialiteRepository);
+      SpecialiteRepository specialiteRepository,
+      Transaction transaction) {
+    return new CatalogueService(categorieMetierRepository, specialiteRepository, transaction);
   }
 
   @Bean

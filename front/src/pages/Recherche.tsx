@@ -55,8 +55,7 @@ export function CarteMetier({
         <Icone nom={iconeCategorie(categorie)} />
       </span>
       <span className="carte-metier-texte">
-        <strong>{specialite.nom}</strong>
-        <small>{categorie}</small>
+        <strong>{categorie}</strong>
       </span>
       <Icone nom="fleche" />
     </Link>

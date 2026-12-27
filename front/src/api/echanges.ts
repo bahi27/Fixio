@@ -47,6 +47,9 @@ export const signalerMessage = (cote: Cote, missionId: number, messageId: number
     schema: schemaMessage,
   });
 
+export const supprimerMessage = (cote: Cote, missionId: number, messageId: number) =>
+  appeler('DELETE', `${conversation(cote, missionId)}/${messageId}`, { schema: schemaMessage });
+
 export const lireNotifications = (page: number) =>
   appeler('GET', `${NOTIFICATIONS}?page=${page}`, { schema: pageDe(schemaNotification) });
 

@@ -39,7 +39,7 @@ class CatalogueLectureIntegrationTest {
     assertThat(response.body())
         .contains("Plomberie")
         .contains("Serrurerie")
-        .contains("\"total\":15");
+        .contains("\"total\":16");
   }
 
   @Test
@@ -48,7 +48,7 @@ class CatalogueLectureIntegrationTest {
     HttpResponse<String> secondePage = obtenir("/api/categories?page=1&taille=2");
 
     assertThat(premierePage.body()).contains("\"page\":0").contains("\"taille\":2");
-    assertThat(secondePage.body()).contains("\"page\":1").contains("\"total\":15");
+    assertThat(secondePage.body()).contains("\"page\":1").contains("\"total\":16");
     assertThat(premierePage.body()).doesNotContain("Plomberie");
     assertThat(secondePage.body()).doesNotContain("Plomberie");
   }
@@ -70,8 +70,8 @@ class CatalogueLectureIntegrationTest {
         obtenir("/api/specialites?categorieId=" + idPlomberie + "&taille=50");
 
     assertThat(toutes.statusCode()).isEqualTo(200);
-    assertThat(toutes.body()).contains("Fuite d'eau").contains("Tableau électrique");
-    assertThat(plomberie.body()).contains("Fuite d'eau").doesNotContain("Tableau électrique");
+    assertThat(toutes.body()).contains("Fuite d'eau").contains("Dépannage électrique");
+    assertThat(plomberie.body()).contains("Fuite d'eau").doesNotContain("Dépannage électrique");
   }
 
   private String identifiantPlomberie() throws Exception {

@@ -55,7 +55,8 @@ class OffreClientServiceTest {
             demandeRepository,
             offreRepository,
             adresseService,
-            new CatalogueService(new FakeCategorieMetierRepository(), specialites),
+            new CatalogueService(
+                new FakeCategorieMetierRepository(), specialites, new TransactionDirecte()),
             transaction);
     service =
         new OffreClientService(
@@ -81,7 +82,8 @@ class OffreClientServiceTest {
                     1L,
                     2L,
                     NiveauUrgence.NORMALE,
-                    Instant.now().plus(Duration.ofDays(3))))
+                    Instant.now().plus(Duration.ofDays(3)),
+                    null))
             .getId();
   }
 

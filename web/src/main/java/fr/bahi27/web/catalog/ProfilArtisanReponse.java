@@ -1,10 +1,12 @@
 package fr.bahi27.web.catalog;
 
 import fr.bahi27.domain.catalog.ArtisanSpecialite;
+import fr.bahi27.domain.catalog.MoyenPaiement;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.StatutVerification;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Vue complete du profil artisan pour son proprietaire : elle contient le SIRET, donc elle n'est
@@ -22,6 +24,7 @@ public record ProfilArtisanReponse(
     double noteMoyenne,
     int nombreAvis,
     List<SpecialiteArtisanReponse> specialites,
+    Set<MoyenPaiement> moyensPaiement,
     Instant creeLe,
     Instant modifieLe) {
 
@@ -38,19 +41,24 @@ public record ProfilArtisanReponse(
         profil.getNoteMoyenne(),
         profil.getNombreAvis(),
         profil.getSpecialites().stream().map(SpecialiteArtisanReponse::depuis).toList(),
+        profil.getMoyensPaiement(),
         profil.getCreeLe(),
         profil.getModifieLe());
   }
 
   /** Specialite proposee par l'artisan, avec son tarif indicatif en centimes. */
   public record SpecialiteArtisanReponse(
-      Long specialiteId, Long tarifHoraireIndicatifCentimes, int anneesExperience) {
+      Long specialiteId,
+      Long tarifHoraireIndicatifCentimes,
+      int anneesExperience,
+      String precisionMetier) {
 
     public static SpecialiteArtisanReponse depuis(ArtisanSpecialite specialite) {
       return new SpecialiteArtisanReponse(
           specialite.getSpecialiteId(),
           specialite.getTarifHoraireIndicatifCentimes(),
-          specialite.getAnneesExperience());
+          specialite.getAnneesExperience(),
+          specialite.getPrecisionMetier());
     }
   }
 }

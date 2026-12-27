@@ -18,6 +18,9 @@ public interface SpecialiteRepository {
 
   Optional<Specialite> trouverParNom(String nom);
 
+  /** Tous les metiers de ces categories, generaux et precis. */
+  List<Specialite> trouverParCategories(List<Long> categorieIds);
+
   Optional<Specialite> trouverParCategorieEtNom(Long categorieId, String nom);
 
   Specialite sauvegarder(Specialite specialite);

@@ -12,4 +12,5 @@ public record DemandeCommand(
     Long budgetMinCentimes,
     Long budgetMaxCentimes,
     NiveauUrgence urgence,
-    Instant dateInterventionSouhaitee) {}
+    Instant dateInterventionSouhaitee,
+    String precisionMetier) {}

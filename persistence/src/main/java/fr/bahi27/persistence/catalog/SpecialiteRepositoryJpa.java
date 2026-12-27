@@ -40,6 +40,16 @@ public class SpecialiteRepositoryJpa implements SpecialiteRepository {
   }
 
   @Override
+  public List<Specialite> trouverParCategories(List<Long> categorieIds) {
+    if (categorieIds.isEmpty()) {
+      return List.of();
+    }
+    return springData.findByCategorieIdIn(categorieIds).stream()
+        .map(SpecialiteMapper::versDomaine)
+        .toList();
+  }
+
+  @Override
   public List<Specialite> trouverParIds(List<Long> ids) {
     if (ids.isEmpty()) {
       return List.of();

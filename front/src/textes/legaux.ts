@@ -64,15 +64,14 @@ export const CONFIDENTIALITE: readonly Section[] = [
     [
       'Compte : adresse e-mail, nom, prénom, téléphone facultatif, mot de passe (conservé haché, jamais en clair). Finalité : fournir le service de mise en relation (exécution du contrat).',
       'Demandes et missions : description des travaux, photos (sans information de localisation), adresse d’intervention. L’adresse complète et le téléphone ne sont transmis à l’artisan qu’après acceptation de son offre.',
-      'Artisans : SIRET, nom affiché, documents de vérification (supprimés au plus tard 7 jours après la décision de l’administrateur).',
+      'Artisans : SIRET, nom affiché, moyens de paiement acceptés, documents de vérification (supprimés au plus tard 7 jours après la décision de l’administrateur).',
       'Sécurité : journal des actions sensibles des administrateurs, avec l’adresse IP, conservée 90 jours.',
     ],
   ],
   [
     'Destinataires',
     [
-      `Les données ne sont ni vendues ni cédées. Prestataires techniques : hébergeur (${hebergeur.nom}), envoi d’e-mails (${EDITEUR.envoiCourriels}). Paiement en ligne : ${EDITEUR.paiementEnLigne}.`,
-      'Lorsque le paiement en ligne est activé, il passe par Stripe. Le client saisit sa carte sur la page de Stripe : nous ne la voyons jamais. Quand un artisan demande à recevoir ses paiements, son adresse e-mail est transmise à Stripe, qui l’exige pour ouvrir son compte de versement ; l’artisan donne ensuite son identité et ses coordonnées bancaires directement à Stripe. Finalité : payer les missions et verser les artisans (exécution du contrat).',
+      `Les données ne sont ni vendues ni cédées. Prestataires techniques : hébergeur (${hebergeur.nom}), envoi d’e-mails (${EDITEUR.envoiCourriels}). Le site ne traite aucun paiement : le client paie l’artisan directement.`,
     ],
   ],
   ...(EDITEUR.serveurHorsUnionEuropeenne ? [TRANSFERT_HORS_UNION] : []),
@@ -116,6 +115,12 @@ export const CGU: readonly Section[] = [
     'Règles de publication',
     [
       'Les demandes, offres et photos doivent être exactes, sans coordonnées avant l’acceptation d’une offre, et sans contenu illicite. L’administrateur peut masquer une demande ou suspendre un compte qui ne respecte pas ces règles.',
+    ],
+  ],
+  [
+    'Paiement',
+    [
+      'Le client paie l’artisan directement, par un moyen que l’artisan accepte. Le site ne reçoit, ne retient et ne rembourse aucune somme, et ne prend aucune commission. L’artisan remet sa facture au client.',
     ],
   ],
   [

@@ -8,7 +8,7 @@ import { FiltreChoix, Filtres, useListeFiltree } from '../composants/Filtres';
 import { Liste } from '../composants/Liste';
 import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
-import { formaterDate, formaterFourchette } from '../format';
+import { formaterDate, formaterBudget } from '../format';
 import { textes } from '../textes';
 import { SuiteAdmin } from '../composants/SuiteListeVide';
 
@@ -53,8 +53,16 @@ function FicheDemande({ demande }: { demande: DemandeAdmin }) {
 }
 
 const lignes = (demande: DemandeAdmin): [string, string][] => [
+  ...(demande.precisionMetier ? [[t.precision, demande.precisionMetier] as [string, string]] : []),
   [t.ville, `${demande.codePostal} ${demande.ville}`],
-  [t.budget, formaterFourchette(demande.budgetMinCentimes, demande.budgetMaxCentimes)],
+  [
+    t.budget,
+    formaterBudget(
+      demande.budgetMinCentimes,
+      demande.budgetMaxCentimes,
+      textes.demandes.sansBudget,
+    ),
+  ],
   [admin.creeLe, formaterDate(demande.creeLe)],
   [t.clientEtiquette, t.client(demande.clientId)],
 ];

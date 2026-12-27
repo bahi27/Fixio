@@ -4,6 +4,7 @@ import { lireOffresRecues } from '../api/demandes';
 import type { OffreRecue } from '../api/schemas';
 import { formaterDateCourte, formaterDuree, formaterPrixCourt } from '../format';
 import { textes } from '../textes';
+import { listeMoyens } from './PaiementDirect';
 import { Avatar } from './Avatar';
 import { Icone } from './Icone';
 import type { NomIcone } from './Icone';
@@ -77,6 +78,9 @@ function Conditions({ offre }: { offre: OffreRecue }) {
   const lignes: [NomIcone, string][] = [
     ['horloge', t.duree(formaterDuree(offre.dureeEstimeeHeures))],
     ['calendrier', t.valableJusquau(formaterDateCourte(offre.dateExpiration))],
+    ...(offre.artisan
+      ? [['carte', listeMoyens(offre.artisan.moyensPaiement)] as [NomIcone, string]]
+      : []),
   ];
   return (
     <ul className="offre-conditions">

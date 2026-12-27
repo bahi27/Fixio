@@ -15,31 +15,29 @@ import { Etape } from '../composants/Etape';
 import { Formulaire } from '../composants/Formulaire';
 import { Page } from '../composants/Page';
 import { useFormulaire } from '../composants/useFormulaire';
-import { choix, euros, jourFutur, photos, texte } from '../regles';
+import { choix, eurosFacultatif, jourFutur, photos, precisionMetier, texte } from '../regles';
 import { textes } from '../textes';
 
-const { nouvelleDemande: t, erreurs } = textes;
+const { nouvelleDemande: t } = textes;
 const PHOTOS_MAX = 5;
 
 const besoin = z.object({
   titre: texte(120),
   specialiteId: choix,
+  precisionMetier,
   description: texte(5000),
-  budgetMinCentimes: euros,
-  budgetMaxCentimes: euros,
+  budgetCentimes: eurosFacultatif,
   dateInterventionSouhaitee: jourFutur('12:00'),
   urgence: schemaUrgence,
   photos: photos.refine((choisies) => choisies.length <= PHOTOS_MAX, { error: t.tropDePhotos }),
 });
 
-const budgetCoherent = (budget: { budgetMinCentimes: number; budgetMaxCentimes: number }) =>
-  budget.budgetMinCentimes <= budget.budgetMaxCentimes;
-const refusBudget = { path: ['budgetMaxCentimes'], error: erreurs.budgetInverse };
-
-const avecAdresseConnue = besoin.extend({ adresseId: choix }).refine(budgetCoherent, refusBudget);
-const avecNouvelleAdresse = besoin
-  .extend({ rue: texte(200), codePostal: texte(20), ville: texte(100) })
-  .refine(budgetCoherent, refusBudget);
+const avecAdresseConnue = besoin.extend({ adresseId: choix });
+const avecNouvelleAdresse = besoin.extend({
+  rue: texte(200),
+  codePostal: texte(20),
+  ville: texte(100),
+});
 
 type Valeurs = z.output<typeof avecAdresseConnue> | z.output<typeof avecNouvelleAdresse>;
 
@@ -87,10 +85,15 @@ function separer(valeurs: Omit<Valeurs, 'photos'>) {
   const lues = valeurs as Valeurs;
   if ('adresseId' in lues) {
     const { adresseId, ...reste } = lues;
-    return { adresse: adresseId, besoin: reste };
+    return { adresse: adresseId, besoin: avecBudget(reste) };
   }
   const { rue, codePostal, ville, ...reste } = lues;
-  return { adresse: { rue, codePostal, ville }, besoin: reste };
+  return { adresse: { rue, codePostal, ville }, besoin: avecBudget(reste) };
+}
+
+/** Le serveur garde une fourchette : un seul budget en donne les deux bornes. */
+function avecBudget<T extends { budgetCentimes: number | null }>({ budgetCentimes, ...reste }: T) {
+  return { ...reste, budgetMinCentimes: budgetCentimes, budgetMaxCentimes: budgetCentimes };
 }
 
 function bilan({ publiee, photosRefusees }: Resultat): string {

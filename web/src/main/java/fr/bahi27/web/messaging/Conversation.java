@@ -38,6 +38,11 @@ final class Conversation {
     return MessageReponse.pour(moi, service.signaler(moi, commeClient, missionId, messageId));
   }
 
+  MessageReponse supprimer(HttpServletRequest requete, Long missionId, Long messageId) {
+    Long moi = moi(requete);
+    return MessageReponse.pour(moi, service.supprimer(moi, commeClient, missionId, messageId));
+  }
+
   private static Long moi(HttpServletRequest requete) {
     return UtilisateurCourant.depuis(requete).getId();
   }

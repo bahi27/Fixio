@@ -9,11 +9,16 @@ const { accueil } = textes;
 const CATALOGUE = {
   'GET /api/categories?page=0&taille=50': [
     200,
-    pageDe({ id: 1, nom: 'Plomberie' }, { id: 2, nom: 'Peinture' }),
+    pageDe({ id: 1, nom: 'Plomberie' }, { id: 2, nom: 'Peinture' }, { id: 3, nom: 'Autre' }),
   ],
   'GET /api/specialites?page=0&taille=50': [
     200,
-    pageDe({ id: 10, categorieId: 1, nom: 'Fuite' }, { id: 20, categorieId: 2, nom: 'Murs' }),
+    pageDe(
+      { id: 10, categorieId: 1, nom: 'Fuite' },
+      { id: 11, categorieId: 1, nom: 'Plomberie', generale: true },
+      { id: 21, categorieId: 2, nom: 'Peinture', generale: true },
+      { id: 31, categorieId: 3, nom: 'Autre', generale: true },
+    ),
   ],
 } satisfies Parameters<typeof fauxServeur>[0];
 
@@ -31,7 +36,7 @@ test('un visiteur voit les domaines mis en avant, dans l’ordre, puis les expli
   ).toEqual([
     ['Plomberie', '/demandes/nouvelle?domaine=1'],
     ['Peinture', '/demandes/nouvelle?domaine=2'],
-    [accueil.besoins.autre, '/demandes/nouvelle'],
+    [accueil.besoins.autre, '/demandes/nouvelle?domaine=3'],
   ]);
   expect(screen.getByRole('img', { name: accueil.illustration })).toBeTruthy();
   for (const { titre } of [accueil.etapes, accueil.confiance, accueil.artisans]) {
@@ -78,7 +83,7 @@ test('un client retrouve les tuiles sans les explications', async () => {
   expect(screen.queryByRole('heading', { name: accueil.etapes.titre })).toBeNull();
 });
 
-test('le domaine choisi sur l’accueil vient en premier dans le formulaire', async () => {
+test('le domaine choisi sur l’accueil est présélectionné, seuls les métiers généraux sont proposés', async () => {
   fauxServeur({
     'GET /api/auth/session': [200, { utilisateur: utilisateur('CLIENT') }],
     'GET /api/utilisateurs/moi/adresses': [200, []],
@@ -88,9 +93,24 @@ test('le domaine choisi sur l’accueil vient en premier dans le formulaire', as
   const metier = await screen.findByRole('combobox', {
     name: new RegExp(textes.nouvelleDemande.metier),
   });
-  const groupes = [...metier.querySelectorAll('optgroup')].map(({ label }) => label);
-  expect(groupes).toEqual(['Peinture', 'Plomberie']);
-  expect((metier as HTMLSelectElement).selectedOptions[0]?.textContent).toBe(
-    textes.commun.choisirDans('Peinture'),
-  );
+  const choix = [...metier.querySelectorAll('option')].map(({ textContent }) => textContent);
+  expect(choix).toEqual([textes.commun.choisir, 'Peinture', 'Plomberie', 'Autre']);
+  expect((metier as HTMLSelectElement).selectedOptions[0]?.textContent).toBe('Peinture');
+});
+
+test('la tuile Autre besoin présélectionne Autre, qui demande de préciser le besoin', async () => {
+  fauxServeur({
+    'GET /api/auth/session': [200, { utilisateur: utilisateur('CLIENT') }],
+    'GET /api/utilisateurs/moi/adresses': [200, []],
+    ...CATALOGUE,
+  });
+  ouvrirSite('/');
+  const tuile = await screen.findByRole('link', { name: accueil.besoins.autre });
+  await waitFor(() => expect(tuile.getAttribute('href')).toBe('/demandes/nouvelle?domaine=3'));
+  ouvrirSite('/demandes/nouvelle?domaine=3');
+  const precision = await screen.findByRole('textbox', {
+    name: new RegExp(textes.nouvelleDemande.precisionMetier),
+  });
+  expect((precision as HTMLInputElement).required).toBe(true);
+  expect(precision.getAttribute('maxlength')).toBe('100');
 });

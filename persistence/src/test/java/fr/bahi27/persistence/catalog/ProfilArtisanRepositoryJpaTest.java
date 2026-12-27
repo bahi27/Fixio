@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import fr.bahi27.domain.catalog.ArtisanSpecialite;
 import fr.bahi27.domain.catalog.CategorieMetier;
+import fr.bahi27.domain.catalog.MoyenPaiement;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
@@ -119,6 +120,18 @@ class ProfilArtisanRepositoryJpaTest {
   }
 
   @Test
+  void lesMoyensDePaiementAcceptesSontRelus() {
+    ProfilArtisan profil = unProfil(creerUtilisateur(), "35600000000048");
+    profil.choisirMoyensPaiement(List.of(MoyenPaiement.CHEQUE, MoyenPaiement.VIREMENT));
+
+    ProfilArtisan relu =
+        repository.trouverParId(repository.sauvegarder(profil).getId()).orElseThrow();
+
+    assertThat(relu.getMoyensPaiement())
+        .containsExactlyInAnyOrder(MoyenPaiement.CHEQUE, MoyenPaiement.VIREMENT);
+  }
+
+  @Test
   void unSiretDejaUtiliseEstRefuse() {
     Long premierUtilisateur = creerUtilisateur();
     Long secondUtilisateur = creerUtilisateur();
@@ -151,6 +164,19 @@ class ProfilArtisanRepositoryJpaTest {
 
     assertThatThrownBy(() -> repository.sauvegarder(profil))
         .isInstanceOf(DataIntegrityViolationException.class);
+  }
+
+  @Test
+  void laPrecisionDuMetierEstRelue() {
+    Long specialiteId = creerSpecialite(plomberieId, "Fuite d'eau");
+    ProfilArtisan profil = unProfil(creerUtilisateur(), "35600000000048");
+    profil.ajouterSpecialite(specialiteId, 4500L, 5);
+    profil.preciserMetier(specialiteId, "Vitrier");
+
+    ProfilArtisan relu =
+        repository.trouverParId(repository.sauvegarder(profil).getId()).orElseThrow();
+
+    assertThat(relu.getSpecialites().getFirst().getPrecisionMetier()).isEqualTo("Vitrier");
   }
 
   @Test

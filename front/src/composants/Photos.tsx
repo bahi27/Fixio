@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Photo } from '../api/schemas';
 import { textes } from '../textes';
+import { EtatVide } from './Liste';
 
 interface Proprietes {
   photos: Photo[];
@@ -10,7 +11,7 @@ interface Proprietes {
 }
 
 export function Photos({ photos, chemin, actions }: Proprietes) {
-  if (photos.length === 0) return <p className="discret">{textes.demandes.aucunePhoto}</p>;
+  if (photos.length === 0) return <EtatVide texte={textes.demandes.aucunePhoto} />;
   return (
     <ul className="photos">
       {photos.map((photo, rang) => (

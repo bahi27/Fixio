@@ -11,6 +11,7 @@ import java.time.Instant;
 public record DemandeClientReponse(
     Long id,
     Long specialiteId,
+    String precisionMetier,
     Long adresseId,
     String codePostal,
     String ville,
@@ -29,6 +30,7 @@ public record DemandeClientReponse(
     return new DemandeClientReponse(
         demande.getId(),
         demande.getSpecialiteId(),
+        demande.getPrecisionMetier(),
         demande.getAdresseId(),
         demande.getCodePostal(),
         demande.getVille(),

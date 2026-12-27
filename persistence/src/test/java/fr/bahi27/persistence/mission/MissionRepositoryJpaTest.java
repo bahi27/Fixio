@@ -85,6 +85,21 @@ class MissionRepositoryJpaTest {
   }
 
   @Test
+  void lesDeclarationsDePaiementDirectSontRelues() {
+    Mission mission = repository.sauvegarder(mission(offres.creerOffre(client, artisan)));
+    mission.planifier(DEMAIN, MAINTENANT);
+    mission.demarrer(MAINTENANT);
+    mission.terminer(MAINTENANT);
+    mission.declarerPaiementRecu(true, MAINTENANT);
+    repository.sauvegarder(mission);
+
+    Mission relue = repository.trouverParId(mission.getId()).orElseThrow();
+
+    assertThat(relue.getPaiementRecuLe()).isEqualTo(MAINTENANT);
+    assertThat(relue.getPaiementEnvoyeLe()).isNull();
+  }
+
+  @Test
   void leMotifDAnnulationEstRelu() {
     Mission mission = repository.sauvegarder(mission(offres.creerOffre(client, artisan)));
     mission.annulerAvecMotif("Artisan injoignable", MAINTENANT.plusSeconds(1));

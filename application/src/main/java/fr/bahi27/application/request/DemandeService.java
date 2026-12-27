@@ -52,6 +52,7 @@ public class DemandeService {
             commande.urgence(),
             commande.dateInterventionSouhaitee(),
             Instant.now());
+    demande.preciserMetier(precisionDe(commande));
     return demandeRepository.sauvegarder(demande);
   }
 
@@ -70,6 +71,7 @@ public class DemandeService {
               commande.urgence(),
               commande.dateInterventionSouhaitee(),
               Instant.now());
+          demande.preciserMetier(precisionDe(commande));
           return demandeRepository.sauvegarder(demande);
         });
   }
@@ -124,6 +126,10 @@ public class DemandeService {
     catalogueService.verifierSpecialiteExiste(commande.specialiteId());
     LieuIntervention lieu = adresseService.trouverLieuIntervention(clientId, commande.adresseId());
     return new LieuDemande(lieu.adresseId(), lieu.codePostal(), lieu.ville());
+  }
+
+  private String precisionDe(DemandeCommand commande) {
+    return catalogueService.verifierPrecision(commande.specialiteId(), commande.precisionMetier());
   }
 
   private void refuserOffresEnAttente(Long demandeId, Instant maintenant) {

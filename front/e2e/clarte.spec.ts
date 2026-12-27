@@ -47,9 +47,16 @@ async function ouvrirSession(browser: Browser, compte: 'admin' | keyof typeof CO
 const REMPLIS_PAR_LE_SITE: Record<string, string[]> = {
   AdresseRequete: ['pays', 'parDefaut'],
   ReinitialisationRequete: ['jeton'],
+  // N'apparaît qu'avec le métier Autre, et y est obligatoire : vérifié par le test des tuiles.
+  DemandeRequete: ['precisionMetier'],
+  SpecialiteRequete: ['precisionMetier'],
 };
 /** Nom du champ dans la page quand il diffère de celui de l'API. */
-const NOMS: Record<string, Record<string, string>> = { MessageRequete: { contenu: 'message' } };
+const NOMS: Record<string, Record<string, string>> = {
+  MessageRequete: { contenu: 'message' },
+  // Un seul budget dans la page, envoyé en minimum et en maximum.
+  DemandeRequete: { budgetMinCentimes: 'budgetCentimes', budgetMaxCentimes: 'budgetCentimes' },
+};
 
 /** Chaque champ obligatoire de l'API porte l'étoile et `required` ; aucun facultatif ne les porte. */
 async function verifierChamps(page: Page | Locator, nomSchema: string) {
@@ -95,7 +102,7 @@ test('les formulaires du client marquent les champs obligatoires de l’API', as
   await verifierChamps(page, 'AdresseRequete');
   await page.goto(`/missions/${etat.mission}#messages`);
   await verifierChamps(page, 'MessageRequete');
-  await page.goto(`/missions/${etat.missionVersee}#avis`);
+  await page.goto(`/missions/${etat.missionPayee}#avis`);
   await verifierChamps(page, 'AvisRequete');
   await page.goto('/compte');
   await verifierChamps(page, 'SuppressionCompteRequete');
@@ -156,7 +163,7 @@ const ecrans: Record<'client' | 'artisan' | 'admin', (e: Etat) => string[]> = {
     '/missions',
     `/missions/${e.mission}`,
     `/missions/${e.missionTerminee}`,
-    `/missions/${e.missionVersee}`,
+    `/missions/${e.missionPayee}`,
     '/compte',
     '/notifications',
   ],
@@ -168,10 +175,7 @@ const ecrans: Record<'client' | 'artisan' | 'admin', (e: Etat) => string[]> = {
     `/artisan/offres/${e.offreEnvoyee}`,
     '/artisan/missions',
     `/artisan/missions/${e.mission}`,
-    `/artisan/missions/${e.missionVersee}`,
-    '/artisan/versements',
-    `/artisan/versements/${e.missionVersee}`,
-    '/artisan/paiements',
+    `/artisan/missions/${e.missionPayee}`,
     '/artisan/profil',
   ],
   admin: (e) => [
@@ -185,10 +189,6 @@ const ecrans: Record<'client' | 'artisan' | 'admin', (e: Etat) => string[]> = {
     '/admin/missions',
     '/admin/avis',
     '/admin/messages',
-    '/admin/paiements',
-    `/admin/paiements/${e.paiement}`,
-    '/admin/versements',
-    '/admin/comptes-versement',
     '/admin/journal',
   ],
 };
@@ -204,6 +204,7 @@ for (const role of ['client', 'artisan', 'admin'] as const) {
       await ouvrirEcran(page, chemin);
       await verifierAccessibilite(page);
       if (role !== 'admin') await verifierVocabulaire(page);
+      if (role !== 'admin') await verifierUnSeulPrincipal(page, chemin);
       titres.push(await page.title());
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
       if (/\/\d+$/.test(chemin)) await verifierPageDeDetail(page, chemin);
@@ -227,6 +228,12 @@ async function ouvrirEcran(page: Page, chemin: string) {
   if ((await page.getByText(/^Trop de tentatives/).count()) === 0) return;
   await page.waitForTimeout(61_000);
   await page.goto(chemin);
+}
+
+/** Un écran client ou artisan propose une seule action principale, ou aucune. */
+async function verifierUnSeulPrincipal(page: Page, chemin: string) {
+  const principaux = await page.locator('main .bouton-principal:visible').count();
+  expect(principaux, chemin).toBeLessThanOrEqual(1);
 }
 
 /** Gabarit des pages de détail : retour, prochaine étape en premier, un bouton principal au plus. */
@@ -291,7 +298,7 @@ test('l’historique s’ouvre à la demande, et une notification mène à sa se
   await verifierAccessibilite(page);
   await page.goto(`/missions/${etat.mission}#messages`);
   await expect(page.getByRole('heading', { name: 'Messages' })).toBeFocused();
-  await expect(page.getByLabel('Votre message')).toBeInViewport();
+  await expect(page.getByLabel('Votre message', { exact: true })).toBeInViewport();
   await page.context().close();
 });
 
@@ -312,10 +319,11 @@ test('chaque tuile de l’accueil ouvre le formulaire dans le bon domaine', asyn
   for (const nom of await tuiles.allInnerTexts()) {
     await tuiles.filter({ hasText: nom }).click();
     const metier = page.getByLabel('Métier');
-    const attendu = nom === 'Autre besoin' ? 'Choisir…' : `${nom} : choisissez le travail`;
-    await expect(metier.locator('option:checked')).toHaveText(attendu);
-    if (nom !== 'Autre besoin')
-      await expect(metier.locator('optgroup').first()).toHaveAttribute('label', nom);
+    await expect(metier.locator('option:checked')).toHaveText(
+      nom === 'Autre besoin' ? 'Autre' : nom,
+    );
+    if (nom === 'Autre besoin')
+      await expect(page.getByLabel('Précisez votre besoin')).toBeVisible();
     // Retour sans recharger : le serveur accepte 120 requêtes par minute et par compte.
     await page.goBack();
   }
@@ -331,8 +339,8 @@ test('la recherche trouve un métier et le choisit dans le formulaire', async ({
     page.getByRole('heading', { level: 1, name: 'Résultats pour « plombier »' }),
   ).toBeVisible();
   await verifierAccessibilite(page);
-  await page.getByRole('link', { name: /Fuite d'eau/ }).click();
-  await expect(page.getByLabel('Métier').locator('option:checked')).toHaveText(/Fuite d'eau/);
+  await page.getByRole('link', { name: 'Plomberie', exact: true }).click();
+  await expect(page.getByLabel('Métier').locator('option:checked')).toHaveText('Plomberie');
   await page.context().close();
 });
 

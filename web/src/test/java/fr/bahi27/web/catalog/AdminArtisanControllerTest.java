@@ -93,7 +93,8 @@ class AdminArtisanControllerTest {
             "description",
             "statutVerification",
             "resultatAnnuaire",
-            "creeLe"),
+            "creeLe",
+            "specialites"),
         champs(ArtisanAVerifierReponse.class));
     assertEquals(
         List.of("id", "nomFichier", "typeMime", "tailleOctets", "envoyeLe", "supprimerApres"),

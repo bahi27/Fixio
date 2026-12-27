@@ -107,6 +107,7 @@ class AdminDemandeControllerTest {
             "id",
             "clientId",
             "specialiteId",
+            "precisionMetier",
             "codePostal",
             "ville",
             "titre",

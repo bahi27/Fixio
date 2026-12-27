@@ -1,10 +1,14 @@
 package fr.bahi27.persistence.catalog;
 
+import fr.bahi27.domain.catalog.MoyenPaiement;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.StatutVerification;
 import fr.bahi27.domain.catalog.SuiviVerification;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Conversion ecrite a la main entre l'entite JPA et l'objet du domaine. */
 final class ProfilArtisanMapper {
@@ -12,6 +16,25 @@ final class ProfilArtisanMapper {
   private ProfilArtisanMapper() {}
 
   static ProfilArtisan versDomaine(
+      ProfilArtisanEntity entity, List<ArtisanSpecialiteEntity> specialites) {
+    ProfilArtisan profil = sansMoyensPaiement(entity, specialites);
+    profil.choisirMoyensPaiement(lireMoyens(entity.getMoyensPaiement()));
+    return profil;
+  }
+
+  /** Les moyens sont gardes en une colonne : 'VIREMENT,CHEQUE'. */
+  private static List<MoyenPaiement> lireMoyens(String colonne) {
+    return Arrays.stream(colonne.split(","))
+        .filter(nom -> !nom.isBlank())
+        .map(MoyenPaiement::valueOf)
+        .toList();
+  }
+
+  private static String ecrireMoyens(Set<MoyenPaiement> moyens) {
+    return moyens.stream().sorted().map(Enum::name).collect(Collectors.joining(","));
+  }
+
+  private static ProfilArtisan sansMoyensPaiement(
       ProfilArtisanEntity entity, List<ArtisanSpecialiteEntity> specialites) {
     return new ProfilArtisan(
         entity.getId(),
@@ -37,6 +60,7 @@ final class ProfilArtisanMapper {
     ProfilArtisanEntity entite = sansSuivi(profil);
     SuiviVerification suivi = profil.getSuivi();
     entite.definirSuivi(suivi.annuaire().name(), suivi.motifRefus(), suivi.decideLe());
+    entite.definirMoyensPaiement(ecrireMoyens(profil.getMoyensPaiement()));
     return entite;
   }
 

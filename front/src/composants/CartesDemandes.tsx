@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { cheminPhotosArtisan, lireDemandeDisponible } from '../api/artisan';
 import { cheminPhotos, lirePhotos } from '../api/demandes';
 import type { Demande, DemandeArtisan, OffreArtisan } from '../api/schemas';
-import { formaterDateCourte, formaterFourchette } from '../format';
+import { formaterDateCourte, formaterBudget } from '../format';
 import { textes } from '../textes';
 import { Annonce, Pastille, Vignette } from './Annonce';
 import type { NomIcone } from './Icone';
@@ -31,7 +31,7 @@ export function CarteDemandeClient({ demande, niveau }: Carte<Demande>) {
       niveau={niveau}
       vignette={<VignetteClient demandeId={id} icone={icone} />}
       pastille={<Statut valeur={demande.statut} />}
-      prix={formaterFourchette(budgetMinCentimes, budgetMaxCentimes)}
+      prix={formaterBudget(budgetMinCentimes, budgetMaxCentimes, textes.demandes.sansBudget)}
       infos={[['lieu', demande.ville], quand(demande)]}
     />
   );
@@ -40,7 +40,7 @@ export function CarteDemandeClient({ demande, niveau }: Carte<Demande>) {
 /** L'artisan ne voit pas le budget : la carte montre le métier à la place du prix. */
 export function CarteDemandeArtisan({ demande, niveau }: Carte<DemandeArtisan>) {
   const metiers = useMetiers().data;
-  const { id, specialiteId } = demande;
+  const { id, specialiteId, precisionMetier } = demande;
   return (
     <Annonce
       titre={demande.titre}
@@ -48,7 +48,7 @@ export function CarteDemandeArtisan({ demande, niveau }: Carte<DemandeArtisan>) 
       niveau={niveau}
       vignette={<VignetteArtisan demandeId={id} icone={iconeMetier(metiers, specialiteId)} />}
       pastille={<Urgence demande={demande} />}
-      prix={nomMetier(metiers, specialiteId)}
+      prix={nomMetier(metiers, specialiteId, precisionMetier)}
       infos={[['lieu', `${demande.codePostal} ${demande.ville}`], quand(demande)]}
     />
   );

@@ -73,14 +73,29 @@ public class MessagerieService {
     return transaction.executer(
         () -> {
           participer(utilisateurId, commeClient, missionId);
-          MessageMission message =
-              messages
-                  .trouverParId(messageId)
-                  .filter(m -> m.getMissionId().equals(missionId))
-                  .orElseThrow(() -> new RessourceIntrouvableException("Message introuvable"));
+          MessageMission message = trouverDansMission(missionId, messageId);
           message.signaler(utilisateurId, Instant.now());
           return messages.sauvegarder(message);
         });
+  }
+
+  /** Supprimer le message de l'autre est refuse (400). Permis aussi une fois la mission finie. */
+  public MessageMission supprimer(
+      Long utilisateurId, boolean commeClient, Long missionId, Long messageId) {
+    return transaction.executer(
+        () -> {
+          participer(utilisateurId, commeClient, missionId);
+          MessageMission message = trouverDansMission(missionId, messageId);
+          message.supprimer(utilisateurId, Instant.now());
+          return messages.sauvegarder(message);
+        });
+  }
+
+  private MessageMission trouverDansMission(Long missionId, Long messageId) {
+    return messages
+        .trouverParId(messageId)
+        .filter(message -> message.getMissionId().equals(missionId))
+        .orElseThrow(() -> new RessourceIntrouvableException("Message introuvable"));
   }
 
   private Participation participer(Long utilisateurId, boolean commeClient, Long missionId) {

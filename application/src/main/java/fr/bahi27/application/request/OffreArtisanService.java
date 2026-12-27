@@ -18,6 +18,9 @@ import java.util.List;
 /** Offres de l'artisan connecte : proposer et modifier exigent un profil verifie. */
 public class OffreArtisanService {
 
+  static final String SANS_MOYEN_PAIEMENT =
+      "Choisissez au moins un moyen de paiement dans votre profil avant de proposer une offre";
+
   private final DemandeArtisanService demandeArtisanService;
   private final OffreRepository offreRepository;
   private final Transaction transaction;
@@ -49,6 +52,10 @@ public class OffreArtisanService {
         demandeArtisanService.habilitationVerifiee(artisanUtilisateurId);
     Demande demande = demandeArtisanService.consulter(artisanUtilisateurId, demandeId);
     verifierPeutProposer(demande, habilitation.profilId());
+    // Le client paie l'artisan directement : il doit savoir comment avant d'accepter.
+    if (!habilitation.accepteUnPaiement()) {
+      throw new RegleMetierException(SANS_MOYEN_PAIEMENT);
+    }
     Offre offre = offreRepository.sauvegarder(nouvelleOffre(demandeId, habilitation, commande));
     return new OffreProposee(offre, demande.getClientId());
   }

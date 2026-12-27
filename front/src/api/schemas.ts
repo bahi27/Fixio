@@ -49,21 +49,27 @@ export const schemaAdresse = z.object({
 
 export const schemaCategorie = z.object({ id: identifiant, nom: z.string() });
 
+/** Ce que le client ou l'artisan écrit quand il choisit le métier Autre. */
+const precisionMetier = z.string().nullable().default(null);
+
 export const schemaSpecialite = z.object({
   id: identifiant,
   categorieId: identifiant,
   nom: z.string(),
+  /** Métier général d'une catégorie : le seul que client et artisan choisissent. */
+  generale: z.boolean().default(false),
 });
 
 export const schemaDemande = z.object({
   id: identifiant,
   specialiteId: identifiant,
+  precisionMetier,
   codePostal: z.string(),
   ville: z.string(),
   titre: z.string(),
   description: z.string(),
-  budgetMinCentimes: centimes,
-  budgetMaxCentimes: centimes,
+  budgetMinCentimes: centimes.nullable(),
+  budgetMaxCentimes: centimes.nullable(),
   urgence: schemaUrgence,
   dateInterventionSouhaitee: date,
   statut: statutDemande,
@@ -76,6 +82,7 @@ export const schemaPhoto = z.object({ id: identifiant, nomFichier: z.string() })
 export const schemaDemandeArtisan = z.object({
   id: identifiant,
   specialiteId: identifiant,
+  precisionMetier,
   titre: z.string(),
   description: z.string(),
   urgence: schemaUrgence,
@@ -101,6 +108,10 @@ const offre = z.object({
   creeLe: date,
 });
 
+/** Le client paie l'artisan directement, par l'un des moyens qu'il accepte. */
+export const schemaMoyenPaiement = z.enum(['VIREMENT', 'CARTE_SUR_PLACE', 'ESPECES', 'CHEQUE']);
+const moyensPaiement = z.array(schemaMoyenPaiement).default([]);
+
 export const schemaOffreRecue = offre.extend({
   artisan: z
     .object({
@@ -109,6 +120,7 @@ export const schemaOffreRecue = offre.extend({
       nombreAvis: z.number().int(),
       tarifHoraireIndicatifCentimes: centimes.nullable(),
       villeIntervention: z.string(),
+      moyensPaiement,
     })
     .nullable(),
 });
@@ -127,6 +139,9 @@ export const schemaMission = z.object({
   dateFin: date.nullable(),
   creeLe: date,
   motifAnnulation: z.string().nullable().optional(),
+  /** Paiement direct : ce que le client et l'artisan ont déclaré, une fois la mission terminée. */
+  paiementEnvoyeLe: date.nullable().optional(),
+  paiementRecuLe: date.nullable().optional(),
 });
 
 const adresseMission = z
@@ -140,6 +155,7 @@ export const schemaMissionClient = z.object({
   adresse: adresseMission,
   artisanNomAffichage: z.string().nullable(),
   artisanTelephone: z.string().nullable(),
+  moyensPaiement,
 });
 
 export const schemaMissionArtisan = z.object({
@@ -163,8 +179,10 @@ export const schemaProfilArtisan = z.object({
       specialiteId: identifiant,
       tarifHoraireIndicatifCentimes: centimes,
       anneesExperience: z.number().int(),
+      precisionMetier,
     }),
   ),
+  moyensPaiement,
 });
 
 export const schemaArtisanAVerifier = z.object({
@@ -176,6 +194,7 @@ export const schemaArtisanAVerifier = z.object({
   statutVerification: statutVerification,
   resultatAnnuaire: resultatAnnuaire,
   creeLe: date,
+  specialites: z.array(z.object({ specialiteId: identifiant, precisionMetier })).default([]),
 });
 
 export const schemaDocument = z.object({
@@ -199,12 +218,13 @@ export const schemaDemandeAdmin = z.object({
   id: identifiant,
   clientId: identifiant,
   specialiteId: identifiant,
+  precisionMetier,
   codePostal: z.string(),
   ville: z.string(),
   titre: z.string(),
   description: z.string(),
-  budgetMinCentimes: centimes,
-  budgetMaxCentimes: centimes,
+  budgetMinCentimes: centimes.nullable(),
+  budgetMaxCentimes: centimes.nullable(),
   urgence: schemaUrgence,
   statut: statutDemande,
   masquee: z.boolean(),
@@ -257,6 +277,8 @@ export const schemaMessage = z.object({
   creeLe: date,
   masque: z.boolean(),
   signaleParMoi: z.boolean(),
+  /** Supprimé par son auteur : le serveur n'envoie plus son texte. */
+  supprime: z.boolean().default(false),
 });
 
 export const schemaMessageSignale = z.object({
@@ -419,6 +441,7 @@ export type Photo = z.infer<typeof schemaPhoto>;
 export type DemandeArtisan = z.infer<typeof schemaDemandeArtisan>;
 export type DemandeArtisanDetail = z.infer<typeof schemaDemandeArtisanDetail>;
 export type OffreRecue = z.infer<typeof schemaOffreRecue>;
+export type MoyenPaiement = z.infer<typeof schemaMoyenPaiement>;
 export type OffreArtisan = z.infer<typeof schemaOffreArtisan>;
 export type Mission = z.infer<typeof schemaMission>;
 export type MissionClient = z.infer<typeof schemaMissionClient>;

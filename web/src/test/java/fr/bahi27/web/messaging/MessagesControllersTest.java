@@ -45,7 +45,7 @@ class MessagesControllersTest {
   void le_message_ne_porte_ni_nom_ni_identifiant_de_compte() {
     assertThat(
             Arrays.stream(MessageReponse.class.getRecordComponents()).map(RecordComponent::getName))
-        .containsExactly("id", "deMoi", "contenu", "creeLe", "masque", "signaleParMoi");
+        .containsExactly("id", "deMoi", "contenu", "creeLe", "masque", "signaleParMoi", "supprime");
   }
 
   @Test

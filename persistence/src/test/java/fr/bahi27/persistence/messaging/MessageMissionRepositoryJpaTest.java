@@ -99,6 +99,18 @@ class MessageMissionRepositoryJpaTest {
         .hasMessageContaining("fk_message_mission");
   }
 
+  @Test
+  void unMessageSupprimeEstReluSupprimeEtSansSonTexte() {
+    MessageMission ecrit = ecrire(mission.clientId(), "A effacer", 0);
+    ecrit.supprimer(mission.clientId(), MAINTENANT.plusSeconds(1));
+    repository.sauvegarder(ecrit);
+
+    MessageMission relu = repository.trouverParId(ecrit.getId()).orElseThrow();
+
+    assertThat(relu.getSupprimeLe()).isEqualTo(MAINTENANT.plusSeconds(1));
+    assertThat(relu.getContenu()).isEqualTo(MessageMission.CONTENU_SUPPRIME);
+  }
+
   private MessageMission ecrire(Long auteur, String texte, int secondes) {
     return repository.sauvegarder(
         MessageMission.ecrire(

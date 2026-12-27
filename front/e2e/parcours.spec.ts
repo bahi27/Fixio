@@ -133,14 +133,12 @@ test('le profil vérifié ne demande plus de document', async () => {
   await expect(artisan.getByText('Documents de vérification')).toHaveCount(0);
 });
 
-test('l’artisan active la réception de ses paiements (prestataire simulé en dev)', async () => {
-  await menu(artisan, 'Mes paiements');
-  await expect(titre(artisan, 'Mes paiements')).toBeVisible();
-  await expect(artisan.getByText(/pas encore indiqué où recevoir votre argent/)).toBeVisible();
-  await verifierAccessibilite(artisan);
-  await artisan.getByRole('button', { name: 'Recevoir mes paiements' }).click();
-  await artisan.waitForURL(/retour=1/);
-  await expect(artisan.getByText(/Votre compte est actif/)).toBeVisible();
+test('l’artisan choisit les moyens de paiement qu’il accepte', async () => {
+  await expect(artisan.getByRole('link', { name: 'Mes paiements' })).toHaveCount(0);
+  await artisan.getByLabel('Virement').check();
+  await artisan.getByLabel('Chèque').check();
+  await artisan.getByRole('button', { name: 'Enregistrer', exact: true }).click();
+  await expect(artisan.getByText('Moyens de paiement enregistrés.')).toBeVisible();
   await verifierAccessibilite(artisan);
 });
 
@@ -154,8 +152,7 @@ test('le client publie une demande avec une photo', async () => {
   await client.getByLabel('Titre').fill(titreDemande);
   await client.getByLabel('Métier').selectOption({ index: 1 });
   await client.getByLabel('Description').fill('L’eau coule depuis hier soir.');
-  await client.getByLabel('Budget minimum').fill('80');
-  await client.getByLabel('Budget maximum').fill('150,50');
+  await client.getByLabel('Budget, en euros').fill('150,50');
   await client.getByLabel('Date souhaitée').fill(dans(5));
   await client.getByLabel('Numéro et rue').fill(RUE);
   await client.getByLabel('Code postal').fill('69001');
@@ -217,8 +214,12 @@ test('le client accepte l’offre après confirmation', async () => {
   await client.reload();
   await client.getByRole('link', { name: 'Voir les offres' }).click();
   await verifierAccessibilite(client);
+  await expect(client.getByText('Virement, Chèque')).toBeVisible();
   await client.getByRole('link', { name: `Offre de ${entreprise}` }).click();
   await expect(titre(client, `Offre de ${entreprise}`)).toBeVisible();
+  await expect(
+    client.getByText('Vous payez directement l’artisan. Demandez-lui une facture.'),
+  ).toBeVisible();
   await verifierAccessibilite(client);
   const accepter = client.getByRole('button', { name: `Accepter l’offre de ${entreprise}` });
   await accepter.click();
@@ -251,7 +252,7 @@ test('la mission et les coordonnées sont visibles des deux côtés', async () =
 });
 
 test('client et artisan échangent des messages, jamais des coordonnées', async () => {
-  const champ = artisan.getByLabel('Votre message');
+  const champ = artisan.getByLabel('Votre message', { exact: true });
   await champ.fill(MESSAGE);
   await artisan.getByRole('button', { name: 'Envoyer' }).click();
   await expect(artisan.getByText(MESSAGE)).toBeVisible();
@@ -292,15 +293,11 @@ test('un autre client ne voit ni la demande ni la mission', async ({ browser }) 
   await intrus.context().close();
 });
 
-test('le client paie la mission avant l’intervention (paiement simulé en dev)', async () => {
+test('la mission ne demande aucun paiement en ligne', async () => {
   await client.goto(cheminMission);
-  await client.getByRole('button', { name: /^Payer / }).click();
-  await expect(client.getByText('Paiement reçu. L’artisan peut commencer.')).toBeVisible();
-  await expect(client.getByText('Payé', { exact: true })).toBeVisible();
+  await expect(client.getByText('Virement, Chèque')).toBeVisible();
+  await expect(client.getByRole('button', { name: /^Payer / })).toHaveCount(0);
   await verifierAccessibilite(client);
-
-  await artisan.reload();
-  await expect(artisan.getByText(/Le client a payé/)).toBeVisible();
 });
 
 test('l’artisan mène la mission à son terme', async () => {
@@ -320,25 +317,15 @@ test('l’artisan mène la mission à son terme', async () => {
   await expect(client.getByText('Terminée', { exact: true })).toBeVisible();
 });
 
-test('le client confirme la fin et l’artisan voit son paiement, commission déduite', async () => {
-  await client.getByRole('button', { name: 'Confirmer la fin et payer l’artisan' }).click();
-  await confirmer(client, 'Confirmer la fin et payer l’artisan');
-  await expect(client.getByText('Merci. L’argent revient maintenant à l’artisan.')).toBeVisible();
-  await expect(client.getByText('L’artisan a été payé.')).toBeVisible();
+test('le client déclare avoir payé, l’artisan déclare le paiement reçu', async () => {
+  await client.getByRole('button', { name: 'J’ai payé' }).click();
+  await expect(client.getByText('C’est noté : vous avez payé.')).toBeVisible();
   await verifierAccessibilite(client);
 
-  await menu(artisan, 'Mes paiements');
-  await artisan.getByRole('link', { name: 'Paiements des clients' }).click();
-  await expect(titre(artisan, 'Paiements des clients')).toBeVisible();
-  await expect(artisan.getByText('Fin confirmée', { exact: true })).toBeVisible();
-  await verifierAccessibilite(artisan);
-
-  await menu(artisan, 'Mes paiements');
-  await expect(artisan.getByText('Versé', { exact: true })).toBeVisible();
-  await expect(artisan.getByText(/^108,00/)).toBeVisible();
-  await artisan.getByRole('link', { name: /Mission n°/ }).click();
-  await expect(titre(artisan, titreDemande)).toBeVisible();
-  await expect(artisan.getByText(/^12,00/)).toBeVisible();
+  await artisan.reload();
+  await expect(artisan.getByText('Le client indique avoir payé.')).toBeVisible();
+  await artisan.getByRole('button', { name: 'Paiement reçu' }).click();
+  await expect(artisan.getByText('C’est noté : paiement reçu.')).toBeVisible();
   await verifierAccessibilite(artisan);
 });
 

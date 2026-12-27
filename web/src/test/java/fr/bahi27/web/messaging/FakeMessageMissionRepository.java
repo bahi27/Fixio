@@ -66,6 +66,7 @@ public class FakeMessageMissionRepository implements MessageMissionRepository {
         m.getCreeLe(),
         m.getSignaleLe(),
         m.getClasseLe(),
-        m.getMasqueLe());
+        m.getMasqueLe(),
+        m.getSupprimeLe());
   }
 }

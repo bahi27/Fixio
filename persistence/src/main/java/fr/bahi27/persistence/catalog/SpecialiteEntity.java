@@ -24,6 +24,9 @@ public class SpecialiteEntity {
 
   private String description;
 
+  @Column(nullable = false)
+  private boolean generale;
+
   @Column(name = "cree_le", nullable = false)
   private Instant creeLe;
 
@@ -39,12 +42,14 @@ public class SpecialiteEntity {
       Long categorieId,
       String nom,
       String description,
+      boolean generale,
       Instant creeLe,
       Instant modifieLe) {
     this.id = id;
     this.categorieId = categorieId;
     this.nom = nom;
     this.description = description;
+    this.generale = generale;
     this.creeLe = creeLe;
     this.modifieLe = modifieLe;
   }
@@ -71,5 +76,9 @@ public class SpecialiteEntity {
 
   public Instant getModifieLe() {
     return modifieLe;
+  }
+
+  public boolean isGenerale() {
+    return generale;
   }
 }

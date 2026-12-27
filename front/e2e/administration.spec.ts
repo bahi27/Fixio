@@ -33,9 +33,6 @@ for (const [menu, onglet, titre] of [
   ['Demandes', null, 'Demandes'],
   ['Demandes', 'Offres', 'Offres'],
   ['Demandes', 'Missions', 'Missions'],
-  ['Paiements', null, 'Paiements'],
-  ['Paiements', 'Versements', 'Versements'],
-  ['Paiements', 'Comptes de versement', 'Comptes de versement'],
   ['Journal', null, 'Journal'],
 ] as const) {
   test(`l’écran « ${titre} » est accessible`, async () => {

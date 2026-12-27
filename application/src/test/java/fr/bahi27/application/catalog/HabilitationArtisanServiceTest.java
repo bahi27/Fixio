@@ -9,6 +9,7 @@ import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -68,7 +69,8 @@ class HabilitationArtisanServiceTest {
     List<ArtisanPublic> pourAutre = service.consulterArtisansPublics(List.of(profilId, 99L), 2L);
 
     assertEquals(
-        List.of(new ArtisanPublic(profilId, "Plomberie Durand", 0.0, 0, 4500L, "Lyon")), pourFuite);
+        List.of(new ArtisanPublic(profilId, "Plomberie Durand", 0.0, 0, 4500L, "Lyon", Set.of())),
+        pourFuite);
     assertEquals(1, pourAutre.size());
     assertNull(pourAutre.getFirst().tarifHoraireIndicatifCentimes());
   }

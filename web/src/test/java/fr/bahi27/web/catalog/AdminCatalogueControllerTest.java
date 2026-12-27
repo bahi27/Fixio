@@ -8,6 +8,7 @@ import fr.bahi27.domain.catalog.CategorieMetier;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.web.common.FakeCategorieMetierRepository;
 import fr.bahi27.web.common.FakeSpecialiteRepository;
+import fr.bahi27.web.request.TransactionDirecte;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -24,7 +25,8 @@ class AdminCatalogueControllerTest {
     specialiteRepository = new FakeSpecialiteRepository();
     controller =
         new AdminCatalogueController(
-            new CatalogueService(categorieRepository, specialiteRepository));
+            new CatalogueService(
+                categorieRepository, specialiteRepository, new TransactionDirecte()));
     plomberieId = categorieRepository.sauvegarder(new CategorieMetier("Plomberie", null)).getId();
   }
 

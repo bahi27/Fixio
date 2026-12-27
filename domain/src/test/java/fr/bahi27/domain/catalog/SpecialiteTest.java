@@ -1,8 +1,10 @@
 package fr.bahi27.domain.catalog;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.bahi27.domain.common.RegleMetierException;
 import java.time.Instant;
@@ -13,6 +15,28 @@ class SpecialiteTest {
   @Test
   void refuseUneSpecialiteSansCategorie() {
     assertThrows(RegleMetierException.class, () -> new Specialite(null, "Fuite d'eau", "Urgence"));
+  }
+
+  @Test
+  void leMetierGeneralPorteLeNomDeSaCategorie() {
+    Specialite generale =
+        Specialite.generaleDe(new CategorieMetier(3L, "Serrurerie", "Portes", null, null));
+
+    assertEquals(3L, generale.getCategorieId());
+    assertEquals("Serrurerie", generale.getNom());
+    assertTrue(generale.estGenerale());
+    assertFalse(new Specialite(3L, "Ouverture de porte", null).estGenerale());
+  }
+
+  @Test
+  void seulLeMetierGeneralAutreDemandeUnePrecision() {
+    Specialite autre =
+        Specialite.generaleDe(new CategorieMetier(9L, Specialite.AUTRE, null, null, null));
+
+    assertTrue(autre.estAutre());
+    assertFalse(new Specialite(1L, Specialite.AUTRE, null).estAutre());
+    assertNull(new Specialite(1L, "Fuite d'eau", null).verifierPrecision("ignoree"));
+    assertEquals("Vitrier", autre.verifierPrecision(" Vitrier "));
   }
 
   @Test
