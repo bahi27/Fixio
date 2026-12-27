@@ -28,6 +28,9 @@ export const textes = {
     erreurTitre: 'Page momentanément indisponible',
     erreurAffichage: 'Un problème est survenu. Rechargez la page.',
     etape: (numero: number) => `Étape ${numero} : `,
+    etapeSur: (numero: number, total: number) => `Étape ${numero} sur ${total}`,
+    retourEtape: 'Retour',
+    continuer: 'Continuer',
   },
   navigation: {
     principale: 'Navigation principale',
@@ -151,6 +154,7 @@ export const textes = {
     secondes: (nombre: number) => `${nombre} seconde${nombre > 1 ? 's' : ''}`,
     minutes: (nombre: number) => `${nombre} minute${nombre > 1 ? 's' : ''}`,
     obligatoire: 'Remplissez ce champ : il est obligatoire.',
+    telephoneArtisan: 'Donnez votre numéro : vos clients pourront vous appeler.',
     choixObligatoire: 'Choisissez une réponse dans la liste.',
     email: 'Saisissez une adresse de la forme nom@exemple.fr.',
     motDePasseCourt: 'Choisissez un mot de passe d’au moins 12 caractères.',
@@ -345,6 +349,8 @@ export const textes = {
     nom: 'Nom',
     telephone: 'Téléphone',
     telephoneAide: 'Transmis seulement à la personne avec qui vous avez une mission.',
+    telephoneAideArtisan:
+      'Vos clients pourront vous appeler. Transmis seulement pendant une mission.',
     email: 'Adresse e-mail',
     motDePasse: 'Mot de passe',
     motDePasseAide: '12 caractères au moins, par exemple une suite de mots.',
@@ -393,9 +399,11 @@ export const textes = {
     precisionMetier: 'Précisez votre besoin',
     description: 'Description',
     descriptionAide: 'Ce qui se passe et ce que vous attendez, sans nom ni téléphone.',
-    etapeBesoin: 'Votre besoin',
-    etapeBudget: 'Budget et date',
-    budget: 'Budget',
+    etapeMetier: 'Quel artisan vous faut-il ?',
+    etapeProbleme: 'Que se passe-t-il ?',
+    etapeQuandOu: 'Quand et où ?',
+    suiteMetier: 'Ensuite : votre problème, avec une photo si vous voulez.',
+    suiteProbleme: 'Ensuite : la date et votre adresse.',
     budgetUnique: 'Budget, en euros',
     budgetAide: 'Ce que vous pensez payer, par exemple 120 €.',
     date: 'Date souhaitée',
@@ -574,6 +582,9 @@ export const textes = {
       'Les demandes s’affichent une fois votre profil complété et vérifié par notre équipe.',
     voirProfil: 'Voir mon profil',
     offreTitre: 'Proposer une offre',
+    telephoneAvantOffre:
+      'Avant votre prochaine offre, ajoutez votre numéro : le client que vous aiderez pourra vous appeler. Il ne le voit que pendant la mission.',
+    enregistrerTelephone: 'Enregistrer mon numéro',
     prix: 'Prix, en euros',
     prixAide: 'Le prix total payé par le client : travail, fournitures et déplacement.',
     duree: 'Durée estimée, en heures',
@@ -988,6 +999,8 @@ export const textes = {
   serveur: {
     'Erreur de validation des donnees fournies': 'Certaines informations sont à corriger.',
     'Precisez votre besoin': 'Précisez votre besoin.',
+    'Le telephone est obligatoire pour un artisan':
+      'Donnez votre numéro : vos clients pourront vous appeler.',
     'La precision ne peut pas depasser 100 caracteres': 'La précision fait 100 caractères au plus.',
     'La precision ne doit contenir ni telephone ni email':
       'Pas de téléphone ni d’e-mail dans la précision.',

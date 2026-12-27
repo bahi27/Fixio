@@ -227,7 +227,7 @@ class AdminCatalogueIntegrationTest {
             "/api/auth/inscription",
             """
             {"email":"%s","motDePasse":"%s","nom":"Test","prenom":"Compte",
-             "telephone":null,"role":"%s"}
+             "telephone":"0611223344","role":"%s"}
             """
                 .formatted(email, MOT_DE_PASSE, role),
             null);

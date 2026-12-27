@@ -241,7 +241,7 @@ class ProfilArtisanIntegrationTest {
             "POST",
             "/api/auth/inscription",
             """
-            {"email":"%s","motDePasse":"%s","nom":"Dupont","prenom":"Jean","role":"%s"}
+            {"email":"%s","motDePasse":"%s","nom":"Dupont","prenom":"Jean","telephone":"0611223344","role":"%s"}
             """
                 .formatted(email, MOT_DE_PASSE, role),
             null);

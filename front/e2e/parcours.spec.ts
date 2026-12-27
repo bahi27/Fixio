@@ -145,19 +145,22 @@ test('l’artisan choisit les moyens de paiement qu’il accepte', async () => {
 test('le client publie une demande avec une photo', async () => {
   await client.getByRole('banner').getByRole('link', { name: 'Déposer une demande' }).click();
   await expect(titre(client, 'Nouvelle demande')).toBeVisible();
-  await client.getByRole('button', { name: 'Publier la demande' }).click();
+  const continuer = client.getByRole('button', { name: 'Continuer' });
+  await continuer.click();
   await expect(client.getByRole('alert')).toBeFocused();
   await verifierAccessibilite(client);
 
-  await client.getByLabel('Titre').fill(titreDemande);
   await client.getByLabel('Métier').selectOption({ index: 1 });
+  await continuer.click();
+  await client.getByLabel('Titre').fill(titreDemande);
   await client.getByLabel('Description').fill('L’eau coule depuis hier soir.');
+  await client.getByLabel('Photos').setInputFiles(PHOTO);
+  await continuer.click();
   await client.getByLabel('Budget, en euros').fill('150,50');
   await client.getByLabel('Date souhaitée').fill(dans(5));
   await client.getByLabel('Numéro et rue').fill(RUE);
   await client.getByLabel('Code postal').fill('69001');
   await client.getByLabel('Ville').fill('Lyon');
-  await client.getByLabel('Photos').setInputFiles(PHOTO);
   await client.getByRole('button', { name: 'Publier la demande' }).click();
 
   await expect(client.getByText('Votre demande est publiée.')).toBeVisible();

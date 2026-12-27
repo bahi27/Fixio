@@ -5,8 +5,8 @@ import { jourDans } from '../format';
 import { textes } from '../textes';
 import { Champ, ChampListe, ChampLong } from './Champ';
 import { ChampMetier } from './ChampMetier';
+import { ChampPhotos } from './ChampPhotos';
 import { Donnees } from './Donnees';
-import { Etape } from './Etape';
 import { useMetiers } from './metiers';
 
 const { nouvelleDemande: t } = textes;
@@ -23,7 +23,8 @@ function useChoixDAvance() {
   };
 }
 
-function MetierDuBesoin() {
+/** Étape 1 : le métier de l'artisan qu'il faut. */
+export function MetierDuBesoin() {
   const metiers = useMetiers();
   const choix = useChoixDAvance();
   return (
@@ -41,24 +42,29 @@ function MetierDuBesoin() {
   );
 }
 
-export function ChampsBesoin() {
+/** Étape 2 : le problème, avec ses mots, et des photos si on veut. */
+export function ChampsProbleme() {
   return (
-    <Etape numero={1} titre={t.etapeBesoin}>
+    <>
       <Champ nom="titre" etiquette={t.champTitre} aide={t.champTitreAide} maxLength={120} />
-      <MetierDuBesoin />
       <ChampLong
         nom="description"
         etiquette={t.description}
         aide={t.descriptionAide}
         maxLength={5000}
       />
-    </Etape>
+      <ChampPhotos />
+    </>
   );
 }
 
-export function ChampsBudget() {
+/** Étape 3 : quand, où, et le budget, facultatif. */
+export function ChampsQuandEtOu(proprietes: ChoixAdresse) {
   return (
-    <Etape numero={2} titre={t.etapeBudget}>
+    <>
+      <ChampDate />
+      <ChampUrgence />
+      <ChampsAdresse {...proprietes} />
       <Champ
         nom="budgetCentimes"
         etiquette={t.budgetUnique}
@@ -66,9 +72,7 @@ export function ChampsBudget() {
         inputMode="decimal"
         facultatif
       />
-      <ChampDate />
-      <ChampUrgence />
-    </Etape>
+    </>
   );
 }
 
@@ -102,13 +106,14 @@ interface ChoixAdresse {
   surChoix: (valeur: string) => void;
 }
 
-export function ChampsAdresse(proprietes: ChoixAdresse) {
+function ChampsAdresse(proprietes: ChoixAdresse) {
   return (
-    <Etape numero={3} titre={t.adresse}>
+    <fieldset className="groupe-adresse">
+      <legend>{t.adresse}</legend>
       <p className="discret">{t.adresseAide}</p>
       {proprietes.adresses.length > 0 && <AdressesConnues {...proprietes} />}
       {proprietes.choisie === NOUVELLE && <SaisieAdresse />}
-    </Etape>
+    </fieldset>
   );
 }
 

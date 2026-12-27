@@ -38,7 +38,7 @@ export function useFormulaire<S extends z.ZodType>(
   return { erreurs: surChamps ? serveur : saisie, generale, enCours: envoi.isPending, soumettre };
 }
 
-function lireChamps(formulaire: HTMLFormElement): Record<string, unknown> {
+export function lireChamps(formulaire: HTMLFormElement): Record<string, unknown> {
   const donnees = new FormData(formulaire);
   const noms = [...new Set(donnees.keys())];
   return Object.fromEntries(
@@ -49,7 +49,7 @@ function lireChamps(formulaire: HTMLFormElement): Record<string, unknown> {
   );
 }
 
-function erreursParChamp(erreur: z.ZodError): Erreurs {
+export function erreursParChamp(erreur: z.ZodError): Erreurs {
   const erreurs: Erreurs = {};
   for (const { path, message } of erreur.issues) erreurs[String(path[0])] ??= message;
   return erreurs;

@@ -8,11 +8,14 @@ import type { AdressesCreees, Resultat } from '../api/creationDemande';
 import { schemaUrgence } from '../api/schemas';
 import type { Adresse } from '../api/schemas';
 import { useAnnoncer } from '../composants/annonce';
-import { ChampPhotos } from '../composants/ChampPhotos';
-import { ChampsAdresse, ChampsBesoin, ChampsBudget, NOUVELLE } from '../composants/ChampsDemande';
+import {
+  ChampsProbleme,
+  ChampsQuandEtOu,
+  MetierDuBesoin,
+  NOUVELLE,
+} from '../composants/ChampsDemande';
 import { Donnees } from '../composants/Donnees';
-import { Etape } from '../composants/Etape';
-import { Formulaire } from '../composants/Formulaire';
+import { FormulaireEnEtapes } from '../composants/FormulaireEnEtapes';
 import { Page } from '../composants/Page';
 import { useFormulaire } from '../composants/useFormulaire';
 import { choix, eurosFacultatif, jourFutur, photos, precisionMetier, texte } from '../regles';
@@ -21,23 +24,24 @@ import { textes } from '../textes';
 const { nouvelleDemande: t } = textes;
 const PHOTOS_MAX = 5;
 
-const besoin = z.object({
+/** Les trois étapes : le métier ; le problème et ses photos ; la date, l'adresse et le budget. */
+const metier = z.object({ specialiteId: choix, precisionMetier });
+const probleme = z.object({
   titre: texte(120),
-  specialiteId: choix,
-  precisionMetier,
   description: texte(5000),
+  photos: photos.refine((choisies) => choisies.length <= PHOTOS_MAX, { error: t.tropDePhotos }),
+});
+const quand = z.object({
   budgetCentimes: eurosFacultatif,
   dateInterventionSouhaitee: jourFutur('12:00'),
   urgence: schemaUrgence,
-  photos: photos.refine((choisies) => choisies.length <= PHOTOS_MAX, { error: t.tropDePhotos }),
 });
+const adresseConnue = quand.extend({ adresseId: choix });
+const nouvelleAdresse = quand.extend({ rue: texte(200), codePostal: texte(20), ville: texte(100) });
 
-const avecAdresseConnue = besoin.extend({ adresseId: choix });
-const avecNouvelleAdresse = besoin.extend({
-  rue: texte(200),
-  codePostal: texte(20),
-  ville: texte(100),
-});
+const besoin = metier.extend(probleme.shape);
+const avecAdresseConnue = besoin.extend(adresseConnue.shape);
+const avecNouvelleAdresse = besoin.extend(nouvelleAdresse.shape);
 
 type Valeurs = z.output<typeof avecAdresseConnue> | z.output<typeof avecNouvelleAdresse>;
 
@@ -56,17 +60,19 @@ function FormulaireDemande({ adresses }: { adresses: Adresse[] }) {
   const creer = useCreation();
   const schema = choisie === NOUVELLE ? avecNouvelleAdresse : avecAdresseConnue;
   const etat = useFormulaire<typeof avecAdresseConnue | typeof avecNouvelleAdresse>(schema, creer);
-  return (
-    <Formulaire etat={etat} envoi={t.envoyer}>
-      <ChampsBesoin />
-      <ChampsBudget />
-      <ChampsAdresse adresses={adresses} choisie={choisie} surChoix={setChoisie} />
-      <Etape numero={4} titre={t.photos}>
-        <ChampPhotos />
-      </Etape>
-    </Formulaire>
-  );
+  const etapes = etapesDemande({ adresses, choisie, surChoix: setChoisie });
+  return <FormulaireEnEtapes etat={etat} etapes={etapes} envoi={t.envoyer} />;
 }
+
+const etapesDemande = (adresse: Parameters<typeof ChampsQuandEtOu>[0]) => [
+  { titre: t.etapeMetier, schema: metier, contenu: <MetierDuBesoin />, suite: t.suiteMetier },
+  { titre: t.etapeProbleme, schema: probleme, contenu: <ChampsProbleme />, suite: t.suiteProbleme },
+  {
+    titre: t.etapeQuandOu,
+    schema: adresse.choisie === NOUVELLE ? nouvelleAdresse : adresseConnue,
+    contenu: <ChampsQuandEtOu {...adresse} />,
+  },
+];
 
 function useCreation() {
   const naviguer = useNavigate();

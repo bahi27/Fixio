@@ -31,10 +31,7 @@ public class InscriptionService {
   }
 
   private Utilisateur creer(InscriptionCommand commande) {
-    if (commande.role() != Role.CLIENT && commande.role() != Role.ARTISAN) {
-      throw new RegleMetierException(
-          "Seuls les roles CLIENT et ARTISAN sont accessibles a l'inscription");
-    }
+    validerRoleEtTelephone(commande);
     RegleMotDePasse.valider(commande.motDePasse());
     Utilisateur utilisateur =
         new Utilisateur(
@@ -48,5 +45,17 @@ public class InscriptionService {
       throw new RegleMetierException("Cet email est deja utilise");
     }
     return utilisateurRepository.sauvegarder(utilisateur);
+  }
+
+  /** Le client peut taire son numero ; l'artisan le donne, pour que son client puisse l'appeler. */
+  private static void validerRoleEtTelephone(InscriptionCommand commande) {
+    if (commande.role() != Role.CLIENT && commande.role() != Role.ARTISAN) {
+      throw new RegleMetierException(
+          "Seuls les roles CLIENT et ARTISAN sont accessibles a l'inscription");
+    }
+    boolean sansTelephone = commande.telephone() == null || commande.telephone().isBlank();
+    if (commande.role() == Role.ARTISAN && sansTelephone) {
+      throw new RegleMetierException("Le telephone est obligatoire pour un artisan");
+    }
   }
 }

@@ -60,9 +60,35 @@ class InscriptionServiceTest {
     Utilisateur cree =
         inscriptionService.inscrire(
             new InscriptionCommand(
-                "artisan@exemple.fr", "motdepasse-solide", "Martin", "Luc", null, Role.ARTISAN));
+                "artisan@exemple.fr",
+                "motdepasse-solide",
+                "Martin",
+                "Luc",
+                "0611223344",
+                Role.ARTISAN));
 
     assertEquals(Role.ARTISAN, cree.getRole());
+  }
+
+  @Test
+  void un_artisan_ne_s_inscrit_pas_sans_telephone() {
+    for (String telephone : new String[] {null, "  "}) {
+      InscriptionCommand commande =
+          new InscriptionCommand(
+              "artisan@exemple.fr", "motdepasse-solide", "Martin", "Luc", telephone, Role.ARTISAN);
+
+      assertThrows(RegleMetierException.class, () -> inscriptionService.inscrire(commande));
+    }
+  }
+
+  @Test
+  void un_client_s_inscrit_sans_telephone() {
+    Utilisateur cree =
+        inscriptionService.inscrire(
+            new InscriptionCommand(
+                "client@exemple.fr", "motdepasse-solide", "Martin", "Luc", null, Role.CLIENT));
+
+    assertEquals(Role.CLIENT, cree.getRole());
   }
 
   @Test

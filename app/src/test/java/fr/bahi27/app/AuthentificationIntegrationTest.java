@@ -96,12 +96,26 @@ class AuthentificationIntegrationTest {
   }
 
   @Test
+  void un_artisan_sans_telephone_n_est_pas_inscrit() throws Exception {
+    HttpResponse<String> response =
+        poster(
+            "/api/auth/inscription",
+            """
+            {"email":"artisan.muet@exemple.fr","motDePasse":"motdepasse-solide",
+             "nom":"Dupont","prenom":"Jean","telephone":null,"role":"ARTISAN"}
+            """);
+
+    assertThat(response.statusCode()).isEqualTo(400);
+    assertThat(response.body()).contains("telephone est obligatoire");
+  }
+
+  @Test
   void connecte_avec_les_bons_identifiants_et_delivre_un_jeton() throws Exception {
     poster(
         "/api/auth/inscription",
         """
         {"email":"connexion@exemple.fr","motDePasse":"motdepasse-solide",
-         "nom":"Dupont","prenom":"Jean","telephone":null,"role":"ARTISAN"}
+         "nom":"Dupont","prenom":"Jean","telephone":"0611223344","role":"ARTISAN"}
         """);
 
     HttpResponse<String> response =

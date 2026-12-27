@@ -97,3 +97,8 @@ export async function supprimerCompte(motDePasse: string): Promise<void> {
 
 /** Téléchargé par un simple lien : le cookie de session part avec la requête. */
 export const CHEMIN_EXPORT = '/api/utilisateurs/moi/export';
+
+/** Nom, prénom et téléphone ; l'adresse e-mail envoyée reste celle du compte. */
+export const modifierIdentite = (
+  identite: Pick<Utilisateur, 'email' | 'nom' | 'prenom' | 'telephone'>,
+) => appeler('PUT', '/api/utilisateurs/moi', { schema: schemaUtilisateur, corps: identite });

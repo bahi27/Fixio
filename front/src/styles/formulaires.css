@@ -265,3 +265,71 @@ fieldset > .champ:last-child {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* Formulaire en étapes : « Retour », « Étape 2 sur 3 » et la barre, puis une question par écran. */
+
+.formulaire-etapes > section > h2 {
+  margin: 0 0 var(--espace-2);
+  font-size: var(--taille-titre);
+}
+
+.avancement-etapes {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--espace-1);
+  color: var(--couleur-texte-secondaire);
+}
+
+.barre-etapes {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-auto-flow: column;
+  gap: 0.25rem;
+}
+
+.barre-etapes span {
+  height: 0.375rem;
+  border-radius: var(--rayon-pilule);
+  background: var(--couleur-bordure);
+}
+
+.barre-etapes .faite {
+  background: var(--couleur-marque);
+}
+
+.lien-retour {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  justify-self: start;
+  min-height: var(--hauteur-bouton);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--couleur-marque-survol);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.formulaire-etapes > .bouton-principal {
+  width: 100%;
+}
+
+.suite-etape {
+  margin: 0;
+  text-align: center;
+  color: var(--couleur-texte-secondaire);
+}
+
+.groupe-adresse {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.groupe-adresse legend {
+  margin-bottom: 0.25rem;
+  font-weight: 700;
+}

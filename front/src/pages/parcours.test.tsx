@@ -114,6 +114,20 @@ describe('formulaires', () => {
     expect(document.activeElement).toBe(champ);
   });
 
+  it('le téléphone est obligatoire pour un artisan, facultatif pour un client', async () => {
+    fauxServeur({ [SESSION]: visiteur });
+    ouvrirSite('/inscription?role=artisan');
+    await titre(textes.inscription.titre);
+    cliquer(textes.inscription.envoyer);
+    const telephone = await screen.findByLabelText(/^Téléphone/);
+    expect(telephone.getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getAllByText(textes.erreurs.telephoneArtisan).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('radio', { name: new RegExp(textes.inscription.client) }));
+    cliquer(textes.inscription.envoyer);
+    await waitFor(() => expect(screen.queryByText(textes.erreurs.telephoneArtisan)).toBeNull());
+    expect(screen.getByLabelText(/^Téléphone/).getAttribute('aria-invalid')).not.toBe('true');
+  });
+
   it('range l’erreur du serveur sous son champ', async () => {
     const champs = [{ field: 'email', message: "L'email n'est pas valide" }];
     fauxServeur({
