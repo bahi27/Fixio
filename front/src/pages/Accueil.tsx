@@ -6,21 +6,17 @@ import { TuilesMetiers } from '../composants/TuilesMetiers';
 import { useTitrePage } from '../composants/useTitrePage';
 import { textes } from '../textes';
 import { AccueilAdmin } from './AccueilAdmin';
+import { AccueilArtisan } from './AccueilArtisan';
+import { AccueilClient } from './AccueilClient';
 import { BandeauArtisan, ConfianceEtQuestions, Etapes } from './AccueilSections';
-import { DernieresArtisan, DernieresClient } from './DernieresDemandes';
 
 const { accueil: t } = textes;
 
-/** L'artisan et l'administration arrivent sur leur travail ; les autres, sur la présentation. */
+/** Chaque personne connectée arrive sur son travail ; un visiteur, sur la présentation. */
 export function Accueil() {
   const role = useSession().data?.role;
-  if (role === 'ARTISAN') {
-    return (
-      <Page titre={t.titreArtisan}>
-        <DernieresArtisan />
-      </Page>
-    );
-  }
+  if (role === 'CLIENT') return <AccueilClient />;
+  if (role === 'ARTISAN') return <AccueilArtisan />;
   if (role === 'ADMIN') {
     return (
       <Page titre={t.titreAdmin}>
@@ -28,19 +24,18 @@ export function Accueil() {
       </Page>
     );
   }
-  return <Presentation connecte={role === 'CLIENT'} />;
+  return <Presentation />;
 }
 
-/** Un client déjà inscrit connaît le service : il retrouve ses demandes à la place des explications. */
-function Presentation({ connecte }: { connecte: boolean }) {
-  return (
-    <div className="accueil">
-      <HautDePage />
-      <TuilesMetiers />
-      {connecte ? <DernieresClient /> : <Explications />}
-    </div>
-  );
-}
+const Presentation = () => (
+  <div className="accueil">
+    <HautDePage />
+    <TuilesMetiers />
+    <Etapes />
+    <ConfianceEtQuestions />
+    <BandeauArtisan />
+  </div>
+);
 
 function HautDePage() {
   const titre = useTitrePage(t.titre);
@@ -62,14 +57,6 @@ function HautDePage() {
     </section>
   );
 }
-
-const Explications = () => (
-  <>
-    <Etapes />
-    <ConfianceEtQuestions />
-    <BandeauArtisan />
-  </>
-);
 
 const Gratuit = () => (
   <p className="accueil-gratuit avec-icone">

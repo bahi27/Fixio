@@ -483,6 +483,18 @@ export const textes = {
     message: 'Message de l’artisan',
     sansMessage: 'L’artisan n’a pas ajouté de message.',
     recue: 'Offre reçue',
+    reponses: (nombre: number) =>
+      nombre === 1 ? '1 artisan vous a répondu' : `${nombre} artisans vous ont répondu`,
+    choisirAide: 'Choisissez celui qui vous convient. Vous le paierez directement.',
+    choisir: (artisan: string) => `Choisir ${artisan}`,
+    moinsCher: 'Le moins cher',
+    mieuxNote: 'Le mieux noté',
+    verifieCourt: 'Artisan vérifié',
+    environ: (duree: string) => `Environ ${duree}`,
+    paiement: (moyens: string) => `Paiement : ${moyens}`,
+    votreDemande: 'Votre demande',
+    vers: (date: string) => `Vers le ${date}`,
+    annulerDemande: 'Annuler ma demande',
   },
   missions: {
     annuleeParAdministrateur: (motif: string) =>

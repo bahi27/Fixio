@@ -2,6 +2,8 @@ package fr.bahi27.domain.mission;
 
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 public interface MissionRepository {
@@ -21,4 +23,9 @@ public interface MissionRepository {
   PageResultat<Mission> rechercher(FiltreMissions filtre, PageRequete page);
 
   Mission sauvegarder(Mission mission);
+
+  /** Missions nees de ces offres : une seule requete dans les adaptateurs. */
+  default List<Mission> trouverParOffres(Collection<Long> offreIds) {
+    return offreIds.stream().flatMap(id -> trouverParOffre(id).stream()).toList();
+  }
 }

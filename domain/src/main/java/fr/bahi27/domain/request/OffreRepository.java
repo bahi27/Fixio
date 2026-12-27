@@ -3,6 +3,7 @@ package fr.bahi27.domain.request;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -35,4 +36,17 @@ public interface OffreRepository {
    * RegleMetierException, meme si deux requetes arrivent en meme temps.
    */
   Offre sauvegarder(Offre offre);
+
+  /**
+   * Offres de plusieurs demandes, pour un ecran qui les resume. Les adaptateurs les lisent en une
+   * seule requete ; cette version par defaut sert aux depots en memoire des tests.
+   */
+  default List<Offre> trouverParDemandes(Collection<Long> demandeIds) {
+    return demandeIds.stream().flatMap(id -> trouverParDemande(id).stream()).toList();
+  }
+
+  /** Plusieurs offres d'un coup ; meme remarque que trouverParDemandes. */
+  default List<Offre> trouverParIds(Collection<Long> ids) {
+    return ids.stream().flatMap(id -> trouverParId(id).stream()).toList();
+  }
 }

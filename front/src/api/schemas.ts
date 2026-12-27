@@ -123,6 +123,8 @@ export const schemaOffreRecue = offre.extend({
       tarifHoraireIndicatifCentimes: centimes.nullable(),
       villeIntervention: z.string(),
       moyensPaiement,
+      /** Photo de profil : le client la voit parce qu'il a reçu cette offre. */
+      photo: z.string().nullable().default(null),
     })
     .nullable(),
 });
@@ -185,6 +187,46 @@ export const schemaProfilArtisan = z.object({
     }),
   ),
   moyensPaiement,
+});
+
+/** Un rendez-vous de l'accueil : titre et ville, jamais l'adresse ni le téléphone. */
+export const schemaRendezVous = z.object({
+  missionId: identifiant,
+  datePlanifiee: date.nullable(),
+  titreDemande: z.string(),
+  ville: z.string(),
+  artisanNomAffichage: z.string().nullable(),
+});
+
+export const schemaDemandeAccueil = z.object({
+  id: identifiant,
+  specialiteId: identifiant,
+  precisionMetier,
+  titre: z.string(),
+  statut: statutDemande,
+  creeLe: date,
+  offresEnAttente: z.number().int(),
+  prixMinCentimes: centimes.nullable(),
+  artisansEnAttente: z.array(z.object({ nomAffichage: z.string() })),
+  mission: z
+    .object({
+      id: identifiant,
+      statut: statutMission,
+      datePlanifiee: date.nullable(),
+      artisanNomAffichage: z.string().nullable(),
+    })
+    .nullable(),
+});
+
+export const schemaAccueilClient = z.object({
+  demandes: z.array(schemaDemandeAccueil),
+  prochainRendezVous: schemaRendezVous.nullable(),
+});
+
+export const schemaAccueilArtisan = z.object({
+  rendezVous: z.array(schemaRendezVous),
+  nouvellesDemandes: z.array(schemaDemandeArtisan),
+  profilVerifie: z.boolean(),
 });
 
 export const schemaArtisanAVerifier = z.object({
@@ -474,3 +516,5 @@ export interface Page<T> {
   taille: number;
   total: number;
 }
+export type RendezVous = z.infer<typeof schemaRendezVous>;
+export type DemandeAccueil = z.infer<typeof schemaDemandeAccueil>;

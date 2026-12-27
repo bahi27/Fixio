@@ -9,6 +9,8 @@ import fr.bahi27.domain.mission.Mission;
 import fr.bahi27.domain.mission.MissionRepository;
 import fr.bahi27.domain.mission.StatutMission;
 import fr.bahi27.persistence.common.FiltresJpa;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -42,6 +44,11 @@ public class MissionRepositoryJpa implements MissionRepository {
   @Override
   public Optional<Mission> trouverParOffre(Long offreId) {
     return springData.findByOffreId(offreId).map(MissionMapper::versDomaine);
+  }
+
+  @Override
+  public List<Mission> trouverParOffres(Collection<Long> offreIds) {
+    return springData.findByOffreIdIn(offreIds).stream().map(MissionMapper::versDomaine).toList();
   }
 
   @Override

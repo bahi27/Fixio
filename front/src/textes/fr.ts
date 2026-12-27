@@ -71,12 +71,44 @@ export const accueil = {
     texte: 'Recevez des demandes près de chez vous. Gratuit et sans commission.',
     bouton: 'Créer mon profil',
   },
-  /* Accueil d'une personne connectée. */
-  titreArtisan: 'Vos prochains chantiers',
   titreAdmin: 'Administration',
-  dernieresClient: 'Vos dernières demandes',
-  dernieresArtisan: 'Dernières demandes disponibles',
-  toutVoir: 'Tout voir',
+  /** Accueil d'une personne connectée : seulement ses vraies données, une information absente est masquée. */
+  connecte: {
+    bonjour: (prenom: string) => `Bonjour ${prenom}`,
+    reponses: (nombre: number) =>
+      nombre === 1 ? '1 artisan vous a répondu' : `${nombre} artisans vous ont répondu`,
+    aPartirDe: (titre: string, prix: string) => `${titre} · à partir de ${prix}`,
+    comparer: 'Comparer et choisir',
+    prochainRendezVous: 'Prochain rendez-vous',
+    heureAvec: (heure: string, nom: string) => `${heure}, avec ${nom}`,
+    ecrire: (nom: string) => `Écrire à ${nom}`,
+    voirDetail: 'Voir le détail',
+    toutesDemandes: 'Toutes vos demandes',
+    voirToutes: 'Voir toutes vos demandes',
+    aucuneDemande:
+      'Vous n’avez pas encore de demande. Décrivez votre problème : les artisans vous répondent avec un prix.',
+    deposee: (quand: string) => `Déposée ${quand}`,
+    avec: (nom: string) => `Avec ${nom}`,
+    etats: {
+      reponses: (nombre: number) => (nombre === 1 ? '1 réponse' : `${nombre} réponses`),
+      attente: 'En attente de réponses',
+      brouillon: 'Brouillon',
+      choisi: 'Artisan choisi',
+      rendezVous: 'Rendez-vous pris',
+      enCours: 'Travaux en cours',
+      terminee: 'Terminée',
+      annulee: 'Annulée',
+    },
+    artisan: {
+      titre: 'Vos prochains rendez-vous',
+      aucunRendezVous: 'Aucun rendez-vous à venir.',
+      aFixer: 'Date à fixer',
+      voirMission: 'Voir la mission',
+      nouvelles: 'Nouvelles demandes près de chez vous',
+      voirToutes: 'Voir toutes les demandes',
+      aucuneDemande: 'Aucune nouvelle demande dans vos métiers pour le moment.',
+    },
+  },
 } as const;
 
 /** Chaque phrase est tenue par le code : les vérifications sont dans docs/decisions/012-promesses-de-securite.md. */

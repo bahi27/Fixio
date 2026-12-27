@@ -77,18 +77,6 @@ test('les huit tuiles suivent l’ordre fixé, quel que soit l’ordre du catalo
   ]);
 });
 
-test('un client retrouve les tuiles sans les explications', async () => {
-  fauxServeur({
-    'GET /api/auth/session': [200, { utilisateur: utilisateur('CLIENT') }],
-    'GET /api/clients/moi/demandes?page=0': [200, pageDe()],
-    ...CATALOGUE,
-  });
-  ouvrirSite('/');
-  await screen.findByRole('button', { name: /^Menu de / });
-  expect(screen.getByRole('heading', { name: accueil.besoins.titre })).toBeTruthy();
-  expect(screen.queryByRole('heading', { name: accueil.etapes.titre })).toBeNull();
-});
-
 test('le domaine choisi sur l’accueil est présélectionné, seuls les métiers généraux sont proposés', async () => {
   fauxServeur({
     'GET /api/auth/session': [200, { utilisateur: utilisateur('CLIENT') }],
@@ -110,9 +98,6 @@ test('la tuile Autre besoin présélectionne Autre, qui demande de préciser le 
     'GET /api/utilisateurs/moi/adresses': [200, []],
     ...CATALOGUE,
   });
-  ouvrirSite('/');
-  const tuile = await screen.findByRole('link', { name: new RegExp(`^${accueil.besoins.autre}`) });
-  await waitFor(() => expect(tuile.getAttribute('href')).toBe('/demandes/nouvelle?domaine=3'));
   ouvrirSite('/demandes/nouvelle?domaine=3');
   const precision = await screen.findByRole('textbox', {
     name: new RegExp(textes.nouvelleDemande.precisionMetier),

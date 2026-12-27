@@ -1,6 +1,7 @@
 package fr.bahi27.persistence.request;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -12,6 +13,8 @@ interface OffreSpringData
     extends JpaRepository<OffreEntity, Long>, JpaSpecificationExecutor<OffreEntity> {
 
   List<OffreEntity> findByDemandeIdOrderByCreeLeAscIdAsc(Long demandeId);
+
+  List<OffreEntity> findByDemandeIdInOrderByCreeLeAscIdAsc(Collection<Long> demandeIds);
 
   Optional<OffreEntity> findByDemandeIdAndArtisanId(Long demandeId, Long artisanId);
 

@@ -3,6 +3,7 @@ package fr.bahi27.domain.request;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,4 +26,9 @@ public interface DemandeRepository {
 
   /** Identifiants des demandes publiees a expirer (voir Demande.estAExpirer), par lots. */
   List<Long> trouverIdsAExpirer(Instant maintenant, Instant inchangeeDepuis, int limite);
+
+  /** Plusieurs demandes d'un coup : une seule requete dans les adaptateurs. */
+  default List<Demande> trouverParIds(Collection<Long> ids) {
+    return ids.stream().flatMap(id -> trouverParId(id).stream()).toList();
+  }
 }
