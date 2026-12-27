@@ -49,11 +49,6 @@ class SuspensionTest {
   }
 
   @Test
-  void l_email_masque_garde_la_premiere_lettre_et_le_domaine() {
-    assertEquals("j***@exemple.fr", compte(Role.CLIENT).emailMasque());
-  }
-
-  @Test
   void le_filtre_normalise_l_email_et_ignore_les_vides() {
     assertEquals(
         "jeanne@exemple.fr", new FiltreUtilisateurs(null, null, " Jeanne@Exemple.FR ").email());

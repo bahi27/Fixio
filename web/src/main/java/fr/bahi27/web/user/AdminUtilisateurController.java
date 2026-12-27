@@ -29,7 +29,7 @@ public class AdminUtilisateurController {
     this.service = service;
   }
 
-  /** L'email se cherche en entier (insensible a la casse) : la liste ne l'affiche que masque. */
+  /** L'email se cherche en entier (insensible a la casse). */
   @GetMapping
   public PageReponse<UtilisateurAdminReponse> lister(
       @RequestParam(required = false) Role role,
@@ -45,24 +45,26 @@ public class AdminUtilisateurController {
   }
 
   @GetMapping("/{utilisateurId}")
-  public UtilisateurAdminReponse consulter(@PathVariable Long utilisateurId) {
-    return UtilisateurAdminReponse.depuis(service.consulter(utilisateurId));
+  public CompteFicheAdminReponse consulter(
+      HttpServletRequest requete, @PathVariable Long utilisateurId) {
+    return CompteFicheAdminReponse.depuis(
+        service.consulter(ActeurCourant.depuis(requete), utilisateurId));
   }
 
   @PostMapping("/{utilisateurId}/suspension")
-  public UtilisateurAdminReponse suspendre(
+  public CompteFicheAdminReponse suspendre(
       HttpServletRequest requete,
       @PathVariable Long utilisateurId,
       @Valid @RequestBody(required = false) SuspensionRequete corps) {
     String motif = corps == null ? null : corps.motif();
-    return UtilisateurAdminReponse.depuis(
+    return CompteFicheAdminReponse.depuis(
         service.suspendre(ActeurCourant.depuis(requete), utilisateurId, motif));
   }
 
   @PostMapping("/{utilisateurId}/reactivation")
-  public UtilisateurAdminReponse reactiver(
+  public CompteFicheAdminReponse reactiver(
       HttpServletRequest requete, @PathVariable Long utilisateurId) {
-    return UtilisateurAdminReponse.depuis(
+    return CompteFicheAdminReponse.depuis(
         service.reactiver(ActeurCourant.depuis(requete), utilisateurId));
   }
 }

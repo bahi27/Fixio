@@ -10,6 +10,8 @@ public enum ActionAudit {
   DOCUMENT_PURGE(CibleAudit.DOCUMENT),
   UTILISATEUR_SUSPENDU(CibleAudit.UTILISATEUR),
   UTILISATEUR_REACTIVE(CibleAudit.UTILISATEUR),
+  /** Fiche d'un compte ouverte par l'administration : elle montre ses coordonnees. */
+  COMPTE_CONSULTE(CibleAudit.UTILISATEUR),
   COMPTE_SUPPRIME(CibleAudit.UTILISATEUR),
   DEMANDE_MASQUEE(CibleAudit.DEMANDE),
   DEMANDE_DEMASQUEE(CibleAudit.DEMANDE),

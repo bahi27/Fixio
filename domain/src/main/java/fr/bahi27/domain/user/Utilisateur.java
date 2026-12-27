@@ -241,12 +241,6 @@ public class Utilisateur {
     modifieLe = maintenant;
   }
 
-  /** Email lisible par l'administrateur sans etre recopiable : premiere lettre et domaine. */
-  public String emailMasque() {
-    int arobase = email.indexOf('@');
-    return email.charAt(0) + "***" + email.substring(arobase);
-  }
-
   public void desactiver() {
     this.statut = StatutUtilisateur.DESACTIVE;
     this.modifieLe = Instant.now();

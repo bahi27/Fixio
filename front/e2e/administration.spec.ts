@@ -51,27 +51,27 @@ for (const [menu, onglet, titre] of [
   });
 }
 
-test('un compte se retrouve par son e-mail complet, la suspension demande confirmation', async () => {
+test('un compte se retrouve par son e-mail, sa fiche montre ses coordonnées', async () => {
   await admin.goto('/admin/comptes');
   await admin.getByLabel('Adresse e-mail complète').fill(dominique.email);
   await admin.getByRole('button', { name: 'Filtrer' }).click();
   await expect(admin).toHaveURL(/email=/);
-  const masque = `${dominique.email[0]}***@exemple.fr`;
-  // Attendre la liste filtrée : la liste complète peut contenir d'autres comptes « d*** ».
-  await expect(admin.getByRole('heading', { name: masque })).toHaveCount(1);
-  await expect(admin.getByText(dominique.email)).toHaveCount(0);
-  await admin.getByRole('link', { name: masque }).click();
-  await expect(admin.getByRole('heading', { level: 1, name: masque })).toBeVisible();
-  await admin.getByRole('button', { name: `Suspendre ${masque}` }).click();
+  const email = dominique.email;
+  await expect(admin.getByRole('heading', { name: email })).toHaveCount(1);
+  await admin.getByRole('link', { name: email }).click();
+  await expect(admin.getByText(`${dominique.prenom} ${dominique.nom}`)).toBeVisible();
+  await expect(admin.getByRole('heading', { level: 1, name: email })).toBeVisible();
+  await admin.getByRole('button', { name: `Suspendre ${email}` }).click();
   const fenetre = admin.getByRole('dialog');
   await expect(fenetre).toBeVisible();
   await verifierAccessibilite(admin);
   await fenetre.getByRole('button', { name: 'Suspendre' }).click();
-  await expect(admin.getByText(`${masque} est suspendu.`)).toBeVisible();
-  await admin.getByRole('button', { name: `Réactiver ${masque}` }).click();
-  await expect(admin.getByText(`${masque} est réactivé.`)).toBeVisible();
+  await expect(admin.getByText(`${email} est suspendu.`)).toBeVisible();
+  await admin.getByRole('button', { name: `Réactiver ${email}` }).click();
+  await expect(admin.getByText(`${email} est réactivé.`)).toBeVisible();
   await admin.getByRole('heading', { name: 'Historique' }).click();
   await expect(admin.getByText('Compte réactivé')).toBeVisible();
+  await expect(admin.getByText('Fiche du compte consultée').first()).toBeVisible();
   await verifierAccessibilite(admin);
 });
 

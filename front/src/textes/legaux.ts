@@ -65,6 +65,7 @@ export const CONFIDENTIALITE: readonly Section[] = [
       'Compte : adresse e-mail, nom, prénom, téléphone facultatif, mot de passe (conservé haché, jamais en clair). Finalité : fournir le service de mise en relation (exécution du contrat).',
       'Demandes et missions : description des travaux, photos (sans information de localisation), adresse d’intervention. L’adresse complète et le téléphone ne sont transmis à l’artisan qu’après acceptation de son offre.',
       'Artisans : SIRET, nom affiché, documents de vérification (supprimés au plus tard 7 jours après la décision de l’administrateur).',
+      'Administration : l’administrateur voit les coordonnées d’un compte (e-mail, nom, prénom, téléphone) pour la modération et le support. Chaque ouverture d’une fiche est inscrite au journal. Il ne voit jamais le mot de passe.',
       'Sécurité : journal des actions sensibles des administrateurs, avec l’adresse IP, conservée 90 jours.',
     ],
   ],

@@ -21,6 +21,7 @@ afterEach(cleanup);
 
 const artisan = {
   id: 9,
+  utilisateurId: 4,
   nomAffichage: 'Plomberie Haute',
   numeroSiret: '73282932000074',
   villeIntervention: 'Lyon',
@@ -73,7 +74,10 @@ describe('vérification des artisans', () => {
 describe('comptes', () => {
   const compte = (id: number, role: string, statut: string) => ({
     id,
-    emailMasque: `c${id}***@exemple.fr`,
+    email: `c${id}@exemple.fr`,
+    nom: 'Martin',
+    prenom: 'Léa',
+    telephone: null,
     role,
     statut,
     creeLe: date,
@@ -104,7 +108,7 @@ describe('comptes', () => {
       'GET /api/admin/utilisateurs?statut=SUSPENDU&page=0': [200, pageDe()],
     });
     ouvrirSite('/admin/comptes');
-    const lien = await screen.findByRole('link', { name: 'c2***@exemple.fr' });
+    const lien = await screen.findByRole('link', { name: 'c2@exemple.fr' });
     expect(lien.getAttribute('href')).toBe('/admin/comptes/2');
     fireEvent.change(screen.getByLabelText(admin.statut), { target: { value: 'SUSPENDU' } });
     cliquer(admin.filtrer);
@@ -118,9 +122,9 @@ describe('comptes', () => {
       'POST /api/admin/utilisateurs/2/suspension': [200, compte(2, 'CLIENT', 'SUSPENDU')],
     });
     ouvrirSite('/admin/comptes/2');
-    await screen.findByRole('heading', { name: 'c2***@exemple.fr' });
-    cliquer(comptes.suspendreNom('c2***@exemple.fr'));
-    const dialogue = fenetre(comptes.suspendreTitre('c2***@exemple.fr'));
+    await screen.findByRole('heading', { name: 'c2@exemple.fr' });
+    cliquer(comptes.suspendreNom('c2@exemple.fr'));
+    const dialogue = fenetre(comptes.suspendreTitre('c2@exemple.fr'));
     fireEvent.click(dialogue.getByRole('button', { name: comptes.suspendre, hidden: true }));
     await waitFor(() => expect(appels.some(({ methode }) => methode === 'POST')).toBe(true));
     expect(appels.find(({ methode }) => methode === 'POST')?.corps).toEqual({ motif: null });
@@ -128,12 +132,20 @@ describe('comptes', () => {
     expect(screen.getByText(textes.detail.compte(1))).toBeTruthy();
   });
 
+  it('montre les coordonnées du compte en clair sur sa fiche', async () => {
+    fauxServeur(compteOuvert(2, 'CLIENT', 'ACTIF'));
+    ouvrirSite('/admin/comptes/2');
+    await screen.findByRole('heading', { name: 'c2@exemple.fr' });
+    expect(screen.getByText('Léa Martin')).toBeTruthy();
+    expect(screen.getByText(comptes.sansTelephone)).toBeTruthy();
+  });
+
   it('ne propose pas de suspendre un administrateur', async () => {
     fauxServeur(compteOuvert(3, 'ADMIN', 'ACTIF'));
     ouvrirSite('/admin/comptes/3');
-    await screen.findByRole('heading', { name: 'c3***@exemple.fr' });
+    await screen.findByRole('heading', { name: 'c3@exemple.fr' });
     expect(
-      screen.queryByRole('button', { name: comptes.suspendreNom('c3***@exemple.fr') }),
+      screen.queryByRole('button', { name: comptes.suspendreNom('c3@exemple.fr') }),
     ).toBeNull();
   });
 });
@@ -168,6 +180,7 @@ describe('profil artisan refusé', () => {
   it('montre le motif, ses documents, et demande un nouvel examen', async () => {
     const profil = {
       id: 9,
+      utilisateurId: 4,
       nomAffichage: 'Plomberie Haute',
       numeroSiret: '73282932000074',
       villeIntervention: 'Lyon',

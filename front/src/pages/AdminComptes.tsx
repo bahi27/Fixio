@@ -31,7 +31,7 @@ export function AdminComptes() {
 
 const Carte = ({ compte }: { compte: Compte }) => (
   <CarteResume
-    titre={compte.emailMasque}
+    titre={compte.email}
     lien={`/admin/comptes/${compte.id}`}
     statut={compte.statut}
     lignes={[

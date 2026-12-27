@@ -134,6 +134,7 @@ describe('formulaires', () => {
 it('explique un conflit en haut de la page et relit la page', async () => {
   const artisan = {
     id: 9,
+    utilisateurId: 4,
     nomAffichage: 'Plomberie Haute',
     numeroSiret: '73282932000074',
     villeIntervention: 'Lyon',

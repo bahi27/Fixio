@@ -62,12 +62,12 @@ class AdminUtilisateurControllerTest {
   }
 
   @Test
-  void la_liste_n_expose_que_l_email_masque() {
+  void la_liste_montre_l_email_en_clair() {
     PageReponse<UtilisateurAdminReponse> page =
         controller.lister(Role.CLIENT, StatutUtilisateur.ACTIF, null, 0, 20);
 
     UtilisateurAdminReponse ligne = page.elements().getFirst();
-    assertEquals("j***@exemple.fr", ligne.emailMasque());
+    assertEquals("jean.dupont@exemple.fr", ligne.email());
     assertEquals(Role.CLIENT, ligne.role());
   }
 
@@ -78,17 +78,43 @@ class AdminUtilisateurControllerTest {
             .map(RecordComponent::getName)
             .toList();
 
-    assertEquals(List.of("id", "emailMasque", "role", "statut", "creeLe"), champs);
+    assertEquals(List.of("id", "email", "role", "statut", "creeLe"), champs);
   }
 
   @Test
-  void le_json_brut_ne_contient_aucune_coordonnee() {
+  void la_liste_ne_contient_ni_nom_ni_telephone_ni_mot_de_passe() {
     String json =
         JsonMapper.builder().build().writeValueAsString(controller.lister(null, null, null, 0, 20));
 
-    for (String interdit : List.of("jean.dupont", "Dupont", "Jean", "0612345678", "hache")) {
+    for (String interdit : List.of("Dupont", "Jean", "0612345678", "hache")) {
       assertFalse(json.contains(interdit), interdit);
     }
+  }
+
+  @Test
+  void la_fiche_montre_les_coordonnees_et_son_ouverture_est_journalisee() {
+    CompteFicheAdminReponse fiche = controller.consulter(requeteAdmin, clientId);
+
+    assertEquals("jean.dupont@exemple.fr", fiche.email());
+    assertEquals("Dupont", fiche.nom());
+    assertEquals("Jean", fiche.prenom());
+    assertEquals("0612345678", fiche.telephone());
+    assertEquals(ActionAudit.COMPTE_CONSULTE, audit.evenements().getFirst().action());
+    assertEquals(clientId, audit.evenements().getFirst().cibleId());
+  }
+
+  @Test
+  void la_fiche_a_exactement_ces_champs_jamais_le_mot_de_passe() {
+    assertEquals(
+        List.of("id", "email", "nom", "prenom", "telephone", "role", "statut", "creeLe"),
+        Arrays.stream(CompteFicheAdminReponse.class.getRecordComponents())
+            .map(RecordComponent::getName)
+            .toList());
+    String json =
+        JsonMapper.builder()
+            .build()
+            .writeValueAsString(controller.consulter(requeteAdmin, clientId));
+    assertFalse(json.contains("hache"));
   }
 
   @Test
@@ -96,7 +122,7 @@ class AdminUtilisateurControllerTest {
     Instant maintenant = Instant.now();
     jetons.sauvegarder(new Jeton(clientId, "empreinte", maintenant, maintenant.plusSeconds(60)));
 
-    UtilisateurAdminReponse reponse =
+    CompteFicheAdminReponse reponse =
         controller.suspendre(requeteAdmin, clientId, new SuspensionRequete("Abus"));
 
     assertEquals(StatutUtilisateur.SUSPENDU, reponse.statut());
@@ -111,7 +137,7 @@ class AdminUtilisateurControllerTest {
     controller.suspendre(requeteAdmin, clientId, null);
     assertNull(audit.evenements().getFirst().detail());
 
-    UtilisateurAdminReponse reponse = controller.reactiver(requeteAdmin, clientId);
+    CompteFicheAdminReponse reponse = controller.reactiver(requeteAdmin, clientId);
 
     assertEquals(StatutUtilisateur.ACTIF, reponse.statut());
   }

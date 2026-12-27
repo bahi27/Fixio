@@ -60,6 +60,17 @@ class AdministrationUtilisateurServiceTest {
   }
 
   @Test
+  void ouvrir_la_fiche_d_un_compte_est_inscrit_au_journal() {
+    Utilisateur fiche = service.consulter(ADMIN, clientId);
+
+    assertEquals("client@exemple.fr", fiche.getEmail());
+    EvenementAudit evenement = audit.evenements().getFirst();
+    assertEquals(ActionAudit.COMPTE_CONSULTE, evenement.action());
+    assertEquals(clientId, evenement.cibleId());
+    assertEquals(1L, evenement.acteurId());
+  }
+
+  @Test
   void reactiver_une_suspension_et_journaliser() {
     service.suspendre(ADMIN, clientId, null);
 
