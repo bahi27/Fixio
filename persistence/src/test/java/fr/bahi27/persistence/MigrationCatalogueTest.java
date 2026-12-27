@@ -92,7 +92,7 @@ class MigrationCatalogueTest {
     assertThat(
             base.queryForObject(
                 "SELECT count(*) FROM specialite WHERE categorie_id = ?", Long.class, chauffage))
-        .isEqualTo(4);
+        .isEqualTo(5); // dont son metier general, ajoute par V26
   }
 
   @Test

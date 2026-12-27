@@ -44,6 +44,11 @@ class MigrationPlusSimpleTest {
             + " SELECT id, 'Plomberie Durand', '73282932000074', 'Lyon', 'lyon', true,"
             + " 'VERIFIE', 0, 0, now(), now() FROM utilisateur",
         new Object[0]);
+    base.update(
+        "INSERT INTO artisan_specialite (profil_artisan_id, specialite_id,"
+            + " tarif_horaire_indicatif_centimes, annees_experience, cree_le, modifie_le)"
+            + " SELECT p.id, s.id, 5000, 3, now(), now() FROM profil_artisan p, specialite s"
+            + " WHERE s.nom = 'Fuite d''eau'");
     return base.queryForObject("SELECT id FROM profil_artisan", Long.class);
   }
 
@@ -57,5 +62,22 @@ class MigrationPlusSimpleTest {
             base.queryForObject(
                 "SELECT moyens_paiement FROM profil_artisan WHERE id = ?", String.class, profil))
         .isEmpty();
+  }
+
+  @Test
+  void chaque_categorie_a_un_seul_metier_general_et_les_metiers_precis_restent() {
+    assertThat(
+            base.queryForObject(
+                "SELECT count(*) FROM categorie_metier c WHERE 1 <> (SELECT count(*) FROM"
+                    + " specialite s WHERE s.categorie_id = c.id AND s.generale)",
+                Integer.class))
+        .isZero();
+    assertThat(
+            base.queryForObject(
+                "SELECT s.nom FROM artisan_specialite a JOIN specialite s ON s.id = a.specialite_id"
+                    + " WHERE a.profil_artisan_id = ?",
+                String.class,
+                profil))
+        .isEqualTo("Fuite d'eau");
   }
 }

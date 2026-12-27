@@ -60,7 +60,7 @@ public class ProfilArtisanService {
   public HabilitationArtisan consulterHabilitation(Long utilisateurId) {
     return profilRepository
         .trouverParUtilisateur(utilisateurId)
-        .map(ProfilArtisanService::versHabilitation)
+        .map(this::versHabilitation)
         .orElse(HabilitationArtisan.sansProfil());
   }
 
@@ -96,13 +96,30 @@ public class ProfilArtisanService {
     return null;
   }
 
-  private static HabilitationArtisan versHabilitation(ProfilArtisan profil) {
-    List<Long> specialiteIds = new ArrayList<>();
-    for (ArtisanSpecialite specialite : profil.getSpecialites()) {
-      specialiteIds.add(specialite.getSpecialiteId());
-    }
+  private HabilitationArtisan versHabilitation(ProfilArtisan profil) {
     return new HabilitationArtisan(
-        profil.getId(), profil.estVerifie(), specialiteIds, !profil.getMoyensPaiement().isEmpty());
+        profil.getId(),
+        profil.estVerifie(),
+        metiersVisibles(profil),
+        !profil.getMoyensPaiement().isEmpty());
+  }
+
+  /**
+   * LA regle des metiers, ecrite ici seulement : un artisan voit les demandes de tous les metiers
+   * des categories qu'il a choisies, generaux ou precis. Elle vaut pour la liste des demandes,
+   * l'acces a leur detail et l'envoi d'une offre (HabilitationArtisan).
+   */
+  private List<Long> metiersVisibles(ProfilArtisan profil) {
+    List<Long> siens =
+        profil.getSpecialites().stream().map(ArtisanSpecialite::getSpecialiteId).toList();
+    List<Long> categories =
+        specialiteRepository.trouverParIds(siens).stream()
+            .map(Specialite::getCategorieId)
+            .distinct()
+            .toList();
+    return specialiteRepository.trouverParCategories(categories).stream()
+        .map(Specialite::getId)
+        .toList();
   }
 
   public ProfilArtisan consulter(Long utilisateurId) {

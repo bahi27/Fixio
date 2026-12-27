@@ -55,7 +55,8 @@ class OffreClientServiceTest {
             demandeRepository,
             offreRepository,
             adresseService,
-            new CatalogueService(new FakeCategorieMetierRepository(), specialites),
+            new CatalogueService(
+                new FakeCategorieMetierRepository(), specialites, new TransactionDirecte()),
             transaction);
     service =
         new OffreClientService(

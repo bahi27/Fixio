@@ -249,7 +249,7 @@ class PieceJointeIntegrationTest {
     String autorise = comptes.creerArtisan("pj.autorise@exemple.fr", specialiteId, true);
     String nonVerifie = comptes.creerArtisan("pj.nonverifie@exemple.fr", specialiteId, false);
     String autreSpecialite =
-        comptes.creerArtisan("pj.autre@exemple.fr", comptes.specialite(1), true);
+        comptes.creerArtisan("pj.autre@exemple.fr", comptes.specialiteDUneAutreCategorie(), true);
     String sansProfil = comptes.inscrireEtConnecter("pj.sansprofil@exemple.fr", "ARTISAN");
 
     assertThat(requetes.telecharger(chemin, autorise).statusCode())

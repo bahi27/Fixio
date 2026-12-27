@@ -13,6 +13,7 @@ final class SpecialiteMapper {
         entity.getCategorieId(),
         entity.getNom(),
         entity.getDescription(),
+        entity.isGenerale(),
         entity.getCreeLe(),
         entity.getModifieLe());
   }
@@ -23,6 +24,7 @@ final class SpecialiteMapper {
         specialite.getCategorieId(),
         specialite.getNom(),
         specialite.getDescription(),
+        specialite.estGenerale(),
         specialite.getCreeLe(),
         specialite.getModifieLe());
   }

@@ -1,5 +1,6 @@
 package fr.bahi27.persistence.catalog;
 
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -12,4 +13,6 @@ interface SpecialiteSpringData extends JpaRepository<SpecialiteEntity, Long> {
   Optional<SpecialiteEntity> findByCategorieIdAndNom(Long categorieId, String nom);
 
   Page<SpecialiteEntity> findByCategorieId(Long categorieId, Pageable pageable);
+
+  List<SpecialiteEntity> findByCategorieIdIn(List<Long> categorieIds);
 }

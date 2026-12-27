@@ -305,10 +305,8 @@ test('chaque tuile de l’accueil ouvre le formulaire dans le bon domaine', asyn
   for (const nom of await tuiles.allInnerTexts()) {
     await tuiles.filter({ hasText: nom }).click();
     const metier = page.getByLabel('Métier');
-    const attendu = nom === 'Autre besoin' ? 'Choisir…' : `${nom} : choisissez le travail`;
+    const attendu = nom === 'Autre besoin' ? 'Choisir…' : nom;
     await expect(metier.locator('option:checked')).toHaveText(attendu);
-    if (nom !== 'Autre besoin')
-      await expect(metier.locator('optgroup').first()).toHaveAttribute('label', nom);
     // Retour sans recharger : le serveur accepte 120 requêtes par minute et par compte.
     await page.goBack();
   }
@@ -324,8 +322,8 @@ test('la recherche trouve un métier et le choisit dans le formulaire', async ({
     page.getByRole('heading', { level: 1, name: 'Résultats pour « plombier »' }),
   ).toBeVisible();
   await verifierAccessibilite(page);
-  await page.getByRole('link', { name: /Fuite d'eau/ }).click();
-  await expect(page.getByLabel('Métier').locator('option:checked')).toHaveText(/Fuite d'eau/);
+  await page.getByRole('link', { name: 'Plomberie', exact: true }).click();
+  await expect(page.getByLabel('Métier').locator('option:checked')).toHaveText('Plomberie');
   await page.context().close();
 });
 

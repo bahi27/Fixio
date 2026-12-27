@@ -134,7 +134,7 @@ public final class ComptesDeTest {
     assertThat(verification.statusCode()).isEqualTo(200);
   }
 
-  /** Specialites inserees par la migration de depart, dans l'ordre de leur identifiant. */
+  /** Specialites du catalogue, dans l'ordre alphabetique de la premiere page. */
   public Long specialite(int rang) throws Exception {
     HttpResponse<String> reponse =
         requetes.envoyer("GET", "/api/specialites?taille=50", null, null);
@@ -144,6 +144,35 @@ public final class ComptesDeTest {
       assertThat(matcher.find()).isTrue();
     }
     return Long.valueOf(matcher.group(1));
+  }
+
+  /** Une specialite d'une autre categorie que specialite(0) : un artisan ne voit pas les deux. */
+  public Long specialiteDUneAutreCategorie() throws Exception {
+    String toutes = requetes.envoyer("GET", "/api/specialites?taille=50", null, null).body();
+    Matcher matcher = Pattern.compile("\"categorieId\":(\\d+)").matcher(toutes);
+    assertThat(matcher.find()).isTrue();
+    String premiere = matcher.group(1);
+    for (int rang = 1; matcher.find(); rang++) {
+      if (!matcher.group(1).equals(premiere)) {
+        return specialite(rang);
+      }
+    }
+    throw new AssertionError("Le catalogue n'a qu'une categorie");
+  }
+
+  /** Le metier general (ajoute par la migration V26) de la categorie de cette specialite. */
+  public Long metierGeneralDe(Long specialiteId) throws Exception {
+    String toutes = requetes.envoyer("GET", "/api/specialites?taille=50", null, null).body();
+    Matcher categorie =
+        Pattern.compile("\\{\"id\":" + specialiteId + ",\"categorieId\":(\\d+)").matcher(toutes);
+    assertThat(categorie.find()).isTrue();
+    String siennes =
+        requetes
+            .envoyer("GET", "/api/specialites?categorieId=" + categorie.group(1), null, null)
+            .body();
+    Matcher generale = Pattern.compile("\"id\":(\\d+)[^{}]*\"generale\":true").matcher(siennes);
+    assertThat(generale.find()).isTrue();
+    return Long.valueOf(generale.group(1));
   }
 
   public static Long premierId(String corps) {

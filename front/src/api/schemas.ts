@@ -53,6 +53,8 @@ export const schemaSpecialite = z.object({
   id: identifiant,
   categorieId: identifiant,
   nom: z.string(),
+  /** Métier général d'une catégorie : le seul que client et artisan choisissent. */
+  generale: z.boolean().default(false),
 });
 
 export const schemaDemande = z.object({

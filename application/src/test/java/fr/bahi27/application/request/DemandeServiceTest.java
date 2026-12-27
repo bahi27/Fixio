@@ -49,7 +49,8 @@ class DemandeServiceTest {
     specialiteId = specialiteRepository.sauvegarder(new Specialite(1L, "Fuite", null)).getId();
     adresseService = new AdresseService(adresseRepository);
     CatalogueService catalogueService =
-        new CatalogueService(new FakeCategorieMetierRepository(), specialiteRepository);
+        new CatalogueService(
+            new FakeCategorieMetierRepository(), specialiteRepository, new TransactionDirecte());
     demandeService =
         new DemandeService(
             demandeRepository, offreRepository, adresseService, catalogueService, transaction);

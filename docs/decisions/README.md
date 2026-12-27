@@ -19,3 +19,4 @@ conséquences. Une décision qui change donne un nouveau fichier ; l'ancien le s
 | [012](012-promesses-de-securite.md) | Ne promettre que ce que le code fait |
 | [013](013-pages-de-detail-en-un-seul-fil.md) | Pages de détail en un seul fil |
 | [014](014-paiement-direct.md) | Paiement direct entre client et artisan, sans le site |
+| [015](015-metiers-generaux.md) | Métiers généraux : un artisan voit toute sa catégorie |

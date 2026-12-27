@@ -18,7 +18,6 @@ export const textes = {
     champObligatoire: 'Champ obligatoire',
     afficherMotDePasse: 'Afficher le mot de passe',
     choisir: 'Choisir…',
-    choisirDans: (domaine: string) => `${domaine} : choisissez le travail`,
     pagePrecedente: 'Page précédente',
     pageSuivante: 'Page suivante',
     position: (page: number, total: number) => `Page ${page} sur ${total}`,

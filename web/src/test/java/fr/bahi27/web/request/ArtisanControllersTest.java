@@ -72,7 +72,8 @@ class ArtisanControllersTest {
             demandes,
             offres,
             new AdresseService(adresses),
-            new CatalogueService(new FakeCategorieMetierRepository(), specialites),
+            new CatalogueService(
+                new FakeCategorieMetierRepository(), specialites, new TransactionDirecte()),
             transaction);
     DemandeArtisanService demandeArtisanService =
         new DemandeArtisanService(demandes, offres, profilService);

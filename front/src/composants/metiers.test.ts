@@ -8,9 +8,12 @@ const metiers = {
     { id: 3, nom: 'Serrurerie' },
   ],
   specialites: [
-    { id: 4, categorieId: 1, nom: 'Fuite d’eau' },
-    { id: 5, categorieId: 2, nom: 'Tableau électrique' },
-    { id: 10, categorieId: 3, nom: 'Ouverture de porte' },
+    { id: 4, categorieId: 1, nom: 'Fuite d’eau', generale: false },
+    { id: 5, categorieId: 2, nom: 'Tableau électrique', generale: false },
+    { id: 10, categorieId: 3, nom: 'Ouverture de porte', generale: false },
+    { id: 21, categorieId: 1, nom: 'Plomberie', generale: true },
+    { id: 22, categorieId: 2, nom: 'Électricité', generale: true },
+    { id: 23, categorieId: 3, nom: 'Serrurerie', generale: true },
   ],
 };
 
@@ -18,14 +21,18 @@ const noms = (texte: string) => chercherMetiers(metiers, texte).map(({ nom }) =>
 
 describe('recherche d’un métier', () => {
   it('trouve le métier à partir du nom de l’artisan', () => {
-    expect(noms('plombier')).toEqual(['Fuite d’eau']);
-    expect(noms('Serrurier')).toEqual(['Ouverture de porte']);
-    expect(noms('electricien')).toEqual(['Tableau électrique']);
+    expect(noms('plombier')).toEqual(['Plomberie']);
+    expect(noms('Serrurier')).toEqual(['Serrurerie']);
+    expect(noms('electricien')).toEqual(['Électricité']);
+  });
+
+  it('ne propose que des métiers généraux, trouvés aussi par leurs métiers précis', () => {
+    expect(noms('fuite')).toEqual(['Plomberie']);
   });
 
   it('classe d’abord les métiers qui répondent à plusieurs mots', () => {
-    expect(noms('tableau porte electrique')).toEqual(['Tableau électrique', 'Ouverture de porte']);
-    expect(noms('porte tableau electrique')).toEqual(['Tableau électrique', 'Ouverture de porte']);
+    expect(noms('tableau porte electrique')).toEqual(['Électricité', 'Serrurerie']);
+    expect(noms('porte tableau electrique')).toEqual(['Électricité', 'Serrurerie']);
   });
 
   it('propose tout le catalogue sans texte, et rien pour un mot inconnu', () => {

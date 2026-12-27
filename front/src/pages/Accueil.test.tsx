@@ -13,7 +13,11 @@ const CATALOGUE = {
   ],
   'GET /api/specialites?page=0&taille=50': [
     200,
-    pageDe({ id: 10, categorieId: 1, nom: 'Fuite' }, { id: 20, categorieId: 2, nom: 'Murs' }),
+    pageDe(
+      { id: 10, categorieId: 1, nom: 'Fuite' },
+      { id: 11, categorieId: 1, nom: 'Plomberie', generale: true },
+      { id: 21, categorieId: 2, nom: 'Peinture', generale: true },
+    ),
   ],
 } satisfies Parameters<typeof fauxServeur>[0];
 
@@ -78,7 +82,7 @@ test('un client retrouve les tuiles sans les explications', async () => {
   expect(screen.queryByRole('heading', { name: accueil.etapes.titre })).toBeNull();
 });
 
-test('le domaine choisi sur l’accueil vient en premier dans le formulaire', async () => {
+test('le domaine choisi sur l’accueil est présélectionné, seuls les métiers généraux sont proposés', async () => {
   fauxServeur({
     'GET /api/auth/session': [200, { utilisateur: utilisateur('CLIENT') }],
     'GET /api/utilisateurs/moi/adresses': [200, []],
@@ -88,9 +92,7 @@ test('le domaine choisi sur l’accueil vient en premier dans le formulaire', as
   const metier = await screen.findByRole('combobox', {
     name: new RegExp(textes.nouvelleDemande.metier),
   });
-  const groupes = [...metier.querySelectorAll('optgroup')].map(({ label }) => label);
-  expect(groupes).toEqual(['Peinture', 'Plomberie']);
-  expect((metier as HTMLSelectElement).selectedOptions[0]?.textContent).toBe(
-    textes.commun.choisirDans('Peinture'),
-  );
+  const choix = [...metier.querySelectorAll('option')].map(({ textContent }) => textContent);
+  expect(choix).toEqual([textes.commun.choisir, 'Peinture', 'Plomberie']);
+  expect((metier as HTMLSelectElement).selectedOptions[0]?.textContent).toBe('Peinture');
 });

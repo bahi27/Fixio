@@ -70,8 +70,8 @@ class CatalogueLectureIntegrationTest {
         obtenir("/api/specialites?categorieId=" + idPlomberie + "&taille=50");
 
     assertThat(toutes.statusCode()).isEqualTo(200);
-    assertThat(toutes.body()).contains("Fuite d'eau").contains("Tableau électrique");
-    assertThat(plomberie.body()).contains("Fuite d'eau").doesNotContain("Tableau électrique");
+    assertThat(toutes.body()).contains("Fuite d'eau").contains("Dépannage électrique");
+    assertThat(plomberie.body()).contains("Fuite d'eau").doesNotContain("Dépannage électrique");
   }
 
   private String identifiantPlomberie() throws Exception {

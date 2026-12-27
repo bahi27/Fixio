@@ -48,7 +48,8 @@ class DemandeClientControllerTest {
             new FakeDemandeRepository(),
             new FakeOffreRepository(),
             new AdresseService(adresses),
-            new CatalogueService(new FakeCategorieMetierRepository(), specialites),
+            new CatalogueService(
+                new FakeCategorieMetierRepository(), specialites, new TransactionDirecte()),
             new TransactionDirecte());
     controller = new DemandeClientController(service);
     requete = requetePour(client);

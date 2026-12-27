@@ -66,7 +66,8 @@ public final class ScenarioMission {
     FakeSpecialiteRepository specialites = new FakeSpecialiteRepository();
     Long specialiteId = specialites.sauvegarder(new Specialite(1L, "Fuite", null)).getId();
     CatalogueService catalogue =
-        new CatalogueService(new FakeCategorieMetierRepository(), specialites);
+        new CatalogueService(
+            new FakeCategorieMetierRepository(), specialites, new TransactionDirecte());
     profilService =
         new ProfilArtisanService(profils, specialites, numeroSiret -> ResultatAnnuaire.ACTIF);
     demandeService = new DemandeService(demandes, offres, adresseService, catalogue, transaction);

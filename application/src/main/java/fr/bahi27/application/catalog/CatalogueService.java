@@ -8,17 +8,22 @@ import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
+import fr.bahi27.domain.common.Transaction;
 
 /** Lecture du catalogue : categories et specialites consultables par tous. */
 public class CatalogueService {
 
   private final CategorieMetierRepository categorieRepository;
   private final SpecialiteRepository specialiteRepository;
+  private final Transaction transaction;
 
   public CatalogueService(
-      CategorieMetierRepository categorieRepository, SpecialiteRepository specialiteRepository) {
+      CategorieMetierRepository categorieRepository,
+      SpecialiteRepository specialiteRepository,
+      Transaction transaction) {
     this.categorieRepository = categorieRepository;
     this.specialiteRepository = specialiteRepository;
+    this.transaction = transaction;
   }
 
   public PageResultat<CategorieMetier> listerCategories(PageRequete page) {
@@ -33,10 +38,16 @@ public class CatalogueService {
     return specialiteRepository.trouverParCategorie(categorieId, page);
   }
 
+  /** Une categorie arrive avec son metier general : c'est lui que client et artisan choisissent. */
   public CategorieMetier creerCategorie(String nom, String description) {
     CategorieMetier categorie = new CategorieMetier(nom, description);
     verifierNomDeCategorieDisponible(categorie.getNom(), null);
-    return categorieRepository.sauvegarder(categorie);
+    return transaction.executer(
+        () -> {
+          CategorieMetier creee = categorieRepository.sauvegarder(categorie);
+          specialiteRepository.sauvegarder(Specialite.generaleDe(creee));
+          return creee;
+        });
   }
 
   public CategorieMetier modifierCategorie(Long id, String nom, String description) {

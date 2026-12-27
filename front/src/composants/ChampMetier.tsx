@@ -1,6 +1,7 @@
 import type { Metiers } from '../api/metiers';
 import { textes } from '../textes';
 import { ChampListe } from './Champ';
+import { metiersGeneraux, nomCategorie } from './metiers';
 
 interface Proprietes {
   etiquette: string;
@@ -10,37 +11,27 @@ interface Proprietes {
   exclus?: number[];
   /** Métier choisi d'avance, par exemple depuis la recherche. */
   choisi?: string;
-  /** Domaine choisi sur l'accueil : ses métiers viennent en premier, les autres restent possibles. */
+  /** Catégorie choisie sur l'accueil : son métier général est présélectionné. */
   domaine?: number;
 }
 
+/** Un métier général par catégorie : le niveau précis n'est plus demandé. */
 export function ChampMetier({ etiquette, aide, metiers, exclus = [], ...choix }: Proprietes) {
-  const { choisi = '', domaine } = choix;
-  const enAvant = metiers.categories.find(({ id }) => id === domaine);
-  const autres = metiers.categories.filter((categorie) => categorie !== enAvant);
-  const { choisir, choisirDans } = textes.commun;
+  const generaux = metiersGeneraux(metiers).filter(({ id }) => !exclus.includes(id));
+  const duDomaine = generaux.find(({ categorieId }) => categorieId === choix.domaine);
   return (
-    <ChampListe nom="specialiteId" etiquette={etiquette} aide={aide} defaultValue={choisi}>
-      <option value="">{enAvant ? choisirDans(enAvant.nom) : choisir}</option>
-      {(enAvant ? [enAvant, ...autres] : autres).map(({ id, nom }) => (
-        <Categorie
-          key={id}
-          nom={nom}
-          specialites={metiers.specialites.filter(
-            (specialite) => specialite.categorieId === id && !exclus.includes(specialite.id),
-          )}
-        />
+    <ChampListe
+      nom="specialiteId"
+      etiquette={etiquette}
+      aide={aide}
+      defaultValue={choix.choisi || String(duDomaine?.id ?? '')}
+    >
+      <option value="">{textes.commun.choisir}</option>
+      {generaux.map((specialite) => (
+        <option key={specialite.id} value={specialite.id}>
+          {nomCategorie(metiers, specialite)}
+        </option>
       ))}
     </ChampListe>
   );
 }
-
-const Categorie = ({ nom, specialites }: { nom: string; specialites: Metiers['specialites'] }) => (
-  <optgroup label={nom}>
-    {specialites.map((specialite) => (
-      <option key={specialite.id} value={specialite.id}>
-        {specialite.nom}
-      </option>
-    ))}
-  </optgroup>
-);

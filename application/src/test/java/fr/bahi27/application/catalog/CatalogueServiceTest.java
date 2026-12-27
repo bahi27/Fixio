@@ -2,13 +2,16 @@ package fr.bahi27.application.catalog;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.bahi27.application.request.TransactionDirecte;
 import fr.bahi27.domain.catalog.CategorieMetier;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +25,8 @@ class CatalogueServiceTest {
   void preparer() {
     categorieRepository = new FakeCategorieMetierRepository();
     specialiteRepository = new FakeSpecialiteRepository();
-    catalogueService = new CatalogueService(categorieRepository, specialiteRepository);
+    catalogueService =
+        new CatalogueService(categorieRepository, specialiteRepository, new TransactionDirecte());
     categorieRepository.sauvegarder(new CategorieMetier("Plomberie", null));
     categorieRepository.sauvegarder(new CategorieMetier("Electricite", null));
     specialiteRepository.sauvegarder(new Specialite(1L, "Fuite d'eau", null));
@@ -96,6 +100,17 @@ class CatalogueServiceTest {
 
     assertEquals("Serrurerie", creee.getNom());
     assertEquals(3, categorieRepository.toutes().size());
+  }
+
+  @Test
+  void une_nouvelle_categorie_recoit_son_metier_general() {
+    CategorieMetier creee = catalogueService.creerCategorie("Serrurerie", null);
+
+    List<Specialite> siennes = specialiteRepository.trouverParCategories(List.of(creee.getId()));
+
+    assertEquals(1, siennes.size());
+    assertEquals("Serrurerie", siennes.getFirst().getNom());
+    assertTrue(siennes.getFirst().estGenerale());
   }
 
   @Test
