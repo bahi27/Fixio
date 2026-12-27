@@ -465,7 +465,6 @@ export const textes = {
     vide: 'Aucune offre pour le moment.',
     voirDemandes: 'Voir mes demandes',
     accepter: 'Accepter',
-    accepterOffre: (artisan: string) => `Accepter l’offre de ${artisan}`,
     confirmationTitre: 'Accepter cette offre ?',
     confirmation: (artisan: string, prix: string) =>
       `Vous acceptez l’offre de ${artisan} pour ${prix}. Les autres offres seront refusées et l’artisan recevra votre prénom, votre téléphone et votre adresse.`,

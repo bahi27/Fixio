@@ -8,6 +8,11 @@
   margin: 0 auto;
 }
 
+/* Les offres et leur demande côte à côte demandent toute la largeur. */
+.page-detail:has(.demande-offres) {
+  max-width: none;
+}
+
 .retour-liste {
   display: inline-flex;
   align-items: center;

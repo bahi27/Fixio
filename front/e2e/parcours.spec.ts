@@ -221,7 +221,7 @@ test('le client accepte l’offre après confirmation', async () => {
     client.getByText('Vous payez directement l’artisan. Demandez-lui une facture.'),
   ).toBeVisible();
   await verifierAccessibilite(client);
-  const accepter = client.getByRole('button', { name: `Accepter l’offre de ${entreprise}` });
+  const accepter = client.getByRole('button', { name: `Choisir ${entreprise}` });
   await accepter.click();
   await client.keyboard.press('Escape');
   await expect(client.getByRole('dialog')).toBeHidden();
