@@ -252,7 +252,7 @@ test('la mission et les coordonnées sont visibles des deux côtés', async () =
 });
 
 test('client et artisan échangent des messages, jamais des coordonnées', async () => {
-  const champ = artisan.getByLabel('Votre message');
+  const champ = artisan.getByLabel('Votre message', { exact: true });
   await champ.fill(MESSAGE);
   await artisan.getByRole('button', { name: 'Envoyer' }).click();
   await expect(artisan.getByText(MESSAGE)).toBeVisible();

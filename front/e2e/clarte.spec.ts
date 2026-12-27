@@ -47,9 +47,16 @@ async function ouvrirSession(browser: Browser, compte: 'admin' | keyof typeof CO
 const REMPLIS_PAR_LE_SITE: Record<string, string[]> = {
   AdresseRequete: ['pays', 'parDefaut'],
   ReinitialisationRequete: ['jeton'],
+  // N'apparaît qu'avec le métier Autre, et y est obligatoire : vérifié par le test des tuiles.
+  DemandeRequete: ['precisionMetier'],
+  SpecialiteRequete: ['precisionMetier'],
 };
 /** Nom du champ dans la page quand il diffère de celui de l'API. */
-const NOMS: Record<string, Record<string, string>> = { MessageRequete: { contenu: 'message' } };
+const NOMS: Record<string, Record<string, string>> = {
+  MessageRequete: { contenu: 'message' },
+  // Un seul budget dans la page, envoyé en minimum et en maximum.
+  DemandeRequete: { budgetMinCentimes: 'budgetCentimes', budgetMaxCentimes: 'budgetCentimes' },
+};
 
 /** Chaque champ obligatoire de l'API porte l'étoile et `required` ; aucun facultatif ne les porte. */
 async function verifierChamps(page: Page | Locator, nomSchema: string) {
@@ -291,7 +298,7 @@ test('l’historique s’ouvre à la demande, et une notification mène à sa se
   await verifierAccessibilite(page);
   await page.goto(`/missions/${etat.mission}#messages`);
   await expect(page.getByRole('heading', { name: 'Messages' })).toBeFocused();
-  await expect(page.getByLabel('Votre message')).toBeInViewport();
+  await expect(page.getByLabel('Votre message', { exact: true })).toBeInViewport();
   await page.context().close();
 });
 
