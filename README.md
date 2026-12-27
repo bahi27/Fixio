@@ -1,4 +1,4 @@
-# Coup de Pro
+# Coup De Pro
 
 Plateforme qui met en relation des clients et des artisans vérifiés.
 
