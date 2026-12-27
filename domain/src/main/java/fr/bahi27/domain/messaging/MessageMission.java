@@ -1,5 +1,6 @@
 package fr.bahi27.domain.messaging;
 
+import fr.bahi27.domain.common.DetecteurCoordonnees;
 import fr.bahi27.domain.common.RegleMetierException;
 import java.time.Instant;
 

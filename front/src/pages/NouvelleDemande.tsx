@@ -15,7 +15,7 @@ import { Etape } from '../composants/Etape';
 import { Formulaire } from '../composants/Formulaire';
 import { Page } from '../composants/Page';
 import { useFormulaire } from '../composants/useFormulaire';
-import { choix, euros, jourFutur, photos, texte } from '../regles';
+import { choix, euros, jourFutur, photos, precisionMetier, texte } from '../regles';
 import { textes } from '../textes';
 
 const { nouvelleDemande: t, erreurs } = textes;
@@ -24,6 +24,7 @@ const PHOTOS_MAX = 5;
 const besoin = z.object({
   titre: texte(120),
   specialiteId: choix,
+  precisionMetier,
   description: texte(5000),
   budgetMinCentimes: euros,
   budgetMaxCentimes: euros,

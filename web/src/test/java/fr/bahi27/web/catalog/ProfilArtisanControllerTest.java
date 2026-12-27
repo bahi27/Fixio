@@ -126,7 +126,7 @@ class ProfilArtisanControllerTest {
 
   private static SpecialitesArtisanRequete specialites(Long specialiteId, Long tarif) {
     return new SpecialitesArtisanRequete(
-        List.of(new SpecialitesArtisanRequete.SpecialiteRequete(specialiteId, tarif, 8)));
+        List.of(new SpecialitesArtisanRequete.SpecialiteRequete(specialiteId, tarif, 8, null)));
   }
 
   private static CreationProfilArtisanRequete creation(String siret, String ville) {

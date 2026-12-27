@@ -8,16 +8,26 @@ final class ArtisanSpecialiteMapper {
   private ArtisanSpecialiteMapper() {}
 
   static ArtisanSpecialite versDomaine(ArtisanSpecialiteEntity entity) {
-    return new ArtisanSpecialite(
-        entity.getId(),
-        entity.getSpecialiteId(),
-        entity.getTarifHoraireIndicatifCentimes(),
-        entity.getAnneesExperience(),
-        entity.getCreeLe(),
-        entity.getModifieLe());
+    ArtisanSpecialite specialite =
+        new ArtisanSpecialite(
+            entity.getId(),
+            entity.getSpecialiteId(),
+            entity.getTarifHoraireIndicatifCentimes(),
+            entity.getAnneesExperience(),
+            entity.getCreeLe(),
+            entity.getModifieLe());
+    specialite.preciser(entity.getPrecisionMetier());
+    return specialite;
   }
 
   static ArtisanSpecialiteEntity versEntite(ArtisanSpecialite specialite, Long profilArtisanId) {
+    ArtisanSpecialiteEntity entite = nouvelleEntite(specialite, profilArtisanId);
+    entite.definirPrecisionMetier(specialite.getPrecisionMetier());
+    return entite;
+  }
+
+  private static ArtisanSpecialiteEntity nouvelleEntite(
+      ArtisanSpecialite specialite, Long profilArtisanId) {
     return new ArtisanSpecialiteEntity(
         specialite.getId(),
         profilArtisanId,

@@ -170,7 +170,8 @@ class ArtisanControllersTest {
         1L,
         2L,
         NiveauUrgence.NORMALE,
-        Instant.now().plus(Duration.ofDays(3)));
+        Instant.now().plus(Duration.ofDays(3)),
+        null);
   }
 
   private static MockHttpServletRequest requetePour(Utilisateur utilisateur) {

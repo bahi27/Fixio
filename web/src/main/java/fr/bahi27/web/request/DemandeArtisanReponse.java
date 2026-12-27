@@ -12,6 +12,7 @@ import java.time.Instant;
 public record DemandeArtisanReponse(
     Long id,
     Long specialiteId,
+    String precisionMetier,
     String titre,
     String description,
     Long budgetMinCentimes,
@@ -27,6 +28,7 @@ public record DemandeArtisanReponse(
     return new DemandeArtisanReponse(
         demande.getId(),
         demande.getSpecialiteId(),
+        demande.getPrecisionMetier(),
         demande.getTitre(),
         demande.getDescription(),
         demande.getBudgetMinCentimes(),

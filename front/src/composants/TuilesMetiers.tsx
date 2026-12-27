@@ -33,7 +33,9 @@ function tuiles(categories: Metiers['categories']): Tuile[] {
       ? [{ nom: categorie.nom, dessin, vers: `${FORMULAIRE}?domaine=${categorie.id}` }]
       : [];
   });
-  return [...presentes, { nom: t.autre, dessin: 'metier-autre.svg', vers: FORMULAIRE }];
+  const autre = categories.find((candidate) => memeNom(candidate.nom, 'Autre'));
+  const versAutre = autre ? `${FORMULAIRE}?domaine=${autre.id}` : FORMULAIRE;
+  return [...presentes, { nom: t.autre, dessin: 'metier-autre.svg', vers: versAutre }];
 }
 
 export function TuilesMetiers() {

@@ -270,21 +270,28 @@ public class ProfilArtisan {
 
   public void modifierSpecialite(
       Long specialiteId, Long tarifHoraireIndicatifCentimes, int anneesExperience) {
-    ArtisanSpecialite specialite = trouverSpecialite(specialiteId);
-    if (specialite == null) {
-      throw new RegleMetierException("Cette specialite n'est pas associee au profil");
-    }
+    ArtisanSpecialite specialite = exigerSpecialite(specialiteId);
     specialite.modifier(tarifHoraireIndicatifCentimes, anneesExperience);
     modifieLe = Instant.now();
   }
 
+  public void preciserMetier(Long specialiteId, String precision) {
+    ArtisanSpecialite specialite = exigerSpecialite(specialiteId);
+    specialite.preciser(precision);
+  }
+
   public void retirerSpecialite(Long specialiteId) {
+    ArtisanSpecialite specialite = exigerSpecialite(specialiteId);
+    specialites.remove(specialite);
+    modifieLe = Instant.now();
+  }
+
+  private ArtisanSpecialite exigerSpecialite(Long specialiteId) {
     ArtisanSpecialite specialite = trouverSpecialite(specialiteId);
     if (specialite == null) {
       throw new RegleMetierException("Cette specialite n'est pas associee au profil");
     }
-    specialites.remove(specialite);
-    modifieLe = Instant.now();
+    return specialite;
   }
 
   private ArtisanSpecialite trouverSpecialite(Long specialiteId) {

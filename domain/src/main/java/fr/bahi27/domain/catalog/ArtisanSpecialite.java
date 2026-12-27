@@ -10,6 +10,7 @@ public class ArtisanSpecialite {
   private final Long specialiteId;
   private Long tarifHoraireIndicatifCentimes;
   private int anneesExperience;
+  private String precisionMetier;
   private final Instant creeLe;
   private Instant modifieLe;
 
@@ -62,6 +63,15 @@ public class ArtisanSpecialite {
       throw new RegleMetierException("Le nombre d'annees d'experience ne peut pas etre negatif");
     }
     return anneesExperience;
+  }
+
+  /** Le metier reel d'un artisan qui a choisi Autre, verifie par Specialite.verifierPrecision. */
+  public void preciser(String precision) {
+    precisionMetier = precision;
+  }
+
+  public String getPrecisionMetier() {
+    return precisionMetier;
   }
 
   public Long getId() {

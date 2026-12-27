@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.bahi27.domain.common.DetecteurCoordonnees;
 import fr.bahi27.domain.common.RegleMetierException;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;

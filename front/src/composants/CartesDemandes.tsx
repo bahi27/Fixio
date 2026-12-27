@@ -40,7 +40,7 @@ export function CarteDemandeClient({ demande, niveau }: Carte<Demande>) {
 /** L'artisan ne voit pas le budget : la carte montre le métier à la place du prix. */
 export function CarteDemandeArtisan({ demande, niveau }: Carte<DemandeArtisan>) {
   const metiers = useMetiers().data;
-  const { id, specialiteId } = demande;
+  const { id, specialiteId, precisionMetier } = demande;
   return (
     <Annonce
       titre={demande.titre}
@@ -48,7 +48,7 @@ export function CarteDemandeArtisan({ demande, niveau }: Carte<DemandeArtisan>) 
       niveau={niveau}
       vignette={<VignetteArtisan demandeId={id} icone={iconeMetier(metiers, specialiteId)} />}
       pastille={<Urgence demande={demande} />}
-      prix={nomMetier(metiers, specialiteId)}
+      prix={nomMetier(metiers, specialiteId, precisionMetier)}
       infos={[['lieu', `${demande.codePostal} ${demande.ville}`], quand(demande)]}
     />
   );

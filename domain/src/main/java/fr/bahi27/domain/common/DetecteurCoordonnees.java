@@ -1,4 +1,4 @@
-package fr.bahi27.domain.messaging;
+package fr.bahi27.domain.common;
 
 import java.util.regex.Pattern;
 

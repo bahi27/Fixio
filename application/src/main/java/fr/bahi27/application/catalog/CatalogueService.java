@@ -81,9 +81,19 @@ public class CatalogueService {
    * reference invalide est une erreur 400.
    */
   public void verifierSpecialiteExiste(Long specialiteId) {
-    if (specialiteRepository.trouverParId(specialiteId).isEmpty()) {
-      throw new RegleMetierException("Specialite introuvable");
-    }
+    trouverSpecialiteCitee(specialiteId);
+  }
+
+  /** La precision a enregistrer avec ce metier : nulle, sauf pour Autre ou elle est exigee. */
+  public String verifierPrecision(Long specialiteId, String precision) {
+    return trouverSpecialiteCitee(specialiteId).verifierPrecision(precision);
+  }
+
+  /** Reference du corps de la requete : absente, c'est un 400. */
+  private Specialite trouverSpecialiteCitee(Long specialiteId) {
+    return specialiteRepository
+        .trouverParId(specialiteId)
+        .orElseThrow(() -> new RegleMetierException("Specialite introuvable"));
   }
 
   /** Ressource designee dans l'adresse de la requete : absente, c'est un 404. */

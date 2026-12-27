@@ -20,6 +20,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** Cycle de vie du profil artisan : creation, mise a jour, specialites et verification. */
 public class ProfilArtisanService {
@@ -106,8 +107,9 @@ public class ProfilArtisanService {
 
   /**
    * LA regle des metiers, ecrite ici seulement : un artisan voit les demandes de tous les metiers
-   * des categories qu'il a choisies, generaux ou precis. Elle vaut pour la liste des demandes,
-   * l'acces a leur detail et l'envoi d'une offre (HabilitationArtisan).
+   * des categories qu'il a choisies, generaux ou precis, plus le metier Autre, que tous voient.
+   * Elle vaut pour la liste des demandes, l'acces a leur detail et l'envoi d'une offre
+   * (HabilitationArtisan).
    */
   private List<Long> metiersVisibles(ProfilArtisan profil) {
     List<Long> siens =
@@ -117,8 +119,11 @@ public class ProfilArtisanService {
             .map(Specialite::getCategorieId)
             .distinct()
             .toList();
-    return specialiteRepository.trouverParCategories(categories).stream()
+    Stream<Specialite> autre =
+        specialiteRepository.trouverParNom(Specialite.AUTRE).filter(Specialite::estAutre).stream();
+    return Stream.concat(specialiteRepository.trouverParCategories(categories).stream(), autre)
         .map(Specialite::getId)
+        .distinct()
         .toList();
   }
 
@@ -159,7 +164,7 @@ public class ProfilArtisanService {
       Long utilisateurId, List<SpecialiteArtisanCommand> commandes) {
     ProfilArtisan profil = consulter(utilisateurId);
     verifierAbsenceDeDoublon(commandes);
-    commandes.forEach(commande -> verifierSpecialiteExiste(commande.specialiteId()));
+    commandes.forEach(commande -> trouverSpecialiteCitee(commande.specialiteId()));
     retirerSpecialitesAbsentes(profil, commandes);
     for (SpecialiteArtisanCommand commande : commandes) {
       appliquerSpecialite(profil, commande);
@@ -210,6 +215,12 @@ public class ProfilArtisanService {
     return noms;
   }
 
+  /** Un artisan qui a choisi Autre est presente par son vrai metier, qu'il a precise. */
+  private static String nomAffiche(ArtisanSpecialite specialite, Map<Long, String> noms) {
+    String precision = specialite.getPrecisionMetier();
+    return precision != null ? precision : noms.get(specialite.getSpecialiteId());
+  }
+
   private static ArtisanTrouve versArtisanTrouve(ProfilArtisan profil, Map<Long, String> noms) {
     List<ArtisanTrouve.SpecialiteTrouvee> specialites =
         profil.getSpecialites().stream()
@@ -217,7 +228,7 @@ public class ProfilArtisanService {
                 specialite ->
                     new ArtisanTrouve.SpecialiteTrouvee(
                         specialite.getSpecialiteId(),
-                        noms.get(specialite.getSpecialiteId()),
+                        nomAffiche(specialite, noms),
                         specialite.getTarifHoraireIndicatifCentimes(),
                         specialite.getAnneesExperience()))
             .toList();
@@ -232,6 +243,13 @@ public class ProfilArtisanService {
   }
 
   private void appliquerSpecialite(ProfilArtisan profil, SpecialiteArtisanCommand commande) {
+    ajouterOuModifier(profil, commande);
+    Specialite specialite = trouverSpecialiteCitee(commande.specialiteId());
+    profil.preciserMetier(
+        commande.specialiteId(), specialite.verifierPrecision(commande.precisionMetier()));
+  }
+
+  private void ajouterOuModifier(ProfilArtisan profil, SpecialiteArtisanCommand commande) {
     if (profilPossede(profil, commande.specialiteId())) {
       profil.modifierSpecialite(
           commande.specialiteId(),
@@ -271,8 +289,8 @@ public class ProfilArtisanService {
     }
   }
 
-  private void verifierSpecialiteExiste(Long specialiteId) {
-    specialiteRepository
+  private Specialite trouverSpecialiteCitee(Long specialiteId) {
+    return specialiteRepository
         .trouverParId(specialiteId)
         .orElseThrow(() -> new RegleMetierException("Specialite introuvable"));
   }

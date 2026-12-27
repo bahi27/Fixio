@@ -65,6 +65,20 @@ class MigrationPlusSimpleTest {
   }
 
   @Test
+  void le_metier_autre_existe_et_les_demandes_et_metiers_d_artisan_acceptent_une_precision() {
+    assertThat(
+            base.queryForObject(
+                "SELECT count(*) FROM specialite WHERE nom = 'Autre' AND generale", Integer.class))
+        .isEqualTo(1);
+    assertThat(
+            base.queryForObject(
+                "SELECT precision_metier FROM artisan_specialite WHERE profil_artisan_id = ?",
+                String.class,
+                profil))
+        .isNull();
+  }
+
+  @Test
   void chaque_categorie_a_un_seul_metier_general_et_les_metiers_precis_restent() {
     assertThat(
             base.queryForObject(

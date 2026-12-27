@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { chercherMetiers, iconeCategorie } from './metiers';
+import { chercherMetiers, iconeCategorie, metiersGeneraux, nomMetier } from './metiers';
 
 const metiers = {
   categories: [
     { id: 1, nom: 'Plomberie' },
     { id: 2, nom: 'Électricité' },
     { id: 3, nom: 'Serrurerie' },
+    { id: 9, nom: 'Autre' },
   ],
   specialites: [
     { id: 4, categorieId: 1, nom: 'Fuite d’eau', generale: false },
@@ -14,6 +15,7 @@ const metiers = {
     { id: 21, categorieId: 1, nom: 'Plomberie', generale: true },
     { id: 22, categorieId: 2, nom: 'Électricité', generale: true },
     { id: 23, categorieId: 3, nom: 'Serrurerie', generale: true },
+    { id: 29, categorieId: 9, nom: 'Autre', generale: true },
   ],
 };
 
@@ -35,8 +37,19 @@ describe('recherche d’un métier', () => {
     expect(noms('porte tableau electrique')).toEqual(['Électricité', 'Serrurerie']);
   });
 
+  it('place Autre en dernier, et sa précision remplace son nom', () => {
+    expect(metiersGeneraux(metiers).map(({ nom }) => nom)).toEqual([
+      'Électricité',
+      'Plomberie',
+      'Serrurerie',
+      'Autre',
+    ]);
+    expect(nomMetier(metiers, 29, 'Poser une étagère')).toBe('Poser une étagère');
+    expect(nomMetier(metiers, 29, null)).toBe('Autre');
+  });
+
   it('propose tout le catalogue sans texte, et rien pour un mot inconnu', () => {
-    expect(noms('  ')).toHaveLength(3);
+    expect(noms('  ')).toHaveLength(4);
     expect(noms('jardinier')).toEqual([]);
   });
 

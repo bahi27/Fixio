@@ -29,6 +29,7 @@ class DemandeArtisanServiceTest {
   private static final Long SPECIALITE = 1L;
   private static final Long AUTRE_SPECIALITE = 2L;
   private static final Long PLOMBERIE_GENERALE = 3L;
+  private static final Long AUTRE = 4L;
 
   private FakeDemandeRepository demandeRepository;
   private FakeProfilArtisanRepository profilRepository;
@@ -44,6 +45,8 @@ class DemandeArtisanServiceTest {
     specialites.sauvegarder(new Specialite(2L, "Tableau", null));
     specialites.sauvegarder(
         Specialite.generaleDe(new CategorieMetier(1L, "Plomberie", null, null, null)));
+    specialites.sauvegarder(
+        Specialite.generaleDe(new CategorieMetier(9L, Specialite.AUTRE, null, null, null)));
     profilArtisanService =
         new ProfilArtisanService(
             profilRepository, specialites, numeroSiret -> ResultatAnnuaire.ACTIF);
@@ -86,6 +89,14 @@ class DemandeArtisanServiceTest {
     Long generale = demande(PLOMBERIE_GENERALE, StatutDemande.PUBLIEE);
 
     assertEquals(generale, service.consulter(ARTISAN, generale).getId());
+  }
+
+  @Test
+  void une_demande_autre_est_visible_de_tout_artisan_verifie() {
+    creerArtisan(true);
+    Long autre = demande(AUTRE, StatutDemande.PUBLIEE);
+
+    assertEquals(autre, service.consulter(ARTISAN, autre).getId());
   }
 
   @Test

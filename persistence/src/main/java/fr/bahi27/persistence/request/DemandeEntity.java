@@ -67,6 +67,9 @@ public class DemandeEntity {
   @Column(name = "masquee_le")
   private Instant masqueeLe;
 
+  @Column(name = "precision_metier", length = 100)
+  private String precisionMetier;
+
   protected DemandeEntity() {
     // requis par JPA
   }
@@ -119,11 +122,20 @@ public class DemandeEntity {
     this.statut = source.statut;
     this.modifieLe = source.modifieLe;
     this.masqueeLe = source.masqueeLe;
+    this.precisionMetier = source.precisionMetier;
   }
 
   /** Date du masquage par la moderation, ou null pour une demande visible. */
   void definirMasquage(Instant masqueeLe) {
     this.masqueeLe = masqueeLe;
+  }
+
+  void definirPrecisionMetier(String precisionMetier) {
+    this.precisionMetier = precisionMetier;
+  }
+
+  public String getPrecisionMetier() {
+    return precisionMetier;
   }
 
   public Instant getMasqueeLe() {

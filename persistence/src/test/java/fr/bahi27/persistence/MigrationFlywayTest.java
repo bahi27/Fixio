@@ -38,7 +38,7 @@ class MigrationFlywayTest {
     assertThat(versionsAppliquees)
         .containsExactly(
             "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16",
-            "17", "18", "19", "20", "21", "22", "23", "24", "25", "26");
+            "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27");
   }
 
   @Test
@@ -65,9 +65,11 @@ class MigrationFlywayTest {
                 + " WHERE s.nom = 'Fuite d''eau'",
             String.class);
 
-    assertThat(categories).isEqualTo(15);
-    // 46 metiers precis (V5, V23) et un metier general par categorie (V26), dont un existait deja.
-    assertThat(specialites).isEqualTo(60);
+    // 15 domaines et la categorie Autre (V27).
+    assertThat(categories).isEqualTo(16);
+    // 46 metiers precis (V5, V23), un metier general par domaine (V26, dont un existait deja) et
+    // le metier Autre (V27).
+    assertThat(specialites).isEqualTo(61);
     assertThat(categorieDeLaFuite).isEqualTo("Plomberie");
     assertThat(
             jdbcTemplate.queryForObject(

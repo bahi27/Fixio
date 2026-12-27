@@ -167,6 +167,19 @@ class ProfilArtisanRepositoryJpaTest {
   }
 
   @Test
+  void laPrecisionDuMetierEstRelue() {
+    Long specialiteId = creerSpecialite(plomberieId, "Fuite d'eau");
+    ProfilArtisan profil = unProfil(creerUtilisateur(), "35600000000048");
+    profil.ajouterSpecialite(specialiteId, 4500L, 5);
+    profil.preciserMetier(specialiteId, "Vitrier");
+
+    ProfilArtisan relu =
+        repository.trouverParId(repository.sauvegarder(profil).getId()).orElseThrow();
+
+    assertThat(relu.getSpecialites().getFirst().getPrecisionMetier()).isEqualTo("Vitrier");
+  }
+
+  @Test
   void retirerUneSpecialiteLaSupprimeEnBase() {
     Long utilisateurId = creerUtilisateur();
     Long specialiteId = creerSpecialite(plomberieId, "Fuite d'eau");

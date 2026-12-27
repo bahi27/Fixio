@@ -78,6 +78,16 @@ class DemandeRepositoryJpaTest {
   }
 
   @Test
+  void laPrecisionDuMetierEstRelue() {
+    Demande demande = demande(clientId, specialiteId, MAINTENANT);
+    demande.preciserMetier("Poser une etagere");
+
+    Demande relue = repository.trouverParId(repository.sauvegarder(demande).getId()).orElseThrow();
+
+    assertThat(relue.getPrecisionMetier()).isEqualTo("Poser une etagere");
+  }
+
+  @Test
   void uneMiseAJourGardeLIdentifiantEtEnregistreLeStatut() {
     Demande enregistree = repository.sauvegarder(demande(clientId, specialiteId, MAINTENANT));
 

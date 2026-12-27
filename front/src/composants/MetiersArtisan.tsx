@@ -3,7 +3,7 @@ import { enregistrerMetiers } from '../api/artisan';
 import type { Metiers } from '../api/metiers';
 import type { MetierArtisan } from '../api/schemas';
 import { formaterPrix } from '../format';
-import { annees, choix, euros } from '../regles';
+import { annees, choix, euros, precisionMetier } from '../regles';
 import { textes } from '../textes';
 import { Action } from './Action';
 import { Champ } from './Champ';
@@ -19,6 +19,7 @@ const schemaMetier = z.object({
   specialiteId: choix,
   tarifHoraireIndicatifCentimes: euros,
   anneesExperience: annees,
+  precisionMetier,
 });
 
 interface ChoixMetiers {
@@ -43,7 +44,7 @@ export function MetiersArtisan({ metiers, choisis }: ChoixMetiers) {
 }
 
 function Metier({ metier, metiers, choisis }: ChoixMetiers & { metier: MetierArtisan }) {
-  const nom = nomMetier(metiers, metier.specialiteId);
+  const nom = nomMetier(metiers, metier.specialiteId, metier.precisionMetier);
   const tarif = formaterPrix(metier.tarifHoraireIndicatifCentimes);
   return (
     <>
@@ -80,7 +81,12 @@ function AjoutMetier({ metiers, choisis }: ChoixMetiers) {
       envoi={t.ajouterMetier}
       apparence={choisis.length > 0 ? 'secondaire' : 'principal'}
     >
-      <ChampMetier etiquette={t.metier} metiers={metiers} exclus={exclus} />
+      <ChampMetier
+        etiquette={t.metier}
+        precision={t.precisionMetier}
+        metiers={metiers}
+        exclus={exclus}
+      />
       <TarifEtExperience />
     </Formulaire>
   );

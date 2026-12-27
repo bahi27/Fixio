@@ -4,6 +4,7 @@ import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.StatutVerification;
 import java.time.Instant;
+import java.util.List;
 
 /** Ce dont l'ADMIN a besoin pour verifier une entreprise : jamais l'email ni le telephone. */
 public record ArtisanAVerifierReponse(
@@ -14,7 +15,8 @@ public record ArtisanAVerifierReponse(
     String description,
     StatutVerification statutVerification,
     ResultatAnnuaire resultatAnnuaire,
-    Instant creeLe) {
+    Instant creeLe,
+    List<ProfilArtisanReponse.SpecialiteArtisanReponse> specialites) {
 
   public static ArtisanAVerifierReponse depuis(ProfilArtisan profil) {
     return new ArtisanAVerifierReponse(
@@ -25,6 +27,9 @@ public record ArtisanAVerifierReponse(
         profil.getDescription(),
         profil.getStatutVerification(),
         profil.getSuivi().annuaire(),
-        profil.getCreeLe());
+        profil.getCreeLe(),
+        profil.getSpecialites().stream()
+            .map(ProfilArtisanReponse.SpecialiteArtisanReponse::depuis)
+            .toList());
   }
 }

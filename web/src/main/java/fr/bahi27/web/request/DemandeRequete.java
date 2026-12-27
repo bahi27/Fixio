@@ -23,7 +23,8 @@ public record DemandeRequete(
     @NotNull @Positive Long budgetMaxCentimes,
     @NotNull(message = "Le niveau d'urgence est obligatoire") NiveauUrgence urgence,
     @NotNull @Future(message = "La date d'intervention souhaitee doit etre dans le futur")
-        Instant dateInterventionSouhaitee) {
+        Instant dateInterventionSouhaitee,
+    String precisionMetier) {
 
   public DemandeCommand versCommande() {
     return new DemandeCommand(
@@ -34,6 +35,7 @@ public record DemandeRequete(
         budgetMinCentimes,
         budgetMaxCentimes,
         urgence,
-        dateInterventionSouhaitee);
+        dateInterventionSouhaitee,
+        precisionMetier);
   }
 }

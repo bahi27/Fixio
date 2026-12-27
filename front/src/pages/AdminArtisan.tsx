@@ -6,12 +6,14 @@ import {
   lireDocumentsArtisan,
   refuserArtisan,
 } from '../api/admin';
+import type { Metiers } from '../api/metiers';
 import type { ArtisanAVerifier, DocumentVerification } from '../api/schemas';
 import { ActionConfirmee } from '../composants/Action';
 import { ActionMotif } from '../composants/ActionMotif';
 import { BoiteEtape } from '../composants/BoiteEtape';
 import { Donnees } from '../composants/Donnees';
 import { HistoriqueAdmin } from '../composants/HistoriqueAdmin';
+import { nomMetier, useMetiers } from '../composants/metiers';
 import { EtatVide } from '../composants/Liste';
 import { PageDetail } from '../composants/PageDetail';
 import { useIdentifiant } from '../composants/parametres';
@@ -45,12 +47,13 @@ interface Proprietes {
 }
 
 function Contenu({ artisan }: Proprietes) {
+  const metiers = useMetiers().data;
   return (
     <>
       <BoiteEtape etape={ARTISAN_ADMIN[artisan.statutVerification]}>
         {() => <Approbation artisan={artisan} />}
       </BoiteEtape>
-      <ResumeDetail lignes={resume(artisan)} />
+      <ResumeDetail lignes={resume(artisan, metiers)} />
       <Dossier artisan={artisan} />
       <HistoriqueAdmin
         cible="PROFIL_ARTISAN"
@@ -61,12 +64,19 @@ function Contenu({ artisan }: Proprietes) {
   );
 }
 
-const resume = (artisan: ArtisanAVerifier): [string, string][] => [
+const resume = (artisan: ArtisanAVerifier, metiers?: Metiers): [string, string][] => [
   [t.siret, artisan.numeroSiret],
+  [t.metiers, metiersDe(artisan, metiers)],
   [t.annuaire, t.annuaires[artisan.resultatAnnuaire]],
   [t.ville, artisan.villeIntervention],
   [t.inscription, formaterDate(artisan.creeLe)],
 ];
+
+/** La précision d'un artisan qui a choisi Autre remplace ce mot : l'administrateur la lit ici. */
+const metiersDe = (artisan: ArtisanAVerifier, metiers?: Metiers) =>
+  artisan.specialites
+    .map(({ specialiteId, precisionMetier }) => nomMetier(metiers, specialiteId, precisionMetier))
+    .join(', ') || '—';
 
 /** Le refus suit les documents : c'est après les avoir lus qu'on refuse. */
 function Dossier({ artisan }: Proprietes) {

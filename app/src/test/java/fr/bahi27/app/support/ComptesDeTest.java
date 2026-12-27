@@ -7,6 +7,8 @@ import fr.bahi27.domain.user.Role;
 import fr.bahi27.domain.user.Utilisateur;
 import fr.bahi27.domain.user.UtilisateurRepository;
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -134,30 +136,40 @@ public final class ComptesDeTest {
     assertThat(verification.statusCode()).isEqualTo(200);
   }
 
-  /** Specialites du catalogue, dans l'ordre alphabetique de la premiere page. */
+  /**
+   * Specialites du catalogue, dans l'ordre alphabetique de la premiere page, sans Autre : il exige
+   * une precision (voir metierAutre).
+   */
   public Long specialite(int rang) throws Exception {
-    HttpResponse<String> reponse =
-        requetes.envoyer("GET", "/api/specialites?taille=50", null, null);
-    assertThat(reponse.statusCode()).isEqualTo(200);
-    Matcher matcher = PREMIER_ID.matcher(reponse.body());
-    for (int i = 0; i <= rang; i++) {
-      assertThat(matcher.find()).isTrue();
-    }
-    return Long.valueOf(matcher.group(1));
+    return Long.valueOf(specialitesSansAutre().get(rang)[0]);
   }
 
   /** Une specialite d'une autre categorie que specialite(0) : un artisan ne voit pas les deux. */
   public Long specialiteDUneAutreCategorie() throws Exception {
-    String toutes = requetes.envoyer("GET", "/api/specialites?taille=50", null, null).body();
-    Matcher matcher = Pattern.compile("\"categorieId\":(\\d+)").matcher(toutes);
-    assertThat(matcher.find()).isTrue();
-    String premiere = matcher.group(1);
-    for (int rang = 1; matcher.find(); rang++) {
-      if (!matcher.group(1).equals(premiere)) {
-        return specialite(rang);
+    List<String[]> toutes = specialitesSansAutre();
+    String premiere = toutes.getFirst()[1];
+    return toutes.stream()
+        .filter(specialite -> !specialite[1].equals(premiere))
+        .map(specialite -> Long.valueOf(specialite[0]))
+        .findFirst()
+        .orElseThrow();
+  }
+
+  /** Identifiant et categorie de chaque specialite de la premiere page, Autre exclu. */
+  private List<String[]> specialitesSansAutre() throws Exception {
+    HttpResponse<String> reponse =
+        requetes.envoyer("GET", "/api/specialites?taille=50", null, null);
+    assertThat(reponse.statusCode()).isEqualTo(200);
+    Matcher matcher =
+        Pattern.compile("\"id\":(\\d+),\"categorieId\":(\\d+),\"nom\":\"([^\"]*)\"")
+            .matcher(reponse.body());
+    List<String[]> specialites = new ArrayList<>();
+    while (matcher.find()) {
+      if (!matcher.group(3).equals("Autre")) {
+        specialites.add(new String[] {matcher.group(1), matcher.group(2)});
       }
     }
-    throw new AssertionError("Le catalogue n'a qu'une categorie");
+    return specialites;
   }
 
   /** Le metier general (ajoute par la migration V26) de la categorie de cette specialite. */
@@ -173,6 +185,15 @@ public final class ComptesDeTest {
     Matcher generale = Pattern.compile("\"id\":(\\d+)[^{}]*\"generale\":true").matcher(siennes);
     assertThat(generale.find()).isTrue();
     return Long.valueOf(generale.group(1));
+  }
+
+  /** Le metier Autre (migration V27) : son nom le place sur la premiere page du catalogue. */
+  public Long metierAutre() throws Exception {
+    String toutes = requetes.envoyer("GET", "/api/specialites?taille=50", null, null).body();
+    Matcher autre =
+        Pattern.compile("\"id\":(\\d+),\"categorieId\":\\d+,\"nom\":\"Autre\"").matcher(toutes);
+    assertThat(autre.find()).isTrue();
+    return Long.valueOf(autre.group(1));
   }
 
   public static Long premierId(String corps) {

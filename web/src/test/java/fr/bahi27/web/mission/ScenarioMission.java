@@ -162,7 +162,8 @@ public final class ScenarioMission {
         1L,
         2L,
         NiveauUrgence.NORMALE,
-        Instant.now().plus(Duration.ofDays(3)));
+        Instant.now().plus(Duration.ofDays(3)),
+        null);
   }
 
   private Utilisateur creerUtilisateur(String email, String prenom, String telephone, Role role) {

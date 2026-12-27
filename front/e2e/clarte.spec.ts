@@ -305,8 +305,11 @@ test('chaque tuile de l’accueil ouvre le formulaire dans le bon domaine', asyn
   for (const nom of await tuiles.allInnerTexts()) {
     await tuiles.filter({ hasText: nom }).click();
     const metier = page.getByLabel('Métier');
-    const attendu = nom === 'Autre besoin' ? 'Choisir…' : nom;
-    await expect(metier.locator('option:checked')).toHaveText(attendu);
+    await expect(metier.locator('option:checked')).toHaveText(
+      nom === 'Autre besoin' ? 'Autre' : nom,
+    );
+    if (nom === 'Autre besoin')
+      await expect(page.getByLabel('Précisez votre besoin')).toBeVisible();
     // Retour sans recharger : le serveur accepte 120 requêtes par minute et par compte.
     await page.goBack();
   }

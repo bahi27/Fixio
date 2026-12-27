@@ -22,11 +22,12 @@ public record SpecialitesArtisanRequete(@NotNull @Valid List<SpecialiteRequete> 
           Long tarifHoraireIndicatifCentimes,
       @NotNull(message = "Les annees d'experience sont obligatoires")
           @PositiveOrZero(message = "Les annees d'experience ne peuvent pas etre negatives")
-          Integer anneesExperience) {
+          Integer anneesExperience,
+      String precisionMetier) {
 
     public SpecialiteArtisanCommand versCommande() {
       return new SpecialiteArtisanCommand(
-          specialiteId, tarifHoraireIndicatifCentimes, anneesExperience);
+          specialiteId, tarifHoraireIndicatifCentimes, anneesExperience, precisionMetier);
     }
   }
 }

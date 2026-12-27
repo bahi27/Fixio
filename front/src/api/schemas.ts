@@ -49,6 +49,9 @@ export const schemaAdresse = z.object({
 
 export const schemaCategorie = z.object({ id: identifiant, nom: z.string() });
 
+/** Ce que le client ou l'artisan écrit quand il choisit le métier Autre. */
+const precisionMetier = z.string().nullable().default(null);
+
 export const schemaSpecialite = z.object({
   id: identifiant,
   categorieId: identifiant,
@@ -60,6 +63,7 @@ export const schemaSpecialite = z.object({
 export const schemaDemande = z.object({
   id: identifiant,
   specialiteId: identifiant,
+  precisionMetier,
   codePostal: z.string(),
   ville: z.string(),
   titre: z.string(),
@@ -78,6 +82,7 @@ export const schemaPhoto = z.object({ id: identifiant, nomFichier: z.string() })
 export const schemaDemandeArtisan = z.object({
   id: identifiant,
   specialiteId: identifiant,
+  precisionMetier,
   titre: z.string(),
   description: z.string(),
   urgence: schemaUrgence,
@@ -174,6 +179,7 @@ export const schemaProfilArtisan = z.object({
       specialiteId: identifiant,
       tarifHoraireIndicatifCentimes: centimes,
       anneesExperience: z.number().int(),
+      precisionMetier,
     }),
   ),
   moyensPaiement,
@@ -188,6 +194,7 @@ export const schemaArtisanAVerifier = z.object({
   statutVerification: statutVerification,
   resultatAnnuaire: resultatAnnuaire,
   creeLe: date,
+  specialites: z.array(z.object({ specialiteId: identifiant, precisionMetier })).default([]),
 });
 
 export const schemaDocument = z.object({
@@ -211,6 +218,7 @@ export const schemaDemandeAdmin = z.object({
   id: identifiant,
   clientId: identifiant,
   specialiteId: identifiant,
+  precisionMetier,
   codePostal: z.string(),
   ville: z.string(),
   titre: z.string(),

@@ -48,13 +48,17 @@ public record ProfilArtisanReponse(
 
   /** Specialite proposee par l'artisan, avec son tarif indicatif en centimes. */
   public record SpecialiteArtisanReponse(
-      Long specialiteId, Long tarifHoraireIndicatifCentimes, int anneesExperience) {
+      Long specialiteId,
+      Long tarifHoraireIndicatifCentimes,
+      int anneesExperience,
+      String precisionMetier) {
 
     public static SpecialiteArtisanReponse depuis(ArtisanSpecialite specialite) {
       return new SpecialiteArtisanReponse(
           specialite.getSpecialiteId(),
           specialite.getTarifHoraireIndicatifCentimes(),
-          specialite.getAnneesExperience());
+          specialite.getAnneesExperience(),
+          specialite.getPrecisionMetier());
     }
   }
 }

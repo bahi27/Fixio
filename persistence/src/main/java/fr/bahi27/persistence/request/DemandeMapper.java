@@ -11,6 +11,12 @@ final class DemandeMapper {
   private DemandeMapper() {}
 
   static Demande versDomaine(DemandeEntity entity) {
+    Demande demande = reconstituer(entity);
+    demande.preciserMetier(entity.getPrecisionMetier());
+    return demande;
+  }
+
+  private static Demande reconstituer(DemandeEntity entity) {
     return new Demande(
         entity.getId(),
         entity.getClientId(),
@@ -31,6 +37,7 @@ final class DemandeMapper {
   static DemandeEntity versEntite(Demande demande) {
     DemandeEntity entite = nouvelleEntite(demande);
     entite.definirMasquage(demande.getMasqueeLe());
+    entite.definirPrecisionMetier(demande.getPrecisionMetier());
     return entite;
   }
 

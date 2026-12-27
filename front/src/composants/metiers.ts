@@ -12,18 +12,30 @@ export function useMetiers() {
 /** Même domaine, aux accents et aux majuscules près. */
 export const memeNom = (a: string, b: string) => normaliser(a) === normaliser(b);
 
-/** Un métier général s'affiche sous le nom de sa catégorie, même si elle a été renommée. */
-export function nomMetier(metiers: Metiers | undefined, id: number): string {
+/**
+ * Un métier général s'affiche sous le nom de sa catégorie, même si elle a été renommée. La précision
+ * écrite pour le métier Autre le remplace.
+ */
+export function nomMetier(
+  metiers: Metiers | undefined,
+  id: number,
+  precision?: string | null,
+): string {
+  if (precision) return precision;
   const specialite = metiers?.specialites.find((candidate) => candidate.id === id);
   if (!metiers || !specialite) return '…';
   return specialite.generale ? nomCategorie(metiers, specialite) : specialite.nom;
 }
 
+/** Le métier Autre, ajouté par le serveur : il demande une précision et vient en dernier. */
+export const estAutre = ({ generale, nom }: Specialite) => generale && nom === 'Autre';
+
 /** Les choix proposés au client et à l'artisan : un métier général par catégorie, par nom. */
 export function metiersGeneraux(metiers: Metiers): Specialite[] {
-  return metiers.specialites
-    .filter(({ generale }) => generale)
-    .sort((a, b) => nomCategorie(metiers, a).localeCompare(nomCategorie(metiers, b), 'fr'));
+  const parNom = (a: Specialite, b: Specialite) =>
+    Number(estAutre(a)) - Number(estAutre(b)) ||
+    nomCategorie(metiers, a).localeCompare(nomCategorie(metiers, b), 'fr');
+  return metiers.specialites.filter(({ generale }) => generale).sort(parNom);
 }
 
 const ICONES: [RegExp, NomIcone][] = [

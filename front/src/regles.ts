@@ -26,6 +26,11 @@ export const texteFacultatif = (maximum: number) =>
     .max(maximum, erreurs.tropLong(maximum))
     .transform((valeur) => valeur || null);
 
+/** Présente seulement si le métier Autre est choisi : vide, elle est refusée. */
+export const precisionMetier = texte(100)
+  .optional()
+  .transform((valeur) => valeur ?? null);
+
 export const choix = z
   .string()
   .regex(/^\d+$/, erreurs.choixObligatoire)

@@ -8,7 +8,7 @@ const { demandes: t } = textes;
 
 /** Type, ville et date, sous le titre. */
 export const sousTitreDemande = (demande: Demande | DemandeArtisan, metiers?: Metiers) => [
-  nomMetier(metiers, demande.specialiteId),
+  nomMetier(metiers, demande.specialiteId, demande.precisionMetier),
   demande.ville,
   formaterDate(demande.dateInterventionSouhaitee),
 ];
@@ -23,7 +23,7 @@ export function resumeDemande(
       ? [[t.budget, formaterFourchette(demande.budgetMinCentimes, demande.budgetMaxCentimes)]]
       : [];
   return [
-    [t.metier, nomMetier(metiers, demande.specialiteId)],
+    [t.metier, nomMetier(metiers, demande.specialiteId, demande.precisionMetier)],
     ...budget,
     [t.dateSouhaitee, formaterDate(demande.dateInterventionSouhaitee)],
     [t.lieu, `${demande.codePostal} ${demande.ville}`],

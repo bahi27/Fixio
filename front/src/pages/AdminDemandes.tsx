@@ -53,6 +53,7 @@ function FicheDemande({ demande }: { demande: DemandeAdmin }) {
 }
 
 const lignes = (demande: DemandeAdmin): [string, string][] => [
+  ...(demande.precisionMetier ? [[t.precision, demande.precisionMetier] as [string, string]] : []),
   [t.ville, `${demande.codePostal} ${demande.ville}`],
   [t.budget, formaterFourchette(demande.budgetMinCentimes, demande.budgetMaxCentimes)],
   [admin.creeLe, formaterDate(demande.creeLe)],

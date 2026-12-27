@@ -15,6 +15,7 @@ export interface NouvelleDemande {
   budgetMaxCentimes: number;
   urgence: Urgence;
   dateInterventionSouhaitee: string;
+  precisionMetier: string | null;
 }
 
 export const cheminPhotos = (demandeId: number) => `${RACINE}/${demandeId}/pieces-jointes`;

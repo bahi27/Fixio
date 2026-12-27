@@ -39,7 +39,7 @@ class CatalogueLectureIntegrationTest {
     assertThat(response.body())
         .contains("Plomberie")
         .contains("Serrurerie")
-        .contains("\"total\":15");
+        .contains("\"total\":16");
   }
 
   @Test
@@ -48,7 +48,7 @@ class CatalogueLectureIntegrationTest {
     HttpResponse<String> secondePage = obtenir("/api/categories?page=1&taille=2");
 
     assertThat(premierePage.body()).contains("\"page\":0").contains("\"taille\":2");
-    assertThat(secondePage.body()).contains("\"page\":1").contains("\"total\":15");
+    assertThat(secondePage.body()).contains("\"page\":1").contains("\"total\":16");
     assertThat(premierePage.body()).doesNotContain("Plomberie");
     assertThat(secondePage.body()).doesNotContain("Plomberie");
   }

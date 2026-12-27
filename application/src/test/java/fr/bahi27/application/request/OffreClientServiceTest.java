@@ -82,7 +82,8 @@ class OffreClientServiceTest {
                     1L,
                     2L,
                     NiveauUrgence.NORMALE,
-                    Instant.now().plus(Duration.ofDays(3))))
+                    Instant.now().plus(Duration.ofDays(3)),
+                    null))
             .getId();
   }
 

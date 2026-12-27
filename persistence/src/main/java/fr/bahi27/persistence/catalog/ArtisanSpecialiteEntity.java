@@ -34,6 +34,9 @@ public class ArtisanSpecialiteEntity {
   @Column(name = "modifie_le", nullable = false)
   private Instant modifieLe;
 
+  @Column(name = "precision_metier", length = 100)
+  private String precisionMetier;
+
   protected ArtisanSpecialiteEntity() {
     // requis par JPA
   }
@@ -73,6 +76,14 @@ public class ArtisanSpecialiteEntity {
 
   public int getAnneesExperience() {
     return anneesExperience;
+  }
+
+  void definirPrecisionMetier(String precisionMetier) {
+    this.precisionMetier = precisionMetier;
+  }
+
+  public String getPrecisionMetier() {
+    return precisionMetier;
   }
 
   public Instant getCreeLe() {
