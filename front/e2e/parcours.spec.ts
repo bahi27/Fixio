@@ -234,7 +234,7 @@ test('le client accepte l’offre après confirmation', async () => {
 });
 
 test('la mission et les coordonnées sont visibles des deux côtés', async () => {
-  await expect(titre(client, titreDemande)).toBeVisible();
+  await expect(client.getByText(`Pour « ${titreDemande} »`)).toBeVisible();
   await expect(client.getByText(entreprise).first()).toBeVisible();
   await expect(client.getByText(alex.telephone)).toBeVisible();
   await verifierAccessibilite(client);
@@ -245,14 +245,15 @@ test('la mission et les coordonnées sont visibles des deux côtés', async () =
   await menu(artisan, 'Mes missions');
   await verifierAccessibilite(artisan);
   await artisan.getByRole('link', { name: /Mission n°/ }).click();
-  await expect(titre(artisan, titreDemande)).toBeVisible();
-  await expect(artisan.getByText(`${RUE}, 69001 Lyon`)).toBeVisible();
+  await expect(artisan.getByText(`Pour « ${titreDemande} »`)).toBeVisible();
+  await expect(artisan.getByText(RUE)).toBeVisible();
+  await expect(artisan.getByText('69001 Lyon')).toBeVisible();
   await expect(artisan.getByText(camille.prenom).first()).toBeVisible();
   await verifierAccessibilite(artisan);
 });
 
 test('client et artisan échangent des messages, jamais des coordonnées', async () => {
-  const champ = artisan.getByLabel('Votre message', { exact: true });
+  const champ = artisan.getByLabel(/^Écrire à /);
   await champ.fill(MESSAGE);
   await artisan.getByRole('button', { name: 'Envoyer' }).click();
   await expect(artisan.getByText(MESSAGE)).toBeVisible();
@@ -273,7 +274,11 @@ test('client et artisan échangent des messages, jamais des coordonnées', async
     .first()
     .click();
   await expect(client.getByText(MESSAGE)).toBeVisible();
-  await client.getByRole('button', { name: /Signaler le message du/ }).click();
+  await client
+    .getByRole('button', { name: /^Actions sur le message du/ })
+    .first()
+    .click();
+  await client.getByRole('menuitem', { name: 'Signaler' }).click();
   await confirmer(client, 'Signaler');
   await expect(client.getByText('Message signalé à notre équipe.')).toBeVisible();
 });

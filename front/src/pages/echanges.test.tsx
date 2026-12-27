@@ -47,6 +47,8 @@ const message = (id: number, deMoi: boolean, contenu: string) => ({
   signaleParMoi: false,
 });
 
+const ECRIRE = tc.ecrireA('Plomberie Haute');
+
 const SANS_PAIEMENT: [number, unknown] = [
   200,
   { enLigne: false, paiement: null, versement: null, compteArtisanActif: false },
@@ -92,17 +94,16 @@ describe('mission du client', () => {
     });
     ouvrirSite('/missions/4#messages');
     await screen.findByText('Premier');
-    const textesFil = [...document.querySelectorAll('.fil-messages .texte-libre')].map(
+    const textesFil = [...document.querySelectorAll('.fil-messages .bulle')].map(
       (element) => element.textContent,
     );
-    expect(textesFil).toEqual(['Premier', 'Second']);
-    expect(screen.getAllByRole('button', { name: /Signaler le message/ })).toHaveLength(1);
+    expect(textesFil).toEqual(['Plomberie Haute : Premier', 'Vous : Second']);
     expect(screen.getByRole('link', { name: /^Notifications\s*\(2 non lues\)$/ })).toBeTruthy();
-    const champ = screen.getByLabelText(tc.champ) as HTMLTextAreaElement;
+    const champ = screen.getByLabelText(ECRIRE) as HTMLTextAreaElement;
     fireEvent.change(champ, { target: { value: 'Merci' } });
     fireEvent.click(screen.getByRole('button', { name: tc.envoyer }));
     await waitFor(() =>
-      expect((screen.getByLabelText(tc.champ) as HTMLTextAreaElement).value).toBe(''),
+      expect((screen.getByLabelText(ECRIRE) as HTMLTextAreaElement).value).toBe(''),
     );
     expect(appels.find((appel) => appel.methode === 'POST')?.corps).toEqual({ contenu: 'Merci' });
   });
@@ -124,10 +125,73 @@ describe('mission du client', () => {
     });
     ouvrirSite('/missions/4#messages');
     expect(await screen.findByText(tc.supprime)).toBeTruthy();
-    expect(screen.queryAllByRole('button', { name: /Signaler le message/ })).toHaveLength(0);
-    fireEvent.click(screen.getByRole('button', { name: /Supprimer votre message/ }));
+    const menus = screen.getAllByRole('button', { name: /^Actions sur le message/ });
+    expect(menus).toHaveLength(1);
+    fireEvent.click(menus[0] as HTMLElement);
+    fireEvent.click(screen.getByRole('menuitem', { name: tc.supprimer }));
     fireEvent.click(await screen.findByRole('button', { name: tc.supprimer }));
     await waitFor(() => expect(appels.some((appel) => appel.methode === 'DELETE')).toBe(true));
+  });
+});
+
+describe('rendez-vous du client', () => {
+  const ADRESSE = { rue: '12 rue Garibaldi', codePostal: '69003', ville: 'Lyon', pays: 'FR' };
+  const ouvrir = (detail: object, messages = pageDe()) => {
+    fauxServeur({
+      [SESSION]: connecte('CLIENT'),
+      [NON_LUES]: [200, { nombre: 0 }],
+      'GET /api/clients/moi/missions/4': [200, detail],
+      'GET /api/clients/moi/missions/4/paiement': SANS_PAIEMENT,
+      'GET /api/clients/moi/missions/4/messages?page=0': [200, messages],
+    });
+    ouvrirSite('/missions/4');
+  };
+
+  it('le titre dit qui passe et quand ; l’étape franchie est marquée', async () => {
+    ouvrir(mission('PLANIFIEE'));
+    expect(await screen.findByRole('heading', { level: 1, name: /^Plomberie Haute passe / }));
+    expect(screen.getByText('Pour « Fuite »')).toBeTruthy();
+    const avancement = await screen.findByRole('list', { name: textes.missions.avancement });
+    expect(avancement.querySelector('[aria-current="step"]')?.textContent).toMatch(/^Rendez-vous/);
+  });
+
+  it('avec le numéro envoyé par le serveur, un lien appelle l’artisan et le numéro reste lisible', async () => {
+    ouvrir({ ...mission('PLANIFIEE'), adresse: ADRESSE, artisanTelephone: '06 12 34 56 78' });
+    const appel = await screen.findByRole('link', { name: 'Appeler Plomberie Haute' });
+    expect(appel.getAttribute('href')).toBe('tel:0612345678');
+    expect(screen.getByText('06 12 34 56 78')).toBeTruthy();
+    expect(screen.getByText('12 rue Garibaldi')).toBeTruthy();
+  });
+
+  it('sans numéro, il n’y a pas de bouton pour appeler', async () => {
+    ouvrir({ ...mission('PLANIFIEE'), adresse: ADRESSE, artisanTelephone: null });
+    await screen.findByText('12 rue Garibaldi');
+    expect(screen.queryByRole('link', { name: /^Appeler/ })).toBeNull();
+  });
+
+  it('le menu « … » d’un message s’ouvre et se parcourt au clavier', async () => {
+    ouvrir(mission('PLANIFIEE'), pageDe(message(1, false, 'Bonjour')));
+    const bouton = await screen.findByRole('button', { name: /^Actions sur le message/ });
+    fireEvent.click(bouton);
+    const signaler = screen.getByRole('menuitem', { name: tc.signaler });
+    await waitFor(() => expect(document.activeElement).toBe(signaler));
+    fireEvent.keyDown(signaler, { key: 'Escape' });
+    expect(document.activeElement).toBe(bouton);
+    expect(bouton.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('un message vide n’est pas envoyé et le champ ne porte aucune mention « obligatoire »', async () => {
+    const appels = fauxServeur({
+      [SESSION]: connecte('CLIENT'),
+      [NON_LUES]: [200, { nombre: 0 }],
+      'GET /api/clients/moi/missions/4': [200, mission('PLANIFIEE')],
+      'GET /api/clients/moi/missions/4/paiement': SANS_PAIEMENT,
+      'GET /api/clients/moi/missions/4/messages?page=0': [200, pageDe()],
+    });
+    ouvrirSite('/missions/4');
+    fireEvent.click(await screen.findByRole('button', { name: tc.envoyer }));
+    expect(screen.queryByText(textes.commun.champObligatoire)).toBeNull();
+    expect(appels.some((appel) => appel.methode === 'POST')).toBe(false);
   });
 });
 

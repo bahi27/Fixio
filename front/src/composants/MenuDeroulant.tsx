@@ -64,7 +64,7 @@ const clavier = (setOuvert: (ouvert: boolean) => void) => (evenement: KeyboardEv
   }
 };
 
-/** Ouvert : le focus va sur la première entrée ; un clic ailleurs ou sur un lien le referme. */
+/** Ouvert : le focus va sur la première entrée ; un clic ailleurs ou sur une entrée le referme. */
 function useMenuOuvert(
   ouvert: boolean,
   racine: RefObject<HTMLDivElement | null>,
@@ -75,7 +75,8 @@ function useMenuOuvert(
     entrees(racine.current)[0]?.focus();
     const surClic = (evenement: MouseEvent) => {
       const cible = evenement.target as Element;
-      if (!racine.current?.contains(cible) || cible.closest('a')) setOuvert(false);
+      if (!racine.current?.contains(cible) || cible.closest('a, [role="menuitem"]'))
+        setOuvert(false);
     };
     document.addEventListener('click', surClic);
     return () => document.removeEventListener('click', surClic);

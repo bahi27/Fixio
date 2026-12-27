@@ -47,36 +47,6 @@
   border-left: 4px solid var(--couleur-marque);
 }
 
-.fil-messages {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espace-1);
-  margin: 0 0 var(--espace-2);
-  padding: 0;
-  list-style: none;
-}
-
-.message {
-  max-width: 85%;
-  padding: var(--espace-1) var(--espace-2);
-  border-radius: var(--rayon-grand);
-  background: var(--couleur-surface);
-}
-
-.message-moi {
-  align-self: flex-end;
-  background: var(--couleur-teinte);
-}
-
-.message p {
-  margin: 0.25rem 0;
-}
-
-.message-entete {
-  font-size: var(--taille-petit);
-  color: var(--couleur-texte-secondaire);
-}
-
 .cases {
   display: grid;
   margin: 0 0 var(--espace-2);

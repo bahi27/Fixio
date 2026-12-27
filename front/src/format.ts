@@ -66,6 +66,15 @@ export function formaterJourRelatif(iso: string, maintenant = new Date()): strin
   return `le ${formaterDateCourte(iso)}`;
 }
 
+/** « aujourd'hui », « demain », « vendredi » dans la semaine, puis « le 8 janv. ». */
+export function formaterJourAVenir(iso: string, maintenant = new Date()): string {
+  const ecart = Math.round((debutDuJour(new Date(iso)) - debutDuJour(maintenant)) / JOUR);
+  if (ecart === 0) return 'aujourd’hui';
+  if (ecart === 1) return 'demain';
+  if (ecart > 1 && ecart < 7) return jourSemaine.format(new Date(iso));
+  return `le ${formaterDateCourte(iso)}`;
+}
+
 const debutDuJour = (quand: Date) =>
   new Date(quand.getFullYear(), quand.getMonth(), quand.getDate()).getTime();
 

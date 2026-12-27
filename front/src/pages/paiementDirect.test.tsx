@@ -55,8 +55,7 @@ describe('paiement direct', () => {
   it('le client voit comment payer l’artisan, sans paiement en ligne', async () => {
     fauxServeur(page(CLIENT, 'CLIENT', detailClient('PLANIFIEE')));
     ouvrirSite('/missions/4');
-    expect(await screen.findByText('Virement, Chèque')).toBeTruthy();
-    expect(screen.getByText(t.consigne)).toBeTruthy();
+    expect(await screen.findByText('À payer à Plomberie Haute : virement, chèque')).toBeTruthy();
     expect(screen.queryByRole('button', { name: t.jaiPaye })).toBeNull();
   });
 

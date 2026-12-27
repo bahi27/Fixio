@@ -246,10 +246,13 @@ async function verifierPageDeDetail(page: Page, chemin: string) {
   await expect(etape.locator('.bouton-principal:visible'), chemin).toHaveCount(attendu);
   const titres = page.locator('main h2:visible');
   await expect(titres.nth(0), chemin).toHaveText('Prochaine étape');
-  await expect(titres.nth(1), chemin).toHaveText('Résumé');
   await expect(titres.last(), chemin).toHaveText('Historique');
-  const lignes = await page.locator('#resume dt').count();
-  expect(lignes >= 4 && lignes <= 6, `${chemin} : ${lignes} lignes de résumé`).toBe(true);
+  // Une mission montre son rendez-vous dans une carte à part, sans section « Résumé ».
+  if ((await page.locator('#resume').count()) > 0) {
+    await expect(titres.nth(1), chemin).toHaveText('Résumé');
+    const lignes = await page.locator('#resume dt').count();
+    expect(lignes >= 4 && lignes <= 6, `${chemin} : ${lignes} lignes de résumé`).toBe(true);
+  }
   await expect(page.locator('main .retour-liste'), chemin).toBeVisible();
   await expect(page.getByText('Historique').locator('xpath=ancestor::details')).not.toHaveAttribute(
     'open',
@@ -297,8 +300,8 @@ test('l’historique s’ouvre à la demande, et une notification mène à sa se
   await expect(page.getByText('Mission créée')).toBeVisible();
   await verifierAccessibilite(page);
   await page.goto(`/missions/${etat.mission}#messages`);
-  await expect(page.getByRole('heading', { name: 'Messages' })).toBeFocused();
-  await expect(page.getByLabel('Votre message', { exact: true })).toBeInViewport();
+  await expect(page.getByRole('heading', { name: /^Messages avec / })).toBeFocused();
+  await expect(page.getByLabel(/^Écrire à /)).toBeInViewport();
   await page.context().close();
 });
 

@@ -238,3 +238,231 @@
     padding: var(--espace-2);
   }
 }
+
+/* Mission : avancement, rendez-vous et messages. Le rendez-vous à droite, d'abord sur téléphone. */
+
+.page-detail:has(.mission-grille) {
+  max-width: none;
+}
+
+.progression {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: var(--espace-1);
+  margin: var(--espace-2) 0 var(--espace-3);
+  padding: 0;
+  list-style: none;
+  font-size: var(--taille-petit);
+  color: var(--couleur-texte-secondaire);
+}
+
+.progression li {
+  padding-top: var(--espace-1);
+  border-top: 4px solid var(--couleur-bordure);
+}
+
+.progression .progression-faite {
+  border-top-color: var(--couleur-marque);
+}
+
+.progression [aria-current='step'] {
+  font-weight: 700;
+  color: var(--couleur-texte);
+}
+
+.mission-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  grid-template-areas: 'messages resume';
+  gap: var(--espace-3);
+  align-items: start;
+  margin-top: var(--espace-3);
+}
+
+.mission-grille > .conversation {
+  grid-area: messages;
+  margin: 0;
+  padding: 0;
+}
+
+.resume-mission {
+  grid-area: resume;
+  margin: 0;
+}
+
+.resume-lignes {
+  display: grid;
+  gap: var(--espace-2);
+  margin: 0 0 var(--espace-2);
+  padding: 0;
+  list-style: none;
+}
+
+.resume-lignes li {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.resume-lignes .icone {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  color: var(--couleur-marque);
+}
+
+.resume-lignes strong,
+.resume-lignes .discret {
+  display: block;
+}
+
+.appeler {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0 0 var(--espace-2);
+  text-align: center;
+}
+
+.appeler a {
+  gap: var(--espace-1);
+  width: 100%;
+  white-space: normal;
+}
+
+.appeler-numero {
+  font-size: var(--taille-petit);
+  color: var(--couleur-texte-secondaire);
+}
+
+.resume-actions {
+  padding-top: var(--espace-2);
+  border-top: 1px solid var(--couleur-bordure);
+}
+
+/* Messages en bulles : les miens à droite, en couleur de marque. */
+
+.conversation-entete {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: var(--espace-2) var(--espace-3);
+  border-bottom: 1px solid var(--couleur-bordure);
+}
+
+.conversation-entete h2 {
+  margin: 0;
+  font-size: var(--taille-texte);
+}
+
+.conversation > .etat-vide,
+.conversation-close {
+  margin: var(--espace-3);
+}
+
+.fil-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: var(--espace-3);
+  list-style: none;
+}
+
+.fil-jour {
+  align-self: center;
+  font-size: var(--taille-petit);
+  color: var(--couleur-texte-secondaire);
+}
+
+.message {
+  display: grid;
+  justify-items: start;
+  max-width: 80%;
+}
+
+.message-moi {
+  align-self: flex-end;
+  justify-items: end;
+}
+
+.bulle {
+  margin: 0;
+  padding: 0.625rem var(--espace-2);
+  border-radius: var(--rayon-grand) var(--rayon-grand) var(--rayon-grand) 0.25rem;
+  background: var(--couleur-neutre-fond);
+}
+
+.message-moi .bulle {
+  border-radius: var(--rayon-grand) var(--rayon-grand) 0.25rem var(--rayon-grand);
+  background: var(--couleur-marque);
+  color: var(--couleur-surface);
+}
+
+.message-pied {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: var(--taille-petit);
+  color: var(--couleur-texte-secondaire);
+}
+
+.message-pied .menu-deroulant-bouton {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.message:not(.message-moi) .menu-deroulant-liste {
+  right: auto;
+  left: 0;
+}
+
+.conversation-ecriture {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-1);
+  padding: var(--espace-2) var(--espace-3);
+  border-top: 1px solid var(--couleur-bordure);
+  background: var(--couleur-surface);
+  border-radius: 0 0 var(--rayon-grand) var(--rayon-grand);
+}
+
+.conversation-ecriture textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--hauteur-bouton);
+  resize: vertical;
+  font: inherit;
+  border-radius: var(--rayon-pilule);
+  padding: 0.75rem var(--espace-2);
+}
+
+.conversation-ecriture .erreur-champ {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+@media (max-width: 48rem) {
+  .mission-grille {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'resume' 'messages';
+  }
+
+  /* Clavier ouvert : le champ reste collé au bas de l'écran, visible pendant la frappe. */
+  .conversation-ecriture {
+    position: sticky;
+    bottom: var(--hauteur-menu-bas);
+    z-index: 5;
+    padding: var(--espace-1) var(--espace-2);
+  }
+
+  body:has(textarea:focus) .conversation-ecriture {
+    bottom: 0;
+  }
+
+  main .conversation-ecriture .bouton-secondaire {
+    width: auto;
+  }
+
+  .fil-messages {
+    padding: var(--espace-2);
+  }
+}
