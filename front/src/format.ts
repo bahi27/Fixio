@@ -19,8 +19,12 @@ export const formaterPrix = (centimes: number) => prix.format(centimes / 100);
 /** Prix sans centimes quand il tombe juste : « 90 € » plutôt que « 90,00 € ». */
 export const formaterPrixCourt = (centimes: number) =>
   (centimes % 100 === 0 ? prixRond : prix).format(centimes / 100);
-export const formaterFourchette = (minimum: number, maximum: number) =>
-  `${formaterPrixCourt(minimum)} – ${formaterPrixCourt(maximum)}`;
+/** Un seul montant depuis que le formulaire n'en demande qu'un ; les anciennes demandes ont deux. */
+export function formaterBudget(minimum: number | null, maximum: number | null, sansBudget: string) {
+  if (minimum === null || maximum === null) return sansBudget;
+  if (minimum === maximum) return formaterPrixCourt(minimum);
+  return `${formaterPrixCourt(minimum)} – ${formaterPrixCourt(maximum)}`;
+}
 export const formaterDateCourte = (iso: string) => jourCourt.format(new Date(iso));
 export const formaterDate = (iso: string) => jour.format(new Date(iso));
 export const formaterDateHeure = (iso: string) => jourEtHeure.format(new Date(iso));

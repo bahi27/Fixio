@@ -78,6 +78,26 @@ class DemandeRepositoryJpaTest {
   }
 
   @Test
+  void uneDemandeSansBudgetEstRelueSansBudget() {
+    Demande demande =
+        new Demande(
+            clientId,
+            specialiteId,
+            new LieuDemande(99L, "75011", "Paris"),
+            "Petit travail",
+            "Details",
+            null,
+            null,
+            NiveauUrgence.NORMALE,
+            MAINTENANT.plus(3, ChronoUnit.DAYS),
+            MAINTENANT);
+
+    Demande relue = repository.trouverParId(repository.sauvegarder(demande).getId()).orElseThrow();
+
+    assertThat(relue.getBudgetMinCentimes()).isNull();
+  }
+
+  @Test
   void laPrecisionDuMetierEstRelue() {
     Demande demande = demande(clientId, specialiteId, MAINTENANT);
     demande.preciserMetier("Poser une etagere");

@@ -38,10 +38,10 @@ public class DemandeEntity {
   @Column(nullable = false)
   private String description;
 
-  @Column(name = "budget_min_centimes", nullable = false)
+  @Column(name = "budget_min_centimes")
   private Long budgetMinCentimes;
 
-  @Column(name = "budget_max_centimes", nullable = false)
+  @Column(name = "budget_max_centimes")
   private Long budgetMaxCentimes;
 
   @Column(nullable = false)

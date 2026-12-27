@@ -1,6 +1,6 @@
 import type { Demande, DemandeArtisan } from '../api/schemas';
 import type { Metiers } from '../api/metiers';
-import { formaterDate, formaterFourchette } from '../format';
+import { formaterDate, formaterBudget } from '../format';
 import { textes } from '../textes';
 import { nomMetier } from './metiers';
 
@@ -13,18 +13,24 @@ export const sousTitreDemande = (demande: Demande | DemandeArtisan, metiers?: Me
   formaterDate(demande.dateInterventionSouhaitee),
 ];
 
-/** Le budget n'est donné que par la demande du client : l'artisan ne le voit pas. */
+/** Le budget n'est donné que par la demande du client : l'écran de l'artisan ne le montre pas. */
+const ligneBudget = (demande: Demande | DemandeArtisan): [string, string][] =>
+  'budgetMinCentimes' in demande
+    ? [
+        [
+          t.budget,
+          formaterBudget(demande.budgetMinCentimes, demande.budgetMaxCentimes, t.sansBudget),
+        ],
+      ]
+    : [];
+
 export function resumeDemande(
   demande: Demande | DemandeArtisan,
   metiers?: Metiers,
 ): [string, string][] {
-  const budget: [string, string][] =
-    'budgetMinCentimes' in demande
-      ? [[t.budget, formaterFourchette(demande.budgetMinCentimes, demande.budgetMaxCentimes)]]
-      : [];
   return [
     [t.metier, nomMetier(metiers, demande.specialiteId, demande.precisionMetier)],
-    ...budget,
+    ...ligneBudget(demande),
     [t.dateSouhaitee, formaterDate(demande.dateInterventionSouhaitee)],
     [t.lieu, `${demande.codePostal} ${demande.ville}`],
     [t.urgence, textes.urgences[demande.urgence]],

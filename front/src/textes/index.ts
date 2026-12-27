@@ -168,7 +168,6 @@ export const textes = {
     dateFuture: 'Choisissez une date à venir.',
     date: 'Choisissez une date.',
     validiteMax: 'Choisissez une date dans les 30 prochains jours.',
-    budgetInverse: 'Saisissez un maximum au moins égal au minimum.',
     prixMax: 'Saisissez un prix de 100 000 € au maximum.',
     siret: 'Saisissez les 14 chiffres de ce numéro.',
   },
@@ -370,6 +369,7 @@ export const textes = {
     besoin: 'Le besoin',
     metier: 'Métier',
     entre: (minimum: string, maximum: string) => `De ${minimum} à ${maximum}`,
+    sansBudget: 'Budget libre',
     budget: 'Budget',
     lieu: 'Lieu',
     urgence: 'Urgence',
@@ -397,10 +397,8 @@ export const textes = {
     etapeBesoin: 'Votre besoin',
     etapeBudget: 'Budget et date',
     budget: 'Budget',
-    budgetMin: 'Budget minimum, en euros',
-    budgetMax: 'Budget maximum, en euros',
-    budgetAide:
-      'Ce que vous pensez payer, par exemple de 80 à 150 €. Les artisans ne voient pas votre budget.',
+    budgetUnique: 'Budget, en euros',
+    budgetAide: 'Ce que vous pensez payer, par exemple 120 €.',
     date: 'Date souhaitée',
     dateAide: 'Le jour qui vous arrange. La date exacte se fixe ensuite avec l’artisan.',
     urgence: 'Urgence',
@@ -557,8 +555,7 @@ export const textes = {
     retirer: 'Retirer l’offre',
     retirerOffre: (id: number) => `Retirer l’offre sur la demande n° ${id}`,
     retirerTitre: 'Retirer cette offre ?',
-    retirerConfirmation:
-      'Le client ne verra plus votre offre, et vous ne pourrez pas en refaire une sur cette demande.',
+    retirerConfirmation: 'Le client ne verra plus votre offre. Vous ne pourrez pas en refaire une.',
     retiree: 'Votre offre est retirée.',
     offre: 'Offre',
     envoyeeLe: (date: string) => `envoyée le ${date}`,
@@ -952,6 +949,13 @@ export const textes = {
   /** Messages du serveur réécrits pour l'affichage. Un message absent d'ici est affiché tel quel. */
   serveur: {
     'Erreur de validation des donnees fournies': 'Certaines informations sont à corriger.',
+    'Precisez votre besoin': 'Précisez votre besoin.',
+    'La precision ne peut pas depasser 100 caracteres': 'La précision fait 100 caractères au plus.',
+    'La precision ne doit contenir ni telephone ni email':
+      'Pas de téléphone ni d’e-mail dans la précision.',
+    'Vous ne pouvez supprimer que vos propres messages':
+      'Vous ne pouvez supprimer que vos propres messages.',
+    'Ce message a ete supprime par son auteur': 'Ce message a été supprimé par son auteur.',
     'Email ou mot de passe incorrect': 'L’adresse e-mail ou le mot de passe est incorrect.',
     'Cet email est deja utilise': 'Un compte existe déjà avec cette adresse e-mail.',
     "L'email n'est pas valide": 'Saisissez une adresse de la forme nom@exemple.fr.',

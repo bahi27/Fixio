@@ -36,9 +36,13 @@ record ContenuDemande(
         dateInterventionSouhaitee);
   }
 
+  /** Budget facultatif. Le formulaire en donne un seul, envoye en minimum et en maximum. */
   private static void verifierBudget(Long minimum, Long maximum) {
+    if (minimum == null && maximum == null) {
+      return;
+    }
     if (minimum == null || maximum == null) {
-      throw new RegleMetierException("Le budget minimum et maximum sont obligatoires");
+      throw new RegleMetierException("Le budget minimum et maximum vont ensemble");
     }
     if (minimum <= 0 || maximum <= 0) {
       throw new RegleMetierException("Le budget doit etre strictement positif");

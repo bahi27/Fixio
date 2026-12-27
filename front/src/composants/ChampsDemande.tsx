@@ -59,12 +59,12 @@ export function ChampsBesoin() {
 export function ChampsBudget() {
   return (
     <Etape numero={2} titre={t.etapeBudget}>
-      <Champ nom="budgetMinCentimes" etiquette={t.budgetMin} inputMode="decimal" />
       <Champ
-        nom="budgetMaxCentimes"
-        etiquette={t.budgetMax}
+        nom="budgetCentimes"
+        etiquette={t.budgetUnique}
         aide={t.budgetAide}
         inputMode="decimal"
+        facultatif
       />
       <ChampDate />
       <ChampUrgence />

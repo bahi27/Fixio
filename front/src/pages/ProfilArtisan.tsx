@@ -61,13 +61,25 @@ function Verification({ profil }: { profil: Profil }) {
           lignes={[[t.motifRefus, <span className="texte-libre">{profil.motifRefus}</span>]]}
         />
       )}
-      {refuse && <p className="discret">{t.reexamenAide}</p>}
-      {refuse && (
-        <Action libelle={t.reexamen} action={demanderReexamen} reussite={t.reexamenDemande} />
-      )}
+      {refuse && <Reexamen profil={profil} />}
       {profil.statutVerification !== 'VERIFIE' && (
         <DocumentsVerification envoiPossible={profil.statutVerification === 'EN_ATTENTE'} />
       )}
+    </>
+  );
+}
+
+function Reexamen({ profil }: { profil: Profil }) {
+  return (
+    <>
+      <p className="discret">{t.reexamenAide}</p>
+      <Action
+        libelle={t.reexamen}
+        action={demanderReexamen}
+        reussite={t.reexamenDemande}
+        // Sans métier, l'action principale est d'en ajouter un : un seul bouton principal.
+        apparence={profil.specialites.length > 0 ? 'principal' : 'secondaire'}
+      />
     </>
   );
 }

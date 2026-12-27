@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { formaterPrix, jourDans, lireEuros, lireNombre, versInstant } from './format';
+import {
+  formaterBudget,
+  formaterPrix,
+  jourDans,
+  lireEuros,
+  lireNombre,
+  versInstant,
+} from './format';
 
 describe('montants', () => {
   it.each([
@@ -14,6 +21,12 @@ describe('montants', () => {
   it.each(['', 'cent', '-5', '1,234', '1,2,3', '12345678'])('refuse « %s »', (texte) =>
     expect(lireEuros(texte)).toBeNull(),
   );
+
+  it('écrit un budget unique, une ancienne fourchette, ou son absence', () => {
+    expect(formaterBudget(12_000, 12_000, 'libre')).toBe(formaterPrix(12_000).replace(',00', ''));
+    expect(formaterBudget(8_000, 15_000, 'libre')).toContain('–');
+    expect(formaterBudget(null, null, 'libre')).toBe('libre');
+  });
 
   it('écrit les centimes en euros', () => {
     expect(formaterPrix(125050).replace(/\s/g, ' ')).toBe('1 250,50 €');

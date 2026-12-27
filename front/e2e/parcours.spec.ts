@@ -152,8 +152,7 @@ test('le client publie une demande avec une photo', async () => {
   await client.getByLabel('Titre').fill(titreDemande);
   await client.getByLabel('Métier').selectOption({ index: 1 });
   await client.getByLabel('Description').fill('L’eau coule depuis hier soir.');
-  await client.getByLabel('Budget minimum').fill('80');
-  await client.getByLabel('Budget maximum').fill('150,50');
+  await client.getByLabel('Budget, en euros').fill('150,50');
   await client.getByLabel('Date souhaitée').fill(dans(5));
   await client.getByLabel('Numéro et rue').fill(RUE);
   await client.getByLabel('Code postal').fill('69001');

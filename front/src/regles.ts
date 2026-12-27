@@ -40,6 +40,9 @@ export const euros = converti(lireEuros, erreurs.montant).refine((valeur) => val
   error: erreurs.montant,
 });
 
+/** Vide, il vaut null. */
+export const eurosFacultatif = z.union([z.literal('').transform(() => null), euros]);
+
 export const heures = converti(lireNombre, erreurs.nombre).refine((valeur) => valeur > 0, {
   error: erreurs.nombre,
 });

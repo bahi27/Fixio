@@ -2,6 +2,7 @@ package fr.bahi27.domain.request;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -35,12 +36,20 @@ class DemandeTest {
   }
 
   @Test
+  void leBudgetEstFacultatif() {
+    Demande demande = demande("Titre", null, null);
+
+    assertNull(demande.getBudgetMinCentimes());
+    assertNull(demande.getBudgetMaxCentimes());
+  }
+
+  @Test
   void unBudgetMinimumSuperieurAuMaximumEstRefuse() {
     assertThrows(RegleMetierException.class, () -> demande("Titre", 20_000L, 10_000L));
   }
 
   @Test
-  void unBudgetNulOuNegatifEstRefuse() {
+  void unBudgetNulNegatifOuAMoitieDonneEstRefuse() {
     assertThrows(RegleMetierException.class, () -> demande("Titre", 0L, 10_000L));
     assertThrows(RegleMetierException.class, () -> demande("Titre", -5L, 10_000L));
     assertThrows(RegleMetierException.class, () -> demande("Titre", null, 10_000L));

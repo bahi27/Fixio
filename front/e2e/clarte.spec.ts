@@ -197,6 +197,7 @@ for (const role of ['client', 'artisan', 'admin'] as const) {
       await ouvrirEcran(page, chemin);
       await verifierAccessibilite(page);
       if (role !== 'admin') await verifierVocabulaire(page);
+      if (role !== 'admin') await verifierUnSeulPrincipal(page, chemin);
       titres.push(await page.title());
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
       if (/\/\d+$/.test(chemin)) await verifierPageDeDetail(page, chemin);
@@ -220,6 +221,12 @@ async function ouvrirEcran(page: Page, chemin: string) {
   if ((await page.getByText(/^Trop de tentatives/).count()) === 0) return;
   await page.waitForTimeout(61_000);
   await page.goto(chemin);
+}
+
+/** Un écran client ou artisan propose une seule action principale, ou aucune. */
+async function verifierUnSeulPrincipal(page: Page, chemin: string) {
+  const principaux = await page.locator('main .bouton-principal:visible').count();
+  expect(principaux, chemin).toBeLessThanOrEqual(1);
 }
 
 /** Gabarit des pages de détail : retour, prochaine étape en premier, un bouton principal au plus. */
