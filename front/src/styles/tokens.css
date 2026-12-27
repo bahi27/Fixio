@@ -46,9 +46,11 @@
   /* Fond assombri derrière une fenêtre de confirmation. */
   --couleur-voile: rgb(31 36 48 / 55%);
 
-  --hauteur-bouton: 44px;
+  /* 48 px : la taille d'un doigt sur téléphone. */
+  --hauteur-bouton: 48px;
   --hauteur-bouton-accueil: 52px;
-  --hauteur-entete: 4.5rem;
+  --hauteur-entete: 4rem;
+  --hauteur-menu-bas: 4.25rem;
   --espace-1: 0.5rem;
   --espace-2: 1rem;
   --espace-3: 1.5rem;

@@ -61,7 +61,8 @@ describe('accès aux pages', () => {
     });
     const routeur = ouvrirSite('/demandes');
     await screen.findByText(textes.demandes.vide);
-    cliquer(textes.navigation.deconnexion);
+    fireEvent.click(screen.getByRole('button', { name: /^Menu de / }));
+    fireEvent.click(screen.getByRole('menuitem', { name: textes.navigation.deconnexion }));
     await titre(textes.accueil.titre);
     await screen.findByRole('link', { name: textes.navigation.connexion });
     await routeur.navigate('/demandes');

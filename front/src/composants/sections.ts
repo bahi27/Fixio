@@ -43,7 +43,6 @@ export const SECTIONS: Record<Role, Section[]> = {
     section(artisan.demandes, 'demandes', page('/artisan/demandes', artisan.demandes)),
     section(artisan.offres, 'offres', page('/artisan/offres', artisan.offres)),
     section(artisan.missions, 'missions', page('/artisan/missions', artisan.missions)),
-    section(artisan.profil, 'profil', page('/artisan/profil', artisan.profil)),
   ],
   ADMIN: [
     section(admin.verifications, 'verifie', page('/admin/artisans', admin.artisans)),
@@ -81,12 +80,21 @@ export const PAIEMENT_EN_LIGNE: Section[] = [
   ),
 ];
 
+/** Profil de l'artisan : ouvert depuis le menu de son visage, pas depuis la barre de navigation. */
+const HORS_MENU: Section[] = [
+  section(artisan.profil, 'profil', page('/artisan/profil', artisan.profil)),
+];
+
 /** La page `/demandes/12` appartient à la section de `/demandes`. */
 export const contient = ({ pages }: Section, adresse: string): boolean =>
   pages.some(({ chemin }) => adresse === chemin || adresse.startsWith(`${chemin}/`));
 
 /** Toutes les sections décrites, dans le menu ou non. */
-export const TOUTES_LES_SECTIONS = [...Object.values(SECTIONS).flat(), ...PAIEMENT_EN_LIGNE];
+export const TOUTES_LES_SECTIONS = [
+  ...Object.values(SECTIONS).flat(),
+  ...HORS_MENU,
+  ...PAIEMENT_EN_LIGNE,
+];
 
 const PAGES = TOUTES_LES_SECTIONS.flatMap(({ pages }) => pages);
 

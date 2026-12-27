@@ -78,7 +78,7 @@ test('un client retrouve les tuiles sans les explications', async () => {
     ...CATALOGUE,
   });
   ouvrirSite('/');
-  await screen.findByRole('button', { name: textes.navigation.deconnexion });
+  await screen.findByRole('button', { name: /^Menu de / });
   expect(screen.getByRole('heading', { name: accueil.besoins.titre })).toBeTruthy();
   expect(screen.queryByRole('heading', { name: accueil.etapes.titre })).toBeNull();
 });

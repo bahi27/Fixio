@@ -30,6 +30,8 @@ export const schemaUtilisateur = z.object({
   prenom: z.string(),
   telephone: z.string().nullable(),
   role: schemaRole,
+  /** Adresse de la photo de profil, absente tant que la personne n'en a pas mis. */
+  photo: z.string().nullable().default(null),
 });
 
 export const schemaSession = z.object({ utilisateur: schemaUtilisateur });

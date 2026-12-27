@@ -50,9 +50,41 @@
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 50%;
-  background: var(--couleur-teinte);
-  color: var(--couleur-marque);
+  object-fit: cover;
   font-weight: 700;
+}
+
+.avatar-petit {
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: var(--taille-petit);
+}
+
+.avatar-grand {
+  width: 4.5rem;
+  height: 4.5rem;
+  font-size: 1.5rem;
+}
+
+/* Initiales : texte foncé sur fond pâle, comme les pastilles de statut (4,5:1 au moins). */
+.avatar-teinte-0 {
+  background: var(--couleur-teinte);
+  color: var(--couleur-marque-survol);
+}
+
+.avatar-teinte-1 {
+  background: var(--couleur-succes-fond);
+  color: var(--couleur-succes);
+}
+
+.avatar-teinte-2 {
+  background: var(--couleur-attente-fond);
+  color: var(--couleur-attente);
+}
+
+.avatar-teinte-3 {
+  background: var(--couleur-neutre-fond);
+  color: var(--couleur-neutre);
 }
 
 .offre-prix {
@@ -89,12 +121,6 @@
   align-items: center;
   gap: var(--espace-2);
   margin-bottom: var(--espace-3);
-}
-
-.entete-profil .avatar {
-  width: 4rem;
-  height: 4rem;
-  font-size: 1.25rem;
 }
 
 .entete-profil-nom {
