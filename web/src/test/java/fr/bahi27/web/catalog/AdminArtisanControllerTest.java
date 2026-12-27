@@ -87,6 +87,7 @@ class AdminArtisanControllerTest {
     assertEquals(
         List.of(
             "id",
+            "utilisateurId",
             "nomAffichage",
             "numeroSiret",
             "villeIntervention",

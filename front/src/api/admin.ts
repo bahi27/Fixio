@@ -5,6 +5,7 @@ import {
   pageDe,
   schemaArtisanAVerifier,
   schemaCompte,
+  schemaFicheCompte,
   schemaDemandeAdmin,
   schemaDocument,
   schemaEvenementAudit,
@@ -52,16 +53,16 @@ export const lireComptes = (filtres: Filtres, page: number) =>
   });
 
 export const lireCompte = (id: number) =>
-  appeler('GET', `${RACINE}/utilisateurs/${id}`, { schema: schemaCompte });
+  appeler('GET', `${RACINE}/utilisateurs/${id}`, { schema: schemaFicheCompte });
 
 export const suspendreCompte = (id: number, motif: string | null) =>
   appeler('POST', `${RACINE}/utilisateurs/${id}/suspension`, {
-    schema: schemaCompte,
+    schema: schemaFicheCompte,
     corps: { motif },
   });
 
 export const reactiverCompte = (id: number) =>
-  appeler('POST', `${RACINE}/utilisateurs/${id}/reactivation`, { schema: schemaCompte });
+  appeler('POST', `${RACINE}/utilisateurs/${id}/reactivation`, { schema: schemaFicheCompte });
 
 export const lireDemandesAdmin = (filtres: Filtres, page: number) =>
   appeler('GET', chemin(`${RACINE}/demandes`, filtres, page), {

@@ -42,8 +42,14 @@ public class AdministrationUtilisateurService {
     return transaction.executer(() -> utilisateurRepository.rechercher(effectif, page));
   }
 
-  public Utilisateur consulter(Long utilisateurId) {
-    return transaction.executer(() -> trouver(utilisateurId));
+  /** La fiche montre les coordonnees : chaque ouverture est inscrite au journal. */
+  public Utilisateur consulter(Acteur administrateur, Long utilisateurId) {
+    return transaction.executer(
+        () -> {
+          Utilisateur utilisateur = trouver(utilisateurId);
+          journaliser(administrateur, ActionAudit.COMPTE_CONSULTE, utilisateurId, null);
+          return utilisateur;
+        });
   }
 
   /** Le motif, facultatif, ne va qu'au journal d'audit. */

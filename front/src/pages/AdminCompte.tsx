@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { lireCompte, reactiverCompte, suspendreCompte } from '../api/admin';
-import type { Compte } from '../api/schemas';
+import type { FicheCompte as Compte } from '../api/schemas';
 import { Action } from '../composants/Action';
 import { ActionMotif } from '../composants/ActionMotif';
 import { BoiteEtape } from '../composants/BoiteEtape';
@@ -24,7 +24,7 @@ export function AdminCompte() {
   return (
     <PageDetail
       retour={pageDecrite('/admin/comptes')}
-      titre={compte?.emailMasque ?? t.detail}
+      titre={compte?.email ?? t.detail}
       sousTitre={compte ? [t.type(admin.roles[compte.role]), formaterDate(compte.creeLe)] : []}
       statut={compte?.statut}
     >
@@ -50,11 +50,13 @@ function Contenu({ compte }: { compte: Compte }) {
   );
 }
 
-const resume = ({ id, emailMasque, role, creeLe }: Compte): [string, string][] => [
-  [t.numeroIntitule, String(id)],
-  [t.emailMasque, emailMasque],
-  [admin.role, admin.roles[role]],
-  [admin.creeLe, formaterDate(creeLe)],
+const resume = (compte: Compte): [string, string][] => [
+  [t.numeroIntitule, String(compte.id)],
+  [t.emailIntitule, compte.email],
+  [t.nom, `${compte.prenom} ${compte.nom}`],
+  [t.telephone, compte.telephone ?? t.sansTelephone],
+  [admin.role, admin.roles[compte.role]],
+  [admin.creeLe, formaterDate(compte.creeLe)],
 ];
 
 /** Un compte administrateur ne se suspend pas : aucun bouton ne le propose. */
@@ -67,25 +69,25 @@ const ActionsSecondaires = ({ compte }: { compte: Compte }) => (
   </>
 );
 
-const Reactivation = ({ compte: { id, emailMasque } }: { compte: Compte }) => (
+const Reactivation = ({ compte: { id, email } }: { compte: Compte }) => (
   <Action
     libelle={t.reactiver}
-    nomComplet={t.reactiverNom(emailMasque)}
+    nomComplet={t.reactiverNom(email)}
     action={() => reactiverCompte(id)}
-    reussite={t.reactive(emailMasque)}
+    reussite={t.reactive(email)}
   />
 );
 
-const Suspension = ({ compte: { id, emailMasque } }: { compte: Compte }) => (
+const Suspension = ({ compte: { id, email } }: { compte: Compte }) => (
   <ActionMotif
     libelle={t.suspendre}
-    nomComplet={t.suspendreNom(emailMasque)}
-    titre={t.suspendreTitre(emailMasque)}
+    nomComplet={t.suspendreNom(email)}
+    titre={t.suspendreTitre(email)}
     texte={t.suspendreTexte}
     etiquette={t.motif}
     obligatoire={false}
     apparence="danger"
     action={(motif) => suspendreCompte(id, motif)}
-    reussite={t.suspendu(emailMasque)}
+    reussite={t.suspendu(email)}
   />
 );

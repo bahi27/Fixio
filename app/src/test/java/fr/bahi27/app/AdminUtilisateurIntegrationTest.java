@@ -54,7 +54,7 @@ class AdminUtilisateurIntegrationTest {
             "POST", UTILISATEURS + "/" + id + "/suspension", "{\"motif\":\"Abus\"}", admin);
 
     assertThat(suspension.statusCode()).isEqualTo(200);
-    assertThat(suspension.body()).contains("\"statut\":\"SUSPENDU\"", "s***@exemple.fr");
+    assertThat(suspension.body()).contains("\"statut\":\"SUSPENDU\"", "suspendu@exemple.fr");
     assertThat(statut("GET", "/api/utilisateurs/moi", session1)).isEqualTo(401);
     assertThat(statut("GET", "/api/utilisateurs/moi", session2)).isEqualTo(401);
     assertThat(connexion("suspendu@exemple.fr")).isEqualTo(400);
@@ -65,7 +65,7 @@ class AdminUtilisateurIntegrationTest {
   }
 
   @Test
-  void la_liste_filtre_et_ne_divulgue_aucune_coordonnee() throws Exception {
+  void la_liste_montre_l_email_mais_ni_le_nom_ni_le_telephone() throws Exception {
     String admin = comptes.connecterAdministrateur("admin.liste@exemple.fr");
     comptes.inscrireEtConnecter(
         "liste.client@exemple.fr", "CLIENT", "Zebulon", "Ysolde", "0699887766");
@@ -76,12 +76,12 @@ class AdminUtilisateurIntegrationTest {
 
     assertThat(liste.statusCode()).isEqualTo(200);
     assertThat(liste.body())
-        .contains("\"total\":1", "l***@exemple.fr", "\"taille\":20")
-        .doesNotContain("liste.client", "Zebulon", "Ysolde", "0699887766", "motDePasse", "$2");
+        .contains("\"total\":1", "liste.client@exemple.fr", "\"taille\":20")
+        .doesNotContain("Zebulon", "Ysolde", "0699887766", "motDePasse", "$2");
   }
 
   @Test
-  void le_detail_d_un_compte_ne_divulgue_aucune_coordonnee() throws Exception {
+  void le_detail_montre_les_coordonnees_jamais_le_mot_de_passe_et_se_journalise() throws Exception {
     String admin = comptes.connecterAdministrateur("admin.detail@exemple.fr");
     String client =
         comptes.inscrireEtConnecter(
@@ -94,8 +94,10 @@ class AdminUtilisateurIntegrationTest {
 
     assertThat(detail.statusCode()).isEqualTo(200);
     assertThat(detail.body())
-        .contains("\"id\":" + id, "d***@exemple.fr", "\"statut\":\"ACTIF\"")
-        .doesNotContain("detail.client", "Zebulon", "Ysolde", "0699887766", "motDePasse", "$2");
+        .contains("\"id\":" + id, "detail.client@exemple.fr", "Zebulon", "Ysolde", "0699887766")
+        .doesNotContain("motDePasse", "$2");
+    assertThat(requetes.envoyer("GET", "/api/admin/audit?cibleId=" + id, null, admin).body())
+        .contains("COMPTE_CONSULTE");
     assertThat(statut("GET", UTILISATEURS + "/999999", admin)).isEqualTo(404);
     assertThat(statut("GET", chemin, client)).isEqualTo(403);
     assertThat(statut("GET", chemin, null)).isEqualTo(401);

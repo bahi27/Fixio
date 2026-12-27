@@ -6,9 +6,13 @@ import fr.bahi27.domain.catalog.StatutVerification;
 import java.time.Instant;
 import java.util.List;
 
-/** Ce dont l'ADMIN a besoin pour verifier une entreprise : jamais l'email ni le telephone. */
+/**
+ * Ce dont l'ADMIN a besoin pour verifier une entreprise. L'email et le telephone sont sur la fiche
+ * du compte ({@code utilisateurId}), dont chaque ouverture est journalisee.
+ */
 public record ArtisanAVerifierReponse(
     Long id,
+    Long utilisateurId,
     String nomAffichage,
     String numeroSiret,
     String villeIntervention,
@@ -21,6 +25,7 @@ public record ArtisanAVerifierReponse(
   public static ArtisanAVerifierReponse depuis(ProfilArtisan profil) {
     return new ArtisanAVerifierReponse(
         profil.getId(),
+        profil.getUtilisateurId(),
         profil.getNomAffichage(),
         profil.getNumeroSiret(),
         profil.getVilleIntervention(),

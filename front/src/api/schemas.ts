@@ -187,6 +187,7 @@ export const schemaProfilArtisan = z.object({
 
 export const schemaArtisanAVerifier = z.object({
   id: identifiant,
+  utilisateurId: identifiant,
   nomAffichage: z.string(),
   numeroSiret: z.string(),
   villeIntervention: z.string(),
@@ -208,10 +209,17 @@ export const schemaDocument = z.object({
 
 export const schemaCompte = z.object({
   id: identifiant,
-  emailMasque: z.string(),
+  email: z.string(),
   role: schemaRole,
   statut: schemaStatutCompte,
   creeLe: date,
+});
+
+/** Fiche d'un compte pour l'administrateur : coordonnées en clair, jamais le mot de passe. */
+export const schemaFicheCompte = schemaCompte.extend({
+  nom: z.string(),
+  prenom: z.string(),
+  telephone: z.string().nullable(),
 });
 
 export const schemaDemandeAdmin = z.object({
@@ -451,6 +459,7 @@ export type MetierArtisan = ProfilArtisan['specialites'][number];
 export type ArtisanAVerifier = z.infer<typeof schemaArtisanAVerifier>;
 export type DocumentVerification = z.infer<typeof schemaDocument>;
 export type Compte = z.infer<typeof schemaCompte>;
+export type FicheCompte = z.infer<typeof schemaFicheCompte>;
 export type DemandeAdmin = z.infer<typeof schemaDemandeAdmin>;
 export type OffreAdmin = z.infer<typeof schemaOffreAdmin>;
 export type MissionAdmin = z.infer<typeof schemaMission>;

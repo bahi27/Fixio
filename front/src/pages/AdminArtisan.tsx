@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import {
   approuverArtisan,
   cheminDocument,
@@ -53,7 +54,7 @@ function Contenu({ artisan }: Proprietes) {
       <BoiteEtape etape={ARTISAN_ADMIN[artisan.statutVerification]}>
         {() => <Approbation artisan={artisan} />}
       </BoiteEtape>
-      <ResumeDetail lignes={resume(artisan, metiers)} />
+      <ResumeDetail lignes={resume(artisan, metiers)} actions={<LienCompte artisan={artisan} />} />
       <Dossier artisan={artisan} />
       <HistoriqueAdmin
         cible="PROFIL_ARTISAN"
@@ -77,6 +78,13 @@ const metiersDe = (artisan: ArtisanAVerifier, metiers?: Metiers) =>
   artisan.specialites
     .map(({ specialiteId, precisionMetier }) => nomMetier(metiers, specialiteId, precisionMetier))
     .join(', ') || '—';
+
+/** Le SIRET est ici ; l'e-mail et le téléphone sont sur la fiche du compte, journalisée. */
+const LienCompte = ({ artisan }: Proprietes) => (
+  <Link to={`/admin/comptes/${artisan.utilisateurId}`} className="bouton bouton-secondaire">
+    {t.voirCompte}
+  </Link>
+);
 
 /** Le refus suit les documents : c'est après les avoir lus qu'on refuse. */
 function Dossier({ artisan }: Proprietes) {

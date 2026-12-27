@@ -6,16 +6,17 @@ import fr.bahi27.domain.user.Utilisateur;
 import java.time.Instant;
 
 /**
- * Compte vu par l'ADMIN dans la liste : email masque, jamais de nom, telephone, adresse ni
- * empreinte de mot de passe.
+ * Compte vu par l'ADMIN dans la liste : email en clair pour retrouver une personne ; ni nom,
+ * telephone, adresse ni empreinte de mot de passe (ils sont sur la fiche, consultation
+ * journalisee).
  */
 public record UtilisateurAdminReponse(
-    Long id, String emailMasque, Role role, StatutUtilisateur statut, Instant creeLe) {
+    Long id, String email, Role role, StatutUtilisateur statut, Instant creeLe) {
 
   public static UtilisateurAdminReponse depuis(Utilisateur utilisateur) {
     return new UtilisateurAdminReponse(
         utilisateur.getId(),
-        utilisateur.emailMasque(),
+        utilisateur.getEmail(),
         utilisateur.getRole(),
         utilisateur.getStatut(),
         utilisateur.getCreeLe());
