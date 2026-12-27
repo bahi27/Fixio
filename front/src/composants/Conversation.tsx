@@ -7,6 +7,7 @@ import type { Message, Mission } from '../api/schemas';
 import { formaterDateHeure } from '../format';
 import { texte } from '../regles';
 import { textes } from '../textes';
+import { EtatVide } from './Liste';
 import { ActionConfirmee } from './Action';
 import { ChampLong } from './Champ';
 import { Donnees } from './Donnees';
@@ -43,7 +44,7 @@ export function Conversation({ cote, mission, autre }: Proprietes) {
 }
 
 function Fil({ messages, ...contexte }: Proprietes & { messages: Message[] }) {
-  if (messages.length === 0) return <p className="discret">{t.vide}</p>;
+  if (messages.length === 0) return <EtatVide texte={t.vide} />;
   return (
     <ol className="fil-messages">
       {[...messages].reverse().map((message) => (

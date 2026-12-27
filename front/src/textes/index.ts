@@ -248,8 +248,7 @@ export const textes = {
     publie: 'Merci, votre avis est publié.',
     votreNote: (note: number) => `Vous avez donné ${note} sur 5.`,
     recusTitre: 'Avis reçus',
-    recusVide:
-      'Aucun avis pour l’instant. Un client peut noter votre travail à la fin d’une mission.',
+    recusVide: 'Aucun avis pour l’instant.',
     etoiles: (note: number) => `${note} sur 5`,
   },
   conversation: {
@@ -271,7 +270,7 @@ export const textes = {
   },
   notifications: {
     titre: 'Notifications',
-    vide: 'Aucune notification. Vous serez prévenu ici dès qu’il y a du nouveau.',
+    vide: 'Aucune notification pour l’instant.',
     toutLu: 'Tout marquer comme lu',
     marquerLue: 'Marquer comme lue',
     marquerLueNom: (phrase: string) => `Marquer comme lue : ${phrase}`,
@@ -354,7 +353,7 @@ export const textes = {
   demandes: {
     titre: 'Mes demandes',
     nouvelle: 'Nouvelle demande',
-    vide: 'Aucune demande pour l’instant. Décrivez vos travaux : les artisans vous répondent avec un prix.',
+    vide: 'Aucune demande pour l’instant.',
     creeLe: (date: string) => `Créée le ${date}`,
     pour: (date: string) => `Intervention souhaitée le ${date}`,
     pourLe: (date: string) => `Pour le ${date}`,
@@ -459,7 +458,7 @@ export const textes = {
   offresRecues: {
     titre: 'Offres reçues',
     artisan: 'Artisan',
-    vide: 'Aucune offre pour le moment. Vous recevrez une notification dès qu’un artisan répond.',
+    vide: 'Aucune offre pour le moment.',
     voirDemandes: 'Voir mes demandes',
     accepter: 'Accepter',
     accepterOffre: (artisan: string) => `Accepter l’offre de ${artisan}`,
@@ -485,11 +484,9 @@ export const textes = {
     annuleeParAdministrateur: (motif: string) =>
       `Mission annulée par l’administrateur. Motif : ${motif}`,
     titre: 'Mes missions',
-    videClient:
-      'Aucune mission pour l’instant. Une mission commence quand vous acceptez une offre.',
+    videClient: 'Aucune mission pour l’instant.',
     voirOffres: 'Voir mes offres',
-    videArtisan:
-      'Aucune mission pour l’instant. Une mission commence quand un client accepte votre offre.',
+    videArtisan: 'Aucune mission pour l’instant.',
     detail: 'Mission',
     donnerAvis: 'Donner mon avis',
     numero: (id: number) => `Mission n° ${id}`,
@@ -532,8 +529,7 @@ export const textes = {
     terminee: 'L’intervention est terminée.',
   },
   artisan: {
-    demandesVide:
-      'Aucune demande dans vos métiers pour l’instant. Ajoutez un métier pour en voir davantage.',
+    demandesVide: 'Aucune demande dans vos métiers pour l’instant.',
     ajouterMetiers: 'Modifier mes métiers',
     voirDemandes: 'Voir les demandes',
     demandeNumero: (id: number) => `Demande n° ${id}`,
@@ -551,7 +547,7 @@ export const textes = {
     messageAide: 'Ce que comprend le prix, sans téléphone ni adresse.',
     envoyerOffre: 'Envoyer l’offre',
     offreEnvoyee: 'Votre offre est envoyée. Le client la voit dès maintenant.',
-    offresVide: 'Aucune offre pour l’instant. Choisissez une demande et proposez un prix.',
+    offresVide: 'Aucune offre envoyée pour l’instant.',
     retirer: 'Retirer l’offre',
     retirerOffre: (id: number) => `Retirer l’offre sur la demande n° ${id}`,
     retirerTitre: 'Retirer cette offre ?',

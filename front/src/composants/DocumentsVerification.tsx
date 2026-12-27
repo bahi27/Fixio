@@ -5,6 +5,7 @@ import type { DocumentVerification } from '../api/schemas';
 import { formaterDate } from '../format';
 import { documentVerification } from '../regles';
 import { textes } from '../textes';
+import { EtatVide } from './Liste';
 import { Action } from './Action';
 import { Champ } from './Champ';
 import { Donnees } from './Donnees';
@@ -35,7 +36,7 @@ export function DocumentsVerification({ envoiPossible }: { envoiPossible: boolea
 }
 
 function ListeDocuments({ documents }: { documents: DocumentVerification[] }) {
-  if (documents.length === 0) return <p className="vide">{t.vide}</p>;
+  if (documents.length === 0) return <EtatVide texte={t.vide} />;
   return (
     <ul className="pile">
       {documents.map((document) => (

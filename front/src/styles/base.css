@@ -357,10 +357,10 @@ main section {
   text-align: center;
 }
 
-.etat-vide .icone {
-  width: 2.5rem;
-  height: 2.5rem;
-  color: var(--couleur-texte-secondaire);
+.etat-vide img {
+  width: 100%;
+  max-width: 200px;
+  height: auto;
 }
 
 .etat-vide p {

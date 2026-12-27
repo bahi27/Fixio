@@ -12,6 +12,7 @@ import { ActionMotif } from '../composants/ActionMotif';
 import { BoiteEtape } from '../composants/BoiteEtape';
 import { Donnees } from '../composants/Donnees';
 import { HistoriqueAdmin } from '../composants/HistoriqueAdmin';
+import { EtatVide } from '../composants/Liste';
 import { PageDetail } from '../composants/PageDetail';
 import { useIdentifiant } from '../composants/parametres';
 import { ARTISAN_ADMIN } from '../composants/prochaineEtape';
@@ -107,7 +108,7 @@ interface Liens {
 }
 
 function LiensDocuments({ profilId, documents }: Liens) {
-  if (documents.length === 0) return <p className="vide">{t.sansDocument}</p>;
+  if (documents.length === 0) return <EtatVide texte={t.sansDocument} />;
   return (
     <ul className="liste-documents">
       {documents.map(({ id, nomFichier }) => (

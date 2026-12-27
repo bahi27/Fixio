@@ -4,7 +4,6 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import type { Page } from '../api/schemas';
 import { textes } from '../textes';
 import { Donnees } from './Donnees';
-import { Icone } from './Icone';
 
 interface Proprietes<T> {
   requete: UseQueryResult<Page<T>>;
@@ -36,10 +35,14 @@ export function Liste<T extends { id: number }>(proprietes: Proprietes<T>) {
   );
 }
 
+/**
+ * Rien à afficher, partout sur le site : une image décorative, une phrase courte et au plus un
+ * bouton utile. Largeur et hauteur fixées : la page ne saute pas quand l'image arrive.
+ */
 export function EtatVide({ texte, children }: { texte: string; children?: ReactNode }) {
   return (
     <div className="etat-vide">
-      <Icone nom="boite" />
+      <img src="/illustrations/liste-vide.svg" alt="" width={200} height={150} />
       <p className="vide">{texte}</p>
       {children}
     </div>
