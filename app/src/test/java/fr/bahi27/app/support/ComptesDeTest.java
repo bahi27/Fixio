@@ -76,8 +76,8 @@ public final class ComptesDeTest {
   }
 
   /**
-   * Inscrit un artisan avec un profil sur une specialite. S'il doit etre verifie, un ADMIN le
-   * verifie par l'API. Rend son jeton.
+   * Inscrit un artisan avec un profil sur une specialite, qui accepte virement et cheque. S'il doit
+   * etre verifie, un ADMIN le verifie par l'API. Rend son jeton.
    */
   public String creerArtisan(String email, Long specialiteId, boolean verifie) throws Exception {
     return creerArtisan(email, specialiteId, verifie, "Dupont", "Jean", "0611223344");
@@ -110,6 +110,13 @@ public final class ComptesDeTest {
                 .formatted(specialiteId),
             jeton);
     assertThat(specialites.statusCode()).isEqualTo(200);
+    HttpResponse<String> moyens =
+        requetes.envoyer(
+            "PUT",
+            "/api/artisans/moi/profil/moyens-paiement",
+            "{\"moyensPaiement\":[\"VIREMENT\",\"CHEQUE\"]}",
+            jeton);
+    assertThat(moyens.statusCode()).isEqualTo(200);
     if (verifie) {
       verifierParUnAdministrateur(premierId(profil.body()));
     }

@@ -6,7 +6,8 @@ import java.time.Instant;
 
 /**
  * Resume d'une mission, identique pour ses deux participants et pour l'ADMIN : ni rue, ni
- * coordonnees. Le motif d'annulation n'existe que si l'ADMIN a annule la mission.
+ * coordonnees. Le motif d'annulation n'existe que si l'ADMIN a annule la mission. Paiement direct :
+ * ce que le client (envoye) et l'artisan (recu) ont declare, ou null.
  */
 public record MissionReponse(
     Long id,
@@ -18,7 +19,9 @@ public record MissionReponse(
     Instant dateDebut,
     Instant dateFin,
     Instant creeLe,
-    String motifAnnulation) {
+    String motifAnnulation,
+    Instant paiementEnvoyeLe,
+    Instant paiementRecuLe) {
 
   public static MissionReponse depuis(Mission mission) {
     return new MissionReponse(
@@ -31,6 +34,8 @@ public record MissionReponse(
         mission.getDateDebut(),
         mission.getDateFin(),
         mission.getCreeLe(),
-        mission.getMotifAnnulation());
+        mission.getMotifAnnulation(),
+        mission.getPaiementEnvoyeLe(),
+        mission.getPaiementRecuLe());
   }
 }

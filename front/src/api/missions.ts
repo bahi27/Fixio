@@ -38,3 +38,10 @@ export const terminerMission = (id: number) =>
 
 export const annulerMissionArtisan = (id: number) =>
   appeler('POST', `${ARTISAN}/${id}/annulation`, { schema: schemaAction });
+
+/** Paiement direct : chacun déclare sa part, ou l'annule. */
+export const declarerPaiement = (cote: 'clients' | 'artisans', id: number, fait: boolean) => {
+  const racine =
+    cote === 'clients' ? `${CLIENT}/${id}/paiement-envoye` : `${ARTISAN}/${id}/paiement-recu`;
+  return appeler(fait ? 'PUT' : 'DELETE', racine, { schema: schemaAction });
+};

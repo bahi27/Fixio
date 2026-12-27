@@ -95,7 +95,7 @@ test('les formulaires du client marquent les champs obligatoires de l’API', as
   await verifierChamps(page, 'AdresseRequete');
   await page.goto(`/missions/${etat.mission}#messages`);
   await verifierChamps(page, 'MessageRequete');
-  await page.goto(`/missions/${etat.missionVersee}#avis`);
+  await page.goto(`/missions/${etat.missionPayee}#avis`);
   await verifierChamps(page, 'AvisRequete');
   await page.goto('/compte');
   await verifierChamps(page, 'SuppressionCompteRequete');
@@ -156,7 +156,7 @@ const ecrans: Record<'client' | 'artisan' | 'admin', (e: Etat) => string[]> = {
     '/missions',
     `/missions/${e.mission}`,
     `/missions/${e.missionTerminee}`,
-    `/missions/${e.missionVersee}`,
+    `/missions/${e.missionPayee}`,
     '/compte',
     '/notifications',
   ],
@@ -168,10 +168,7 @@ const ecrans: Record<'client' | 'artisan' | 'admin', (e: Etat) => string[]> = {
     `/artisan/offres/${e.offreEnvoyee}`,
     '/artisan/missions',
     `/artisan/missions/${e.mission}`,
-    `/artisan/missions/${e.missionVersee}`,
-    '/artisan/versements',
-    `/artisan/versements/${e.missionVersee}`,
-    '/artisan/paiements',
+    `/artisan/missions/${e.missionPayee}`,
     '/artisan/profil',
   ],
   admin: (e) => [
@@ -185,10 +182,6 @@ const ecrans: Record<'client' | 'artisan' | 'admin', (e: Etat) => string[]> = {
     '/admin/missions',
     '/admin/avis',
     '/admin/messages',
-    '/admin/paiements',
-    `/admin/paiements/${e.paiement}`,
-    '/admin/versements',
-    '/admin/comptes-versement',
     '/admin/journal',
   ],
 };

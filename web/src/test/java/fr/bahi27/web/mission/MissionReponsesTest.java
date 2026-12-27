@@ -22,11 +22,13 @@ class MissionReponsesTest {
             "dateDebut",
             "dateFin",
             "creeLe",
-            "motifAnnulation");
+            "motifAnnulation",
+            "paiementEnvoyeLe",
+            "paiementRecuLe");
   }
 
   @Test
-  void le_client_ne_voit_de_l_artisan_que_son_nom_public_et_son_telephone() {
+  void le_client_ne_voit_de_l_artisan_que_son_nom_public_son_telephone_et_ses_moyens_de_paiement() {
     assertThat(noms(MissionClientDetailReponse.class))
         .containsExactly(
             "mission",
@@ -34,7 +36,8 @@ class MissionReponsesTest {
             "titreDemande",
             "adresse",
             "artisanNomAffichage",
-            "artisanTelephone");
+            "artisanTelephone",
+            "moyensPaiement");
   }
 
   @Test

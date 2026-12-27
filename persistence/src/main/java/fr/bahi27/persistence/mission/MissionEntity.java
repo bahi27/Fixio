@@ -61,6 +61,12 @@ public class MissionEntity {
   @Column(name = "motif_annulation")
   private String motifAnnulation;
 
+  @Column(name = "paiement_envoye_le")
+  private Instant paiementEnvoyeLe;
+
+  @Column(name = "paiement_recu_le")
+  private Instant paiementRecuLe;
+
   protected MissionEntity() {
     // requis par JPA
   }
@@ -104,6 +110,22 @@ public class MissionEntity {
     this.statut = source.statut;
     this.modifieLe = source.modifieLe;
     this.motifAnnulation = source.motifAnnulation;
+    this.paiementEnvoyeLe = source.paiementEnvoyeLe;
+    this.paiementRecuLe = source.paiementRecuLe;
+  }
+
+  /** Paiement direct : ce que le client et l'artisan ont declare, ou null. */
+  void definirPaiementDirect(Instant envoyeLe, Instant recuLe) {
+    this.paiementEnvoyeLe = envoyeLe;
+    this.paiementRecuLe = recuLe;
+  }
+
+  public Instant getPaiementEnvoyeLe() {
+    return paiementEnvoyeLe;
+  }
+
+  public Instant getPaiementRecuLe() {
+    return paiementRecuLe;
   }
 
   /** Motif d'une annulation par l'administrateur, ou null. */

@@ -24,5 +24,4 @@ export const EDITEUR = {
   lieuServeur: 'Sydney, Australie',
   serveurHorsUnionEuropeenne: true,
   envoiCourriels: 'Brevo',
-  paiementEnLigne: 'pas encore activé',
 } as const;

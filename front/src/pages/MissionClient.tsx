@@ -38,7 +38,7 @@ export function MissionClient() {
 
 /** Le paiement et l'avis décident de la prochaine étape : elle ne s'affiche qu'une fois connue. */
 function Contenu({ detail }: { detail: Detail }) {
-  const { mission, adresse, artisanNomAffichage: nom, artisanTelephone: telephone } = detail;
+  const { mission } = detail;
   const { requete: paiement, retour } = useSuiviPaiement('clients', mission.id);
   const avis = useAvis(mission);
   if (paiement.isPending || avis.isLoading) return <Chargement />;
@@ -46,14 +46,23 @@ function Contenu({ detail }: { detail: Detail }) {
   return (
     <>
       <Etape situation={{ mission, suivi, retour, avisDonne: Boolean(avis.data?.avis) }} />
-      <ResumeMission
-        contact={{ mission, adresse, role: t.artisan, nom, telephone }}
-        actions={mission.statut === 'PLANIFIEE' && <Annulation id={mission.id} />}
-      />
-      <SectionsMission cote="clients" mission={mission} autre={t.artisan} paiement={paiement} />
+      <Resume detail={detail} />
+      <SectionsMission {...{ mission, paiement }} {...COTE} moyens={detail.moyensPaiement} />
       {mission.statut === 'TERMINEE' && <SectionAvis missionId={mission.id} requete={avis} />}
       <HistoriqueSimple evenements={historiqueMission(mission, suivi?.paiement, 'clients')} />
     </>
+  );
+}
+
+const COTE = { cote: 'clients', autre: t.artisan } as const;
+
+function Resume({ detail }: { detail: Detail }) {
+  const { mission, adresse, artisanNomAffichage: nom, artisanTelephone: telephone } = detail;
+  return (
+    <ResumeMission
+      contact={{ mission, adresse, role: t.artisan, nom, telephone }}
+      actions={mission.statut === 'PLANIFIEE' && <Annulation id={mission.id} />}
+    />
   );
 }
 

@@ -79,17 +79,25 @@ public class FakeMissionRepository implements MissionRepository {
   }
 
   private static Mission copier(Mission mission, Long id) {
-    return new Mission(
-        id,
-        mission.getOffreId(),
-        mission.getPrixFinalCentimes(),
-        mission.getAdresse(),
-        mission.getDatePlanifiee(),
-        mission.getDateDebut(),
-        mission.getDateFin(),
-        mission.getStatut(),
-        mission.getCreeLe(),
-        mission.getModifieLe(),
-        mission.getMotifAnnulation());
+    Mission copie =
+        new Mission(
+            id,
+            mission.getOffreId(),
+            mission.getPrixFinalCentimes(),
+            mission.getAdresse(),
+            mission.getDatePlanifiee(),
+            mission.getDateDebut(),
+            mission.getDateFin(),
+            mission.getStatut(),
+            mission.getCreeLe(),
+            mission.getModifieLe(),
+            mission.getMotifAnnulation());
+    if (mission.getPaiementEnvoyeLe() != null) {
+      copie.declarerPaiementEnvoye(true, mission.getPaiementEnvoyeLe());
+    }
+    if (mission.getPaiementRecuLe() != null) {
+      copie.declarerPaiementRecu(true, mission.getPaiementRecuLe());
+    }
+    return copie;
   }
 }

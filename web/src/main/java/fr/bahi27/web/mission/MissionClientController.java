@@ -7,9 +7,11 @@ import fr.bahi27.web.common.PageReponse;
 import fr.bahi27.web.common.PaginationRequete;
 import fr.bahi27.web.common.UtilisateurCourant;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -48,6 +50,21 @@ public class MissionClientController {
   @PostMapping("/{missionId}/annulation")
   public MissionReponse annuler(HttpServletRequest requete, @PathVariable Long missionId) {
     return MissionReponse.depuis(missionClientService.annuler(clientId(requete), missionId));
+  }
+
+  /** Paiement direct : « J'ai payé ». */
+  @PutMapping("/{missionId}/paiement-envoye")
+  public MissionReponse declarerPaiementEnvoye(
+      HttpServletRequest requete, @PathVariable Long missionId) {
+    return MissionReponse.depuis(
+        missionClientService.declarerPaiementEnvoye(clientId(requete), missionId, true));
+  }
+
+  @DeleteMapping("/{missionId}/paiement-envoye")
+  public MissionReponse annulerPaiementEnvoye(
+      HttpServletRequest requete, @PathVariable Long missionId) {
+    return MissionReponse.depuis(
+        missionClientService.declarerPaiementEnvoye(clientId(requete), missionId, false));
   }
 
   private Long clientId(HttpServletRequest requete) {

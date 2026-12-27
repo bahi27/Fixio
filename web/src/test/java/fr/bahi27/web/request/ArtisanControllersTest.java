@@ -12,6 +12,7 @@ import fr.bahi27.application.request.OffreArtisanService;
 import fr.bahi27.application.request.OffreClientService;
 import fr.bahi27.application.request.PieceJointeService;
 import fr.bahi27.application.user.AdresseService;
+import fr.bahi27.domain.catalog.MoyenPaiement;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
@@ -32,6 +33,7 @@ import fr.bahi27.web.common.PageReponse;
 import fr.bahi27.web.common.UtilisateurCourant;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -147,6 +149,7 @@ class ArtisanControllersTest {
       boolean verifie) {
     ProfilArtisan profil = new ProfilArtisan(utilisateurId, "Artisan Test", siret, "Lyon", null);
     profil.ajouterSpecialite(specialiteId, 4000L, 2);
+    profil.choisirMoyensPaiement(List.of(MoyenPaiement.ESPECES));
     Long profilId = profils.sauvegarder(profil).getId();
     if (verifie) {
       profils.marquerVerifie(profilId);

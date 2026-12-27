@@ -10,7 +10,7 @@ import {
   schemaOffreArtisan,
   schemaProfilArtisan,
 } from './schemas';
-import type { MetierArtisan, ProfilArtisan } from './schemas';
+import type { MetierArtisan, MoyenPaiement, ProfilArtisan } from './schemas';
 
 const RACINE = '/api/artisans/moi';
 
@@ -45,6 +45,12 @@ export const enregistrerMetiers = (specialites: MetierArtisan[]) =>
   appeler('PUT', `${RACINE}/profil/specialites`, {
     schema: schemaProfilArtisan,
     corps: { specialites },
+  });
+
+export const choisirMoyensPaiement = (moyensPaiement: MoyenPaiement[]) =>
+  appeler('PUT', `${RACINE}/profil/moyens-paiement`, {
+    schema: schemaProfilArtisan,
+    corps: { moyensPaiement },
   });
 
 const DOCUMENTS = `${RACINE}/profil/documents`;

@@ -1,0 +1,61 @@
+package fr.bahi27.persistence;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.postgresql.ds.PGSimpleDataSource;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+/** Les migrations du site simplifie (V25 et suivantes) sur une base qui a deja des donnees. */
+@Testcontainers
+class MigrationPlusSimpleTest {
+
+  @Container static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17");
+
+  private static JdbcTemplate base;
+  private static long profil;
+
+  @BeforeAll
+  static void migrerUneBaseQuiContientDejaDesDonnees() {
+    PGSimpleDataSource source = new PGSimpleDataSource();
+    source.setUrl(postgres.getJdbcUrl());
+    source.setUser(postgres.getUsername());
+    source.setPassword(postgres.getPassword());
+    base = new JdbcTemplate(source);
+    migrer(source, "24");
+    profil = creerUnArtisan();
+    migrer(source, "latest");
+  }
+
+  private static long creerUnArtisan() {
+    base.update(
+        "INSERT INTO utilisateur (email, mot_de_passe_hash, nom, prenom, role, statut, cree_le,"
+            + " modifie_le) VALUES ('artisan@exemple.fr', 'h', 'Durand', 'Luc', 'ARTISAN',"
+            + " 'ACTIF', now(), now())");
+    base.update(
+        "INSERT INTO profil_artisan (utilisateur_id, nom_affichage, numero_siret,"
+            + " ville_intervention, ville_normalisee, disponible, statut_verification,"
+            + " note_moyenne, nombre_avis, cree_le, modifie_le)"
+            + " SELECT id, 'Plomberie Durand', '73282932000074', 'Lyon', 'lyon', true,"
+            + " 'VERIFIE', 0, 0, now(), now() FROM utilisateur",
+        new Object[0]);
+    return base.queryForObject("SELECT id FROM profil_artisan", Long.class);
+  }
+
+  private static void migrer(PGSimpleDataSource source, String version) {
+    Flyway.configure().dataSource(source).target(version).load().migrate();
+  }
+
+  @Test
+  void un_artisan_existant_n_a_encore_choisi_aucun_moyen_de_paiement() {
+    assertThat(
+            base.queryForObject(
+                "SELECT moyens_paiement FROM profil_artisan WHERE id = ?", String.class, profil))
+        .isEmpty();
+  }
+}

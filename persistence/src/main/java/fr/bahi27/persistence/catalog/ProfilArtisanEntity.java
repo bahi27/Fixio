@@ -60,6 +60,9 @@ public class ProfilArtisanEntity {
   @Column(name = "decide_le")
   private Instant decideLe;
 
+  @Column(name = "moyens_paiement", nullable = false)
+  private String moyensPaiement = "";
+
   protected ProfilArtisanEntity() {
     // requis par JPA
   }
@@ -149,6 +152,14 @@ public class ProfilArtisanEntity {
     this.resultatAnnuaire = resultatAnnuaire;
     this.motifRefus = motifRefus;
     this.decideLe = decideLe;
+  }
+
+  void definirMoyensPaiement(String moyensPaiement) {
+    this.moyensPaiement = moyensPaiement;
+  }
+
+  public String getMoyensPaiement() {
+    return moyensPaiement;
   }
 
   public String getResultatAnnuaire() {

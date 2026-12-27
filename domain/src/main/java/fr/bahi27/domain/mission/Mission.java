@@ -20,9 +20,14 @@ public class Mission {
   private final Instant creeLe;
   private Instant modifieLe;
   private String motifAnnulation;
+  private Instant paiementEnvoyeLe;
+  private Instant paiementRecuLe;
 
   public static final int LONGUEUR_MIN_MOTIF = 5;
   public static final int LONGUEUR_MAX_MOTIF = 500;
+
+  private static final String PAIEMENT_APRES_LA_FIN =
+      "Le paiement se declare une fois la mission terminee";
 
   /** Nouvelle mission, creee PLANIFIEE et sans date tant que l'intervention n'est pas fixee. */
   public Mission(
@@ -171,6 +176,21 @@ public class Mission {
     motifAnnulation = nettoye;
   }
 
+  /**
+   * Le client paie l'artisan directement : il declare l'avoir fait, ou l'annule. Simple suivi, sans
+   * effet sur la mission ni sur l'avis.
+   */
+  public void declarerPaiementEnvoye(boolean envoye, Instant maintenant) {
+    exigerStatut(StatutMission.TERMINEE, PAIEMENT_APRES_LA_FIN);
+    paiementEnvoyeLe = envoye ? maintenant : null;
+  }
+
+  /** L'artisan declare avoir recu le paiement, ou l'annule. */
+  public void declarerPaiementRecu(boolean recu, Instant maintenant) {
+    exigerStatut(StatutMission.TERMINEE, PAIEMENT_APRES_LA_FIN);
+    paiementRecuLe = recu ? maintenant : null;
+  }
+
   /** PLANIFIEE ou EN_COURS : la mission peut encore evoluer. */
   public boolean estActive() {
     return statut == StatutMission.PLANIFIEE || statut == StatutMission.EN_COURS;
@@ -225,6 +245,14 @@ public class Mission {
 
   public Instant getModifieLe() {
     return modifieLe;
+  }
+
+  public Instant getPaiementEnvoyeLe() {
+    return paiementEnvoyeLe;
+  }
+
+  public Instant getPaiementRecuLe() {
+    return paiementRecuLe;
   }
 
   public String getMotifAnnulation() {

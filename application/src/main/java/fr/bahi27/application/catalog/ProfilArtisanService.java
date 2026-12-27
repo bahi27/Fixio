@@ -1,6 +1,7 @@
 package fr.bahi27.application.catalog;
 
 import fr.bahi27.domain.catalog.ArtisanSpecialite;
+import fr.bahi27.domain.catalog.MoyenPaiement;
 import fr.bahi27.domain.catalog.NumeroSiret;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ProfilArtisanRepository;
@@ -65,7 +66,8 @@ public class ProfilArtisanService {
 
   public ArtisanRetenu consulterRetenu(Long profilId) {
     ProfilArtisan profil = consulterParId(profilId);
-    return new ArtisanRetenu(profil.getUtilisateurId(), profil.getNomAffichage());
+    return new ArtisanRetenu(
+        profil.getUtilisateurId(), profil.getNomAffichage(), profil.getMoyensPaiement());
   }
 
   /** Profils publics des artisans d'une page d'offres, avec leur tarif pour la specialite. */
@@ -79,7 +81,8 @@ public class ProfilArtisanService {
               profil.getNoteMoyenne(),
               profil.getNombreAvis(),
               tarifPour(profil, specialiteId),
-              profil.getVilleIntervention()));
+              profil.getVilleIntervention(),
+              profil.getMoyensPaiement()));
     }
     return artisans;
   }
@@ -98,7 +101,8 @@ public class ProfilArtisanService {
     for (ArtisanSpecialite specialite : profil.getSpecialites()) {
       specialiteIds.add(specialite.getSpecialiteId());
     }
-    return new HabilitationArtisan(profil.getId(), profil.estVerifie(), specialiteIds);
+    return new HabilitationArtisan(
+        profil.getId(), profil.estVerifie(), specialiteIds, !profil.getMoyensPaiement().isEmpty());
   }
 
   public ProfilArtisan consulter(Long utilisateurId) {
@@ -113,6 +117,13 @@ public class ProfilArtisanService {
     profil.changerVilleIntervention(commande.villeIntervention());
     profil.modifierDescription(commande.description());
     profil.definirDisponibilite(commande.disponible());
+    return profilRepository.sauvegarder(profil);
+  }
+
+  /** Comment le client peut payer l'artisan, directement : virement, carte, especes, cheque. */
+  public ProfilArtisan choisirMoyensPaiement(Long utilisateurId, List<MoyenPaiement> moyens) {
+    ProfilArtisan profil = consulter(utilisateurId);
+    profil.choisirMoyensPaiement(moyens);
     return profilRepository.sauvegarder(profil);
   }
 

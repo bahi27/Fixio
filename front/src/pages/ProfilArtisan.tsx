@@ -10,6 +10,7 @@ import { DocumentsVerification } from '../composants/DocumentsVerification';
 import { Donnees } from '../composants/Donnees';
 import { useMetiers } from '../composants/metiers';
 import { MetiersArtisan } from '../composants/MetiersArtisan';
+import { MoyensPaiementArtisan } from '../composants/MoyensPaiementArtisan';
 import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
 import { textes } from '../textes';
@@ -36,6 +37,7 @@ function Fiche({ profil }: { profil: Profil }) {
       <EnTeteProfil profil={profil} />
       <Verification profil={profil} />
       <Informations profil={profil} />
+      <MoyensPaiementArtisan choisis={profil.moyensPaiement} />
       <section>
         <h2>{t.metiersTitre}</h2>
         <p className="discret">{t.metiersAide}</p>

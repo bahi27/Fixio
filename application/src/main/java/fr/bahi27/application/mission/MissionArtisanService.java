@@ -122,6 +122,16 @@ public class MissionArtisanService {
         });
   }
 
+  /** Paiement direct : l'artisan dit s'il a recu l'argent. Le client n'est pas notifie. */
+  public Mission declarerPaiementRecu(Long utilisateurId, Long missionId, boolean recu) {
+    return transaction.executer(
+        () -> {
+          Mission mission = trouverSienne(utilisateurId, missionId).mission();
+          mission.declarerPaiementRecu(recu, Instant.now());
+          return missionRepository.sauvegarder(mission);
+        });
+  }
+
   /** Une action de l'artisan, en une transaction ; le client est prevenu apres. */
   private Mission agir(
       Long utilisateurId,

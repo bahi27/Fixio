@@ -76,7 +76,7 @@ Valeurs du profil `dev` quand la variable est absente. `.env` (copie de `.env.ex
 | `BAHI27_ADMIN_EMAIL`, `BAHI27_ADMIN_MOT_DE_PASSE` | vides | aucun administrateur créé |
 | `BAHI27_STOCKAGE_DOSSIER` | `donnees/pieces-jointes` | ignoré par Git |
 | `BAHI27_COURRIEL_MODE` | `journal` | les e-mails s'affichent dans le terminal du serveur |
-| `BAHI27_PAIEMENT_MODE` | `simulation` | paiement accepté tout de suite, sans prestataire |
+| `BAHI27_PAIEMENT_MODE` | `inactif` | comme en production : le client paie l'artisan directement. `simulation` rejoue le paiement en ligne sans Stripe |
 | `BAHI27_API` | `http://localhost:8080` | site seulement : adresse du serveur pour `npm run dev` |
 | `CAPTURES`, `CAPTURES_SITE`, `ECRANS` | `apres`, `http://localhost:5173`, tous | `npm run captures` : sous-dossier, adresse du site, filtre sur le nom des écrans |
 

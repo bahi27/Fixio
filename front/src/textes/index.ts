@@ -430,6 +430,32 @@ export const textes = {
     supprimerCourt: 'Supprimer',
     alternative: (numero: number) => `Photo ${numero} de la demande`,
   },
+  paiementDirect: {
+    titre: 'Paiement',
+    moyens: {
+      VIREMENT: 'Virement',
+      CARTE_SUR_PLACE: 'Carte sur place',
+      ESPECES: 'Espèces',
+      CHEQUE: 'Chèque',
+    },
+    accepte: 'Paiement accepté :',
+    aucun: 'non précisé',
+    consigne: 'Vous payez directement l’artisan. Demandez-lui une facture.',
+    jaiPaye: 'J’ai payé',
+    recu: 'Paiement reçu',
+    payeLe: (date: string) => `Vous avez indiqué avoir payé le ${date}.`,
+    recuLe: (date: string) => `Vous avez indiqué avoir reçu le paiement le ${date}.`,
+    clientAPaye: 'Le client indique avoir payé.',
+    artisanARecu: 'L’artisan indique avoir reçu le paiement.',
+    annuler: 'Annuler ma déclaration',
+    paye: 'C’est noté : vous avez payé.',
+    recuNote: 'C’est noté : paiement reçu.',
+    annule: 'Déclaration annulée.',
+    profilTitre: 'Moyens de paiement acceptés',
+    profilAide: 'Au moins un, pour envoyer une offre.',
+    enregistrer: 'Enregistrer',
+    enregistres: 'Moyens de paiement enregistrés.',
+  },
   offresRecues: {
     titre: 'Offres reçues',
     artisan: 'Artisan',
@@ -926,6 +952,10 @@ export const textes = {
     "L'email n'est pas valide": 'Saisissez une adresse de la forme nom@exemple.fr.',
     "Cette demande ne recoit plus d'offre": 'Cette demande ne reçoit plus d’offre.',
     'Cette offre a expire': 'Cette offre a expiré.',
+    'Choisissez au moins un moyen de paiement dans votre profil avant de proposer une offre':
+      'Choisissez d’abord vos moyens de paiement dans « Mon profil ».',
+    'Le paiement se declare une fois la mission terminee':
+      'Le paiement se déclare une fois la mission terminée.',
     'Vous avez deja fait une offre sur cette demande':
       'Vous avez déjà fait une offre sur cette demande.',
     'Ce numero SIRET est deja utilise': 'Ce numéro est déjà utilisé par un autre compte.',

@@ -1,5 +1,8 @@
 package fr.bahi27.application.catalog;
 
+import fr.bahi27.domain.catalog.MoyenPaiement;
+import java.util.Set;
+
 /**
  * Champs publics d'un artisan montres a un client : jamais SIRET, email, telephone ni nom legal.
  *
@@ -12,4 +15,5 @@ public record ArtisanPublic(
     double noteMoyenne,
     int nombreAvis,
     Long tarifHoraireIndicatifCentimes,
-    String villeIntervention) {}
+    String villeIntervention,
+    Set<MoyenPaiement> moyensPaiement) {}

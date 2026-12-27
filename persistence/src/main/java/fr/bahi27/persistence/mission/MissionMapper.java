@@ -9,7 +9,19 @@ final class MissionMapper {
 
   private MissionMapper() {}
 
+  /** Une declaration n'existe que sur une mission terminee : la rejouer reconstitue l'etat. */
   static Mission versDomaine(MissionEntity entity) {
+    Mission mission = sansPaiementDirect(entity);
+    if (entity.getPaiementEnvoyeLe() != null) {
+      mission.declarerPaiementEnvoye(true, entity.getPaiementEnvoyeLe());
+    }
+    if (entity.getPaiementRecuLe() != null) {
+      mission.declarerPaiementRecu(true, entity.getPaiementRecuLe());
+    }
+    return mission;
+  }
+
+  private static Mission sansPaiementDirect(MissionEntity entity) {
     return new Mission(
         entity.getId(),
         entity.getOffreId(),
@@ -28,6 +40,7 @@ final class MissionMapper {
   static MissionEntity versEntite(Mission mission) {
     MissionEntity entite = nouvelleEntite(mission);
     entite.definirMotifAnnulation(mission.getMotifAnnulation());
+    entite.definirPaiementDirect(mission.getPaiementEnvoyeLe(), mission.getPaiementRecuLe());
     return entite;
   }
 

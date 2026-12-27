@@ -101,6 +101,10 @@ const offre = z.object({
   creeLe: date,
 });
 
+/** Le client paie l'artisan directement, par l'un des moyens qu'il accepte. */
+export const schemaMoyenPaiement = z.enum(['VIREMENT', 'CARTE_SUR_PLACE', 'ESPECES', 'CHEQUE']);
+const moyensPaiement = z.array(schemaMoyenPaiement).default([]);
+
 export const schemaOffreRecue = offre.extend({
   artisan: z
     .object({
@@ -109,6 +113,7 @@ export const schemaOffreRecue = offre.extend({
       nombreAvis: z.number().int(),
       tarifHoraireIndicatifCentimes: centimes.nullable(),
       villeIntervention: z.string(),
+      moyensPaiement,
     })
     .nullable(),
 });
@@ -127,6 +132,9 @@ export const schemaMission = z.object({
   dateFin: date.nullable(),
   creeLe: date,
   motifAnnulation: z.string().nullable().optional(),
+  /** Paiement direct : ce que le client et l'artisan ont déclaré, une fois la mission terminée. */
+  paiementEnvoyeLe: date.nullable().optional(),
+  paiementRecuLe: date.nullable().optional(),
 });
 
 const adresseMission = z
@@ -140,6 +148,7 @@ export const schemaMissionClient = z.object({
   adresse: adresseMission,
   artisanNomAffichage: z.string().nullable(),
   artisanTelephone: z.string().nullable(),
+  moyensPaiement,
 });
 
 export const schemaMissionArtisan = z.object({
@@ -165,6 +174,7 @@ export const schemaProfilArtisan = z.object({
       anneesExperience: z.number().int(),
     }),
   ),
+  moyensPaiement,
 });
 
 export const schemaArtisanAVerifier = z.object({
@@ -419,6 +429,7 @@ export type Photo = z.infer<typeof schemaPhoto>;
 export type DemandeArtisan = z.infer<typeof schemaDemandeArtisan>;
 export type DemandeArtisanDetail = z.infer<typeof schemaDemandeArtisanDetail>;
 export type OffreRecue = z.infer<typeof schemaOffreRecue>;
+export type MoyenPaiement = z.infer<typeof schemaMoyenPaiement>;
 export type OffreArtisan = z.infer<typeof schemaOffreArtisan>;
 export type Mission = z.infer<typeof schemaMission>;
 export type MissionClient = z.infer<typeof schemaMissionClient>;

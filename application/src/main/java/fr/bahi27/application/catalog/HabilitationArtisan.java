@@ -8,14 +8,16 @@ import java.util.List;
  * @param profilId identifiant du profil artisan, null si l'utilisateur n'en a pas encore
  * @param verifie profil au statut VERIFIE
  * @param specialiteIds specialites declarees dans le profil
+ * @param accepteUnPaiement au moins un moyen de paiement choisi : exige pour proposer une offre
  */
-public record HabilitationArtisan(Long profilId, boolean verifie, List<Long> specialiteIds) {
+public record HabilitationArtisan(
+    Long profilId, boolean verifie, List<Long> specialiteIds, boolean accepteUnPaiement) {
 
   public HabilitationArtisan {
     specialiteIds = List.copyOf(specialiteIds);
   }
 
   static HabilitationArtisan sansProfil() {
-    return new HabilitationArtisan(null, false, List.of());
+    return new HabilitationArtisan(null, false, List.of(), false);
   }
 }

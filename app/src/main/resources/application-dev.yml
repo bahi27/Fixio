@@ -9,8 +9,9 @@ bahi27:
     # Les emails (liens de confirmation, mot de passe oublie) s'affichent dans les journaux.
     mode: ${BAHI27_COURRIEL_MODE:journal}
   paiement:
-    # Paiement accepte sans prestataire : le parcours complet se teste sans compte Stripe.
-    mode: ${BAHI27_PAIEMENT_MODE:simulation}
+    # Comme en production : le client paie l'artisan directement.
+    # "simulation" rejoue le paiement en ligne sans compte Stripe.
+    mode: ${BAHI27_PAIEMENT_MODE:inactif}
   stockage:
     dossier: ${BAHI27_STOCKAGE_DOSSIER:donnees/pieces-jointes}
   clamav:

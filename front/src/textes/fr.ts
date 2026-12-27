@@ -11,7 +11,7 @@ export const accueil = {
     'Serrure, fuite, panne, peinture : décrivez votre problème et recevez des offres d’artisans vérifiés près de chez vous.',
   illustration: 'Une maison où travaillent plusieurs artisans',
   deposer: 'Déposer une demande',
-  gratuit: 'Gratuit pour les particuliers. Vous ne payez qu’après avoir choisi une offre.',
+  gratuit: 'Gratuit pour les particuliers. Vous payez l’artisan directement, sans commission.',
   besoins: {
     titre: 'De quoi avez-vous besoin ?',
     aide: 'Choisissez un domaine pour commencer votre demande.',
@@ -29,7 +29,7 @@ export const accueil = {
     titre: 'Pourquoi nous faire confiance',
     liste: [
       ['verifie', 'Artisans vérifiés', 'Chaque artisan a une entreprise déclarée et en activité.'],
-      ['carte', 'Paiement sécurisé', 'L’artisan est payé quand le travail est terminé.'],
+      ['carte', 'Paiement direct', 'Vous payez l’artisan vous-même, sans commission.'],
       ['cadenas', 'Votre adresse reste privée', 'Seul l’artisan que vous choisissez la reçoit.'],
     ],
     lien: 'En savoir plus sur la sécurité',
@@ -80,11 +80,11 @@ export const securite = {
     },
     {
       icone: 'carte',
-      titre: 'Paiement sécurisé',
+      titre: 'Paiement direct',
       phrases: [
-        'Vous ne payez qu’après avoir choisi une offre. Quand une mission se paie en ligne, l’artisan reçoit l’argent après la fin du travail, une fois que vous l’avez confirmée.',
-        'Vous saisissez votre carte chez notre prestataire de paiement : nous ne voyons jamais son numéro.',
-        'En cas de désaccord, notre équipe examine la situation et peut vous rembourser ou payer l’artisan.',
+        'Vous payez l’artisan vous-même : le site ne touche pas votre argent et ne prend aucune commission.',
+        'Chaque offre indique les moyens de paiement que l’artisan accepte. Demandez-lui une facture.',
+        'Le site ne retient pas d’argent et ne rembourse pas : un désaccord sur le prix se règle avec l’artisan.',
       ],
     },
     {

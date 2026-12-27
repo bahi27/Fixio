@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import fr.bahi27.domain.catalog.ArtisanSpecialite;
 import fr.bahi27.domain.catalog.CategorieMetier;
+import fr.bahi27.domain.catalog.MoyenPaiement;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
@@ -116,6 +117,18 @@ class ProfilArtisanRepositoryJpaTest {
     assertThat(relu.getSuivi().annuaire()).isEqualTo(ResultatAnnuaire.INTROUVABLE);
     assertThat(relu.getSuivi().motifRefus()).isNull();
     assertThat(relu.getSuivi().decideLe()).isNull();
+  }
+
+  @Test
+  void lesMoyensDePaiementAcceptesSontRelus() {
+    ProfilArtisan profil = unProfil(creerUtilisateur(), "35600000000048");
+    profil.choisirMoyensPaiement(List.of(MoyenPaiement.CHEQUE, MoyenPaiement.VIREMENT));
+
+    ProfilArtisan relu =
+        repository.trouverParId(repository.sauvegarder(profil).getId()).orElseThrow();
+
+    assertThat(relu.getMoyensPaiement())
+        .containsExactlyInAnyOrder(MoyenPaiement.CHEQUE, MoyenPaiement.VIREMENT);
   }
 
   @Test

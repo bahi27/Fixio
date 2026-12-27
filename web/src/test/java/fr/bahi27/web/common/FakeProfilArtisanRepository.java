@@ -90,20 +90,23 @@ public class FakeProfilArtisanRepository implements ProfilArtisanRepository {
   }
 
   private static ProfilArtisan copierAvecId(ProfilArtisan profil, Long id) {
-    return new ProfilArtisan(
-        id,
-        profil.getUtilisateurId(),
-        profil.getNomAffichage(),
-        profil.getNumeroSiret(),
-        profil.getVilleIntervention(),
-        profil.getDescription(),
-        profil.estDisponible(),
-        profil.getStatutVerification(),
-        profil.getNoteMoyenne(),
-        profil.getNombreAvis(),
-        profil.getCreeLe(),
-        profil.getModifieLe(),
-        profil.getSpecialites(),
-        profil.getSuivi());
+    ProfilArtisan copie =
+        new ProfilArtisan(
+            id,
+            profil.getUtilisateurId(),
+            profil.getNomAffichage(),
+            profil.getNumeroSiret(),
+            profil.getVilleIntervention(),
+            profil.getDescription(),
+            profil.estDisponible(),
+            profil.getStatutVerification(),
+            profil.getNoteMoyenne(),
+            profil.getNombreAvis(),
+            profil.getCreeLe(),
+            profil.getModifieLe(),
+            profil.getSpecialites(),
+            profil.getSuivi());
+    copie.choisirMoyensPaiement(profil.getMoyensPaiement());
+    return copie;
   }
 }

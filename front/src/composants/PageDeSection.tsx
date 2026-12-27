@@ -2,15 +2,15 @@ import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { textes } from '../textes';
 import { Page } from './Page';
-import { SECTIONS } from './sections';
+import { TOUTES_LES_SECTIONS } from './sections';
 import type { Section } from './sections';
-
-const TOUTES = Object.values(SECTIONS).flat();
 
 /** Page décrite dans `sections.ts` : son titre, sa description et les onglets de sa section. */
 export function PageDeSection({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
-  const section = TOUTES.find(({ pages }) => pages.some(({ chemin }) => chemin === pathname));
+  const section = TOUTES_LES_SECTIONS.find(({ pages }) =>
+    pages.some(({ chemin }) => chemin === pathname),
+  );
   const page = section?.pages.find(({ chemin }) => chemin === pathname);
   if (!section || !page) throw new Error(`Page absente de sections.ts : ${pathname}`);
   return (

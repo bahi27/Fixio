@@ -18,3 +18,4 @@ conséquences. Une décision qui change donne un nouveau fichier ; l'ancien le s
 | [011](011-gabarit-des-pages-de-detail.md) | Un seul gabarit pour les pages de détail (remplacée par la 013) |
 | [012](012-promesses-de-securite.md) | Ne promettre que ce que le code fait |
 | [013](013-pages-de-detail-en-un-seul-fil.md) | Pages de détail en un seul fil |
+| [014](014-paiement-direct.md) | Paiement direct entre client et artisan, sans le site |

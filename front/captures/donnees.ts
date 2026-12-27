@@ -20,13 +20,12 @@ export interface Etat {
   demandeDisponible: number;
   mission: number;
   missionTerminee: number;
-  /** Mission dont la fin est confirmée : l'artisan y a un versement. */
-  missionVersee: number;
+  /** Mission terminée que le client a déclaré avoir payée. */
+  missionPayee: number;
   offreRecue: number;
   offreEnvoyee: number;
   artisanAVerifier: number;
   compte: number;
-  paiement: number;
 }
 
 type Api = APIRequestContext;
@@ -148,18 +147,18 @@ async function creerTout(
   const offreDouche = await offre(api, alex, douche, 9000, 1, 'Débouchage, déplacement compris.');
   const robinet = await creer(1, 'Robinet de cuisine qui goutte', 4000, 9000, 'FAIBLE', []);
   const offreRobinet = await offre(api, alex, robinet, 7500, 1, 'Cartouche neuve comprise.');
-  const versee = await planifier(api, client, alex, robinet, offreRobinet);
-  for (const id of [versee, await planifier(api, client, alex, douche, offreDouche)]) {
+  const payee = await planifier(api, client, alex, robinet, offreRobinet);
+  for (const id of [payee, await planifier(api, client, alex, douche, offreDouche)]) {
     for (const etape of ['demarrage', 'fin']) {
       await json(await api.post(`/api/artisans/moi/missions/${id}/${etape}`, { headers: alex }));
     }
   }
   await json(
-    await api.post(`/api/clients/moi/missions/${versee}/paiement/fin`, { headers: client }),
+    await api.put(`/api/clients/moi/missions/${payee}/paiement-envoye`, { headers: client }),
   );
 }
 
-/** Offre acceptée, date fixée et mission payée (paiement simulé en dev). */
+/** Offre acceptée et date fixée : le client paiera l'artisan directement. */
 async function planifier(
   api: Api,
   client: Record<string, string>,
@@ -177,9 +176,6 @@ async function planifier(
       headers: artisan,
       data: { datePlanifiee: jour(3) },
     }),
-  );
-  await json(
-    await api.post(`/api/clients/moi/missions/${missionId}/paiement`, { headers: client }),
   );
   return missionId;
 }
@@ -209,6 +205,12 @@ async function artisan(
     await api.put('/api/artisans/moi/profil/specialites', {
       headers: entetes,
       data: { specialites },
+    }),
+  );
+  await json(
+    await api.put('/api/artisans/moi/profil/moyens-paiement', {
+      headers: entetes,
+      data: { moyensPaiement: ['VIREMENT', 'CHEQUE'] },
     }),
   );
   return entetes;
@@ -300,6 +302,7 @@ interface Ligne {
   nomAffichage: string;
   emailMasque: string;
   missionId: number;
+  paiementEnvoyeLe?: string | null;
 }
 
 /** Retrouve chaque élément par l'API, que les données viennent d'être créées ou non. */
@@ -315,17 +318,16 @@ async function relire(
   const missions = await lire('/api/clients/moi/missions?taille=50', client);
   const id = (debut: string) => demandes.find((d) => d.titre.startsWith(debut))?.id ?? 0;
   const demandeAvecOffres = id('Fuite');
-  const [versement] = await lire('/api/artisans/moi/versements', alex);
-  const missionVersee = versement?.missionId ?? 0;
+  const missionPayee = missions.find((m) => m.paiementEnvoyeLe)?.id ?? 0;
   const offres = `/api/clients/moi/demandes/${demandeAvecOffres}/offres`;
-  const terminees = missions.filter((m) => m.statut === 'TERMINEE' && m.id !== missionVersee);
+  const terminees = missions.filter((m) => m.statut === 'TERMINEE' && m.id !== missionPayee);
   return {
     demandeAvecOffres,
     demandeBrouillon: id('Poncer'),
     demandeDisponible: id('Remplacer'),
     mission: missions.find((m) => m.statut === 'PLANIFIEE')?.id ?? 0,
     missionTerminee: terminees[0]?.id ?? 0,
-    missionVersee,
+    missionPayee,
     offreRecue: (await lire(offres, client))[0]?.id ?? 0,
     offreEnvoyee: (await lire('/api/artisans/moi/offres?statut=EN_ATTENTE', alex))[0]?.id ?? 0,
     ...(await relireAdmin(api, admin)),
@@ -343,7 +345,6 @@ async function relireAdmin(api: Api, admin: [string, string]) {
       a.nomAffichage.startsWith('Sami'),
     ),
     compte: await premier(`utilisateurs?email=${encodeURIComponent(COMPTES.client)}`),
-    paiement: await premier('paiements?statut=PAYE'),
   };
 }
 

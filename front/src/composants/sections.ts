@@ -43,12 +43,6 @@ export const SECTIONS: Record<Role, Section[]> = {
     section(artisan.demandes, 'demandes', page('/artisan/demandes', artisan.demandes)),
     section(artisan.offres, 'offres', page('/artisan/offres', artisan.offres)),
     section(artisan.missions, 'missions', page('/artisan/missions', artisan.missions)),
-    section(
-      artisan.argent,
-      'carte',
-      page('/artisan/versements', artisan.versements),
-      page('/artisan/paiements', artisan.paiements),
-    ),
     section(artisan.profil, 'profil', page('/artisan/profil', artisan.profil)),
   ],
   ADMIN: [
@@ -63,22 +57,38 @@ export const SECTIONS: Record<Role, Section[]> = {
       page('/admin/avis', admin.avis),
       page('/admin/messages', admin.messages),
     ),
-    section(
-      admin.argent,
-      'carte',
-      page('/admin/paiements', admin.paiements),
-      page('/admin/versements', admin.versements),
-      page('/admin/comptes-versement', admin.comptesVersement),
-    ),
     section(admin.journal, 'boite', page('/admin/journal', admin.journal)),
   ],
 };
+
+/**
+ * Paiement en ligne, coupé tant que BAHI27_PAIEMENT_MODE=inactif : le client paie l'artisan
+ * directement. Ces pages restent décrites (titres, onglets) mais n'ont plus d'entrée dans le menu.
+ */
+export const PAIEMENT_EN_LIGNE: Section[] = [
+  section(
+    artisan.argent,
+    'carte',
+    page('/artisan/versements', artisan.versements),
+    page('/artisan/paiements', artisan.paiements),
+  ),
+  section(
+    admin.argent,
+    'carte',
+    page('/admin/paiements', admin.paiements),
+    page('/admin/versements', admin.versements),
+    page('/admin/comptes-versement', admin.comptesVersement),
+  ),
+];
 
 /** La page `/demandes/12` appartient à la section de `/demandes`. */
 export const contient = ({ pages }: Section, adresse: string): boolean =>
   pages.some(({ chemin }) => adresse === chemin || adresse.startsWith(`${chemin}/`));
 
-const PAGES = Object.values(SECTIONS).flatMap((sections) => sections.flatMap(({ pages }) => pages));
+/** Toutes les sections décrites, dans le menu ou non. */
+export const TOUTES_LES_SECTIONS = [...Object.values(SECTIONS).flat(), ...PAIEMENT_EN_LIGNE];
+
+const PAGES = TOUTES_LES_SECTIONS.flatMap(({ pages }) => pages);
 
 /** Page décrite ici : son titre sert aussi au fil d'Ariane des pages de détail. */
 export function pageDecrite(chemin: string): PageDeSection {
