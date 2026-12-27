@@ -32,16 +32,22 @@ test('un visiteur voit les domaines mis en avant, dans l’ordre, puis les expli
   expect(
     within(besoins)
       .getAllByRole('link')
-      .map((tuile) => [tuile.textContent, tuile.getAttribute('href')]),
+      .map((tuile) => [tuile.querySelector('strong')?.textContent, tuile.getAttribute('href')]),
   ).toEqual([
     ['Plomberie', '/demandes/nouvelle?domaine=1'],
     ['Peinture', '/demandes/nouvelle?domaine=2'],
     [accueil.besoins.autre, '/demandes/nouvelle?domaine=3'],
   ]);
   expect(screen.getByRole('img', { name: accueil.illustration })).toBeTruthy();
-  for (const { titre } of [accueil.etapes, accueil.confiance, accueil.artisans]) {
+  for (const { titre } of [
+    accueil.etapes,
+    accueil.confiance,
+    accueil.questions,
+    accueil.artisans,
+  ]) {
     expect(screen.getByRole('heading', { level: 2, name: titre })).toBeTruthy();
   }
+  for (const [question] of accueil.questions.liste) expect(screen.getByText(question)).toBeTruthy();
 });
 
 test('les huit tuiles suivent l’ordre fixé, quel que soit l’ordre du catalogue', async () => {
@@ -58,7 +64,7 @@ test('les huit tuiles suivent l’ordre fixé, quel que soit l’ordre du catalo
   expect(
     within(besoins)
       .getAllByRole('link')
-      .map(({ textContent }) => textContent),
+      .map((tuile) => tuile.querySelector('strong')?.textContent),
   ).toEqual([
     'Plomberie',
     'Électricité',
@@ -105,7 +111,7 @@ test('la tuile Autre besoin présélectionne Autre, qui demande de préciser le 
     ...CATALOGUE,
   });
   ouvrirSite('/');
-  const tuile = await screen.findByRole('link', { name: accueil.besoins.autre });
+  const tuile = await screen.findByRole('link', { name: new RegExp(`^${accueil.besoins.autre}`) });
   await waitFor(() => expect(tuile.getAttribute('href')).toBe('/demandes/nouvelle?domaine=3'));
   ouvrirSite('/demandes/nouvelle?domaine=3');
   const precision = await screen.findByRole('textbox', {

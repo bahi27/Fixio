@@ -111,7 +111,7 @@ test('la présentation mène à ses parties, à la page Sécurité et aux pages 
   const enTete = page.getByRole('banner');
   await enTete.getByRole('link', { name: 'Comment ça marche' }).click();
   await expect(page.getByRole('heading', { name: 'Comment ça marche' })).toBeFocused();
-  await enTete.getByRole('link', { name: 'Pour les artisans' }).click();
+  await enTete.getByRole('link', { name: 'Je suis artisan' }).click();
   await expect(page.getByRole('heading', { name: 'Vous êtes artisan ?' })).toBeFocused();
   await page.getByRole('link', { name: 'En savoir plus sur la sécurité' }).click();
   await expect(

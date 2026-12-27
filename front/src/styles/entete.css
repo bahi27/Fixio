@@ -36,14 +36,6 @@
   font-weight: inherit;
 }
 
-.logo-inverse {
-  color: var(--couleur-surface);
-}
-
-.logo-inverse strong {
-  color: var(--couleur-marque-claire);
-}
-
 /* Très petit écran : la marque seule, le nom reste lu par les lecteurs d'écran (nom du lien). */
 @media (width < 22rem) {
   .en-tete .logo-nom {

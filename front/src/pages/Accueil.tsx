@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
 import { useSession } from '../auth/session';
+import { Icone } from '../composants/Icone';
 import { Page } from '../composants/Page';
 import { TuilesMetiers } from '../composants/TuilesMetiers';
 import { useTitrePage } from '../composants/useTitrePage';
 import { textes } from '../textes';
 import { AccueilAdmin } from './AccueilAdmin';
-import { BandeauArtisan, Confiance, Etapes } from './AccueilSections';
+import { BandeauArtisan, ConfianceEtQuestions, Etapes } from './AccueilSections';
 import { DernieresArtisan, DernieresClient } from './DernieresDemandes';
 
 const { accueil: t } = textes;
@@ -47,15 +48,17 @@ function HautDePage() {
     <section className="accueil-haut" aria-labelledby="titre-accueil">
       <div>
         <h1 id="titre-accueil" ref={titre} tabIndex={-1}>
-          {t.titre}
+          {`${t.titreLignes[0]} `}
+          <br />
+          {t.titreLignes[1]}
         </h1>
         <p className="accueil-accroche">{t.accroche}</p>
         <Link to="/demandes/nouvelle" className="bouton bouton-principal">
-          {t.deposer}
+          {t.decrire}
         </Link>
-        <p className="accueil-gratuit">{t.gratuit}</p>
+        <Gratuit />
       </div>
-      <img src="/illustrations/accueil-maison.svg" alt={t.illustration} width={600} height={480} />
+      <img src="/illustrations/accueil-maison.svg" alt={t.illustration} width={760} height={602} />
     </section>
   );
 }
@@ -63,7 +66,14 @@ function HautDePage() {
 const Explications = () => (
   <>
     <Etapes />
-    <Confiance />
+    <ConfianceEtQuestions />
     <BandeauArtisan />
   </>
+);
+
+const Gratuit = () => (
+  <p className="accueil-gratuit avec-icone">
+    <Icone nom="coche" />
+    {t.gratuit}
+  </p>
 );

@@ -17,7 +17,7 @@
 }
 
 .accueil h2 {
-  font-size: 1.75rem;
+  font-size: 1.5rem;
 }
 
 /* Haut de page : texte à gauche, dessin à droite, sur un fond teinté qui va d'un bord à l'autre. */
@@ -35,15 +35,15 @@
 }
 
 .accueil-haut h1 {
-  max-width: 14ch;
+  max-width: 12ch;
   font-size: var(--taille-titre-accueil);
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
 
 .accueil-accroche {
+  max-width: 26rem;
   color: var(--couleur-texte-secondaire);
-  font-size: 1.25rem;
 }
 
 .accueil-haut .bouton {
@@ -54,6 +54,10 @@
 .accueil-gratuit {
   color: var(--couleur-texte-secondaire);
   font-size: var(--taille-texte);
+}
+
+.accueil-gratuit .icone {
+  color: var(--couleur-succes);
 }
 
 .accueil-haut img {
@@ -69,40 +73,49 @@
 }
 
 .tuiles,
-.trois-colonnes {
+.trois-colonnes,
+.promesses {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: var(--espace-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Quatre tuiles par ligne sur ordinateur, deux sur téléphone. */
+.tuiles {
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+}
+
 .trois-colonnes {
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
   gap: var(--espace-3);
-  margin-top: var(--espace-3);
 }
 
 .trois-colonnes h3 {
-  margin: 0.75rem 0 0.25rem;
+  margin: var(--espace-2) 0 0.25rem;
 }
 
-.trois-colonnes p {
+.trois-colonnes p,
+.promesses p {
   margin: 0;
+  color: var(--couleur-texte-secondaire);
+  font-size: var(--taille-texte);
 }
 
 .tuile {
   display: flex;
   align-items: center;
-  gap: var(--espace-2);
+  gap: 0.875rem;
   height: 100%;
-  padding: var(--espace-2);
+  min-height: 4.5rem;
+  padding: 0.75rem var(--espace-2);
   border: 1px solid var(--couleur-bordure);
   border-radius: var(--rayon-grand);
   background: var(--couleur-surface);
   color: var(--couleur-texte);
-  font-weight: 600;
+  font-size: var(--taille-texte);
+  line-height: 1.3;
   text-decoration: none;
   transition: box-shadow 0.15s;
 }
@@ -114,138 +127,167 @@
 
 .tuile img {
   flex: none;
+  padding: 0.375rem;
   border-radius: var(--rayon);
+  background: var(--couleur-teinte);
 }
 
-/* Aperçus de l'application dans « Comment ça marche » : de petites cartes, pas de vraies commandes. */
+.tuile strong,
+.tuile-exemples {
+  display: block;
+}
+
+.tuile-exemples {
+  color: var(--couleur-texte-secondaire);
+}
+
+/* Dessins de « Comment ça marche » : une petite carte blanche sur un fond beige. */
 .apercu {
+  display: grid;
+  place-items: center;
+  min-height: 9.5rem;
   padding: var(--espace-3);
   border-radius: var(--rayon-grand);
   background: var(--couleur-neutre-fond);
 }
 
-.apercu-ecran {
-  min-height: 11rem;
-  padding: var(--espace-2);
+.apercu-carte {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.75rem;
   border-radius: var(--rayon);
   background: var(--couleur-surface);
-  font-size: var(--taille-petit);
+  box-shadow: var(--ombre);
+  font-size: var(--taille-texte);
+  line-height: 1.35;
 }
 
-.apercu p,
-.apercu ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.apercu-question {
-  margin-bottom: 0.5rem !important;
-  font-weight: 700;
-}
-
-.apercu-champ,
-.apercu-offres li {
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--couleur-bordure);
-  border-radius: var(--rayon);
-}
-
-.apercu-photos {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.apercu-photo {
-  display: grid;
-  place-items: center;
-  min-height: 3.5rem;
-  border-radius: var(--rayon);
-  background: var(--couleur-teinte);
-  color: var(--couleur-marque);
-}
-
-.apercu-ajout {
-  border: 1px dashed var(--couleur-bordure-champ);
-  background: transparent;
-  color: var(--couleur-texte-secondaire);
-}
-
-.apercu-offres {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.apercu-offres li {
-  display: flex;
-  justify-content: space-between;
-}
-
-.apercu-offres .apercu-choisie {
-  border: 2px solid var(--couleur-marque);
-  background: var(--couleur-teinte);
-}
-
-.apercu-suivi {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.apercu-suivi li {
+.apercu-carte p {
   display: flex;
   align-items: center;
   gap: 0.625rem;
+  margin: 0;
 }
 
-.apercu-puce {
-  display: inline-grid;
-  place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  border: 2px solid var(--couleur-bordure-champ);
-  border-radius: var(--rayon-pilule);
+.apercu-carte p strong {
+  margin-left: auto;
 }
 
-.apercu-faite .apercu-puce {
-  border-color: var(--couleur-succes);
-  background: var(--couleur-succes);
-  color: var(--couleur-surface);
+.apercu-demande,
+.apercu-passage {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.75rem;
 }
 
-.apercu-puce .icone {
-  width: 0.875rem;
-  height: 0.875rem;
-  stroke-width: 3;
+.apercu-demande img {
+  border-radius: 6px;
 }
 
-.lien-suite {
-  display: inline-flex;
+.apercu-passage strong {
+  display: block;
+}
+
+/* Ce qui rassure, à côté des questions fréquentes. */
+.deux-colonnes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+  gap: var(--espace-3) var(--espace-5);
+}
+
+.accueil .deux-colonnes section {
+  margin-top: 0;
+}
+
+.accueil-confiance {
+  margin-top: var(--espace-5);
+}
+
+.promesses {
+  gap: var(--espace-3);
+  margin-bottom: var(--espace-2);
+}
+
+.promesses li {
+  display: flex;
+  gap: var(--espace-2);
+}
+
+.promesses h3 {
+  margin: 0 0 0.125rem;
+}
+
+.question {
+  border-top: 1px solid var(--couleur-bordure);
+}
+
+.question:last-of-type {
+  border-bottom: 1px solid var(--couleur-bordure);
+}
+
+.question summary {
+  display: flex;
   align-items: center;
   min-height: var(--hauteur-bouton);
-  margin-top: var(--espace-2);
-  font-weight: 600;
+  padding: 0.5rem 0;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-.bandeau-artisan {
+.question p {
+  margin: 0 0 var(--espace-2);
+  color: var(--couleur-texte-secondaire);
+  font-size: var(--taille-texte);
+}
+
+/* Bandeau sombre d'un bord à l'autre, collé au pied de page. */
+.accueil .bandeau-artisan {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: var(--espace-2) var(--espace-3);
-  padding: var(--espace-3);
-  border-radius: var(--rayon-grand);
+  margin-bottom: calc(-1 * var(--espace-5));
+  padding: var(--espace-4) 0;
   background: var(--couleur-texte);
+  box-shadow: 0 0 0 100vmax var(--couleur-texte);
+  clip-path: inset(0 -100vmax);
   color: var(--couleur-surface);
+}
+
+.bandeau-artisan > div {
+  flex: 1 1 18rem;
 }
 
 .accueil .bandeau-artisan h2 {
   margin: 0 0 0.25rem;
-  font-size: 1.25rem;
 }
 
 .bandeau-artisan p {
   margin: 0;
   font-size: var(--taille-texte);
+}
+
+.bouton-inverse {
+  background: var(--couleur-surface);
+  color: var(--couleur-texte);
+}
+
+.bouton-inverse:hover {
+  background: var(--couleur-teinte);
+}
+
+/* Téléphone : deux tuiles par ligne, dessin au-dessus du nom. */
+@media (width <= 30rem) {
+  .tuiles {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--espace-1);
+  }
+
+  .tuile {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
 }

@@ -3,8 +3,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Logo } from './Logo';
 
-const afficher = (inverse?: boolean) => {
-  render(<Logo inverse={inverse} />, { wrapper: MemoryRouter });
+const afficher = () => {
+  render(<Logo />, { wrapper: MemoryRouter });
   return screen.getByRole('link', { name: 'Coup de Pro, accueil' });
 };
 
@@ -22,11 +22,5 @@ describe('Logo', () => {
     const image = afficher().querySelector('img');
     expect(image?.getAttribute('alt')).toBe('');
     expect(image?.getAttribute('aria-hidden')).toBe('true');
-  });
-
-  it('prend la marque claire sur un fond sombre', () => {
-    const lien = afficher(true);
-    expect(lien.classList.contains('logo-inverse')).toBe(true);
-    expect(lien.querySelector('img')?.getAttribute('src')).toContain('logo-marque-clair');
   });
 });

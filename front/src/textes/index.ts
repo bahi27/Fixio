@@ -38,7 +38,7 @@ export const textes = {
     rubriques: (section: string) => `Rubriques : ${section}`,
     deposer: accueil.deposer,
     commentCaMarche: accueil.etapes.titre,
-    pourLesArtisans: 'Pour les artisans',
+    pourLesArtisans: 'Je suis artisan',
     monCompte: 'Mon compte',
     monProfil: 'Mon profil',
     menuCompte: (prenom: string) => `Menu de ${prenom}`,

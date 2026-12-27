@@ -4,7 +4,7 @@ import { useSectionVisee } from '../composants/useSectionVisee';
 import { textes } from '../textes';
 import { Apercu } from './Apercus';
 
-const { etapes, confiance, artisans } = textes.accueil;
+const { etapes, confiance, questions, artisans } = textes.accueil;
 
 export function Etapes() {
   return (
@@ -34,37 +34,54 @@ const Promesse = ({ promesse: [icone, titre, texte] }: { promesse: TextePromesse
     <span className="pastille-icone">
       <Icone nom={icone} />
     </span>
-    <h3>{titre}</h3>
-    <p>{texte}</p>
+    <div>
+      <h3>{titre}</h3>
+      <p>{texte}</p>
+    </div>
   </li>
 );
 
-export function Confiance() {
+/** Ce qui rassure, à côté des questions qu'on se pose avant de demander. */
+export function ConfianceEtQuestions() {
   return (
-    <section aria-labelledby="titre-confiance">
-      <h2 id="titre-confiance">{confiance.titre}</h2>
-      <ul className="trois-colonnes">
-        {confiance.liste.map((promesse) => (
-          <Promesse key={promesse[1]} promesse={promesse} />
-        ))}
-      </ul>
-      <Link to="/securite" className="lien-suite">
-        {confiance.lien}
-      </Link>
-    </section>
+    <div className="deux-colonnes accueil-confiance">
+      <section aria-labelledby="titre-confiance">
+        <h2 id="titre-confiance">{confiance.titre}</h2>
+        <ul className="promesses">
+          {confiance.liste.map((promesse) => (
+            <Promesse key={promesse[1]} promesse={promesse} />
+          ))}
+        </ul>
+        <Link to="/securite">{confiance.lien}</Link>
+      </section>
+      <Questions />
+    </div>
   );
 }
+
+const Questions = () => (
+  <section aria-labelledby="titre-questions">
+    <h2 id="titre-questions">{questions.titre}</h2>
+    {questions.liste.map(([question, reponse]) => (
+      <details key={question} className="question">
+        <summary>{question}</summary>
+        <p>{reponse}</p>
+      </details>
+    ))}
+  </section>
+);
 
 export function BandeauArtisan() {
   return (
     <section className="bandeau-artisan" aria-labelledby="artisans">
+      <img src="/illustrations/visage-c.svg" alt="" width={72} height={72} />
       <div>
         <h2 id="artisans" ref={useSectionVisee('artisans')} tabIndex={-1}>
           {artisans.titre}
         </h2>
         <p>{artisans.texte}</p>
       </div>
-      <Link to="/inscription?role=artisan" className="bouton bouton-principal">
+      <Link to="/inscription?role=artisan" className="bouton bouton-inverse">
         {artisans.bouton}
       </Link>
     </section>

@@ -6,57 +6,70 @@ import { NOM_APPLICATION } from '../config/marque';
  */
 
 export const accueil = {
-  titre: 'Un pro de confiance pour vos réparations',
+  titre: 'Une panne ? Un artisan près de chez vous.',
+  /** Le même titre, coupé comme sur la maquette. */
+  titreLignes: ['Une panne ?', 'Un artisan près de chez vous.'],
   accroche:
-    'Serrure, fuite, panne, peinture : décrivez votre problème et recevez des offres d’artisans vérifiés près de chez vous.',
-  illustration: 'Une maison où travaillent plusieurs artisans',
+    'Racontez votre problème. Des artisans vérifiés vous répondent avec un prix. Vous choisissez.',
+  illustration: 'Une maison en coupe où travaillent plusieurs artisans',
   deposer: 'Déposer une demande',
-  gratuit: 'Gratuit pour les particuliers. Vous payez l’artisan directement, sans commission.',
+  decrire: 'Décrire mon problème',
+  gratuit: 'Gratuit, sans commission, sans engagement',
   besoins: {
-    titre: 'De quoi avez-vous besoin ?',
-    aide: 'Choisissez un domaine pour commencer votre demande.',
+    titre: 'Quel est votre problème ?',
     autre: 'Autre besoin',
+    autreExemples: 'Dites-nous tout',
   },
   etapes: {
     titre: 'Comment ça marche',
     liste: [
-      ['Décrivez votre besoin', 'Quelques lignes et des photos. Cela prend deux minutes.'],
-      ['Comparez les offres', 'Les artisans vous répondent avec un prix et une date.'],
-      ['Choisissez et suivez', 'Vous acceptez une offre, puis suivez l’intervention en ligne.'],
+      ['Vous racontez', 'Quelques mots et une photo suffisent.'],
+      ['Vous comparez', 'Chaque artisan donne son prix.'],
+      ['Il vient chez vous', 'Vous payez l’artisan directement.'],
     ],
   },
   confiance: {
-    titre: 'Pourquoi nous faire confiance',
+    titre: 'Vous savez à qui vous ouvrez',
     liste: [
-      ['verifie', 'Artisans vérifiés', 'Chaque artisan a une entreprise déclarée et en activité.'],
-      ['carte', 'Paiement direct', 'Vous payez l’artisan vous-même, sans commission.'],
-      ['cadenas', 'Votre adresse reste privée', 'Seul l’artisan que vous choisissez la reçoit.'],
+      ['verifie', 'Artisans vérifiés', 'Leur entreprise est déclarée et en activité.'],
+      ['lieu', 'Votre adresse reste privée', 'Seul l’artisan que vous choisissez la reçoit.'],
+      ['etoile', 'De vrais avis', 'Seuls les clients d’un artisan peuvent le noter.'],
     ],
     lien: 'En savoir plus sur la sécurité',
   },
-  /** Valeurs fixes des petits écrans de « Comment ça marche » : une illustration, pas de vraies données. */
+  /** Chaque réponse est tenue par le code : paiement direct, aucune obligation, urgence visible. */
+  questions: {
+    titre: 'Questions fréquentes',
+    liste: [
+      [
+        'Combien ça coûte ?',
+        `Rien pour vous sur ${NOM_APPLICATION}. Vous payez seulement l’artisan, au prix convenu.`,
+      ],
+      [
+        'Suis-je obligé de choisir une offre ?',
+        'Non. Si aucune offre ne vous convient, vous ne choisissez personne et vous ne payez rien.',
+      ],
+      [
+        'Je suis locataire, je peux demander ?',
+        'Oui. Pour de gros travaux, demandez d’abord l’accord de votre propriétaire.',
+      ],
+      [
+        'Et si mon problème est urgent ?',
+        'Choisissez « Urgent » dans votre demande : les artisans le voient tout de suite.',
+      ],
+    ],
+  },
+  /** Petits dessins de « Comment ça marche » : une illustration, jamais de vraies personnes ni de notes. */
   apercus: {
-    demande: {
-      question: 'Que faut-il réparer ?',
-      reponse: 'Changer la serrure de l’entrée',
-      photo: '+ Photo',
-    },
-    offres: [
-      ['Jeudi à 9 h', '95 €'],
-      ['Vendredi à 14 h', '110 €'],
-      ['Lundi à 10 h', '90 €'],
-    ],
-    suivi: [
-      ['Offre acceptée', true],
-      ['Rendez-vous jeudi à 9 h', true],
-      ['Travail terminé', true],
-      ['Donner votre avis', false],
-    ],
+    citation: '« L’eau coule dès que j’ouvre le robinet. »',
+    prix: ['120 €', '135 €'],
+    passage: 'Il passe vendredi',
+    heure: '11 h, chez vous',
   },
   artisans: {
     titre: 'Vous êtes artisan ?',
-    texte: 'Recevez des demandes près de chez vous et envoyez vos offres. Inscription gratuite.',
-    bouton: 'Créer mon profil artisan',
+    texte: 'Recevez des demandes près de chez vous. Gratuit et sans commission.',
+    bouton: 'Créer mon profil',
   },
   /* Accueil d'une personne connectée. */
   titreArtisan: 'Vos prochains chantiers',

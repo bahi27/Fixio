@@ -201,9 +201,10 @@
 }
 
 .pied-de-page {
-  margin-top: var(--espace-5);
-  padding: var(--espace-4) 0;
-  background: var(--couleur-texte);
+  padding: var(--espace-2) 0;
+  border-top: 1px solid var(--couleur-bordure);
+  background: var(--couleur-surface);
+  color: var(--couleur-texte-secondaire);
 }
 
 .pied-de-page .largeur {
@@ -211,18 +212,17 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--espace-2) var(--espace-4);
+  gap: 0 var(--espace-3);
 }
 
 .pied-de-page p {
   margin: 0;
-  color: var(--couleur-surface);
 }
 
 .pied-de-page ul {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--espace-2) var(--espace-4);
+  gap: 0 var(--espace-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -232,5 +232,5 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--hauteur-bouton);
-  color: var(--couleur-surface);
+  color: var(--couleur-marque-survol);
 }
