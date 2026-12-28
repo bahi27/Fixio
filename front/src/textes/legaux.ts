@@ -62,9 +62,12 @@ export const CONFIDENTIALITE: readonly Section[] = [
   [
     'Données traitées et finalités',
     [
-      'Compte : adresse e-mail, nom, prénom, téléphone facultatif, mot de passe (conservé haché, jamais en clair). Finalité : fournir le service de mise en relation (exécution du contrat).',
+      'Compte : adresse e-mail, nom, prénom, téléphone (facultatif pour un client, demandé à un artisan), photo de profil facultative, mot de passe (conservé haché, jamais en clair). Finalité : fournir le service de mise en relation (exécution du contrat).',
+      'Changement d’adresse e-mail : il demande votre mot de passe, puis une confirmation envoyée à la nouvelle adresse. L’ancienne reste en place jusque-là.',
+      'Photo de profil : l’analyse antivirus et le retrait de la position sont faits à l’envoi. La photo d’un artisan est visible des clients qui ont reçu son offre ; celle d’un client, seulement de l’artisan de sa mission. Vous pouvez la retirer à tout moment.',
       'Demandes et missions : description des travaux, photos (sans information de localisation), adresse d’intervention. L’adresse complète et le téléphone ne sont transmis à l’artisan qu’après acceptation de son offre.',
       'Artisans : SIRET, nom affiché, moyens de paiement acceptés, documents de vérification (supprimés au plus tard 7 jours après la décision de l’administrateur).',
+      'Attestation d’assurance de l’artisan : facultative, lue par l’administrateur seul et jamais montrée aux clients. Elle est gardée jusqu’à son remplacement, son retrait ou la suppression du compte.',
       'Administration : l’administrateur voit les coordonnées d’un compte (e-mail, nom, prénom, téléphone) pour la modération et le support. Chaque ouverture d’une fiche est inscrite au journal. Il ne voit jamais le mot de passe.',
       'Sécurité : journal des actions sensibles des administrateurs, avec l’adresse IP, conservée 90 jours.',
     ],
@@ -86,7 +89,7 @@ export const CONFIDENTIALITE: readonly Section[] = [
   [
     'Vos droits',
     [
-      `Depuis « Mon compte », vous pouvez télécharger toutes vos données (portabilité) et supprimer votre compte (effacement). Pour les droits d’accès, de rectification, de limitation et d’opposition, écrivez à ${EDITEUR.contact}.`,
+      `Depuis « Mon compte », vous pouvez télécharger vos données, photo de profil comprise (portabilité), et supprimer votre compte (effacement). Pour les droits d’accès, de rectification, de limitation et d’opposition, écrivez à ${EDITEUR.contact}.`,
       'Vous pouvez saisir la CNIL (www.cnil.fr) si vous estimez que vos droits ne sont pas respectés.',
     ],
   ],
