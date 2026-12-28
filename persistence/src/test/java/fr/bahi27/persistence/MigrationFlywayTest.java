@@ -39,7 +39,7 @@ class MigrationFlywayTest {
         .containsExactly(
             "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16",
             "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30",
-            "31");
+            "31", "32");
   }
 
   @Test
@@ -86,7 +86,8 @@ class MigrationFlywayTest {
             "SELECT count(*) FROM information_schema.columns WHERE table_name = 'utilisateur'",
             Integer.class);
 
-    // 10 colonnes de V2 + nb_echecs_connexion et verrouille_jusqua (V3) + email_confirme_le (V14).
-    assertThat(colonnes).isEqualTo(13);
+    // 10 colonnes de V2 + nb_echecs_connexion et verrouille_jusqua (V3) + email_confirme_le (V14)
+    // + photo_cle, photo_type_mime et photo_taille_octets (V32).
+    assertThat(colonnes).isEqualTo(16);
   }
 }

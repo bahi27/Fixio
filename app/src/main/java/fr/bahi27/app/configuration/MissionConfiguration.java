@@ -6,12 +6,15 @@ import fr.bahi27.application.mission.AdministrationMissionService;
 import fr.bahi27.application.mission.MissionArtisanService;
 import fr.bahi27.application.mission.MissionClientService;
 import fr.bahi27.application.mission.MissionService;
+import fr.bahi27.application.mission.PhotosMissionService;
 import fr.bahi27.application.mission.ReglesPaiement;
 import fr.bahi27.application.notification.NotificationService;
 import fr.bahi27.application.request.AttributionService;
 import fr.bahi27.application.request.DemandeArtisanService;
 import fr.bahi27.application.request.OffreClientService;
+import fr.bahi27.application.request.PhotosArtisansService;
 import fr.bahi27.application.user.AdresseService;
+import fr.bahi27.application.user.PhotoProfilService;
 import fr.bahi27.application.user.ProfilService;
 import fr.bahi27.domain.catalog.ProfilArtisanRepository;
 import fr.bahi27.domain.common.Audit;
@@ -19,6 +22,7 @@ import fr.bahi27.domain.common.Transaction;
 import fr.bahi27.domain.mission.MissionRepository;
 import fr.bahi27.domain.request.DemandeRepository;
 import fr.bahi27.domain.request.OffreRepository;
+import fr.bahi27.domain.user.UtilisateurRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -109,5 +113,25 @@ public class MissionConfiguration {
         transaction,
         notificationService,
         reglesPaiement);
+  }
+
+  /** Qui voit la photo de qui : offre recue pour le client, mission pour l'artisan. */
+  @Bean
+  public PhotosArtisansService photosArtisansService(
+      OffreClientService offres,
+      ProfilArtisanRepository profils,
+      UtilisateurRepository utilisateurs,
+      PhotoProfilService photos) {
+    return new PhotosArtisansService(offres, profils, utilisateurs, photos);
+  }
+
+  @Bean
+  public PhotosMissionService photosMissionService(
+      MissionArtisanService missions,
+      AttributionService attributions,
+      PhotosArtisansService artisans,
+      UtilisateurRepository utilisateurs,
+      PhotoProfilService photos) {
+    return new PhotosMissionService(missions, attributions, artisans, utilisateurs, photos);
   }
 }

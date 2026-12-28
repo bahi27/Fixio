@@ -168,6 +168,29 @@ describe('mon compte', () => {
     });
   });
 
+  it('change la photo, qui remplace aussitôt les initiales du menu', async () => {
+    const photo = '/api/utilisateurs/moi/photo?v=abcd1234';
+    const avec = { ...utilisateur('CLIENT'), photo };
+    const appels = fauxServeur({
+      [SESSION]: [connecte('CLIENT'), [200, { utilisateur: avec }]],
+      'GET /api/utilisateurs/moi': profil(true),
+      'GET /api/utilisateurs/moi/adresses': [200, []],
+      [CSRF]: [200, { jetonCsrf: 'abc' }],
+      'POST /api/utilisateurs/moi/photo': [200, avec],
+    });
+    ouvrirSite('/compte');
+    const champ = await screen.findByLabelText(textes.monCompte.ajouterPhoto);
+    const lourd = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'x.png', { type: 'image/png' });
+    fireEvent.change(champ, { target: { files: [lourd] } });
+    expect(await screen.findByText(textes.erreurs.photoTropGrosse)).toBeTruthy();
+    expect(appels.some((appel) => appel.chemin.endsWith('/photo'))).toBe(false);
+    const image = new File(['image'], 'moi.png', { type: 'image/png' });
+    fireEvent.change(champ, { target: { files: [image] } });
+    expect(await screen.findByText(textes.monCompte.photoEnregistree)).toBeTruthy();
+    const menu = screen.getByRole('button', { name: textes.navigation.menuCompte('Camille') });
+    await waitFor(() => expect(menu.querySelector('img')?.getAttribute('src')).toBe(photo));
+  });
+
   it('n’existe pas pour un administrateur', async () => {
     fauxServeur({ [SESSION]: connecte('ADMIN') });
     ouvrirSite('/compte');

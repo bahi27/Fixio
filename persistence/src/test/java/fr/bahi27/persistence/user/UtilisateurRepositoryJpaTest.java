@@ -3,11 +3,14 @@ package fr.bahi27.persistence.user;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import fr.bahi27.domain.user.PhotoProfil;
 import fr.bahi27.domain.user.Role;
 import fr.bahi27.domain.user.StatutUtilisateur;
 import fr.bahi27.domain.user.Utilisateur;
 import fr.bahi27.persistence.PersistenceTestConfiguration;
 import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,6 +68,26 @@ class UtilisateurRepositoryJpaTest {
     assertThat(relu.getStatut()).isEqualTo(StatutUtilisateur.ACTIF);
     assertThat(relu.getCreeLe()).isEqualTo(dateCreation);
     assertThat(relu.getModifieLe()).isEqualTo(dateCreation);
+  }
+
+  @Test
+  void laPhotoEstRelueParLotPuisRetiree() {
+    Utilisateur artisan = repository.sauvegarder(unArtisan("photo@example.com"));
+    Utilisateur sansPhoto = repository.sauvegarder(unArtisan("initiales@example.com"));
+    PhotoProfil photo = PhotoProfil.nouvelle("image/webp", 1234L);
+    artisan.changerPhoto(photo);
+    repository.sauvegarder(artisan);
+
+    assertThat(repository.trouverParIds(List.of(artisan.getId(), sansPhoto.getId(), 999_999L)))
+        .extracting(Utilisateur::getPhoto)
+        .containsExactlyInAnyOrder(Optional.of(photo), Optional.empty());
+    assertThat(repository.existePhoto(photo.cleStockage())).isTrue();
+
+    artisan.changerPhoto(null);
+    repository.sauvegarder(artisan);
+
+    assertThat(repository.trouverParId(artisan.getId()).orElseThrow().getPhoto()).isEmpty();
+    assertThat(repository.existePhoto(photo.cleStockage())).isFalse();
   }
 
   @Test

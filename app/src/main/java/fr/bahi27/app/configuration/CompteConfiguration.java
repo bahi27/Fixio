@@ -6,7 +6,9 @@ import fr.bahi27.application.user.ChangementEmailService;
 import fr.bahi27.application.user.ConfirmationEmailService;
 import fr.bahi27.application.user.EmissionJetonCourriel;
 import fr.bahi27.application.user.MotDePasseOublieService;
+import fr.bahi27.application.user.PhotoProfilService;
 import fr.bahi27.domain.catalog.ProfilArtisanRepository;
+import fr.bahi27.domain.common.Antivirus;
 import fr.bahi27.domain.common.Courriel;
 import fr.bahi27.domain.common.Transaction;
 import fr.bahi27.domain.notification.NotificationRepository;
@@ -16,6 +18,8 @@ import fr.bahi27.domain.user.JetonRepository;
 import fr.bahi27.domain.user.JetonService;
 import fr.bahi27.domain.user.PasswordHasher;
 import fr.bahi27.domain.user.UtilisateurRepository;
+import fr.bahi27.storage.request.LocalFileStorage;
+import java.nio.file.Path;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -94,5 +98,15 @@ public class CompteConfiguration {
         preferencesRepository,
         courriel,
         liens);
+  }
+
+  @Bean
+  public PhotoProfilService photoProfilService(
+      UtilisateurRepository utilisateurRepository,
+      Antivirus antivirus,
+      Transaction transaction,
+      @Value("${bahi27.profil.photos.dossier}") String dossier) {
+    return new PhotoProfilService(
+        utilisateurRepository, new LocalFileStorage(Path.of(dossier)), antivirus, transaction);
   }
 }

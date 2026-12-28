@@ -1,13 +1,18 @@
 package fr.bahi27.web.mission;
 
 import fr.bahi27.application.mission.MissionArtisanService;
+import fr.bahi27.application.mission.MissionPourArtisan;
+import fr.bahi27.application.mission.PhotosMissionService;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.mission.StatutMission;
 import fr.bahi27.web.common.PageReponse;
 import fr.bahi27.web.common.PaginationRequete;
+import fr.bahi27.web.common.Telechargement;
 import fr.bahi27.web.common.UtilisateurCourant;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,9 +29,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class MissionArtisanController {
 
   private final MissionArtisanService missionArtisanService;
+  private final PhotosMissionService photos;
 
-  public MissionArtisanController(MissionArtisanService missionArtisanService) {
+  public MissionArtisanController(
+      MissionArtisanService missionArtisanService, PhotosMissionService photos) {
     this.missionArtisanService = missionArtisanService;
+    this.photos = photos;
   }
 
   @GetMapping
@@ -45,8 +53,17 @@ public class MissionArtisanController {
   @GetMapping("/{missionId}")
   public MissionArtisanDetailReponse consulter(
       HttpServletRequest requete, @PathVariable Long missionId) {
+    MissionPourArtisan detail =
+        missionArtisanService.consulterSienne(artisanId(requete), missionId);
     return MissionArtisanDetailReponse.depuis(
-        missionArtisanService.consulterSienne(artisanId(requete), missionId));
+        detail, photos.versionDuClient(detail.mission()).orElse(null));
+  }
+
+  /** Photo du client de la mission. */
+  @GetMapping("/{missionId}/photo")
+  public ResponseEntity<InputStreamResource> photo(
+      HttpServletRequest requete, @PathVariable Long missionId) {
+    return Telechargement.prive(photos.lireCelleDuClient(artisanId(requete), missionId));
   }
 
   @PutMapping("/{missionId}/planification")

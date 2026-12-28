@@ -283,8 +283,8 @@
   overflow-wrap: anywhere;
 }
 
-.ligne-modifiable > .lien-bouton {
-  grid-area: bouton;
+/* Action secondaire écrite comme un lien, avec une zone de toucher de 48 px. */
+.lien-bouton {
   min-height: var(--hauteur-bouton);
   padding: 0 var(--espace-1);
   border: 0;
@@ -293,6 +293,27 @@
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
+}
+
+.ligne-modifiable > .lien-bouton {
+  grid-area: bouton;
+}
+
+.choix-photo {
+  display: inline-flex;
+  align-items: center;
+}
+
+.choix-photo:focus-within {
+  outline: 3px solid var(--couleur-focus);
+  outline-offset: 2px;
+}
+
+.photo-profil {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--espace-1);
+  margin-left: calc(-1 * var(--espace-1));
 }
 
 .ligne-modifiable-formulaire {

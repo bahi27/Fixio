@@ -104,6 +104,16 @@ export const modifierIdentite = (
   identite: Pick<Utilisateur, 'email' | 'nom' | 'prenom' | 'telephone'>,
 ) => appeler('PUT', '/api/utilisateurs/moi', { schema: schemaUtilisateur, corps: identite });
 
+const PHOTO = '/api/utilisateurs/moi/photo';
+
+export function envoyerPhotoProfil(fichier: File) {
+  const corps = new FormData();
+  corps.append('fichier', fichier);
+  return appeler('POST', PHOTO, { schema: schemaUtilisateur, corps });
+}
+
+export const retirerPhotoProfil = () => appeler('DELETE', PHOTO, { schema: rien });
+
 /** 202 : l'adresse du compte ne change qu'au clic sur le lien envoyé à la nouvelle. */
 export const changerEmail = (email: string, motDePasse: string) =>
   appeler('POST', '/api/utilisateurs/moi/email', { schema: accepte, corps: { email, motDePasse } });

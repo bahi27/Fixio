@@ -33,7 +33,8 @@ public class FakeUtilisateurRepository implements UtilisateurRepository {
             utilisateur.getModifieLe(),
             utilisateur.getNbEchecsConnexion(),
             utilisateur.getVerrouilleJusqua(),
-            utilisateur.getEmailConfirmeLe());
+            utilisateur.getEmailConfirmeLe(),
+            utilisateur.getPhoto().orElse(null));
     utilisateurs.put(id, enregistre);
     return enregistre;
   }
@@ -41,6 +42,13 @@ public class FakeUtilisateurRepository implements UtilisateurRepository {
   @Override
   public Optional<Utilisateur> trouverParId(Long id) {
     return Optional.ofNullable(utilisateurs.get(id));
+  }
+
+  @Override
+  public boolean existePhoto(String cleStockage) {
+    return utilisateurs.values().stream()
+        .flatMap(utilisateur -> utilisateur.getPhoto().stream())
+        .anyMatch(photo -> photo.cleStockage().equals(cleStockage));
   }
 
   @Override

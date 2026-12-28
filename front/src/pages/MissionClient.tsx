@@ -62,7 +62,12 @@ function Contenu({ detail }: { detail: Detail }) {
 const Rencontre = ({ detail }: { detail: Detail }) => (
   <div className="mission-grille">
     <Resume detail={detail} />
-    <Conversation cote="clients" mission={detail.mission} autre={nom(detail)} />
+    <Conversation
+      cote="clients"
+      mission={detail.mission}
+      autre={nom(detail)}
+      photo={detail.artisanPhoto}
+    />
   </div>
 );
 

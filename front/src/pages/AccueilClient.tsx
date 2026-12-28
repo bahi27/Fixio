@@ -56,8 +56,8 @@ function Reponses({ demande }: { demande: DemandeAccueil }) {
   return (
     <section className="carte-reponses" aria-labelledby="titre-reponses">
       <div className="visages" aria-hidden="true">
-        {demande.artisansEnAttente.slice(0, 3).map(({ nomAffichage }, rang) => (
-          <Avatar key={`${nomAffichage}-${rang}`} nom={nomAffichage} />
+        {demande.artisansEnAttente.slice(0, 3).map(({ nomAffichage, photo }, rang) => (
+          <Avatar key={`${nomAffichage}-${rang}`} nom={nomAffichage} photo={photo} />
         ))}
       </div>
       <h2 id="titre-reponses">{t.reponses(demande.offresEnAttente)}</h2>

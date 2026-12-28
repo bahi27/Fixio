@@ -26,9 +26,10 @@ public record OffreRecueReponse(
       int nombreAvis,
       Long tarifHoraireIndicatifCentimes,
       String villeIntervention,
-      Set<MoyenPaiement> moyensPaiement) {}
+      Set<MoyenPaiement> moyensPaiement,
+      String photo) {}
 
-  public static OffreRecueReponse depuis(OffreRecue recue) {
+  public static OffreRecueReponse depuis(OffreRecue recue, String photo) {
     Offre offre = recue.offre();
     return new OffreRecueReponse(
         offre.getId(),
@@ -38,10 +39,10 @@ public record OffreRecueReponse(
         offre.getDateExpiration(),
         offre.getStatut(),
         offre.getCreeLe(),
-        artisan(recue.artisan()));
+        artisan(recue.artisan(), photo));
   }
 
-  private static ArtisanOffreReponse artisan(ArtisanPublic artisan) {
+  private static ArtisanOffreReponse artisan(ArtisanPublic artisan, String photo) {
     if (artisan == null) {
       return null;
     }
@@ -51,6 +52,7 @@ public record OffreRecueReponse(
         artisan.nombreAvis(),
         artisan.tarifHoraireIndicatifCentimes(),
         artisan.villeIntervention(),
-        artisan.moyensPaiement());
+        artisan.moyensPaiement(),
+        photo);
   }
 }

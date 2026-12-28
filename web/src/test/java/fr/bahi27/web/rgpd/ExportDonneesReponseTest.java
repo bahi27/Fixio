@@ -77,6 +77,7 @@ class ExportDonneesReponseTest {
                 ExportDonneesReponse.depuis(
                     new DonneesPersonnelles(
                         compte,
+                        "data:image/png;base64,AAAA",
                         List.of(adresse),
                         Optional.empty(),
                         List.of(),
@@ -91,7 +92,7 @@ class ExportDonneesReponseTest {
 
     assertThat(json)
         .contains("lea@exemple.fr", "0600000000", "3 rue Mienne", "\"ville\":\"Lyon\"")
-        .contains("\"profilArtisan\":null")
+        .contains("\"profilArtisan\":null", "data:image/png;base64,AAAA")
         .doesNotContain("hash-secret", "9 rue Autre");
   }
 

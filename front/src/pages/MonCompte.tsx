@@ -25,6 +25,7 @@ import {
 } from '../composants/FormulairesCompte';
 import { LigneModifiable } from '../composants/LigneModifiable';
 import { Page } from '../composants/Page';
+import { PhotoProfil } from '../composants/PhotoProfil';
 import { PreferencesEmails } from '../composants/PreferencesEmails';
 import { useFormulaire } from '../composants/useFormulaire';
 import { textes } from '../textes';
@@ -55,8 +56,11 @@ function Informations({ profil }: { profil: Profil }) {
   return (
     <section aria-labelledby="titre-informations" className="carte informations-compte">
       <div className="identite-compte">
-        <Avatar nom={nom} photo={profil.photo} />
-        <p className="identite-compte-nom">{nom}</p>
+        <Avatar nom={nom} photo={profil.photo} taille="grand" />
+        <div>
+          <p className="identite-compte-nom">{nom}</p>
+          <PhotoProfil presente={profil.photo !== null} />
+        </div>
       </div>
       <h2 id="titre-informations">{t.informations}</h2>
       <LignesInformations profil={profil} />

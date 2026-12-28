@@ -25,7 +25,8 @@ class OffreRecueReponseTest {
             "nombreAvis",
             "tarifHoraireIndicatifCentimes",
             "villeIntervention",
-            "moyensPaiement");
+            "moyensPaiement",
+            "photo");
     assertThat(noms(OffreRecueReponse.class))
         .containsExactly(
             "id",
@@ -46,13 +47,14 @@ class OffreRecueReponseTest {
         new ArtisanPublic(
             2L, "Plomberie Durand", 4.5, 3, 4000L, "Lyon", Set.of(MoyenPaiement.CHEQUE));
 
-    OffreRecueReponse avec = OffreRecueReponse.depuis(new OffreRecue(offre, artisan));
-    OffreRecueReponse sans = OffreRecueReponse.depuis(new OffreRecue(offre, null));
+    OffreRecueReponse avec = OffreRecueReponse.depuis(new OffreRecue(offre, artisan), "/photo?v=1");
+    OffreRecueReponse sans = OffreRecueReponse.depuis(new OffreRecue(offre, null), null);
 
     assertThat(avec.prixProposeCentimes()).isEqualTo(300L);
     assertThat(avec.artisan().nomAffichage()).isEqualTo("Plomberie Durand");
     assertThat(avec.artisan().nombreAvis()).isEqualTo(3);
     assertThat(avec.artisan().moyensPaiement()).containsExactly(MoyenPaiement.CHEQUE);
+    assertThat(avec.artisan().photo()).isEqualTo("/photo?v=1");
     assertThat(sans.artisan()).isNull();
   }
 

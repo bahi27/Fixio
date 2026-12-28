@@ -73,7 +73,7 @@ class AccueilIntegrationTest {
         .doesNotContainPattern("\\d{14}");
     Matcher auteurs = AUTEURS.matcher(reponse.body());
     assertThat(auteurs.find()).isTrue();
-    assertThat(auteurs.group(1)).isEqualTo("{\"nomAffichage\":\"Artisan Test\"}");
+    assertThat(auteurs.group(1)).isEqualTo("{\"nomAffichage\":\"Artisan Test\",\"photo\":null}");
   }
 
   @Test

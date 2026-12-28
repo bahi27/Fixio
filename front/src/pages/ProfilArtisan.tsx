@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { demanderReexamen, lireProfil } from '../api/artisan';
 import type { ProfilArtisan as Profil } from '../api/schemas';
+import { useSession } from '../auth/session';
 import { Action } from '../composants/Action';
 import { Avatar } from '../composants/Avatar';
 import { AvisRecus } from '../composants/AvisRecus';
@@ -15,6 +16,7 @@ import { MetiersArtisan } from '../composants/MetiersArtisan';
 import { MoyensPaiementArtisan } from '../composants/MoyensPaiementArtisan';
 import { Note } from '../composants/Note';
 import { PageDeSection } from '../composants/PageDeSection';
+import { PhotoProfil } from '../composants/PhotoProfil';
 import { Statut } from '../composants/Statut';
 import { textes } from '../textes';
 
@@ -141,13 +143,15 @@ function Reexamen({ profil }: { profil: Profil }) {
 }
 
 function EnTeteProfil({ profil }: { profil: Profil }) {
+  const photo = useSession().data?.photo ?? null;
   return (
     <div className="entete-profil">
-      <Avatar nom={profil.nomAffichage} />
+      <Avatar nom={profil.nomAffichage} photo={photo} taille="grand" />
       <div>
         <p className="entete-profil-nom">{profil.nomAffichage}</p>
         <Statut valeur={profil.statutVerification} />
         <p className="discret">{t.numeroPrive(profil.numeroSiret)}</p>
+        <PhotoProfil presente={photo !== null} />
       </div>
     </div>
   );

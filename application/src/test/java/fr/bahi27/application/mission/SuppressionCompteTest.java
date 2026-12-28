@@ -12,6 +12,7 @@ import fr.bahi27.application.messaging.FakeMessageMissionRepository;
 import fr.bahi27.application.notification.FakePreferencesNotificationRepository;
 import fr.bahi27.application.request.FakeFileStorage;
 import fr.bahi27.application.request.FakePieceJointeRepository;
+import fr.bahi27.application.request.ImagesDeTest;
 import fr.bahi27.application.review.FakeAvisRepository;
 import fr.bahi27.application.rgpd.DonneesPersonnelles;
 import fr.bahi27.application.rgpd.EchangesPersonnels;
@@ -23,6 +24,7 @@ import fr.bahi27.application.rgpd.SuppressionCompteService;
 import fr.bahi27.application.user.FakeJetonCourrielRepository;
 import fr.bahi27.application.user.FakeJetonRepository;
 import fr.bahi27.application.user.FakePasswordHasher;
+import fr.bahi27.application.user.PhotoProfilService;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.StatutVerification;
 import fr.bahi27.domain.common.Acteur;
@@ -55,6 +57,7 @@ class SuppressionCompteTest {
   private final FakeDocumentVerificationRepository documents =
       new FakeDocumentVerificationRepository();
   private final FakeFileStorage photos = new FakeFileStorage();
+  private final FakeFileStorage photosProfil = new FakeFileStorage();
   private final FakeJetonRepository sessions = new FakeJetonRepository();
   private final FakeAudit audit = new FakeAudit();
   private final FakeAvisRepository avis = new FakeAvisRepository();
@@ -85,7 +88,8 @@ class SuppressionCompteTest {
             new NettoyageDemandesClient(scenario.demandes, scenario.offres, pieces),
             new NettoyageProfilArtisan(scenario.profils, scenario.offres, documents),
             echanges,
-            new SuppressionCompteService.FichiersSupprimes(photos, new FakeFileStorage()),
+            new SuppressionCompteService.FichiersSupprimes(
+                photos, new FakeFileStorage(), photosProfil),
             audit,
             scenario.transaction);
   }
@@ -200,9 +204,28 @@ class SuppressionCompteTest {
     return avis.sauvegarder(Avis.deposer(missionId, profil, client, 5, "Merci", maintenant));
   }
 
+  private PhotoProfilService photoProfil() {
+    return new PhotoProfilService(
+        scenario.utilisateurs, photosProfil, contenu -> {}, scenario.transaction);
+  }
+
+  @Test
+  void la_photo_de_profil_est_exportee_puis_effacee_avec_le_compte() {
+    Long id = scenario.client.getId();
+    byte[] image = ImagesDeTest.png();
+    photoProfil().enregistrer(id, image);
+    assertTrue(export().exporter(id).photo().startsWith("data:image/png;base64,"));
+
+    service.supprimer(client(), MOT_DE_PASSE);
+
+    assertTrue(scenario.utilisateurs.retrouver(id).getPhoto().isEmpty());
+    assertEquals(0, photosProfil.nombreFichiers());
+  }
+
   private ExportDonneesService export() {
     return new ExportDonneesService(
         scenario.utilisateurs,
+        photoProfil(),
         scenario.adresses,
         scenario.profils,
         scenario.demandes,

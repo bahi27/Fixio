@@ -211,6 +211,10 @@ export const textes = {
   },
   monCompte: {
     titre: 'Mon compte',
+    changerPhoto: 'Changer la photo',
+    ajouterPhoto: 'Ajouter une photo',
+    retirerPhoto: 'Retirer la photo',
+    photoEnregistree: 'Votre photo est à jour.',
     informations: 'Mes informations',
     email: 'E-mail',
     adresseLigne: 'Adresse',

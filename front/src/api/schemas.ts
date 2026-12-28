@@ -23,6 +23,9 @@ export const pageDe = <T extends z.ZodType>(element: T) =>
     total: z.number().int(),
   });
 
+/** Adresse d'une photo de profil, absente quand la personne n'en a pas mis. */
+const photo = z.string().nullable().default(null);
+
 export const schemaUtilisateur = z.object({
   id: identifiant,
   email: z.string(),
@@ -30,8 +33,7 @@ export const schemaUtilisateur = z.object({
   prenom: z.string(),
   telephone: z.string().nullable(),
   role: schemaRole,
-  /** Adresse de la photo de profil, absente tant que la personne n'en a pas mis. */
-  photo: z.string().nullable().default(null),
+  photo,
 });
 
 export const schemaSession = z.object({ utilisateur: schemaUtilisateur });
@@ -124,7 +126,7 @@ export const schemaOffreRecue = offre.extend({
       villeIntervention: z.string(),
       moyensPaiement,
       /** Photo de profil : le client la voit parce qu'il a reçu cette offre. */
-      photo: z.string().nullable().default(null),
+      photo,
     })
     .nullable(),
 });
@@ -160,6 +162,7 @@ export const schemaMissionClient = z.object({
   artisanNomAffichage: z.string().nullable(),
   artisanTelephone: z.string().nullable(),
   moyensPaiement,
+  artisanPhoto: photo,
 });
 
 export const schemaMissionArtisan = z.object({
@@ -168,6 +171,7 @@ export const schemaMissionArtisan = z.object({
   adresse: adresseMission,
   clientPrenom: z.string().nullable(),
   clientTelephone: z.string().nullable(),
+  clientPhoto: photo,
 });
 
 export const schemaProfilArtisan = z.object({
@@ -210,7 +214,7 @@ export const schemaDemandeAccueil = z.object({
   creeLe: date,
   offresEnAttente: z.number().int(),
   prixMinCentimes: centimes.nullable(),
-  artisansEnAttente: z.array(z.object({ nomAffichage: z.string() })),
+  artisansEnAttente: z.array(z.object({ nomAffichage: z.string(), photo })),
   mission: z
     .object({
       id: identifiant,

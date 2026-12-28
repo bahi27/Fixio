@@ -70,7 +70,7 @@ function Rencontre({ detail }: { detail: Detail }) {
         contact={{ mission, adresse, nom, telephone }}
         actions={missionOuverte(mission) && <ActionsSecondaires mission={mission} />}
       />
-      <Conversation cote="artisans" mission={mission} autre={nom} />
+      <Conversation cote="artisans" mission={mission} autre={nom} photo={detail.clientPhoto} />
     </div>
   );
 }

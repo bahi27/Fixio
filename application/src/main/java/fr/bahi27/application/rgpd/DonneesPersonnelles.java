@@ -9,9 +9,14 @@ import fr.bahi27.domain.user.Utilisateur;
 import java.util.List;
 import java.util.Optional;
 
-/** Tout ce que l'application garde sur un compte, pour l'export RGPD de son titulaire. */
+/**
+ * Tout ce que l'application garde sur un compte, pour l'export RGPD de son titulaire.
+ *
+ * @param photo photo de profil en adresse « data: », null s'il n'en a pas
+ */
 public record DonneesPersonnelles(
     Utilisateur compte,
+    String photo,
     List<Adresse> adresses,
     Optional<ProfilArtisan> profilArtisan,
     List<Demande> demandes,

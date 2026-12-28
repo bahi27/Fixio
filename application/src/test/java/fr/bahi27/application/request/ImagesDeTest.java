@@ -13,9 +13,9 @@ import java.util.Base64;
 import javax.imageio.ImageIO;
 
 /** Vraies images, avec ou sans donnees personnelles cachees dans leurs metadonnees. */
-final class ImagesDeTest {
+public final class ImagesDeTest {
 
-  static final String SECRET_GPS = "GPS 48.8584 2.2945";
+  public static final String SECRET_GPS = "GPS 48.8584 2.2945";
 
   static final byte[] WEBP_AVEC_PERTE =
       Base64.getDecoder().decode("UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA=");
@@ -25,7 +25,7 @@ final class ImagesDeTest {
   private ImagesDeTest() {}
 
   /** Moitie gauche rouge, moitie droite bleue : le sens de l'image se lit sur ses couleurs. */
-  static BufferedImage rougeEtBleu(int largeur, int hauteur) {
+  public static BufferedImage rougeEtBleu(int largeur, int hauteur) {
     BufferedImage image = new BufferedImage(largeur, hauteur, BufferedImage.TYPE_INT_RGB);
     for (int x = 0; x < largeur; x++) {
       for (int y = 0; y < hauteur; y++) {
@@ -35,7 +35,7 @@ final class ImagesDeTest {
     return image;
   }
 
-  static byte[] encoder(BufferedImage image, String format) {
+  public static byte[] encoder(BufferedImage image, String format) {
     try {
       ByteArrayOutputStream sortie = new ByteArrayOutputStream();
       ImageIO.write(image, format, sortie);
@@ -45,16 +45,16 @@ final class ImagesDeTest {
     }
   }
 
-  static byte[] png() {
+  public static byte[] png() {
     return encoder(rougeEtBleu(8, 4), "png");
   }
 
-  static BufferedImage decoder(byte[] image) throws IOException {
+  public static BufferedImage decoder(byte[] image) throws IOException {
     return ImageIO.read(new ByteArrayInputStream(image));
   }
 
   /** JPEG dont le bloc EXIF porte une orientation et un texte de position. */
-  static byte[] jpegAvecExif(BufferedImage image, int orientation, ByteOrder ordre) {
+  public static byte[] jpegAvecExif(BufferedImage image, int orientation, ByteOrder ordre) {
     byte[] secret = SECRET_GPS.getBytes(StandardCharsets.US_ASCII);
     ByteBuffer exif = ByteBuffer.allocate(6 + 8 + 2 + 2 * 12 + 4 + secret.length);
     exif.put("Exif\0\0".getBytes(StandardCharsets.US_ASCII)).order(ordre);

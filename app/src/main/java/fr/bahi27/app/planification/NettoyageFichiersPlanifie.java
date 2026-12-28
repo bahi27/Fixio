@@ -8,7 +8,10 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** Supprime chaque jour les fichiers orphelins : photos des demandes et documents des artisans. */
+/**
+ * Supprime chaque jour les fichiers orphelins : photos des demandes, documents des artisans et
+ * photos de profil.
+ */
 @Component
 public class NettoyageFichiersPlanifie {
 
@@ -21,14 +24,17 @@ public class NettoyageFichiersPlanifie {
 
   private final NettoyageFichiersOrphelinsService photos;
   private final NettoyageFichiersOrphelinsService documents;
+  private final NettoyageFichiersOrphelinsService photosProfil;
   private final ExecutionUnique executionUnique;
 
   public NettoyageFichiersPlanifie(
       @Qualifier("nettoyagePhotos") NettoyageFichiersOrphelinsService photos,
       @Qualifier("nettoyageDocuments") NettoyageFichiersOrphelinsService documents,
+      @Qualifier("nettoyagePhotosProfil") NettoyageFichiersOrphelinsService photosProfil,
       ExecutionUnique executionUnique) {
     this.photos = photos;
     this.documents = documents;
+    this.photosProfil = photosProfil;
     this.executionUnique = executionUnique;
   }
 
@@ -39,7 +45,10 @@ public class NettoyageFichiersPlanifie {
   }
 
   public void nettoyer() {
-    int supprimes = photos.supprimerLesOrphelins() + documents.supprimerLesOrphelins();
+    int supprimes =
+        photos.supprimerLesOrphelins()
+            + documents.supprimerLesOrphelins()
+            + photosProfil.supprimerLesOrphelins();
     JOURNAL.info("Nettoyage des fichiers orphelins : {} fichier(s) supprime(s)", supprimes);
   }
 }

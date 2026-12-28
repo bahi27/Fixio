@@ -4,12 +4,14 @@ import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.request.FormatImage;
 import fr.bahi27.domain.request.PieceJointe;
 import java.awt.Graphics2D;
+import java.awt.Image;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.concurrent.Semaphore;
+import java.util.function.UnaryOperator;
 import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
@@ -36,13 +38,26 @@ public final class NettoyeurImage {
   private NettoyeurImage() {}
 
   public static byte[] nettoyer(byte[] contenu, FormatImage format) {
+    return traiter(contenu, format, UnaryOperator.identity());
+  }
+
+  /**
+   * Nettoie et ramene le plus grand cote a la limite. Un WebP est nettoye mais garde sa taille :
+   * Java ne sait pas decoder ce format.
+   */
+  public static byte[] reduire(byte[] contenu, FormatImage format, int coteMax) {
+    return traiter(contenu, format, image -> reduire(image, coteMax));
+  }
+
+  private static byte[] traiter(
+      byte[] contenu, FormatImage format, UnaryOperator<BufferedImage> retouche) {
     if (format == FormatImage.WEBP) {
       return NettoyeurWebp.nettoyer(contenu);
     }
     TRAITEMENTS.acquireUninterruptibly();
     try {
       int orientation = format == FormatImage.JPEG ? OrientationPhoto.lire(contenu) : 1;
-      return ecrire(redresser(decoder(contenu, format), orientation), format);
+      return ecrire(retouche.apply(redresser(decoder(contenu, format), orientation)), format);
     } catch (IOException | RuntimeException illisible) {
       if (illisible instanceof RegleMetierException regle) {
         throw regle;
@@ -90,6 +105,22 @@ public final class NettoyeurImage {
         OrientationPhoto.transformation(orientation, source.getWidth(), source.getHeight());
     Graphics2D dessin = image.createGraphics();
     dessin.drawImage(source, transformation, null);
+    dessin.dispose();
+    return image;
+  }
+
+  private static BufferedImage reduire(BufferedImage source, int coteMax) {
+    double rapport = (double) coteMax / Math.max(source.getWidth(), source.getHeight());
+    if (rapport >= 1) {
+      return source;
+    }
+    int largeur = Math.max(1, (int) Math.round(source.getWidth() * rapport));
+    int hauteur = Math.max(1, (int) Math.round(source.getHeight() * rapport));
+    BufferedImage image = new BufferedImage(largeur, hauteur, source.getType());
+    Graphics2D dessin = image.createGraphics();
+    // Lissage par moyenne : une photo reduite dix fois d'un coup serait sinon crenelee.
+    Image lissee = source.getScaledInstance(largeur, hauteur, Image.SCALE_AREA_AVERAGING);
+    dessin.drawImage(lissee, 0, 0, null);
     dessin.dispose();
     return image;
   }

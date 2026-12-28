@@ -23,6 +23,13 @@ public class FakeUtilisateurRepository implements UtilisateurRepository {
   }
 
   @Override
+  public boolean existePhoto(String cleStockage) {
+    return utilisateurs.values().stream()
+        .flatMap(utilisateur -> utilisateur.getPhoto().stream())
+        .anyMatch(photo -> photo.cleStockage().equals(cleStockage));
+  }
+
+  @Override
   public Optional<Utilisateur> trouverParEmail(String email) {
     if (email == null) {
       return Optional.empty();
@@ -63,7 +70,8 @@ public class FakeUtilisateurRepository implements UtilisateurRepository {
         utilisateur.getModifieLe(),
         utilisateur.getNbEchecsConnexion(),
         utilisateur.getVerrouilleJusqua(),
-        utilisateur.getEmailConfirmeLe());
+        utilisateur.getEmailConfirmeLe(),
+        utilisateur.getPhoto().orElse(null));
   }
 
   @Override

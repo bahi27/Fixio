@@ -24,6 +24,22 @@ public final class MissionsDeTest {
 
   /** Rend l'identifiant de la mission creee pour une demande deja publiee. */
   public Long creer(String jetonClient, String jetonArtisan, Long demandeId) throws Exception {
+    String acceptation =
+        DemandesDeTest.DEMANDES
+            + "/"
+            + demandeId
+            + "/offres/"
+            + proposer(jetonArtisan, demandeId)
+            + "/acceptation";
+    HttpResponse<String> reponse = requetes.envoyer("POST", acceptation, null, jetonClient);
+    assertThat(reponse.statusCode()).isEqualTo(200);
+    Matcher matcher = MISSION_ID.matcher(reponse.body());
+    assertThat(matcher.find()).isTrue();
+    return Long.valueOf(matcher.group(1));
+  }
+
+  /** Rend l'identifiant de l'offre. */
+  public Long proposer(String jetonArtisan, Long demandeId) throws Exception {
     String corps =
         """
         {"prixProposeCentimes":45000,"description":"Intervention","dureeEstimeeHeures":2.0,
@@ -34,18 +50,7 @@ public final class MissionsDeTest {
         requetes.envoyer(
             "POST", "/api/artisans/moi/demandes/" + demandeId + "/offres", corps, jetonArtisan);
     assertThat(offre.statusCode()).isEqualTo(201);
-    String acceptation =
-        DemandesDeTest.DEMANDES
-            + "/"
-            + demandeId
-            + "/offres/"
-            + ComptesDeTest.premierId(offre.body())
-            + "/acceptation";
-    HttpResponse<String> reponse = requetes.envoyer("POST", acceptation, null, jetonClient);
-    assertThat(reponse.statusCode()).isEqualTo(200);
-    Matcher matcher = MISSION_ID.matcher(reponse.body());
-    assertThat(matcher.find()).isTrue();
-    return Long.valueOf(matcher.group(1));
+    return ComptesDeTest.premierId(offre.body());
   }
 
   public HttpResponse<String> planifier(String jeton, Long missionId, Instant date)

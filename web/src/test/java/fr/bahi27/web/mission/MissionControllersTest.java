@@ -24,8 +24,9 @@ class MissionControllersTest {
   @BeforeEach
   void preparer() {
     ScenarioMission scenario = new ScenarioMission();
-    artisanController = new MissionArtisanController(scenario.artisanService);
-    clientController = new MissionClientController(scenario.clientService);
+    artisanController =
+        new MissionArtisanController(scenario.artisanService, scenario.photosMission);
+    clientController = new MissionClientController(scenario.clientService, scenario.photosMission);
     requeteArtisan = requetePour(scenario.artisan);
     requeteClient = requetePour(scenario.client);
     missionId = scenario.accepter();
@@ -53,7 +54,7 @@ class MissionControllersTest {
     ScenarioMission autre = new ScenarioMission();
     Long autreMission = autre.accepter();
     assertThat(
-            new MissionArtisanController(autre.artisanService)
+            new MissionArtisanController(autre.artisanService, autre.photosMission)
                 .annuler(requetePour(autre.artisan), autreMission)
                 .statut())
         .isEqualTo(StatutMission.ANNULEE);
@@ -69,6 +70,7 @@ class MissionControllersTest {
     assertThat(artisanController.lister(requeteArtisan, null, 0, 20).total()).isEqualTo(1);
     assertThat(vueClient.artisanNomAffichage()).isEqualTo("Plomberie Durand");
     assertThat(vueArtisan.clientPrenom()).isEqualTo("Lea");
+    assertThat(vueArtisan.clientPhoto()).isNull();
     assertThat(vueArtisan.adresse())
         .isEqualTo(new AdresseMissionReponse("12 rue des Lilas", "69001", "Lyon", "France"));
   }

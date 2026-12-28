@@ -1,5 +1,6 @@
 package fr.bahi27.web.common;
 
+import fr.bahi27.application.request.FichierTelecharge;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import org.springframework.core.io.InputStreamResource;
@@ -28,6 +29,11 @@ public final class Telechargement {
     return entetes(nomFichier, typeMime, tailleOctets)
         .cacheControl(CacheControl.noStore())
         .body(new InputStreamResource(contenu));
+  }
+
+  public static ResponseEntity<InputStreamResource> prive(FichierTelecharge fichier) {
+    return prive(
+        fichier.nomFichier(), fichier.typeMime(), fichier.tailleOctets(), fichier.contenu());
   }
 
   private static ResponseEntity.BodyBuilder entetes(
