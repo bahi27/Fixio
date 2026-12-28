@@ -199,16 +199,17 @@ describe('mon compte', () => {
 });
 
 describe('pages légales', () => {
-  it('sont ouvertes à tous, liées en pied de page et marquées comme modèles', async () => {
+  it('sont ouvertes à tous, liées en pied de page et sans information à remplir', async () => {
     fauxServeur({ [SESSION]: visiteur });
     ouvrirSite('/mentions-legales');
     await titre(textes.legal.mentions);
-    expect(screen.getByText(textes.legal.modele)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/À REMPLIR|à définir|MODÈLE/);
     fireEvent.click(screen.getByRole('link', { name: textes.legal.lienConfidentialite }));
     await titre(textes.legal.confidentialite);
+    expect(document.body.textContent).not.toMatch(/À REMPLIR|à définir|MODÈLE/);
     fireEvent.click(screen.getByRole('link', { name: textes.legal.lienCgu }));
     await titre(textes.legal.cgu);
-    expect(screen.getByText(textes.legal.modele)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/À REMPLIR|à définir|MODÈLE/);
   });
 
   it('donnent l’adresse de contact en lien e-mail, sur la page Contact et dans le pied de page', async () => {

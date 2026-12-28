@@ -343,7 +343,6 @@ export const textes = {
     classeOk: 'Le signalement est classé.',
   },
   legal: {
-    modele: 'MODÈLE — texte provisoire à faire valider par un juriste avant toute mise en ligne.',
     cgu: 'Conditions générales d’utilisation',
     confidentialite: 'Politique de confidentialité',
     mentions: 'Mentions légales',
