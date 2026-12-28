@@ -7,7 +7,6 @@ import type { Section } from '../textes/legaux';
 
 const { legal } = textes;
 
-/** Texte modèle : l'avertissement est en tête de chaque page, impossible à manquer. */
 interface Proprietes {
   titre: string;
   sections: readonly Section[];
@@ -17,9 +16,6 @@ interface Proprietes {
 function PageLegale({ titre, sections, children }: Proprietes) {
   return (
     <Page titre={titre} classe="page-etroite page-legale">
-      <p className="information avertissement-modele">
-        <strong>{legal.modele}</strong>
-      </p>
       {sections.map(([intitule, paragraphes]) => (
         <section key={intitule}>
           <h2>{intitule}</h2>

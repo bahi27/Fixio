@@ -178,8 +178,9 @@ docker run --rm --network bahi27_default --env-file /opt/bahi27/sauvegarde.env \
 
 ### 11. Validation juridique
 
-- [ ] Faire valider les textes MODÈLES (CGU, confidentialité, mentions légales,
-      `front/src/textes/legaux.ts`) et compléter chaque « À REMPLIR ».
+- [ ] Faire valider les textes, pas encore relus par un juriste (CGU, confidentialité, mentions légales,
+      `front/src/textes/legaux.ts`). Ils supposent un éditeur
+      particulier non professionnel : si cela change, y mettre son nom, son adresse et son SIREN.
 - [ ] Confirmer les durées de conservation :
   - adresses IP du journal d'audit : 90 jours ;
   - documents des artisans : 7 jours après la décision ;

@@ -1,20 +1,12 @@
 /**
  * Informations sur l'éditeur et ses prestataires, lues par les pages légales, la page Contact et le pied
- * de page. « À REMPLIR » attend une information réelle : ne rien inventer.
+ * de page. L'éditeur est un particulier, à titre non professionnel : il reste anonyme et seul l'hébergeur
+ * est nommé (loi du 21 juin 2004, article 1-1). Si le site devient une activité professionnelle, cet
+ * anonymat n'est plus permis : ajouter ici le nom, l'adresse et le SIREN, et les afficher.
  */
-const A_REMPLIR = 'À REMPLIR';
-
 export const EDITEUR = {
   adresseSite: 'https://coupdepro.com',
   contact: 'contact@coupdepro.com',
-  raisonSociale: A_REMPLIR,
-  formeJuridique: A_REMPLIR,
-  siren: A_REMPLIR,
-  siege: A_REMPLIR,
-  directeurPublication: A_REMPLIR,
-  mediateur: A_REMPLIR,
-  conservationCompte: A_REMPLIR,
-  limitesResponsabilite: A_REMPLIR,
   hebergeur: {
     nom: 'OVH SAS',
     adresse: '2 rue Kellermann, 59100 Roubaix, France',
