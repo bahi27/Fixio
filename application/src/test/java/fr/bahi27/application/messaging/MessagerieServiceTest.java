@@ -6,12 +6,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.bahi27.application.audit.FakeAudit;
 import fr.bahi27.application.mission.ScenarioMission;
+import fr.bahi27.application.notification.FakeNotificationRepository;
 import fr.bahi27.domain.common.Acteur;
 import fr.bahi27.domain.common.ActionAudit;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.messaging.MessageMission;
+import fr.bahi27.domain.notification.Notification;
+import fr.bahi27.domain.notification.TypeNotification;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,6 +30,7 @@ class MessagerieServiceTest {
   private FakeMessageMissionRepository depot;
   private FakeAudit audit;
   private final List<Long[]> prevenus = new ArrayList<>();
+  private final FakeNotificationRepository notifications = new FakeNotificationRepository();
   private MessagerieService service;
   private ModerationMessagesService moderation;
   private Long missionId;
@@ -40,10 +45,12 @@ class MessagerieServiceTest {
     service =
         new MessagerieService(
             depot,
+            notifications,
             scenario.participation(),
             scenario.transaction,
-            (destinataire, mission) -> prevenus.add(new Long[] {destinataire, mission}));
-    moderation = new ModerationMessagesService(depot, audit, scenario.transaction);
+            (destinataire, message) ->
+                prevenus.add(new Long[] {destinataire, message.getMissionId()}));
+    moderation = new ModerationMessagesService(depot, notifications, audit, scenario.transaction);
     missionId = scenario.accepter();
     client = scenario.client.getId();
     artisan = scenario.artisan.getId();
@@ -158,5 +165,21 @@ class MessagerieServiceTest {
     assertThrows(
         RegleMetierException.class,
         () -> service.signaler(client, true, missionId, grossier.getId()));
+  }
+
+  @Test
+  void supprimer_ou_masquer_un_message_efface_sa_notification() {
+    MessageMission supprime = service.ecrire(artisan, false, missionId, "Je retire ceci");
+    MessageMission masque = service.ecrire(artisan, false, missionId, "Propos deplaces");
+    for (MessageMission message : List.of(supprime, masque)) {
+      notifications.sauvegarder(
+          Notification.nouvelle(
+              client, TypeNotification.NOUVEAU_MESSAGE, missionId, message.getId(), Instant.now()));
+    }
+
+    service.supprimer(artisan, false, missionId, supprime.getId());
+    moderation.masquer(ADMIN, masque.getId());
+
+    assertTrue(notifications.pour(client).isEmpty());
   }
 }

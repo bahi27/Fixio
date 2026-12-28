@@ -1,13 +1,17 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { lireNotifications, marquerLue, toutMarquerLu } from '../api/echanges';
 import type { Notification, Role } from '../api/schemas';
 import { useSession } from '../auth/session';
 import { Action } from '../composants/Action';
+import { Avatar } from '../composants/Avatar';
+import { Icone } from '../composants/Icone';
+import type { NomIcone } from '../composants/Icone';
 import { Liste } from '../composants/Liste';
 import { Page } from '../composants/Page';
 import { usePage } from '../composants/parametres';
-import { formaterDateHeure } from '../format';
+import { phraseNotification } from '../composants/phraseNotification';
+import { formaterHeure, formaterJourRelatif } from '../format';
 import { textes } from '../textes';
 import { LienVers } from '../composants/SuiteListeVide';
 
@@ -21,19 +25,21 @@ export function lienDe({ type, cibleId }: Notification, role: Role): string {
   return type === 'NOUVEAU_MESSAGE' ? `${mission}#messages` : mission;
 }
 
+/** Les plus récentes d'abord, rangées par jour : « Aujourd'hui », « Hier », « Samedi »… */
 export function Notifications() {
   const page = usePage();
   const requete = useQuery({
     queryKey: ['notifications', page],
     queryFn: () => lireNotifications(page),
   });
+  const action = requete.data && requete.data.total > 0 ? <ToutMarquerLu /> : undefined;
   return (
-    <Page titre={t.titre} classe="page-etroite">
-      {requete.data && requete.data.total > 0 && <ToutMarquerLu />}
+    <Page titre={t.titre} classe="page-etroite page-notifications" action={action}>
       <Liste
         requete={requete}
         vide={t.vide}
         siVide={<LienVers chemin="/" texte={textes.commun.retourAccueil} />}
+        groupe={({ creeLe }) => majuscule(formaterJourRelatif(creeLe))}
       >
         {(notification) => <Ligne notification={notification} />}
       </Liste>
@@ -41,36 +47,60 @@ export function Notifications() {
   );
 }
 
-function ToutMarquerLu() {
-  return (
-    <div className="actions-tete">
-      <Action libelle={t.toutLu} apparence="secondaire" action={toutMarquerLu} />
-    </div>
-  );
-}
+const majuscule = (texte: string) => texte.charAt(0).toUpperCase() + texte.slice(1);
 
+const ToutMarquerLu = () => (
+  <Action libelle={t.toutLu} apparence="discret" action={toutMarquerLu} />
+);
+
+/** Toute la ligne mène à la page ; l'ouvrir marque la notification comme lue. */
 function Ligne({ notification }: { notification: Notification }) {
   const role = useSession().data?.role ?? 'CLIENT';
-  const phrase = t.phrases[notification.type](notification.cibleId);
+  const { phrase, detail } = phraseNotification(notification, role);
+  const lire = useLecture(notification);
   return (
-    <article className={notification.lue ? 'notification' : 'notification non-lue'}>
-      {!notification.lue && <span className="pastille-texte">{t.nonLue}</span>}
-      <p>
-        <Link to={lienDe(notification, role)}>{phrase}</Link>
-      </p>
-      <p className="discret">{formaterDateHeure(notification.creeLe)}</p>
-      {!notification.lue && <MarquerLue id={notification.id} phrase={phrase} />}
-    </article>
+    <Link to={lienDe(notification, role)} onClick={lire} className={classeDe(notification)}>
+      <Visage notification={notification} />
+      <span className="notification-texte">
+        <strong>{phrase}</strong>
+        {detail && <span className="discret">{detail}</span>}
+      </span>
+      <time dateTime={notification.creeLe}>{formaterHeure(notification.creeLe)}</time>
+      {!notification.lue && <span className="point-non-lu" title={t.nonLue} />}
+      {!notification.lue && <span className="visuellement-cache">{t.nonLue}</span>}
+    </Link>
   );
 }
 
-function MarquerLue({ id, phrase }: { id: number; phrase: string }) {
+const classeDe = ({ lue }: Notification) => (lue ? 'notification' : 'notification non-lue');
+
+function useLecture({ id, lue }: Notification) {
+  const requetes = useQueryClient();
+  return () => {
+    if (lue) return;
+    void marquerLue(id).then(() =>
+      requetes.invalidateQueries({ queryKey: ['notifications-non-lues'] }),
+    );
+  };
+}
+
+const ICONES: Record<Notification['type'], NomIcone> = {
+  NOUVELLE_OFFRE: 'offres',
+  NOUVEAU_MESSAGE: 'message',
+  OFFRE_ACCEPTEE: 'coche',
+  MISSION_PLANIFIEE: 'calendrier',
+  MISSION_DEMARREE: 'outil',
+  MISSION_TERMINEE: 'etoile',
+  MISSION_ANNULEE: 'fermer',
+  NOUVEL_AVIS: 'etoile',
+};
+
+/** Le visage de l'artisan quand on connaît son nom, sinon une icône du type d'événement. */
+function Visage({ notification: { nom, type } }: { notification: Notification }) {
+  if (nom && (type === 'NOUVELLE_OFFRE' || type === 'NOUVEAU_MESSAGE')) return <Avatar nom={nom} />;
   return (
-    <Action
-      libelle={t.marquerLue}
-      nomComplet={t.marquerLueNom(phrase)}
-      apparence="discret"
-      action={() => marquerLue(id)}
-    />
+    <span className="notification-icone">
+      <Icone nom={ICONES[type]} />
+    </span>
   );
 }

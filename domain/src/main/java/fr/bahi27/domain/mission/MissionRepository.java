@@ -28,4 +28,9 @@ public interface MissionRepository {
   default List<Mission> trouverParOffres(Collection<Long> offreIds) {
     return offreIds.stream().flatMap(id -> trouverParOffre(id).stream()).toList();
   }
+
+  /** Plusieurs missions par leur identifiant : une seule requete dans les adaptateurs. */
+  default List<Mission> trouverParIds(Collection<Long> ids) {
+    return ids.stream().flatMap(id -> trouverParId(id).stream()).toList();
+  }
 }

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import fr.bahi27.application.notification.CentreNotificationsService;
+import fr.bahi27.application.notification.DetailsNotifications;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RegleMetierException;
@@ -15,6 +16,8 @@ import fr.bahi27.domain.notification.PreferencesNotificationRepository;
 import fr.bahi27.domain.notification.TypeNotification;
 import fr.bahi27.domain.user.Role;
 import fr.bahi27.web.common.RequetesDeTest;
+import fr.bahi27.web.messaging.FakeMessageMissionRepository;
+import fr.bahi27.web.mission.ScenarioMission;
 import fr.bahi27.web.request.TransactionDirecte;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -30,6 +33,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 class NotificationsControllerTest {
 
   private final List<Notification> enBase = new ArrayList<>();
+  private final ScenarioMission scenario = new ScenarioMission();
   private NotificationsController controller;
 
   @BeforeEach
@@ -38,6 +42,12 @@ class NotificationsControllerTest {
         new NotificationsController(
             new CentreNotificationsService(
                 new NotificationsEnMemoire(),
+                new DetailsNotifications(
+                    new FakeMessageMissionRepository(),
+                    scenario.missions,
+                    scenario.offres,
+                    scenario.demandes,
+                    scenario.profils),
                 new PreferencesEnMemoire(),
                 new TransactionDirecte()));
     enBase.add(new Notification(1L, 10L, TypeNotification.NOUVELLE_OFFRE, 5L, Instant.now(), null));
@@ -114,6 +124,11 @@ class NotificationsControllerTest {
     @Override
     public void marquerToutesLues(Long utilisateurId, Instant maintenant) {
       siennes(utilisateurId).forEach(n -> n.marquerLue(maintenant));
+    }
+
+    @Override
+    public void supprimerParObjet(TypeNotification type, Long objetId) {
+      enBase.removeIf(n -> n.getType() == type && objetId.equals(n.getObjetId()));
     }
 
     @Override

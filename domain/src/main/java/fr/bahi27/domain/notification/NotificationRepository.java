@@ -21,6 +21,9 @@ public interface NotificationRepository {
 
   void marquerToutesLues(Long utilisateurId, Instant maintenant);
 
+  /** Un message supprime ou masque emporte ses notifications : elles ne renvoient plus a rien. */
+  void supprimerParObjet(TypeNotification type, Long objetId);
+
   /** Suppression du compte : ses notifications disparaissent. */
   void supprimerParUtilisateur(Long utilisateurId);
 }

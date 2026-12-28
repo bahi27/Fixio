@@ -4,6 +4,7 @@ import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.messaging.MessageMission;
 import fr.bahi27.domain.messaging.MessageMissionRepository;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -32,6 +33,13 @@ public class MessageMissionRepositoryJpa implements MessageMissionRepository {
   @Override
   public Optional<MessageMission> trouverParId(Long id) {
     return springData.findById(id).map(MessageMissionRepositoryJpa::versDomaine);
+  }
+
+  @Override
+  public List<MessageMission> trouverParIds(Collection<Long> ids) {
+    return springData.findAllById(ids).stream()
+        .map(MessageMissionRepositoryJpa::versDomaine)
+        .toList();
   }
 
   @Override

@@ -27,7 +27,7 @@ class NotificationServiceTest {
   void le_client_confirme_est_prevenu_d_une_nouvelle_offre_sans_coordonnees() {
     Utilisateur client = utilisateur("client@exemple.fr", Role.CLIENT, true);
 
-    service.nouvelleOffre(client.getId(), 42L);
+    service.nouvelleOffre(client.getId(), 42L, 1L);
 
     assertEquals("client@exemple.fr", courriel.dernier().destinataire());
     assertEquals(
@@ -56,9 +56,9 @@ class NotificationServiceTest {
     suspendu.suspendre(Instant.now());
     utilisateurs.sauvegarder(suspendu);
 
-    service.nouvelleOffre(nonConfirme.getId(), 1L);
-    service.nouvelleOffre(suspendu.getId(), 1L);
-    service.nouvelleOffre(999L, 1L);
+    service.nouvelleOffre(nonConfirme.getId(), 1L, 1L);
+    service.nouvelleOffre(suspendu.getId(), 1L, 1L);
+    service.nouvelleOffre(999L, 1L, 1L);
     service.offreAcceptee(999L, 1L);
 
     assertTrue(courriel.envoyes().isEmpty());

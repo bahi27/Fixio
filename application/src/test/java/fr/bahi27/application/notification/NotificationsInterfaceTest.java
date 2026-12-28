@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.bahi27.application.catalog.FakeProfilArtisanRepository;
+import fr.bahi27.application.messaging.FakeMessageMissionRepository;
+import fr.bahi27.application.mission.ScenarioMission;
 import fr.bahi27.application.request.TransactionDirecte;
 import fr.bahi27.application.user.FakeUtilisateurRepository;
 import fr.bahi27.domain.catalog.ProfilArtisan;
@@ -33,8 +35,18 @@ class NotificationsInterfaceTest {
   private final NotificationService service =
       new NotificationService(
           utilisateurs, profils, notifications, preferences, courriel, NotificationsDeTest.LIENS);
+  private final ScenarioMission scenario = new ScenarioMission();
   private final CentreNotificationsService centre =
-      new CentreNotificationsService(notifications, preferences, new TransactionDirecte());
+      new CentreNotificationsService(
+          notifications,
+          new DetailsNotifications(
+              new FakeMessageMissionRepository(),
+              scenario.missions,
+              scenario.offres,
+              scenario.demandes,
+              scenario.profils),
+          preferences,
+          new TransactionDirecte());
 
   @Test
   void chaque_evenement_cree_une_notification_et_un_email_avec_le_bon_lien() {
@@ -65,14 +77,14 @@ class NotificationsInterfaceTest {
   void un_email_par_conversation_tant_que_le_message_n_est_pas_lu() {
     Utilisateur client = utilisateur(Role.CLIENT, true);
 
-    service.nouveauMessage(client.getId(), 7L);
-    service.nouveauMessage(client.getId(), 7L);
-    service.nouveauMessage(client.getId(), 8L);
+    service.nouveauMessage(client.getId(), 7L, 1L);
+    service.nouveauMessage(client.getId(), 7L, 1L);
+    service.nouveauMessage(client.getId(), 8L, 1L);
 
     assertEquals(3, notifications.pour(client.getId()).size());
     assertEquals(2, courriel.envoyes().size());
     centre.toutMarquerLu(client.getId());
-    service.nouveauMessage(client.getId(), 7L);
+    service.nouveauMessage(client.getId(), 7L, 1L);
     assertEquals(3, courriel.envoyes().size());
   }
 
@@ -83,7 +95,7 @@ class NotificationsInterfaceTest {
         centre.lirePreferences(client.getId()).accepteCourriel(CategorieNotification.OFFRES));
 
     centre.choisir(client.getId(), false, true, true);
-    service.nouvelleOffre(client.getId(), 5L);
+    service.nouvelleOffre(client.getId(), 5L, 1L);
 
     assertTrue(courriel.envoyes().isEmpty());
     assertEquals(1, centre.compterNonLues(client.getId()));
@@ -98,8 +110,8 @@ class NotificationsInterfaceTest {
     suspendu.suspendre(Instant.now());
     utilisateurs.sauvegarder(suspendu);
 
-    service.nouvelleOffre(nonConfirme.getId(), 5L);
-    service.nouvelleOffre(suspendu.getId(), 5L);
+    service.nouvelleOffre(nonConfirme.getId(), 5L, 1L);
+    service.nouvelleOffre(suspendu.getId(), 5L, 1L);
 
     assertEquals(1, notifications.pour(nonConfirme.getId()).size());
     assertTrue(notifications.pour(suspendu.getId()).isEmpty());
@@ -110,7 +122,7 @@ class NotificationsInterfaceTest {
   void on_ne_marque_lue_que_sa_propre_notification() {
     Utilisateur client = utilisateur(Role.CLIENT, true);
     Utilisateur autre = utilisateur(Role.CLIENT, true);
-    service.nouvelleOffre(client.getId(), 5L);
+    service.nouvelleOffre(client.getId(), 5L, 1L);
     Long id = notifications.pour(client.getId()).getFirst().getId();
 
     assertThrows(RessourceIntrouvableException.class, () -> centre.marquerLue(autre.getId(), id));
@@ -133,7 +145,7 @@ class NotificationsInterfaceTest {
         new NotificationService(
             utilisateurs, profils, enPanne, preferences, courriel, NotificationsDeTest.LIENS);
 
-    fragile.nouvelleOffre(client.getId(), 5L);
+    fragile.nouvelleOffre(client.getId(), 5L, 1L);
 
     assertTrue(courriel.envoyes().isEmpty());
   }

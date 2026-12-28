@@ -354,12 +354,18 @@ const schemaTypeNotification = z.enum([
   'NOUVEL_AVIS',
 ]);
 
+/** Les détails sont relus par le serveur à chaque affichage ; absents si on n'y a pas droit. */
 export const schemaNotification = z.object({
   id: identifiant,
   type: schemaTypeNotification,
   cibleId: identifiant,
   creeLe: date,
   lue: z.boolean(),
+  nom: z.string().nullable().default(null),
+  prixCentimes: centimes.nullable().default(null),
+  titre: z.string().nullable().default(null),
+  extrait: z.string().nullable().default(null),
+  date: date.nullable().default(null),
 });
 
 export const schemaNonLues = z.object({ nombre: z.number().int() });

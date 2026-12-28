@@ -1,6 +1,7 @@
 package fr.bahi27.web.notification;
 
 import fr.bahi27.application.notification.CentreNotificationsService;
+import fr.bahi27.application.notification.NotificationLue;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.web.common.PageReponse;
 import fr.bahi27.web.common.PaginationRequete;
@@ -36,7 +37,9 @@ public class NotificationsController {
       @RequestParam(defaultValue = "20") int taille) {
     PageRequete pageRequete = PaginationRequete.versPageRequete(page, taille);
     return PageReponse.depuis(
-        service.lister(moi(requete), pageRequete), pageRequete, NotificationReponse::depuis);
+        service.lister(moi(requete), pageRequete),
+        pageRequete,
+        (NotificationLue lue) -> NotificationReponse.depuis(lue));
   }
 
   @GetMapping("/notifications/non-lues")

@@ -42,7 +42,7 @@ public class OffreArtisanService {
   public Offre proposer(Long artisanUtilisateurId, Long demandeId, OffreCommand commande) {
     OffreProposee proposee =
         transaction.executer(() -> enregistrer(artisanUtilisateurId, demandeId, commande));
-    notificationService.nouvelleOffre(proposee.clientId(), demandeId);
+    notificationService.nouvelleOffre(proposee.clientId(), demandeId, proposee.offre().getId());
     return proposee.offre();
   }
 

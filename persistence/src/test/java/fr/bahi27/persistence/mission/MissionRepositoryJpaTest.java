@@ -172,6 +172,16 @@ class MissionRepositoryJpaTest {
   }
 
   @Test
+  void plusieursMissionsSontLuesDUnCoupParLeurIdentifiant() {
+    Mission premiere = repository.sauvegarder(mission(offres.creerOffre(client, artisan)));
+    Mission seconde = repository.sauvegarder(mission(offres.creerOffre(client, artisan)));
+
+    assertThat(repository.trouverParIds(List.of(premiere.getId(), seconde.getId(), -1L)))
+        .extracting(Mission::getId)
+        .containsExactlyInAnyOrder(premiere.getId(), seconde.getId());
+  }
+
+  @Test
   void uneOffreNAQuUneSeuleMission() {
     Long offreId = offres.creerOffre(client, artisan);
     repository.sauvegarder(mission(offreId));

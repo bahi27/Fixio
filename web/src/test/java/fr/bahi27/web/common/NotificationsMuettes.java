@@ -31,6 +31,11 @@ public final class NotificationsMuettes {
         new LiensApplication("https://site.test"));
   }
 
+  /** Un depot qui accepte tout et ne garde rien. */
+  public static NotificationRepository depot() {
+    return new AucuneNotification();
+  }
+
   /** Notifications acceptees et oubliees. */
   private static final class AucuneNotification implements NotificationRepository {
 
@@ -62,6 +67,11 @@ public final class NotificationsMuettes {
     @Override
     public void marquerToutesLues(Long utilisateurId, Instant maintenant) {
       // rien a marquer
+    }
+
+    @Override
+    public void supprimerParObjet(TypeNotification type, Long objetId) {
+      // rien a supprimer
     }
 
     @Override

@@ -42,6 +42,11 @@ public class MissionRepositoryJpa implements MissionRepository {
   }
 
   @Override
+  public List<Mission> trouverParIds(Collection<Long> ids) {
+    return springData.findAllById(ids).stream().map(MissionMapper::versDomaine).toList();
+  }
+
+  @Override
   public Optional<Mission> trouverParOffre(Long offreId) {
     return springData.findByOffreId(offreId).map(MissionMapper::versDomaine);
   }

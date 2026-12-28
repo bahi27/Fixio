@@ -113,6 +113,34 @@ class NotificationsIntegrationTest {
   }
 
   @Test
+  void le_client_lit_le_prix_et_l_artisan_de_l_offre_recue() throws Exception {
+    String liste = requetes.envoyer("GET", NOTIFICATIONS, null, client).body();
+
+    assertThat(liste)
+        .contains("\"type\":\"NOUVELLE_OFFRE\"", "\"titre\":\"Fuite\"")
+        .containsPattern("\"prixCentimes\":\\d+")
+        .doesNotContain("Hortense", "0600000022", "@");
+  }
+
+  @Test
+  void le_message_se_lit_dans_la_notification_puis_disparait_une_fois_supprime() throws Exception {
+    String chemin = CLIENT + "/" + missionId + "/messages";
+    String ecrit =
+        requetes.envoyer("POST", chemin, "{\"contenu\":\"Je serai en retard\"}", client).body();
+
+    assertThat(requetes.envoyer("GET", NOTIFICATIONS, null, artisan).body())
+        .contains("\"type\":\"NOUVEAU_MESSAGE\"", "\"extrait\":\"Je serai en retard\"")
+        .doesNotContain("Lea", "Clientissime", "0600000021");
+
+    Long messageId = ComptesDeTest.premierId(ecrit);
+    assertThat(requetes.envoyer("DELETE", chemin + "/" + messageId, null, client).statusCode())
+        .isEqualTo(200);
+    String apres = requetes.envoyer("GET", NOTIFICATIONS, null, artisan).body();
+    assertThat(apres).doesNotContain("NOUVEAU_MESSAGE", "Je serai en retard");
+    assertThat(nonLues(artisan)).isEqualTo(1);
+  }
+
+  @Test
   void sans_jeton_ou_en_administrateur_l_acces_est_refuse() throws Exception {
     String admin = comptes.connecterAdministrateur(email("notif.admin"));
     assertThat(requetes.envoyer("GET", NOTIFICATIONS, null, admin).statusCode()).isEqualTo(403);

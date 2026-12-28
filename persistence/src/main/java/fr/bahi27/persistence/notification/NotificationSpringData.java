@@ -26,6 +26,10 @@ public interface NotificationSpringData extends JpaRepository<NotificationEntity
       @Param("utilisateurId") Long utilisateurId, @Param("maintenant") Instant maintenant);
 
   @Modifying
+  @Query("delete from NotificationEntity n where n.type = :type and n.objetId = :objetId")
+  int supprimerParObjet(@Param("type") TypeNotification type, @Param("objetId") Long objetId);
+
+  @Modifying
   @Query("delete from NotificationEntity n where n.utilisateurId = :utilisateurId")
   int supprimerParUtilisateur(@Param("utilisateurId") Long utilisateurId);
 }

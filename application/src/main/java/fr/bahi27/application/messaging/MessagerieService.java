@@ -9,6 +9,8 @@ import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.common.Transaction;
 import fr.bahi27.domain.messaging.MessageMission;
 import fr.bahi27.domain.messaging.MessageMissionRepository;
+import fr.bahi27.domain.notification.NotificationRepository;
+import fr.bahi27.domain.notification.TypeNotification;
 import java.time.Instant;
 import java.util.function.BiConsumer;
 
@@ -23,19 +25,22 @@ public class MessagerieService {
       "La mission est finie : la conversation se lit seulement";
 
   private final MessageMissionRepository messages;
+  private final NotificationRepository notifications;
   private final ParticipationMission participationMission;
   private final Transaction transaction;
-  private final BiConsumer<Long, Long> prevenir;
+  private final BiConsumer<Long, MessageMission> prevenir;
 
   /**
-   * @param prevenir recoit le compte destinataire et la mission, apres chaque nouveau message
+   * @param prevenir recoit le compte destinataire et le message, apres chaque nouveau message
    */
   public MessagerieService(
       MessageMissionRepository messages,
+      NotificationRepository notifications,
       ParticipationMission participationMission,
       Transaction transaction,
-      BiConsumer<Long, Long> prevenir) {
+      BiConsumer<Long, MessageMission> prevenir) {
     this.messages = messages;
+    this.notifications = notifications;
     this.participationMission = participationMission;
     this.transaction = transaction;
     this.prevenir = prevenir;
@@ -63,7 +68,7 @@ public class MessagerieService {
                   MessageMission.ecrire(missionId, utilisateurId, contenu, Instant.now());
               return new Ecrit(messages.sauvegarder(message), participation.autreParticipant());
             });
-    prevenir.accept(ecrit.destinataire(), missionId);
+    prevenir.accept(ecrit.destinataire(), ecrit.message());
     return ecrit.message();
   }
 
@@ -79,7 +84,10 @@ public class MessagerieService {
         });
   }
 
-  /** Supprimer le message de l'autre est refuse (400). Permis aussi une fois la mission finie. */
+  /**
+   * Supprimer le message de l'autre est refuse (400). Permis aussi une fois la mission finie. Sa
+   * notification disparait avec lui : elle ne renverrait plus a rien.
+   */
   public MessageMission supprimer(
       Long utilisateurId, boolean commeClient, Long missionId, Long messageId) {
     return transaction.executer(
@@ -87,6 +95,7 @@ public class MessagerieService {
           participer(utilisateurId, commeClient, missionId);
           MessageMission message = trouverDansMission(missionId, messageId);
           message.supprimer(utilisateurId, Instant.now());
+          notifications.supprimerParObjet(TypeNotification.NOUVEAU_MESSAGE, messageId);
           return messages.sauvegarder(message);
         });
   }

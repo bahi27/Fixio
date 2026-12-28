@@ -14,20 +14,30 @@ import java.time.Instant;
 public class CentreNotificationsService {
 
   private final NotificationRepository notifications;
+  private final DetailsNotifications details;
   private final PreferencesNotificationRepository preferences;
   private final Transaction transaction;
 
   public CentreNotificationsService(
       NotificationRepository notifications,
+      DetailsNotifications details,
       PreferencesNotificationRepository preferences,
       Transaction transaction) {
     this.notifications = notifications;
+    this.details = details;
     this.preferences = preferences;
     this.transaction = transaction;
   }
 
-  public PageResultat<Notification> lister(Long utilisateurId, PageRequete page) {
-    return transaction.executer(() -> notifications.trouverParUtilisateur(utilisateurId, page));
+  /** Chaque notification est completee au moment de la lire, avec les droits du lecteur. */
+  public PageResultat<NotificationLue> lister(Long utilisateurId, PageRequete page) {
+    return transaction.executer(
+        () -> {
+          PageResultat<Notification> trouvees =
+              notifications.trouverParUtilisateur(utilisateurId, page);
+          return new PageResultat<>(
+              details.detailler(utilisateurId, trouvees.elements()), trouvees.total());
+        });
   }
 
   public long compterNonLues(Long utilisateurId) {

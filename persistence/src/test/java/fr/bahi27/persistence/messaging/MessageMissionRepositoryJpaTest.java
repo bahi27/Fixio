@@ -10,6 +10,7 @@ import fr.bahi27.persistence.MissionsDeTest.MissionCreee;
 import fr.bahi27.persistence.PersistenceTestConfiguration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,6 +57,16 @@ class MessageMissionRepositoryJpaTest {
     assertThat(page.elements().getFirst().getCreeLe()).isEqualTo(MAINTENANT.plusSeconds(1));
     assertThat(repository.trouverParMission(-1L, PAGE).total()).isZero();
     assertThat(repository.trouverParAuteur(mission.clientId())).hasSize(1);
+  }
+
+  @Test
+  void plusieursMessagesSontLusDUnCoupParLeurIdentifiant() {
+    MessageMission premier = ecrire(mission.clientId(), "Bonjour", 0);
+    MessageMission second = ecrire(mission.artisanId(), "Je passe demain", 1);
+
+    assertThat(repository.trouverParIds(List.of(premier.getId(), second.getId(), -1L)))
+        .extracting(MessageMission::getContenu)
+        .containsExactlyInAnyOrder("Bonjour", "Je passe demain");
   }
 
   @Test

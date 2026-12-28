@@ -202,6 +202,11 @@ describe('notifications', () => {
     cibleId: 7,
     creeLe: date,
     lue: false,
+    nom: null,
+    prixCentimes: null,
+    titre: null,
+    extrait: null,
+    date: null,
   });
 
   it('mène chaque participant vers ses propres pages', () => {
@@ -226,10 +231,9 @@ describe('notifications', () => {
       ],
     });
     ouvrirSite('/notifications');
-    const phrase = tn.phrases.OFFRE_ACCEPTEE(7);
-    const lien = await screen.findByRole('link', { name: phrase });
+    const lien = await screen.findByRole('link', { name: new RegExp(tn.phrases.acceptee) });
     expect(lien.getAttribute('href')).toBe('/artisan/missions/7');
-    fireEvent.click(screen.getByRole('button', { name: tn.marquerLueNom(phrase) }));
+    fireEvent.click(lien);
     await waitFor(() => expect(appels.some((appel) => appel.methode === 'POST')).toBe(true));
   });
 

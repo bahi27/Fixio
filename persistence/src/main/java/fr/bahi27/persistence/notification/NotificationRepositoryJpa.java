@@ -63,17 +63,35 @@ public class NotificationRepositoryJpa implements NotificationRepository {
 
   @Override
   @Transactional
+  public void supprimerParObjet(TypeNotification type, Long objetId) {
+    springData.supprimerParObjet(type, objetId);
+  }
+
+  @Override
+  @Transactional
   public void supprimerParUtilisateur(Long utilisateurId) {
     springData.supprimerParUtilisateur(utilisateurId);
   }
 
   private static Notification versDomaine(NotificationEntity e) {
     return new Notification(
-        e.getId(), e.getUtilisateurId(), e.getType(), e.getCibleId(), e.getCreeLe(), e.getLueLe());
+        e.getId(),
+        e.getUtilisateurId(),
+        e.getType(),
+        e.getCibleId(),
+        e.getObjetId(),
+        e.getCreeLe(),
+        e.getLueLe());
   }
 
   private static NotificationEntity versEntite(Notification n) {
     return new NotificationEntity(
-        n.getId(), n.getUtilisateurId(), n.getType(), n.getCibleId(), n.getCreeLe(), n.getLueLe());
+        n.getId(),
+        n.getUtilisateurId(),
+        n.getType(),
+        n.getCibleId(),
+        n.getObjetId(),
+        n.getCreeLe(),
+        n.getLueLe());
   }
 }
