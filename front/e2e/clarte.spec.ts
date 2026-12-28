@@ -11,6 +11,7 @@ import {
   personne,
   verifierAccessibilite,
   verifierVocabulaire,
+  visage,
 } from './outils';
 
 /** Clarté des écrans : champs obligatoires conformes à l'API, titres, largeurs, taille des boutons. */
@@ -39,7 +40,7 @@ async function ouvrirSession(browser: Browser, compte: 'admin' | keyof typeof CO
   const { email, motDePasse } =
     compte === 'admin' ? administrateur() : { email: COMPTES[compte], motDePasse: MOT_DE_PASSE };
   await connecter(page, email, motDePasse);
-  await expect(page.getByRole('button', { name: 'Se déconnecter' })).toBeAttached();
+  await expect(visage(page)).toBeVisible();
   return page;
 }
 
@@ -53,7 +54,6 @@ const REMPLIS_PAR_LE_SITE: Record<string, string[]> = {
 };
 /** Nom du champ dans la page quand il diffère de celui de l'API. */
 const NOMS: Record<string, Record<string, string>> = {
-  MessageRequete: { contenu: 'message' },
   // Un seul budget dans la page, envoyé en minimum et en maximum.
   DemandeRequete: { budgetMinCentimes: 'budgetCentimes', budgetMaxCentimes: 'budgetCentimes' },
 };
@@ -94,18 +94,33 @@ test('les formulaires ouverts à tous marquent les champs obligatoires de l’AP
   }
 });
 
+/** « Continuer » ouvre l'étape suivante quand les champs visibles sont bons. */
+async function allerALEtapeProbleme(page: Page) {
+  await page.getByLabel('Métier').selectOption({ index: 1 });
+  await page.getByRole('button', { name: 'Continuer' }).click();
+}
+
+async function allerALEtapeAdresse(page: Page) {
+  const continuer = page.getByRole('button', { name: 'Continuer' });
+  await allerALEtapeProbleme(page);
+  await page.getByLabel('Titre').fill('Fuite sous l’évier');
+  await page.getByLabel('Description').fill('L’eau coule depuis hier soir.');
+  await continuer.click();
+}
+
 test('les formulaires du client marquent les champs obligatoires de l’API', async ({ browser }) => {
   const page = await ouvrirSession(browser, 'client');
   await page.goto('/demandes/nouvelle');
   await verifierChamps(page, 'DemandeRequete');
+  await allerALEtapeAdresse(page);
   await page.getByLabel('Adresse', { exact: true }).selectOption({ label: 'Une autre adresse' });
   await verifierChamps(page, 'AdresseRequete');
-  await page.goto(`/missions/${etat.mission}#messages`);
-  await verifierChamps(page, 'MessageRequete');
   await page.goto(`/missions/${etat.missionPayee}#avis`);
   await verifierChamps(page, 'AvisRequete');
   await page.goto('/compte');
-  await verifierChamps(page, 'SuppressionCompteRequete');
+  await verifierChamps(page.locator('.zone-danger'), 'SuppressionCompteRequete');
+  await page.getByRole('button', { name: /^Modifier.*E-mail/ }).click();
+  await verifierChamps(page.locator('.informations-compte'), 'ChangementEmailRequete');
   await page.context().close();
 });
 
@@ -117,6 +132,7 @@ test('les formulaires de l’artisan marquent les champs obligatoires de l’API
   await page.getByRole('button', { name: 'Proposer une offre' }).click();
   await verifierChamps(page.getByRole('dialog'), 'OffreRequete');
   await page.goto('/artisan/profil');
+  await page.getByRole('button', { name: /^Modifier.*Mes métiers/ }).click();
   await verifierChamps(page, 'SpecialiteRequete');
   await page.goto(`/artisan/missions/${etat.mission}`);
   await page.getByRole('button', { name: 'Changer la date' }).click();
@@ -130,7 +146,7 @@ test('un artisan sans profil voit les champs obligatoires du profil', async ({ b
     route.fulfill({ status: 404, json: { message: 'Profil artisan introuvable' } }),
   );
   await connecter(page, COMPTES.nouvelArtisan, MOT_DE_PASSE);
-  await expect(page.getByRole('button', { name: 'Se déconnecter' })).toBeAttached();
+  await expect(visage(page)).toBeVisible();
   await page.goto('/artisan/profil');
   await verifierChamps(page, 'CreationProfilArtisanRequete');
   await page.context().close();
@@ -236,8 +252,23 @@ async function verifierUnSeulPrincipal(page: Page, chemin: string) {
   expect(principaux, chemin).toBeLessThanOrEqual(1);
 }
 
-/** Gabarit des pages de détail : retour, prochaine étape en premier, un bouton principal au plus. */
+/** Demande publiée : les offres d'abord, sans boîte « Prochaine étape » ni historique. */
+const estUneDemandePubliee = async (page: Page) =>
+  (await page.locator('.demande-offres').count()) > 0;
+
+/** Gabarit des pages de détail : retour et niveaux de titres, plus la prochaine étape s'il y en a. */
 async function verifierPageDeDetail(page: Page, chemin: string) {
+  if (!(await estUneDemandePubliee(page))) await verifierProchaineEtape(page, chemin);
+  await expect(page.locator('main .retour-liste'), chemin).toBeVisible();
+  const niveaux = await page
+    .locator('main :is(h1, h2, h3, h4):visible')
+    .evaluateAll((titres) => titres.map((titre) => Number(titre.tagName[1])));
+  const sauts = niveaux.filter((niveau, rang) => niveau > (niveaux[rang - 1] ?? 0) + 1);
+  expect(sauts, `${chemin} : niveaux de titres ${niveaux}`).toEqual([]);
+}
+
+/** Prochaine étape en premier, un bouton principal au plus, historique replié en dernier. */
+async function verifierProchaineEtape(page: Page, chemin: string) {
   const etape = page.getByRole('region', { name: 'Prochaine étape' });
   await expect(etape, chemin).toBeVisible();
   const principaux = page.locator('main .bouton-principal:visible');
@@ -253,15 +284,9 @@ async function verifierPageDeDetail(page: Page, chemin: string) {
     const lignes = await page.locator('#resume dt').count();
     expect(lignes >= 4 && lignes <= 6, `${chemin} : ${lignes} lignes de résumé`).toBe(true);
   }
-  await expect(page.locator('main .retour-liste'), chemin).toBeVisible();
   await expect(page.getByText('Historique').locator('xpath=ancestor::details')).not.toHaveAttribute(
     'open',
   );
-  const niveaux = await page
-    .locator('main :is(h1, h2, h3, h4):visible')
-    .evaluateAll((titres) => titres.map((titre) => Number(titre.tagName[1])));
-  const sauts = niveaux.filter((niveau, rang) => niveau > (niveaux[rang - 1] ?? 0) + 1);
-  expect(sauts, `${chemin} : niveaux de titres ${niveaux}`).toEqual([]);
 }
 
 /** Rien ne dépasse de l'écran, et chaque commande fait au moins 44 px de haut. */
@@ -306,10 +331,11 @@ test('l’historique s’ouvre à la demande, et une notification mène à sa se
 });
 
 test('chaque tuile de l’accueil ouvre le formulaire dans le bon domaine', async ({ browser }) => {
-  const page = await ouvrirSession(browser, 'client');
-  await page.goto('/');
-  const tuiles = page.getByRole('region', { name: 'De quoi avez-vous besoin ?' }).getByRole('link');
-  await expect(tuiles).toHaveText([
+  const visiteur = await nouveauVisiteur(browser);
+  await visiteur.goto('/');
+  const region = visiteur.getByRole('region', { name: 'Quel est votre problème ?' });
+  const tuiles = region.getByRole('link');
+  await expect(tuiles.locator('strong')).toHaveText([
     'Plomberie',
     'Électricité',
     'Serrurerie',
@@ -319,40 +345,27 @@ test('chaque tuile de l’accueil ouvre le formulaire dans le bon domaine', asyn
     'Électroménager',
     'Autre besoin',
   ]);
-  for (const nom of await tuiles.allInnerTexts()) {
-    await tuiles.filter({ hasText: nom }).click();
-    const metier = page.getByLabel('Métier');
-    await expect(metier.locator('option:checked')).toHaveText(
-      nom === 'Autre besoin' ? 'Autre' : nom,
-    );
-    if (nom === 'Autre besoin')
-      await expect(page.getByLabel('Précisez votre besoin')).toBeVisible();
-    // Retour sans recharger : le serveur accepte 120 requêtes par minute et par compte.
-    await page.goBack();
-  }
-  await page.context().close();
-});
-
-test('la recherche trouve un métier et le choisit dans le formulaire', async ({ browser }) => {
+  const liens = await tuiles.evaluateAll((elements) =>
+    elements.map((e) => [e.querySelector('strong')?.textContent, e.getAttribute('href')] as const),
+  );
   const page = await ouvrirSession(browser, 'client');
-  await page.goto('/');
-  await page.getByRole('searchbox', { name: 'Rechercher un artisan' }).fill('plombier');
-  await page.getByRole('button', { name: 'Rechercher' }).click();
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Résultats pour « plombier »' }),
-  ).toBeVisible();
-  await verifierAccessibilite(page);
-  await page.getByRole('link', { name: 'Plomberie', exact: true }).click();
-  await expect(page.getByLabel('Métier').locator('option:checked')).toHaveText('Plomberie');
+  for (const [nom, lien] of liens) {
+    await page.goto(lien ?? '');
+    const choisi = page.getByLabel('Métier').locator('option:checked');
+    await expect(choisi).toHaveText(nom === 'Autre besoin' ? 'Autre' : (nom ?? ''));
+  }
+  await expect(page.getByLabel('Précisez votre besoin')).toBeVisible();
   await page.context().close();
+  await visiteur.context().close();
 });
 
 test('les photos s’ajoutent une à une sans effacer les précédentes', async ({ browser }) => {
   // Un compte à lui : le compte client des autres tests est déjà près de la limite de requêtes.
   const page = await nouveauVisiteur(browser);
-  await inscrire(page, personne('Photos', '0611223344'), 'client');
+  await inscrire(page, personne('Noa', '0611223344'), 'client');
   await page.goto('/demandes/nouvelle');
-  const champ = page.getByLabel('Photos');
+  await allerALEtapeProbleme(page);
+  const champ = page.getByLabel(/^Photos/);
   const envoyees = () => champ.evaluate((saisie: HTMLInputElement) => saisie.files?.length);
   await champ.setInputFiles({ ...PHOTO, name: 'evier.png' });
   await champ.setInputFiles({ ...PHOTO, name: 'robinet.png' });

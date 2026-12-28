@@ -13,7 +13,7 @@ const DOSSIER =
 /** Adresse du site construit : 5173 par défaut, une autre si ce port est déjà pris. */
 const SITE = process.env.CAPTURES_SITE ?? 'http://localhost:5173';
 /** Téléphone, tablette, ordinateur. */
-const LARGEURS = [390, 768, 1280];
+const LARGEURS = (process.env.CAPTURES_LARGEURS ?? '390,768,1280').split(',').map(Number);
 const ADMIN = process.env.BAHI27_ADMIN_EMAIL ?? '';
 
 let etat: Etat;
@@ -104,8 +104,6 @@ async function capturer(page: Page, nom: string, chemin: string) {
 
 const ecransPublics: [string, string | null, string][] = [
   ['01-accueil', null, '/'],
-  ['02-recherche', null, '/recherche?q=plomb'],
-  ['03-recherche-vide', null, '/recherche?q=zzz'],
   ['04-connexion', null, '/connexion'],
   ['05-inscription', null, '/inscription'],
   ['06-mot-de-passe-oublie', null, '/mot-de-passe-oublie'],

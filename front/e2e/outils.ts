@@ -50,6 +50,15 @@ export async function connecter(page: Page, email: string, motDePasse: string) {
   await page.getByRole('button', { name: 'Se connecter' }).click();
 }
 
+/** Le visage de la personne connectée, qui ouvre son menu. */
+export const visage = (page: Page) =>
+  page.getByRole('banner').getByRole('button', { name: /^Menu de / });
+
+export async function choisirDansLeMenuDuCompte(page: Page, entree: string) {
+  await visage(page).click();
+  await page.getByRole('menuitem', { name: entree }).click();
+}
+
 /** Aucune violation des règles WCAG A et AA, et un seul titre principal. */
 export async function verifierAccessibilite(page: Page) {
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);

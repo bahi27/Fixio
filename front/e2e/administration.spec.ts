@@ -7,6 +7,7 @@ import {
   nouveauVisiteur,
   personne,
   verifierAccessibilite,
+  visage,
 } from './outils';
 
 /** Écrans d'administration : accessibles (axe), filtres dans l'adresse, fenêtres de motif. */
@@ -26,6 +27,14 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test.afterAll(async () => admin.context().close());
+
+test('l’accueil présente des cartes, et le visage est à droite de l’en-tête', async () => {
+  await admin.goto('/');
+  const carte = admin.getByRole('main').getByRole('link', { name: /^Vérifications/ });
+  await expect(carte).toHaveCSS('display', 'flex');
+  const largeur = admin.viewportSize()?.width ?? 0;
+  expect((await visage(admin).boundingBox())?.x).toBeGreaterThan(largeur * 0.8);
+});
 
 /** Entrée du menu, puis onglet de la section s'il y en a un. */
 for (const [menu, onglet, titre] of [

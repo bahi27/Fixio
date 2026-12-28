@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import {
   MOT_DE_PASSE,
+  choisirDansLeMenuDuCompte,
   connecter,
   inscrire,
   nouveauVisiteur,
@@ -51,7 +52,7 @@ test('un client exporte ses données puis supprime son compte', async ({ browser
   const page = await nouveauVisiteur(browser);
   const sacha = personne('Sacha', '0622334455');
   await inscrire(page, sacha, 'client');
-  await page.getByRole('link', { name: 'Sacha' }).click();
+  await choisirDansLeMenuDuCompte(page, 'Mon compte');
   await expect(page.getByRole('heading', { level: 1, name: 'Mon compte' })).toBeVisible();
   await expect(page.getByText(/Adresse non confirmée/)).toBeVisible();
   await verifierAccessibilite(page);

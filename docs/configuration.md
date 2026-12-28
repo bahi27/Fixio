@@ -78,7 +78,7 @@ Valeurs du profil `dev` quand la variable est absente. `.env` (copie de `.env.ex
 | `BAHI27_COURRIEL_MODE` | `journal` | les e-mails s'affichent dans le terminal du serveur |
 | `BAHI27_PAIEMENT_MODE` | `inactif` | comme en production : le client paie l'artisan directement. `simulation` rejoue le paiement en ligne sans Stripe |
 | `BAHI27_API` | `http://localhost:8080` | site seulement : adresse du serveur pour `npm run dev` |
-| `CAPTURES`, `CAPTURES_SITE`, `ECRANS` | `apres`, `http://localhost:5173`, tous | `npm run captures` : sous-dossier, adresse du site, filtre sur le nom des écrans |
+| `CAPTURES`, `CAPTURES_SITE`, `ECRANS`, `CAPTURES_LARGEURS` | `apres`, `http://localhost:5173`, tous, `390,768,1280` | `npm run captures` : sous-dossier, adresse du site, filtre sur le nom des écrans, largeurs en pixels séparées par des virgules |
 
 ## Déploiement avec Docker Compose
 
