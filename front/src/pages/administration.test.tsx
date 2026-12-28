@@ -45,6 +45,7 @@ describe('vérification des artisans', () => {
             nomFichier: 'kbis.pdf',
             typeMime: 'application/pdf',
             tailleOctets: 10,
+            assurance: false,
             envoyeLe: date,
             supprimerApres: null,
           },

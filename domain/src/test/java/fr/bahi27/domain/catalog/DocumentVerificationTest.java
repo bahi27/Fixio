@@ -39,19 +39,22 @@ class DocumentVerificationTest {
   @Test
   void un_nouveau_document_a_une_cle_aleatoire_et_un_nom_nettoye() {
     DocumentVerification document =
-        new DocumentVerification(4L, "../../etc/<kbis>.pdf", FormatDocument.PDF, 1200, MAINTENANT);
+        new DocumentVerification(
+            4L, "../../etc/<kbis>.pdf", FormatDocument.PDF, 1200, false, MAINTENANT);
 
     assertEquals("_kbis_.pdf", document.getNomFichier());
     assertEquals("application/pdf", document.getTypeMime());
     assertEquals(document.getCleStockage(), UUID.fromString(document.getCleStockage()).toString());
     assertNotEquals(
         document.getCleStockage(),
-        new DocumentVerification(4L, "a.pdf", FormatDocument.PDF, 1, MAINTENANT).getCleStockage());
+        new DocumentVerification(4L, "a.pdf", FormatDocument.PDF, 1, false, MAINTENANT)
+            .getCleStockage());
     assertTrue(document.estEnCours());
     assertNull(document.getSupprimerApres());
     assertEquals(
         "document",
-        new DocumentVerification(4L, null, FormatDocument.PDF, 1, MAINTENANT).getNomFichier());
+        new DocumentVerification(4L, null, FormatDocument.PDF, 1, false, MAINTENANT)
+            .getNomFichier());
   }
 
   @Test
@@ -64,7 +67,7 @@ class DocumentVerificationTest {
         () -> DocumentVerification.verifierTaille(DocumentVerification.TAILLE_MAX_OCTETS));
     assertThrows(
         RegleMetierException.class,
-        () -> new DocumentVerification(null, "a.pdf", FormatDocument.PDF, 10, MAINTENANT));
+        () -> new DocumentVerification(null, "a.pdf", FormatDocument.PDF, 10, false, MAINTENANT));
   }
 
   @Test
@@ -84,7 +87,7 @@ class DocumentVerificationTest {
   @Test
   void la_suppression_planifiee_garde_la_date_la_plus_proche() {
     DocumentVerification document =
-        new DocumentVerification(4L, "a.pdf", FormatDocument.PDF, 10, MAINTENANT);
+        new DocumentVerification(4L, "a.pdf", FormatDocument.PDF, 10, false, MAINTENANT);
 
     document.planifierSuppression(MAINTENANT.plusSeconds(600));
     document.planifierSuppression(MAINTENANT.plusSeconds(900));
@@ -92,6 +95,17 @@ class DocumentVerificationTest {
     document.planifierSuppression(MAINTENANT);
     assertEquals(MAINTENANT, document.getSupprimerApres());
     assertFalse(document.estEnCours());
+  }
+
+  @Test
+  void l_attestation_d_assurance_reste_apres_la_decision_et_ne_compte_pas_dans_les_trois() {
+    DocumentVerification attestation =
+        new DocumentVerification(4L, "a.pdf", FormatDocument.PDF, 10, true, MAINTENANT);
+
+    attestation.planifierSuppression(MAINTENANT);
+
+    assertNull(attestation.getSupprimerApres());
+    assertFalse(attestation.estEnCours());
   }
 
   private static byte[] octets(String texte) {

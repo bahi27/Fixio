@@ -254,6 +254,7 @@ export const schemaDocument = z.object({
   nomFichier: z.string(),
   typeMime: z.string(),
   tailleOctets: z.number().int(),
+  assurance: z.boolean(),
   envoyeLe: date,
   supprimerApres: date.nullable(),
 });

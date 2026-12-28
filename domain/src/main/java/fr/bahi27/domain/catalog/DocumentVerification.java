@@ -7,7 +7,8 @@ import java.util.UUID;
 
 /**
  * Document envoye par un artisan pour sa verification (Kbis, piece d'identite, attestation). Il est
- * range dans un espace prive, lu par l'administrateur seul, et supprime apres la decision.
+ * range dans un espace prive, lu par l'administrateur seul, et supprime apres la decision. Seule
+ * l'attestation d'assurance reste : elle s'envoie a tout moment et une nouvelle la remplace.
  */
 public class DocumentVerification {
 
@@ -22,6 +23,7 @@ public class DocumentVerification {
   private final String typeMime;
   private final long tailleOctets;
   private final Instant envoyeLe;
+  private final boolean assurance;
   private Instant supprimerApres;
 
   /** Nouveau document : le format vient du contenu, la cle de stockage est aleatoire. */
@@ -30,6 +32,7 @@ public class DocumentVerification {
       String nomOrigine,
       FormatDocument format,
       long tailleOctets,
+      boolean assurance,
       Instant maintenant) {
     this(
         null,
@@ -38,6 +41,7 @@ public class DocumentVerification {
         UUID.randomUUID().toString(),
         format.getTypeMime(),
         tailleOctets,
+        assurance,
         maintenant,
         null);
   }
@@ -50,6 +54,7 @@ public class DocumentVerification {
       String cleStockage,
       String typeMime,
       long tailleOctets,
+      boolean assurance,
       Instant envoyeLe,
       Instant supprimerApres) {
     if (profilArtisanId == null) {
@@ -62,6 +67,7 @@ public class DocumentVerification {
     this.cleStockage = cleStockage;
     this.typeMime = typeMime;
     this.tailleOctets = tailleOctets;
+    this.assurance = assurance;
     this.envoyeLe = envoyeLe;
     this.supprimerApres = supprimerApres;
   }
@@ -86,16 +92,19 @@ public class DocumentVerification {
     }
   }
 
-  /** Apres la decision, le document est garde le temps d'un recours, puis supprime. */
+  /** Apres la decision, le document est garde le temps d'un recours ; l'attestation reste. */
   public void planifierSuppression(Instant date) {
+    if (assurance) {
+      return;
+    }
     if (supprimerApres == null || date.isBefore(supprimerApres)) {
       supprimerApres = date;
     }
   }
 
-  /** Un document dont la suppression est planifiee ne compte plus dans la limite de trois. */
+  /** Ni l'attestation ni un document bientot supprime ne comptent dans la limite de trois. */
   public boolean estEnCours() {
-    return supprimerApres == null;
+    return !assurance && supprimerApres == null;
   }
 
   public Long getId() {
@@ -120,6 +129,10 @@ public class DocumentVerification {
 
   public long getTailleOctets() {
     return tailleOctets;
+  }
+
+  public boolean estAssurance() {
+    return assurance;
   }
 
   public Instant getEnvoyeLe() {

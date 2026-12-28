@@ -35,6 +35,9 @@ public class DocumentVerificationEntity {
   @Column(name = "envoye_le", nullable = false, updatable = false)
   private Instant envoyeLe;
 
+  @Column(name = "assurance", nullable = false)
+  private boolean assurance;
+
   @Column(name = "supprimer_apres")
   private Instant supprimerApres;
 
@@ -50,6 +53,7 @@ public class DocumentVerificationEntity {
     entite.cleStockage = document.getCleStockage();
     entite.typeMime = document.getTypeMime();
     entite.tailleOctets = document.getTailleOctets();
+    entite.assurance = document.estAssurance();
     entite.envoyeLe = document.getEnvoyeLe();
     entite.supprimerApres = document.getSupprimerApres();
     return entite;
@@ -63,6 +67,7 @@ public class DocumentVerificationEntity {
         cleStockage,
         typeMime,
         tailleOctets,
+        assurance,
         envoyeLe,
         supprimerApres);
   }

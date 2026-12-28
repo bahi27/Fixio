@@ -55,7 +55,7 @@ class VerificationArtisanServiceTest {
         documents
             .sauvegarder(
                 new DocumentVerification(
-                    profilId, "kbis.pdf", FormatDocument.PDF, 10, Instant.now()))
+                    profilId, "kbis.pdf", FormatDocument.PDF, 10, false, Instant.now()))
             .getId();
     Instant avant = Instant.now();
 

@@ -33,16 +33,6 @@
   margin-top: auto;
 }
 
-.offre-artisan {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.offre-artisan h3 {
-  margin: 0;
-}
-
 .avatar {
   display: inline-grid;
   place-items: center;
@@ -85,13 +75,6 @@
 .avatar-teinte-3 {
   background: var(--couleur-neutre-fond);
   color: var(--couleur-neutre);
-}
-
-.offre-prix {
-  font-size: 2rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
 }
 
 .offre-conditions {
@@ -148,10 +131,6 @@
 .metier-choisi-texte h3,
 .metier-choisi-texte p {
   margin: 0;
-}
-
-.grille-metiers + .formulaire {
-  margin-top: var(--espace-3);
 }
 
 /* Administration : critères de recherche sur une ligne, qui passent à la ligne si besoin. */
@@ -299,12 +278,12 @@
   grid-area: bouton;
 }
 
-.choix-photo {
+.choix-fichier {
   display: inline-flex;
   align-items: center;
 }
 
-.choix-photo:focus-within {
+.choix-fichier:focus-within {
   outline: 3px solid var(--couleur-focus);
   outline-offset: 2px;
 }
@@ -322,4 +301,10 @@
 
 .ligne-modifiable-formulaire > form {
   margin-top: var(--espace-2);
+}
+
+/* Ce qu'il reste à fournir : la teinte de la marque attire l'œil sans alarmer. */
+.carte-manque {
+  background: var(--couleur-teinte);
+  border-color: transparent;
 }

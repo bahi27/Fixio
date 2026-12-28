@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { ChangeEvent } from 'react';
 import { envoyerPhotoProfil, retirerPhotoProfil } from '../api/compte';
 import { ErreurApi, messageDe } from '../api/erreurs';
 import { CLE_SESSION } from '../api/requetes';
 import { TAILLE_PHOTO_MAX } from '../regles';
 import { textes } from '../textes';
 import { useAnnoncer } from './annonce';
+import { ChoixFichier } from './ChoixFichier';
 
 const { monCompte: t } = textes;
 
@@ -16,7 +16,13 @@ export function PhotoProfil({ presente }: { presente: boolean }) {
   const erreur = envoi.error ?? retrait.error;
   return (
     <div className="photo-profil">
-      <ChoixPhoto presente={presente} enCours={enCours} choisir={envoi.mutate} />
+      <ChoixFichier
+        libelle={presente ? t.changerPhoto : t.ajouterPhoto}
+        accept="image/jpeg,image/png,image/webp"
+        enCours={enCours}
+        choisir={envoi.mutate}
+        className="lien-bouton"
+      />
       {presente && <Retrait enCours={enCours} retirer={() => retrait.mutate()} />}
       {erreur && <p role="alert">{messageDe(erreur)}</p>}
     </div>
@@ -33,34 +39,6 @@ const Retrait = ({ enCours, retirer }: { enCours: boolean; retirer: () => void }
     {t.retirerPhoto}
   </button>
 );
-
-interface Choix {
-  presente: boolean;
-  enCours: boolean;
-  choisir: (fichier: File) => void;
-}
-
-/** L'envoi part dès le choix : un seul geste, comme sur les téléphones. */
-function ChoixPhoto({ presente, enCours, choisir }: Choix) {
-  const surChoix = ({ currentTarget }: ChangeEvent<HTMLInputElement>) => {
-    const fichier = currentTarget.files?.[0];
-    if (fichier) choisir(fichier);
-    // Vidé pour pouvoir choisir de nouveau le même fichier après une erreur.
-    currentTarget.value = '';
-  };
-  return (
-    <label className="lien-bouton choix-photo">
-      {presente ? t.changerPhoto : t.ajouterPhoto}
-      <input
-        type="file"
-        className="visuellement-cache"
-        accept="image/jpeg,image/png,image/webp"
-        disabled={enCours}
-        onChange={surChoix}
-      />
-    </label>
-  );
-}
 
 /** La session porte la photo du menu : on la relit après chaque changement. */
 function useActionsPhoto() {

@@ -207,6 +207,32 @@ class DocumentVerificationIntegrationTest {
   }
 
   @Test
+  void l_attestation_d_assurance_s_envoie_apres_la_decision_et_l_admin_seul_la_lit()
+      throws Exception {
+    String artisan = artisanAvecProfil("artisan.attestation@exemple.fr");
+    Long profilId = profilId(artisan);
+    String admin = comptes.connecterAdministrateur("admin.attestation@exemple.fr");
+    envoyerAttestation(artisan, "2026.pdf");
+
+    assertThat(decider(admin, profilId, "{\"statut\":\"VERIFIE\"}").statusCode()).isEqualTo(200);
+    HttpResponse<String> nouvelle = envoyerAttestation(artisan, "2027.pdf");
+
+    assertThat(nouvelle.statusCode()).isEqualTo(201);
+    assertThat(requetes.envoyer("GET", DOCUMENTS, null, artisan).body())
+        .contains("2027.pdf", "\"assurance\":true", "\"supprimerApres\":null")
+        .doesNotContain("2026.pdf");
+    String contenu = "/api/admin/artisans/" + profilId + "/documents/" + id(nouvelle) + "/contenu";
+    assertThat(requetes.telecharger(contenu, admin).statusCode()).isEqualTo(200);
+    assertThat(requetes.telecharger(contenu, artisan).statusCode()).isEqualTo(403);
+    assertThat(envoyerAttestation(null, "2027.pdf").statusCode()).isEqualTo(401);
+  }
+
+  private HttpResponse<String> envoyerAttestation(String jeton, String nom) throws Exception {
+    return requetes.envoyerFichier(
+        DOCUMENTS + "?assurance=true", nom, "application/pdf", PDF, jeton);
+  }
+
+  @Test
   void sans_profil_ni_bon_role_aucun_document() throws Exception {
     String sansProfil = comptes.inscrireEtConnecter("artisan.sans.profil@exemple.fr", "ARTISAN");
     String client = comptes.inscrireEtConnecter("client.sans.droit@exemple.fr", "CLIENT");

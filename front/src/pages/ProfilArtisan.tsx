@@ -3,6 +3,7 @@ import { demanderReexamen, lireProfil } from '../api/artisan';
 import type { ProfilArtisan as Profil } from '../api/schemas';
 import { useSession } from '../auth/session';
 import { Action } from '../composants/Action';
+import { AttestationAssurance } from '../composants/AttestationAssurance';
 import { Avatar } from '../composants/Avatar';
 import { AvisRecus } from '../composants/AvisRecus';
 import { CreationProfil } from '../composants/CreationProfil';
@@ -43,6 +44,7 @@ function Fiche({ profil }: { profil: Profil }) {
         <Verification profil={profil} />
         <Informations profil={profil} />
       </section>
+      <AttestationAssurance principale={profil.statutVerification === 'VERIFIE'} />
       <VuParLesClients profil={profil} />
     </>
   );

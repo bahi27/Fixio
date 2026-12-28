@@ -12,6 +12,7 @@ public record DocumentReponse(
     String nomFichier,
     String typeMime,
     long tailleOctets,
+    boolean assurance,
     Instant envoyeLe,
     Instant supprimerApres) {
 
@@ -21,6 +22,7 @@ public record DocumentReponse(
         document.getNomFichier(),
         document.getTypeMime(),
         document.getTailleOctets(),
+        document.estAssurance(),
         document.getEnvoyeLe(),
         document.getSupprimerApres());
   }

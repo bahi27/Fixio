@@ -51,35 +51,71 @@ public class DocumentVerificationService {
     this.antivirus = antivirus;
   }
 
-  /**
-   * Le contenu est controle et analyse par l'antivirus, et une image est reconstruite sans ses
-   * metadonnees, avant d'ouvrir la transaction. Le fichier est ecrit en dernier : s'il echoue,
-   * l'enregistrement est annule.
-   */
+  /** Document de verification : pendant l'attente de la decision, trois au plus. */
   public DocumentVerification envoyer(Acteur artisan, String nomOrigine, byte[] contenu) {
+    verifierEnvoiPossible(artisan);
+    Fichier fichier = controler(nomOrigine, contenu);
+    return transaction.executer(
+        () -> enregistrer(artisan, verifierEnvoiPossible(artisan), fichier, false));
+  }
+
+  /**
+   * Attestation d'assurance : a tout moment. L'ancienne est effacee en dernier : si l'envoi echoue,
+   * elle reste.
+   */
+  public DocumentVerification envoyerAssurance(Acteur artisan, String nomOrigine, byte[] contenu) {
+    Long profilId = profilDe(artisan.utilisateurId()).getId();
+    Fichier fichier = controler(nomOrigine, contenu);
+    return transaction.executer(
+        () -> {
+          List<DocumentVerification> anciennes =
+              documentRepository.trouverParProfil(profilId).stream()
+                  .filter(DocumentVerification::estAssurance)
+                  .toList();
+          DocumentVerification nouvelle = enregistrer(artisan, profilId, fichier, true);
+          anciennes.forEach(ancienne -> effacer(artisan, ActionAudit.DOCUMENT_SUPPRIME, ancienne));
+          return nouvelle;
+        });
+  }
+
+  private Long verifierEnvoiPossible(Acteur artisan) {
     ProfilArtisan profil = profilDe(artisan.utilisateurId());
     DocumentVerification.verifierEnvoi(profil.getStatutVerification(), enCours(profil.getId()));
+    return profil.getId();
+  }
+
+  private record Fichier(String nomOrigine, FormatDocument format, byte[] contenu) {}
+
+  /**
+   * Le contenu est controle et analyse par l'antivirus, et une image est reconstruite sans ses
+   * metadonnees, avant d'ouvrir la transaction.
+   */
+  private Fichier controler(String nomOrigine, byte[] contenu) {
     byte[] octets = contenu == null ? new byte[0] : contenu;
     DocumentVerification.verifierTaille(octets.length);
     FormatDocument format = FormatDocument.detecter(debut(octets));
     antivirus.verifier(octets);
     byte[] propre = nettoyer(octets, format);
     DocumentVerification.verifierTaille(propre.length);
-    return transaction.executer(() -> enregistrer(artisan, nomOrigine, format, propre));
+    return new Fichier(nomOrigine, format, propre);
   }
 
+  /** Le fichier est ecrit en dernier : s'il echoue, l'enregistrement est annule. */
   private DocumentVerification enregistrer(
-      Acteur artisan, String nomOrigine, FormatDocument format, byte[] contenu) {
-    ProfilArtisan profil = profilDe(artisan.utilisateurId());
-    DocumentVerification.verifierEnvoi(profil.getStatutVerification(), enCours(profil.getId()));
-    Instant maintenant = Instant.now();
+      Acteur artisan, Long profilId, Fichier fichier, boolean assurance) {
+    byte[] contenu = fichier.contenu();
     DocumentVerification document =
         documentRepository.sauvegarder(
             new DocumentVerification(
-                profil.getId(), nomOrigine, format, contenu.length, maintenant));
+                profilId,
+                fichier.nomOrigine(),
+                fichier.format(),
+                contenu.length,
+                assurance,
+                Instant.now()));
     stockagePrive.sauvegarder(
         document.getCleStockage(), new ByteArrayInputStream(contenu), document.getTypeMime());
-    journaliser(artisan, ActionAudit.DOCUMENT_ENVOYE, document, maintenant);
+    journaliser(artisan, ActionAudit.DOCUMENT_ENVOYE, document, document.getEnvoyeLe());
     return document;
   }
 

@@ -70,11 +70,17 @@ const DOCUMENTS = `${RACINE}/profil/documents`;
 export const lireMesDocuments = () =>
   appeler('GET', DOCUMENTS, { schema: z.array(schemaDocument) });
 
-export function envoyerDocument(fichier: File) {
+function envoyerVers(chemin: string, fichier: File) {
   const corps = new FormData();
   corps.append('fichier', fichier);
-  return appeler('POST', DOCUMENTS, { schema: schemaDocument, corps });
+  return appeler('POST', chemin, { schema: schemaDocument, corps });
 }
+
+export const envoyerDocument = (fichier: File) => envoyerVers(DOCUMENTS, fichier);
+
+/** L'attestation d'assurance s'envoie à tout moment et remplace la précédente. */
+export const envoyerAttestation = (fichier: File) =>
+  envoyerVers(`${DOCUMENTS}?assurance=true`, fichier);
 
 export const retirerDocument = (id: number) =>
   appeler('DELETE', `${DOCUMENTS}/${id}`, { schema: rien });

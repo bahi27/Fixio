@@ -64,7 +64,7 @@ class DocumentArtisanControllerTest {
   void envoie_liste_puis_retire_un_document() {
     DocumentReponse envoye =
         controller.envoyer(
-            artisan, new MockMultipartFile("fichier", "../kbis.pdf", "image/png", PDF));
+            artisan, new MockMultipartFile("fichier", "../kbis.pdf", "image/png", PDF), false);
 
     assertEquals("kbis.pdf", envoye.nomFichier());
     assertEquals("application/pdf", envoye.typeMime());
@@ -72,6 +72,17 @@ class DocumentArtisanControllerTest {
     assertEquals(1, controller.lister(artisan).size());
     controller.supprimer(artisan, envoye.id());
     assertEquals(0, controller.lister(artisan).size());
+  }
+
+  @Test
+  void l_attestation_d_assurance_remplace_la_precedente() {
+    MockMultipartFile fichier = new MockMultipartFile("fichier", "a.pdf", "application/pdf", PDF);
+    controller.envoyer(artisan, fichier, true);
+
+    DocumentReponse nouvelle = controller.envoyer(artisan, fichier, true);
+
+    assertEquals(java.util.List.of(nouvelle), controller.lister(artisan));
+    assertEquals(true, nouvelle.assurance());
   }
 
   @Test
@@ -89,7 +100,7 @@ class DocumentArtisanControllerTest {
           }
         };
 
-    assertThrows(UncheckedIOException.class, () -> controller.envoyer(artisan, illisible));
+    assertThrows(UncheckedIOException.class, () -> controller.envoyer(artisan, illisible, false));
   }
 
   @Test

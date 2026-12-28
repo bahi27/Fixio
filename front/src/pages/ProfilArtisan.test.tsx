@@ -28,12 +28,25 @@ const profil = {
   moyensPaiement: ['VIREMENT', 'CHEQUE'],
 };
 
-const ouvrir = (lu: object) => {
+const attestation = {
+  id: 5,
+  nomFichier: 'decennale.pdf',
+  typeMime: 'application/pdf',
+  tailleOctets: 10,
+  assurance: true,
+  envoyeLe: '2026-12-01T10:00:00Z',
+  supprimerApres: null,
+};
+const DOCUMENTS = '/api/artisans/moi/profil/documents';
+
+const ouvrir = (lu: object, documents: object[] = []) => {
   const appels = fauxServeur({
     'GET /api/auth/session': [200, { utilisateur: utilisateur('ARTISAN') }],
     'GET /api/csrf': [200, { jetonCsrf: 'abc' }],
     'GET /api/artisans/moi/profil': [200, lu],
     'PUT /api/artisans/moi/profil': [200, lu],
+    [`GET ${DOCUMENTS}`]: [200, documents],
+    [`POST ${DOCUMENTS}?assurance=true`]: [201, attestation],
     'GET /api/artisans/moi/avis?page=0&taille=20': [200, pageDe([])],
   });
   ouvrirSite('/artisan/profil');
@@ -68,4 +81,25 @@ it('ouvre d’emblée les métiers quand l’artisan n’en a aucun', async () =
   ouvrir({ ...profil, specialites: [] });
   const bouton = await screen.findByRole('button', { name: /Fermer ?: Mes métiers/ });
   expect(bouton.getAttribute('aria-expanded')).toBe('true');
+});
+
+it('demande l’attestation d’assurance qui manque et refuse un format inconnu avant l’envoi', async () => {
+  const appels = ouvrir(profil);
+  const envois = () => appels.filter(({ methode }) => methode === 'POST').length;
+  const champ = await screen.findByLabelText(textes.attestation.ajouter);
+  const texte = new File(['a'], 'a.txt', { type: 'text/plain' });
+  fireEvent.change(champ, { target: { files: [texte] } });
+  expect(await screen.findByText(textes.erreurs.documentFormat)).toBeTruthy();
+  expect(envois()).toBe(0);
+  const pdf = new File(['%PDF-'], 'decennale.pdf', { type: 'application/pdf' });
+  fireEvent.change(champ, { target: { files: [pdf] } });
+  expect(await screen.findByText(textes.attestation.envoyee)).toBeTruthy();
+  expect(envois()).toBe(1);
+});
+
+it('ne réclame plus l’attestation une fois envoyée', async () => {
+  ouvrir(profil, [attestation]);
+  expect(await screen.findByText('decennale.pdf')).toBeTruthy();
+  expect(screen.queryByText(textes.attestation.manque)).toBeNull();
+  expect(screen.getByLabelText(textes.attestation.remplacer)).toBeTruthy();
 });
