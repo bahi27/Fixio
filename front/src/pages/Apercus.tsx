@@ -26,7 +26,7 @@ const Demande = () => (
 );
 
 const Offres = () => (
-  <div className="apercu-carte apercu-offres">
+  <div className="apercu-carte">
     {apercus.prix.map((prix, rang) => (
       <p key={prix}>
         <Visage dessin={rang === 0 ? 'visage-a.svg' : 'visage-b.svg'} taille={30} />

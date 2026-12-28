@@ -47,6 +47,11 @@ const ouvrir = (lu: object, documents: object[] = []) => {
     'PUT /api/artisans/moi/profil': [200, lu],
     [`GET ${DOCUMENTS}`]: [200, documents],
     [`POST ${DOCUMENTS}?assurance=true`]: [201, attestation],
+    'GET /api/categories?page=0&taille=50': [200, pageDe({ id: 1, nom: 'Plomberie' })],
+    'GET /api/specialites?page=0&taille=50': [
+      200,
+      pageDe({ id: 1, categorieId: 1, nom: 'Fuite' }, { id: 2, categorieId: 1, nom: 'Tableau' }),
+    ],
     'GET /api/artisans/moi/avis?page=0&taille=20': [200, pageDe([])],
   });
   ouvrirSite('/artisan/profil');
@@ -102,4 +107,12 @@ it('ne réclame plus l’attestation une fois envoyée', async () => {
   expect(await screen.findByText('decennale.pdf')).toBeTruthy();
   expect(screen.queryByText(textes.attestation.manque)).toBeNull();
   expect(screen.getByLabelText(textes.attestation.remplacer)).toBeTruthy();
+});
+
+it('montre chaque métier une seule fois, sans reste du chargement', async () => {
+  const deux = [profil.specialites[0], { ...profil.specialites[0], specialiteId: 2 }];
+  ouvrir({ ...profil, specialites: deux });
+  expect(await screen.findByText('Fuite')).toBeTruthy();
+  expect(screen.getByText('Tableau')).toBeTruthy();
+  expect(screen.queryByText('…')).toBeNull();
 });

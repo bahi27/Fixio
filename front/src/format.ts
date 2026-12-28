@@ -6,7 +6,6 @@ const JOUR = 24 * 60 * MINUTE;
 const prix = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
 const jour = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
 const jourEtHeure = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
-const decimal = new Intl.NumberFormat('fr-FR');
 
 const prixRond = new Intl.NumberFormat('fr-FR', {
   style: 'currency',
@@ -80,7 +79,13 @@ const debutDuJour = (quand: Date) =>
 
 const majuscule = (texte: string) => texte.charAt(0).toUpperCase() + texte.slice(1);
 
-export const formaterDuree = (heures: number) => `${decimal.format(heures)} h`;
+/** 1.5 → « 1 h 30 », 0.5 → « 30 min ». */
+export function formaterDuree(heures: number): string {
+  const minutes = Math.round(heures * 60);
+  const reste = minutes % 60;
+  if (minutes < 60) return `${minutes} min`;
+  return `${Math.floor(minutes / 60)} h${reste ? ` ${String(reste).padStart(2, '0')}` : ''}`;
+}
 
 /** « 1 250,50 » → 125050. Calcul sur les chiffres, sans arrondi de nombre à virgule. */
 export function lireEuros(texte: string): number | null {

@@ -20,8 +20,11 @@ export function MenuDeroulant({ libelle, bouton, classe, children }: Proprietes)
   useMenuOuvert(ouvert, racine, setOuvert);
   return (
     <div ref={racine} className={`menu-deroulant ${classe ?? ''}`} onKeyDown={clavier(setOuvert)}>
-      <button {...attributs(libelle, id, ouvert)} onClick={() => setOuvert(!ouvert)}>
-        {bouton}
+      <button {...attributs(id, ouvert)} onClick={() => setOuvert(!ouvert)}>
+        <span className="menu-deroulant-image" aria-hidden="true">
+          {bouton}
+        </span>
+        <span className="visuellement-cache">{libelle}</span>
       </button>
       <div id={id} {...liste(libelle, ouvert)}>
         {children}
@@ -30,10 +33,9 @@ export function MenuDeroulant({ libelle, bouton, classe, children }: Proprietes)
   );
 }
 
-const attributs = (libelle: string, id: string, ouvert: boolean) => ({
+const attributs = (id: string, ouvert: boolean) => ({
   type: 'button' as const,
   className: 'menu-deroulant-bouton',
-  'aria-label': libelle,
   'aria-haspopup': 'menu' as const,
   'aria-expanded': ouvert,
   'aria-controls': id,

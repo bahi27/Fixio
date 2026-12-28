@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { demanderReexamen, lireProfil } from '../api/artisan';
+import type { Metiers } from '../api/metiers';
 import type { ProfilArtisan as Profil } from '../api/schemas';
 import { useSession } from '../auth/session';
 import { Action } from '../composants/Action';
@@ -39,13 +40,18 @@ const MESSAGES = { EN_ATTENTE: t.enAttente, VERIFIE: t.verifie, REFUSE: t.refuse
 function Fiche({ profil }: { profil: Profil }) {
   return (
     <>
-      <section className="carte" aria-label={t.monEntreprise}>
-        <EnTeteProfil profil={profil} />
-        <Verification profil={profil} />
-        <Informations profil={profil} />
-      </section>
-      <AttestationAssurance principale={profil.statutVerification === 'VERIFIE'} />
-      <VuParLesClients profil={profil} />
+      <div className="profil-grille">
+        <section className="carte" aria-label={t.monEntreprise}>
+          <EnTeteProfil profil={profil} />
+          <Verification profil={profil} />
+          <Informations profil={profil} />
+        </section>
+        <div>
+          <AttestationAssurance principale={profil.statutVerification === 'VERIFIE'} />
+          <VuParLesClients profil={profil} />
+        </div>
+      </div>
+      <AvisRecus />
     </>
   );
 }
@@ -68,13 +74,10 @@ function Informations({ profil }: { profil: Profil }) {
 /** Sans métier, l'artisan ne voit aucune demande : la ligne est déjà ouverte. */
 function LigneMetiers({ profil: { specialites } }: { profil: Profil }) {
   const metiers = useMetiers();
-  const noms = specialites.map((choisi) =>
-    metiers.data ? nomMetier(metiers.data, choisi.specialiteId, choisi.precisionMetier) : '…',
-  );
   return (
     <LigneModifiable
       etiquette={t.metiersTitre}
-      valeur={noms.join(', ') || t.aucunMetier}
+      valeur={<Pastilles metiers={metiers.data} choisis={specialites} />}
       ouverteAuDepart={specialites.length === 0}
     >
       <p className="discret">{t.metiersAide}</p>
@@ -82,6 +85,25 @@ function LigneMetiers({ profil: { specialites } }: { profil: Profil }) {
         {(liste) => <MetiersArtisan metiers={liste} choisis={specialites} />}
       </Donnees>
     </LigneModifiable>
+  );
+}
+
+interface Choisis {
+  metiers: Metiers | undefined;
+  choisis: Profil['specialites'];
+}
+
+function Pastilles({ metiers, choisis }: Choisis) {
+  if (choisis.length === 0) return t.aucunMetier;
+  if (!metiers) return '…';
+  return (
+    <span className="pastilles">
+      {choisis.map(({ specialiteId, precisionMetier }) => (
+        <span key={specialiteId} className="pastille-texte">
+          {nomMetier(metiers, specialiteId, precisionMetier)}
+        </span>
+      ))}
+    </span>
   );
 }
 
@@ -98,15 +120,18 @@ function LigneMoyensPaiement({ choisis }: { choisis: Profil['moyensPaiement'] })
 }
 
 function VuParLesClients({ profil }: { profil: Profil }) {
+  const photo = useSession().data?.photo ?? null;
   return (
-    <>
-      <section aria-labelledby="titre-vue-clients" className="carte vue-clients">
-        <h2 id="titre-vue-clients">{t.vueClients}</h2>
-        <p className="entete-profil-nom">{profil.nomAffichage}</p>
-        <Note moyenne={profil.noteMoyenne} nombre={profil.nombreAvis} />
-      </section>
-      <AvisRecus />
-    </>
+    <section aria-labelledby="titre-vue-clients" className="carte">
+      <h2 id="titre-vue-clients">{t.vueClients}</h2>
+      <div className="vue-clients">
+        <Avatar nom={profil.nomAffichage} photo={photo} />
+        <div>
+          <strong>{profil.nomAffichage}</strong>
+          <Note moyenne={profil.noteMoyenne} nombre={profil.nombreAvis} />
+        </div>
+      </div>
+    </section>
   );
 }
 

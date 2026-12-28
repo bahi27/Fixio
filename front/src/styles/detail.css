@@ -435,6 +435,12 @@
   padding: 0.75rem var(--espace-2);
 }
 
+/* Un nom d'entreprise long reste sur une ligne, au lieu d'en montrer une seconde à moitié. */
+.conversation-ecriture textarea:placeholder-shown {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
 .conversation-ecriture .erreur-champ {
   flex-basis: 100%;
   margin: 0;

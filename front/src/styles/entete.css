@@ -130,6 +130,11 @@
   background: var(--couleur-marque);
 }
 
+/* Sans cloche (administration), c'est le visage qui se cale à droite. */
+.navigation + .menu-deroulant {
+  margin-left: auto;
+}
+
 /* Petit menu ouvert par un bouton : visage de l'en-tête, « … » d'un message. */
 
 .menu-deroulant {
@@ -147,6 +152,10 @@
   background: transparent;
   color: inherit;
   cursor: pointer;
+}
+
+.menu-deroulant-image {
+  display: grid;
 }
 
 .menu-deroulant-liste {
@@ -207,7 +216,7 @@
   }
 
   .navigation li {
-    flex: 1 1 0;
+    flex: 1 1 auto;
   }
 
   .navigation .lien-menu {
@@ -216,6 +225,7 @@
     gap: 0.125rem;
     width: 100%;
     padding: 0 0.125rem;
+    white-space: nowrap;
     line-height: 1.15;
     text-align: center;
     white-space: normal;

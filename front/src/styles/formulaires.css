@@ -318,7 +318,7 @@ fieldset > .champ:last-child {
 }
 
 .suite-etape {
-  margin: 0;
+  margin: var(--espace-1) 0 0;
   text-align: center;
   color: var(--couleur-texte-secondaire);
 }

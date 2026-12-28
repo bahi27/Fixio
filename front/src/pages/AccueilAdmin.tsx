@@ -6,7 +6,7 @@ import type { Section } from '../composants/sections';
 /** Les cinq écrans de l'administration, avec ce qu'on y fait. */
 export function AccueilAdmin() {
   return (
-    <ul className="grille grille-metiers">
+    <ul className="grille grille-sections">
       {SECTIONS.ADMIN.map((section) => (
         <li key={section.libelle}>
           <Carte section={section} />
@@ -18,11 +18,11 @@ export function AccueilAdmin() {
 
 function Carte({ section: { libelle, description, icone, pages } }: { section: Section }) {
   return (
-    <Link to={pages[0].chemin} className="carte-metier">
+    <Link to={pages[0].chemin} className="carte-section">
       <span className="pastille-icone">
         <Icone nom={icone} />
       </span>
-      <span className="carte-metier-texte">
+      <span className="carte-section-texte">
         <strong>{libelle}</strong>
         <small>{description}</small>
       </span>

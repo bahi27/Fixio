@@ -25,16 +25,20 @@ export function lienDe({ type, cibleId }: Notification, role: Role): string {
   return type === 'NOUVEAU_MESSAGE' ? `${mission}#messages` : mission;
 }
 
+function useNotifications() {
+  const page = usePage();
+  return useQuery({ queryKey: ['notifications', page], queryFn: () => lireNotifications(page) });
+}
+
 /** Les plus récentes d'abord, rangées par jour : « Aujourd'hui », « Hier », « Samedi »… */
 export function Notifications() {
-  const page = usePage();
-  const requete = useQuery({
-    queryKey: ['notifications', page],
-    queryFn: () => lireNotifications(page),
-  });
-  const action = requete.data && requete.data.total > 0 ? <ToutMarquerLu /> : undefined;
+  const requete = useNotifications();
   return (
-    <Page titre={t.titre} classe="page-etroite page-notifications" action={action}>
+    <Page
+      titre={t.titre}
+      classe="page-etroite page-notifications"
+      action={requete.data?.total ? <ToutMarquerLu /> : undefined}
+    >
       <Liste
         requete={requete}
         vide={t.vide}
@@ -43,9 +47,16 @@ export function Notifications() {
       >
         {(notification) => <Ligne notification={notification} />}
       </Liste>
+      <TropDEmails />
     </Page>
   );
 }
+
+const TropDEmails = () => (
+  <p className="discret trop-d-emails">
+    {t.tropDEmails} <Link to="/compte#emails">{t.choisirEmails}</Link>
+  </p>
+);
 
 const majuscule = (texte: string) => texte.charAt(0).toUpperCase() + texte.slice(1);
 

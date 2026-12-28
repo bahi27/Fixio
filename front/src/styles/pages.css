@@ -112,6 +112,14 @@
   font-weight: 700;
 }
 
+/* Un métier par ligne : le tarif, l'expérience et « Retirer » tiennent aussi sur un téléphone. */
+.grille.grille-metiers {
+  --largeur-carte: 100%;
+
+  gap: var(--espace-1);
+  margin: var(--espace-2) 0;
+}
+
 .metier-choisi {
   display: flex;
   align-items: center;
@@ -216,6 +224,7 @@
 
 .identite-compte {
   display: flex;
+  margin-bottom: var(--espace-3);
   align-items: center;
   gap: var(--espace-2);
 }
@@ -307,4 +316,47 @@
 .carte-manque {
   background: var(--couleur-teinte);
   border-color: transparent;
+}
+
+/* Mon profil : ses informations, puis ce qu'il manque et ce que voient les clients, à droite. */
+.profil-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  gap: var(--espace-3);
+  align-items: start;
+}
+
+.vue-clients {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+}
+
+.vue-clients .note {
+  display: flex;
+}
+
+.pastilles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-1);
+}
+
+.trop-d-emails {
+  margin-top: var(--espace-3);
+}
+
+/* Actions discrètes écrites comme des liens. */
+.page-notifications .bouton-discret,
+.votre-demande .bouton-discret {
+  padding-inline: 0;
+  color: var(--couleur-marque-survol);
+  text-decoration: underline;
+}
+
+@media (width <= 60rem) {
+  .profil-grille {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
 }

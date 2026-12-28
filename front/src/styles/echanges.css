@@ -4,7 +4,6 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  margin-left: var(--espace-1);
   font-size: var(--taille-petit);
   color: var(--couleur-texte-secondaire);
 }
@@ -51,6 +50,11 @@
   background: var(--couleur-surface);
 }
 
+.groupe-liste .pile > li {
+  margin: 0;
+  border-radius: 0;
+}
+
 .groupe-liste .pile > li + li {
   border-top: 1px solid var(--couleur-bordure);
 }
@@ -80,9 +84,7 @@
 }
 
 .notification-texte .discret {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .notification time {
@@ -93,8 +95,8 @@
 .notification-icone {
   display: inline-grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border-radius: 50%;
   background: var(--couleur-teinte);
   color: var(--couleur-marque);

@@ -130,15 +130,6 @@ export const textes = {
       journal: ['Journal', 'Toutes les actions sensibles : qui, quoi, quand.'],
     },
   },
-  recherche: {
-    etiquette: 'Rechercher un artisan',
-    exemple: 'Métier, travaux…',
-    bouton: 'Rechercher',
-    titre: 'Tous les métiers',
-    resultats: (texte: string) => `Résultats pour « ${texte} »`,
-    aucun: 'Aucun métier ne correspond.',
-    tous: 'Voir tous les métiers',
-  },
   erreurs: {
     resume: 'Corrigez les erreurs suivantes :',
     reseau: 'Connexion au service impossible. Vérifiez votre réseau, puis réessayez.',
@@ -296,6 +287,8 @@ export const textes = {
     titre: 'Notifications',
     vide: 'Aucune notification pour l’instant.',
     toutLu: 'Tout marquer comme lu',
+    tropDEmails: 'Trop d’e-mails ?',
+    choisirEmails: 'Choisir ce que je reçois',
     nonLue: 'Non lue',
     pour: (titre: string) => `Pour « ${titre} »`,
     citation: (extrait: string) => `« ${extrait} »`,
@@ -566,7 +559,7 @@ export const textes = {
     resume: 'Rendez-vous',
     dateAFixer: 'Date à fixer',
     rendezVousConfirme: 'Rendez-vous confirmé',
-    aPayer: (nom: string, moyens: string) => `À payer à ${nom} : ${moyens.toLowerCase()}`,
+    aPayer: (nom: string, moyens: string) => `À payer à ${nom}\u00a0: ${moyens.toLowerCase()}`,
     appeler: (nom: string) => `Appeler ${nom}`,
     etapes: {
       creee: 'Mission créée',

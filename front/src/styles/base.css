@@ -212,6 +212,8 @@ main section {
   main .bouton-danger,
   main .bouton-inverse {
     width: 100%;
+    text-align: center;
+    white-space: normal;
   }
 }
 
@@ -225,10 +227,6 @@ main section {
   flex-wrap: wrap;
   gap: var(--espace-1) var(--espace-2);
   margin-top: var(--espace-2);
-}
-
-.actions-tete {
-  margin-bottom: var(--espace-2);
 }
 
 .description-page {

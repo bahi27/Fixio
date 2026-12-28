@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Mission, MissionClient, MoyenPaiement } from '../api/schemas';
-import { formaterHeure, formaterJour, formaterPrix } from '../format';
+import { formaterHeure, formaterJour, formaterPrixCourt } from '../format';
 import { textes } from '../textes';
 import { Icone } from './Icone';
 import type { NomIcone } from './Icone';
@@ -28,7 +28,7 @@ export function ResumeMission({ contact, actions }: { contact: Contact; actions?
         <Ligne icone="lieu" titre={adresse?.rue ?? mission.ville} detail={lieu(adresse)} />
         <Ligne
           icone="carte"
-          titre={formaterPrix(mission.prixFinalCentimes)}
+          titre={formaterPrixCourt(mission.prixFinalCentimes)}
           detail={aPayer(contact)}
         />
       </ul>

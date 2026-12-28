@@ -39,7 +39,7 @@ export function MonCompte() {
     <Page titre={t.titre} classe="page-etroite">
       <Donnees requete={profil}>{(lu) => <Informations profil={lu} />}</Donnees>
       <PreferencesEmails />
-      <section aria-labelledby="titre-donnees">
+      <section aria-labelledby="titre-donnees" className="carte">
         <h2 id="titre-donnees">{t.donneesTitre}</h2>
         <p>{t.donneesAide}</p>
         <a href={CHEMIN_EXPORT} download className="bouton bouton-secondaire">
@@ -54,7 +54,7 @@ export function MonCompte() {
 function Informations({ profil }: { profil: Profil }) {
   const nom = `${profil.prenom} ${profil.nom}`;
   return (
-    <section aria-labelledby="titre-informations" className="carte informations-compte">
+    <>
       <div className="identite-compte">
         <Avatar nom={nom} photo={profil.photo} taille="grand" />
         <div>
@@ -62,9 +62,11 @@ function Informations({ profil }: { profil: Profil }) {
           <PhotoProfil presente={profil.photo !== null} />
         </div>
       </div>
-      <h2 id="titre-informations">{t.informations}</h2>
-      <LignesInformations profil={profil} />
-    </section>
+      <section aria-labelledby="titre-informations" className="carte informations-compte">
+        <h2 id="titre-informations">{t.informations}</h2>
+        <LignesInformations profil={profil} />
+      </section>
+    </>
   );
 }
 

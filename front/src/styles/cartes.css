@@ -216,21 +216,20 @@
     gap: var(--espace-2) 0.75rem;
   }
 
-  .grille-metiers,
   .grille:has(.offre) {
     --largeur-carte: 100%;
   }
 }
 
-/* Métiers : icône, nom, catégorie */
+/* Accueil de l'administration : icône, nom et rôle de chaque section */
 
-.grille-metiers {
+.grille-sections {
   --largeur-carte: 17rem;
 
   gap: var(--espace-2);
 }
 
-.carte-metier {
+.carte-section {
   display: flex;
   align-items: center;
   gap: 0.875rem;
@@ -245,20 +244,20 @@
   transition: box-shadow 0.15s;
 }
 
-.carte-metier:hover {
+.carte-section:hover {
   box-shadow: var(--ombre-survol);
 }
 
-.carte-metier > .icone {
+.carte-section > .icone {
   margin-left: auto;
   color: var(--couleur-texte-secondaire);
 }
 
-.carte-metier-texte {
+.carte-section-texte {
   display: grid;
 }
 
-.carte-metier-texte small {
+.carte-section-texte small {
   color: var(--couleur-texte-secondaire);
   font-size: var(--taille-petit);
 }
@@ -319,6 +318,11 @@
   margin-top: var(--espace-4);
 }
 
+.accueil-connecte .grille + a {
+  display: inline-block;
+  margin-top: var(--espace-2);
+}
+
 .accueil-blocs section {
   margin-top: 0;
   padding: var(--espace-3);
@@ -369,7 +373,7 @@
   display: inline-grid;
   flex: none;
   justify-items: center;
-  width: 3.5rem;
+  width: 4rem;
   min-height: 3.5rem;
   overflow: hidden;
   border: 1px solid var(--couleur-bordure);
@@ -563,10 +567,16 @@
 }
 
 .votre-demande {
+  display: grid;
+  gap: var(--espace-2);
   padding: var(--espace-3);
   border: 1px solid var(--couleur-bordure);
   border-radius: var(--rayon-grand);
   background: var(--couleur-surface);
+}
+
+.votre-demande > * {
+  margin: 0;
 }
 
 .votre-demande h2 {

@@ -119,6 +119,7 @@ function OptionRole({ valeur, role, choisir }: Choix & { valeur: Role }) {
       <input
         type="radio"
         name="role"
+        required
         value={valeur}
         checked={role === valeur}
         onChange={() => choisir(valeur)}

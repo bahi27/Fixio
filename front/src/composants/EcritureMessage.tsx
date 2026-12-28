@@ -43,7 +43,7 @@ export function EcritureMessage({ cote, missionId, autre }: Proprietes) {
 }
 
 const Erreur = ({ texte: contenu }: { texte: string }) => (
-  <p id="message-erreur" className="erreur-champ avec-erreur">
+  <p id="message-erreur" role="alert" className="erreur-champ avec-erreur">
     {contenu}
   </p>
 );
