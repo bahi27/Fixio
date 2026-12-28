@@ -21,6 +21,38 @@ public class DocumentationMissionConfiguration {
   private static final String CONFLIT = "Mission modifiee en meme temps par une autre operation";
 
   @Bean
+  public OpenApiCustomizer documentationDesAccueils() {
+    return openApi -> {
+      documenter(
+          openApi,
+          "/api/clients/moi/accueil",
+          PathItem::getGet,
+          "Accueil du client : ses 20 dernieres demandes avec leur etat et son prochain rendez-vous"
+              + " (role CLIENT)",
+          Map.of(
+              "200",
+              "Demandes, offres en attente et prochain rendez-vous",
+              "401",
+              JETON,
+              "403",
+              ROLE_CLIENT));
+      documenter(
+          openApi,
+          "/api/artisans/moi/accueil",
+          PathItem::getGet,
+          "Accueil de l'artisan : ses rendez-vous a venir et les dernieres demandes de ses metiers"
+              + " (role ARTISAN)",
+          Map.of(
+              "200",
+              "Rendez-vous et nouvelles demandes (vides tant que le profil n'est pas verifie)",
+              "401",
+              JETON,
+              "403",
+              ROLE_ARTISAN));
+    };
+  }
+
+  @Bean
   public OpenApiCustomizer documentationDeLAcceptation() {
     return openApi ->
         documenter(

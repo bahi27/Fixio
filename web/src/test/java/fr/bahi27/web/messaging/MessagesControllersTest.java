@@ -9,6 +9,7 @@ import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.user.Role;
 import fr.bahi27.web.common.FakeAudit;
+import fr.bahi27.web.common.NotificationsMuettes;
 import fr.bahi27.web.common.RequetesDeTest;
 import fr.bahi27.web.mission.ScenarioMission;
 import java.lang.reflect.RecordComponent;
@@ -32,12 +33,17 @@ class MessagesControllersTest {
     FakeMessageMissionRepository depot = new FakeMessageMissionRepository();
     MessagerieService service =
         new MessagerieService(
-            depot, scenario.participation(), scenario.transaction, (qui, mission) -> {});
+            depot,
+            NotificationsMuettes.depot(),
+            scenario.participation(),
+            scenario.transaction,
+            (qui, message) -> {});
     client = new MessagesClientController(service);
     artisan = new MessagesArtisanController(service);
     admin =
         new AdminMessagesController(
-            new ModerationMessagesService(depot, new FakeAudit(), scenario.transaction));
+            new ModerationMessagesService(
+                depot, NotificationsMuettes.depot(), new FakeAudit(), scenario.transaction));
     missionId = scenario.accepter();
   }
 

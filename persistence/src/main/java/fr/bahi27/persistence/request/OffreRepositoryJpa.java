@@ -10,6 +10,7 @@ import fr.bahi27.domain.request.OffreRepository;
 import fr.bahi27.domain.request.StatutOffre;
 import fr.bahi27.persistence.common.FiltresJpa;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.hibernate.exception.ConstraintViolationException;
@@ -47,6 +48,18 @@ public class OffreRepositoryJpa implements OffreRepository {
     return springData.findByDemandeIdOrderByCreeLeAscIdAsc(demandeId).stream()
         .map(OffreMapper::versDomaine)
         .toList();
+  }
+
+  @Override
+  public List<Offre> trouverParDemandes(Collection<Long> demandeIds) {
+    return springData.findByDemandeIdInOrderByCreeLeAscIdAsc(demandeIds).stream()
+        .map(OffreMapper::versDomaine)
+        .toList();
+  }
+
+  @Override
+  public List<Offre> trouverParIds(Collection<Long> ids) {
+    return springData.findAllById(ids).stream().map(OffreMapper::versDomaine).toList();
   }
 
   @Override

@@ -10,6 +10,8 @@ import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.common.Transaction;
 import fr.bahi27.domain.messaging.MessageMission;
 import fr.bahi27.domain.messaging.MessageMissionRepository;
+import fr.bahi27.domain.notification.NotificationRepository;
+import fr.bahi27.domain.notification.TypeNotification;
 import java.time.Instant;
 import java.util.function.BiConsumer;
 
@@ -17,12 +19,17 @@ import java.util.function.BiConsumer;
 public class ModerationMessagesService {
 
   private final MessageMissionRepository messages;
+  private final NotificationRepository notifications;
   private final Audit audit;
   private final Transaction transaction;
 
   public ModerationMessagesService(
-      MessageMissionRepository messages, Audit audit, Transaction transaction) {
+      MessageMissionRepository messages,
+      NotificationRepository notifications,
+      Audit audit,
+      Transaction transaction) {
     this.messages = messages;
+    this.notifications = notifications;
     this.audit = audit;
     this.transaction = transaction;
   }
@@ -31,9 +38,19 @@ public class ModerationMessagesService {
     return transaction.executer(() -> messages.trouverEnAttenteDeModeration(page));
   }
 
-  /** Masquer un message deja masque ne change rien et ne journalise pas une seconde fois. */
+  /**
+   * Masquer un message deja masque ne change rien et ne journalise pas une seconde fois. Le
+   * destinataire ne voit plus de notification pour ce message.
+   */
   public MessageMission masquer(Acteur administrateur, Long messageId) {
-    return decider(administrateur, messageId, ActionAudit.MESSAGE_MASQUE, MessageMission::masquer);
+    return decider(
+        administrateur,
+        messageId,
+        ActionAudit.MESSAGE_MASQUE,
+        (message, maintenant) -> {
+          message.masquer(maintenant);
+          notifications.supprimerParObjet(TypeNotification.NOUVEAU_MESSAGE, messageId);
+        });
   }
 
   /** Classer un message qui n'attend aucune moderation est refuse (400). */

@@ -52,8 +52,9 @@ public class DocumentationVerificationConfiguration {
         openApi,
         DOCUMENTS,
         PathItem::getPost,
-        "Envoyer un document de verification : JPEG, PNG ou PDF, 5 Mo, trois au plus (role"
-            + " ARTISAN)",
+        "Envoyer un document de verification : JPEG, PNG ou PDF, 5 Mo, trois au plus."
+            + " Avec assurance=true, l'attestation d'assurance : a tout moment, elle remplace la"
+            + " precedente (role ARTISAN)",
         Map.of(
             "201",
             "Document enregistre dans l'espace prive",

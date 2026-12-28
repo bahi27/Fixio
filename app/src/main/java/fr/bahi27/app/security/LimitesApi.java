@@ -26,7 +26,8 @@ public class LimitesApi {
           post("/api/auth/mot-de-passe-oublie"),
           post("/api/auth/reinitialisation"),
           post("/api/auth/confirmation-email"),
-          post("/api/utilisateurs/moi/confirmation-email"));
+          post("/api/utilisateurs/moi/confirmation-email"),
+          post("/api/utilisateurs/moi/email"));
 
   /** Envoi d'un message dans la conversation d'une mission (client ou artisan). */
   private static final RequestMatcher MESSAGE = post("/api/*/moi/missions/*/messages");

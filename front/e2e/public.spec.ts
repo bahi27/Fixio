@@ -87,21 +87,14 @@ test('une erreur de connexion, puis trop d’essais, sont expliqués', async ({ 
   await page.context().close();
 });
 
-test('sur un téléphone, le menu se replie et s’ouvre au clavier', async ({ page }) => {
+test('sur un téléphone, l’en-tête du visiteur garde le logo et la connexion', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
-  await page.goto('/connexion');
-  const menu = page.getByRole('button', { name: 'Menu' });
-  const lien = page.getByRole('banner').getByRole('link', { name: 'Déposer une demande' });
-  await expect(lien).toBeHidden();
-  await menu.focus();
-  await page.keyboard.press('Enter');
-  await expect(menu).toHaveAttribute('aria-expanded', 'true');
-  await expect(lien).toBeVisible();
-  await verifierAccessibilite(page);
-  await lien.focus();
-  await page.keyboard.press('Escape');
-  await expect(lien).toBeHidden();
-  await expect(menu).toBeFocused();
+  await page.goto('/');
+  const enTete = page.getByRole('banner');
+  await expect(enTete.getByRole('link', { name: 'Coup de Pro' })).toBeVisible();
+  await expect(enTete.getByRole('searchbox')).toHaveCount(0);
+  await enTete.getByRole('link', { name: 'Se connecter' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Se connecter' })).toBeVisible();
 });
 
 test('la présentation mène à ses parties, à la page Sécurité et aux pages du pied', async ({
@@ -111,7 +104,7 @@ test('la présentation mène à ses parties, à la page Sécurité et aux pages 
   const enTete = page.getByRole('banner');
   await enTete.getByRole('link', { name: 'Comment ça marche' }).click();
   await expect(page.getByRole('heading', { name: 'Comment ça marche' })).toBeFocused();
-  await enTete.getByRole('link', { name: 'Pour les artisans' }).click();
+  await enTete.getByRole('link', { name: 'Je suis artisan' }).click();
   await expect(page.getByRole('heading', { name: 'Vous êtes artisan ?' })).toBeFocused();
   await page.getByRole('link', { name: 'En savoir plus sur la sécurité' }).click();
   await expect(
@@ -138,9 +131,6 @@ test('le site porte le nom, le logo, la police et les icônes de Coup de Pro', a
   await expect(page).toHaveTitle('Conditions générales d’utilisation | Coup de Pro');
   const logo = page.getByRole('banner').getByRole('link', { name: 'Coup de Pro' });
   await expect(logo).toHaveText('Coup de Pro');
-  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Coup de Pro' })).toHaveText(
-    'Coup de Pro',
-  );
   expect(
     await page.evaluate(async () => {
       await document.fonts.ready;

@@ -8,6 +8,7 @@ import fr.bahi27.application.rgpd.NettoyageProfilArtisan;
 import fr.bahi27.application.rgpd.SuppressionCompteService;
 import fr.bahi27.application.rgpd.SuppressionCompteService.ComptesEtJetons;
 import fr.bahi27.application.rgpd.SuppressionCompteService.FichiersSupprimes;
+import fr.bahi27.application.user.PhotoProfilService;
 import fr.bahi27.domain.catalog.DocumentVerificationRepository;
 import fr.bahi27.domain.catalog.ProfilArtisanRepository;
 import fr.bahi27.domain.common.Audit;
@@ -39,6 +40,7 @@ public class RgpdConfiguration {
   @Bean
   public ExportDonneesService exportDonneesService(
       UtilisateurRepository utilisateurs,
+      PhotoProfilService photos,
       AdresseRepository adresses,
       ProfilArtisanRepository profils,
       DemandeRepository demandes,
@@ -47,7 +49,7 @@ public class RgpdConfiguration {
       EchangesPersonnels echanges,
       Transaction transaction) {
     return new ExportDonneesService(
-        utilisateurs, adresses, profils, demandes, offres, missions, echanges, transaction);
+        utilisateurs, photos, adresses, profils, demandes, offres, missions, echanges, transaction);
   }
 
   @Bean
@@ -112,11 +114,18 @@ public class RgpdConfiguration {
     return new NettoyageProfilArtisan(profils, offres, documents);
   }
 
-  /** Photos des demandes dans le stockage public, documents dans son sous-dossier prive. */
+  /**
+   * Photos des demandes dans le stockage public, documents et photos de profil dans leurs
+   * sous-dossiers prives.
+   */
   @Bean
   public FichiersSupprimes fichiersSupprimes(
       FileStorage fileStorage,
-      @Value("${bahi27.verification.documents.dossier}") String dossierDocuments) {
-    return new FichiersSupprimes(fileStorage, new LocalFileStorage(Path.of(dossierDocuments)));
+      @Value("${bahi27.verification.documents.dossier}") String dossierDocuments,
+      @Value("${bahi27.profil.photos.dossier}") String dossierPhotos) {
+    return new FichiersSupprimes(
+        fileStorage,
+        new LocalFileStorage(Path.of(dossierDocuments)),
+        new LocalFileStorage(Path.of(dossierPhotos)));
   }
 }

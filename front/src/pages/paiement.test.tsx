@@ -117,7 +117,7 @@ describe('paiement du client', () => {
   it('paiement en ligne désactivé et rien de payé : aucune section Paiement', async () => {
     fauxServeur(missionClient('PLANIFIEE', suivi(null, false)));
     ouvrirSite('/missions/4');
-    expect(await screen.findByRole('heading', { name: 'Résumé' })).toBeTruthy();
+    expect(await screen.findByRole('complementary', { name: 'Rendez-vous' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: t.titre })).toBeNull();
     expect(screen.queryByRole('button', { name: /Payer/ })).toBeNull();
   });

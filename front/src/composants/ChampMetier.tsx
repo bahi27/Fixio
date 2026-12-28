@@ -13,8 +13,6 @@ interface Proprietes {
   metiers: Metiers;
   /** Métiers à ne plus proposer. */
   exclus?: number[];
-  /** Métier choisi d'avance, par exemple depuis la recherche. */
-  choisi?: string;
   /** Catégorie choisie sur l'accueil : son métier général est présélectionné. */
   domaine?: number;
 }
@@ -23,7 +21,7 @@ interface Proprietes {
 export function ChampMetier({ precision, metiers, exclus = [], ...autres }: Proprietes) {
   const generaux = metiersGeneraux(metiers).filter(({ id }) => !exclus.includes(id));
   const duDomaine = generaux.find(({ categorieId }) => categorieId === autres.domaine);
-  const [valeur, setValeur] = useState(autres.choisi || String(duDomaine?.id ?? ''));
+  const [valeur, setValeur] = useState(String(duDomaine?.id ?? ''));
   const autre = generaux.find(estAutre);
   return (
     <>

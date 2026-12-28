@@ -23,6 +23,9 @@ export const pageDe = <T extends z.ZodType>(element: T) =>
     total: z.number().int(),
   });
 
+/** Adresse d'une photo de profil, absente quand la personne n'en a pas mis. */
+const photo = z.string().nullable().default(null);
+
 export const schemaUtilisateur = z.object({
   id: identifiant,
   email: z.string(),
@@ -30,6 +33,7 @@ export const schemaUtilisateur = z.object({
   prenom: z.string(),
   telephone: z.string().nullable(),
   role: schemaRole,
+  photo,
 });
 
 export const schemaSession = z.object({ utilisateur: schemaUtilisateur });
@@ -121,6 +125,8 @@ export const schemaOffreRecue = offre.extend({
       tarifHoraireIndicatifCentimes: centimes.nullable(),
       villeIntervention: z.string(),
       moyensPaiement,
+      /** Photo de profil : le client la voit parce qu'il a reçu cette offre. */
+      photo,
     })
     .nullable(),
 });
@@ -156,6 +162,7 @@ export const schemaMissionClient = z.object({
   artisanNomAffichage: z.string().nullable(),
   artisanTelephone: z.string().nullable(),
   moyensPaiement,
+  artisanPhoto: photo,
 });
 
 export const schemaMissionArtisan = z.object({
@@ -164,6 +171,7 @@ export const schemaMissionArtisan = z.object({
   adresse: adresseMission,
   clientPrenom: z.string().nullable(),
   clientTelephone: z.string().nullable(),
+  clientPhoto: photo,
 });
 
 export const schemaProfilArtisan = z.object({
@@ -172,6 +180,9 @@ export const schemaProfilArtisan = z.object({
   numeroSiret: z.string(),
   villeIntervention: z.string(),
   description: z.string().nullable(),
+  disponible: z.boolean(),
+  noteMoyenne: z.number(),
+  nombreAvis: z.number().int(),
   statutVerification: statutVerification,
   motifRefus: z.string().nullable(),
   specialites: z.array(
@@ -183,6 +194,46 @@ export const schemaProfilArtisan = z.object({
     }),
   ),
   moyensPaiement,
+});
+
+/** Un rendez-vous de l'accueil : titre et ville, jamais l'adresse ni le téléphone. */
+export const schemaRendezVous = z.object({
+  missionId: identifiant,
+  datePlanifiee: date.nullable(),
+  titreDemande: z.string(),
+  ville: z.string(),
+  artisanNomAffichage: z.string().nullable(),
+});
+
+export const schemaDemandeAccueil = z.object({
+  id: identifiant,
+  specialiteId: identifiant,
+  precisionMetier,
+  titre: z.string(),
+  statut: statutDemande,
+  creeLe: date,
+  offresEnAttente: z.number().int(),
+  prixMinCentimes: centimes.nullable(),
+  artisansEnAttente: z.array(z.object({ nomAffichage: z.string(), photo })),
+  mission: z
+    .object({
+      id: identifiant,
+      statut: statutMission,
+      datePlanifiee: date.nullable(),
+      artisanNomAffichage: z.string().nullable(),
+    })
+    .nullable(),
+});
+
+export const schemaAccueilClient = z.object({
+  demandes: z.array(schemaDemandeAccueil),
+  prochainRendezVous: schemaRendezVous.nullable(),
+});
+
+export const schemaAccueilArtisan = z.object({
+  rendezVous: z.array(schemaRendezVous),
+  nouvellesDemandes: z.array(schemaDemandeArtisan),
+  profilVerifie: z.boolean(),
 });
 
 export const schemaArtisanAVerifier = z.object({
@@ -203,6 +254,7 @@ export const schemaDocument = z.object({
   nomFichier: z.string(),
   typeMime: z.string(),
   tailleOctets: z.number().int(),
+  assurance: z.boolean(),
   envoyeLe: date,
   supprimerApres: date.nullable(),
 });
@@ -310,12 +362,18 @@ const schemaTypeNotification = z.enum([
   'NOUVEL_AVIS',
 ]);
 
+/** Les détails sont relus par le serveur à chaque affichage ; absents si on n'y a pas droit. */
 export const schemaNotification = z.object({
   id: identifiant,
   type: schemaTypeNotification,
   cibleId: identifiant,
   creeLe: date,
   lue: z.boolean(),
+  nom: z.string().nullable().default(null),
+  prixCentimes: centimes.nullable().default(null),
+  titre: z.string().nullable().default(null),
+  extrait: z.string().nullable().default(null),
+  date: date.nullable().default(null),
 });
 
 export const schemaNonLues = z.object({ nombre: z.number().int() });
@@ -472,3 +530,5 @@ export interface Page<T> {
   taille: number;
   total: number;
 }
+export type RendezVous = z.infer<typeof schemaRendezVous>;
+export type DemandeAccueil = z.infer<typeof schemaDemandeAccueil>;

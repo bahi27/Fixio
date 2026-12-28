@@ -16,17 +16,26 @@ const schemaPhoto = z.object({
 });
 
 /** Photos de la demande ; elles ne changent que tant qu'elle est un brouillon. */
-export function PhotosDemande({ demande: { id, statut } }: { demande: Demande }) {
+interface Proprietes {
+  demande: Demande;
+  /** Rappel de la demande : rien plutôt qu'un message quand il n'y a pas de photo. */
+  discretSiVide?: boolean;
+}
+
+export function PhotosDemande({ demande: { id, statut }, discretSiVide }: Proprietes) {
   const requete = useQuery({ queryKey: ['photos', id], queryFn: () => lirePhotos(id) });
   const modifiable = statut === 'BROUILLON';
-  const suppression = (photo: Photo, rang: number) => (
-    <SuppressionPhoto demandeId={id} photoId={photo.id} rang={rang} />
-  );
-  const actions = modifiable ? suppression : undefined;
+  const actions = modifiable
+    ? (photo: Photo, rang: number) => (
+        <SuppressionPhoto demandeId={id} photoId={photo.id} rang={rang} />
+      )
+    : undefined;
   return (
     <>
       <Donnees requete={requete}>
-        {(photos) => <Photos photos={photos} chemin={cheminPhotos(id)} actions={actions} />}
+        {(liste) => (
+          <Photos {...{ photos: liste, chemin: cheminPhotos(id), actions, discretSiVide }} />
+        )}
       </Donnees>
       {modifiable && <AjoutPhoto demandeId={id} />}
     </>

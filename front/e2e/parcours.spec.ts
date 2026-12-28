@@ -4,6 +4,7 @@ import {
   KBIS,
   PHOTO,
   administrateur,
+  choisirDansLeMenuDuCompte,
   connecter,
   dans,
   inscrire,
@@ -56,7 +57,7 @@ async function confirmer(page: Page, bouton: string) {
 
 test('un client et un artisan s’inscrivent', async () => {
   await inscrire(client, camille, 'client');
-  await expect(titre(client, 'Mes demandes')).toBeVisible();
+  await expect(titre(client, `Bonjour ${camille.prenom}`)).toBeVisible();
   await verifierAccessibilite(client);
   await inscrire(artisan, alex, 'artisan');
   await expect(artisan.getByText(/une fois votre profil complété et vérifié/)).toBeVisible();
@@ -135,6 +136,7 @@ test('le profil vérifié ne demande plus de document', async () => {
 
 test('l’artisan choisit les moyens de paiement qu’il accepte', async () => {
   await expect(artisan.getByRole('link', { name: 'Mes paiements' })).toHaveCount(0);
+  await artisan.getByRole('button', { name: /^Modifier.*Comment on me paie/ }).click();
   await artisan.getByLabel('Virement').check();
   await artisan.getByLabel('Chèque').check();
   await artisan.getByRole('button', { name: 'Enregistrer', exact: true }).click();
@@ -143,21 +145,24 @@ test('l’artisan choisit les moyens de paiement qu’il accepte', async () => {
 });
 
 test('le client publie une demande avec une photo', async () => {
-  await client.getByRole('banner').getByRole('link', { name: 'Déposer une demande' }).click();
+  await client.goto('/demandes/nouvelle');
   await expect(titre(client, 'Nouvelle demande')).toBeVisible();
-  await client.getByRole('button', { name: 'Publier la demande' }).click();
+  const continuer = client.getByRole('button', { name: 'Continuer' });
+  await continuer.click();
   await expect(client.getByRole('alert')).toBeFocused();
   await verifierAccessibilite(client);
 
-  await client.getByLabel('Titre').fill(titreDemande);
   await client.getByLabel('Métier').selectOption({ index: 1 });
+  await continuer.click();
+  await client.getByLabel('Titre').fill(titreDemande);
   await client.getByLabel('Description').fill('L’eau coule depuis hier soir.');
+  await client.getByLabel('Photos').setInputFiles(PHOTO);
+  await continuer.click();
   await client.getByLabel('Budget, en euros').fill('150,50');
   await client.getByLabel('Date souhaitée').fill(dans(5));
   await client.getByLabel('Numéro et rue').fill(RUE);
   await client.getByLabel('Code postal').fill('69001');
   await client.getByLabel('Ville').fill('Lyon');
-  await client.getByLabel('Photos').setInputFiles(PHOTO);
   await client.getByRole('button', { name: 'Publier la demande' }).click();
 
   await expect(client.getByText('Votre demande est publiée.')).toBeVisible();
@@ -176,7 +181,7 @@ async function photoAffichee(page: Page) {
 }
 
 test('l’artisan propose une offre sans voir l’adresse ni le nom du client', async () => {
-  await menu(artisan, 'Demandes disponibles');
+  await menu(artisan, 'Demandes');
   await artisan.getByRole('link', { name: titreDemande }).click();
   await expect(titre(artisan, titreDemande)).toBeVisible();
   await expect(artisan.getByText('69001 Lyon')).toBeVisible();
@@ -211,32 +216,37 @@ test('une seconde offre sur la même demande est refusée clairement', async () 
 });
 
 test('le client accepte l’offre après confirmation', async () => {
-  await client.reload();
-  await client.getByRole('link', { name: 'Voir les offres' }).click();
+  await client.goto('/');
   await verifierAccessibilite(client);
-  await expect(client.getByText('Virement, Chèque')).toBeVisible();
-  await client.getByRole('link', { name: `Offre de ${entreprise}` }).click();
+  await client.getByRole('link', { name: 'Comparer et choisir' }).click();
+  await expect(client.getByRole('button', { name: `Choisir ${entreprise}` })).toBeVisible();
+  await verifierAccessibilite(client);
+  await client.getByRole('link', { name: entreprise }).click();
   await expect(titre(client, `Offre de ${entreprise}`)).toBeVisible();
+  await expect(client.getByText('Virement, Chèque')).toBeVisible();
   await expect(
     client.getByText('Vous payez directement l’artisan. Demandez-lui une facture.'),
   ).toBeVisible();
   await verifierAccessibilite(client);
-  const accepter = client.getByRole('button', { name: `Accepter l’offre de ${entreprise}` });
+  const accepter = client.getByRole('button', { name: `Choisir ${entreprise}` });
   await accepter.click();
   await client.keyboard.press('Escape');
   await expect(client.getByRole('dialog')).toBeHidden();
   await expect(accepter).toBeFocused();
 
   await accepter.click();
-  await confirmer(client, 'Accepter');
+  await confirmer(client, `Choisir ${entreprise}`);
   await expect(client.getByText('Offre acceptée. La mission est créée.')).toBeVisible();
   cheminMission = new URL(client.url()).pathname;
 });
 
 test('la mission et les coordonnées sont visibles des deux côtés', async () => {
-  await expect(titre(client, titreDemande)).toBeVisible();
+  await expect(client.getByText(`Pour « ${titreDemande} »`)).toBeVisible();
   await expect(client.getByText(entreprise).first()).toBeVisible();
-  await expect(client.getByText(alex.telephone)).toBeVisible();
+  await expect(client.getByRole('link', { name: `Appeler ${entreprise}` })).toHaveAttribute(
+    'href',
+    `tel:${alex.telephone}`,
+  );
   await verifierAccessibilite(client);
   await menu(client, 'Mes missions');
   await expect(client.getByText('Date d’intervention à fixer.')).toBeVisible();
@@ -245,14 +255,15 @@ test('la mission et les coordonnées sont visibles des deux côtés', async () =
   await menu(artisan, 'Mes missions');
   await verifierAccessibilite(artisan);
   await artisan.getByRole('link', { name: /Mission n°/ }).click();
-  await expect(titre(artisan, titreDemande)).toBeVisible();
-  await expect(artisan.getByText(`${RUE}, 69001 Lyon`)).toBeVisible();
+  await expect(artisan.getByText(`Pour « ${titreDemande} »`)).toBeVisible();
+  await expect(artisan.getByText(RUE)).toBeVisible();
+  await expect(artisan.getByText('69001 Lyon')).toBeVisible();
   await expect(artisan.getByText(camille.prenom).first()).toBeVisible();
   await verifierAccessibilite(artisan);
 });
 
 test('client et artisan échangent des messages, jamais des coordonnées', async () => {
-  const champ = artisan.getByLabel('Votre message', { exact: true });
+  const champ = artisan.getByLabel(/^Écrire à /);
   await champ.fill(MESSAGE);
   await artisan.getByRole('button', { name: 'Envoyer' }).click();
   await expect(artisan.getByText(MESSAGE)).toBeVisible();
@@ -269,11 +280,15 @@ test('client et artisan échangent des messages, jamais des coordonnées', async
   await expect(titre(client, 'Notifications')).toBeVisible();
   await verifierAccessibilite(client);
   await client
-    .getByRole('link', { name: /Nouveau message sur la mission/ })
+    .getByRole('link', { name: `${entreprise} vous a écrit` })
     .first()
     .click();
   await expect(client.getByText(MESSAGE)).toBeVisible();
-  await client.getByRole('button', { name: /Signaler le message du/ }).click();
+  await client
+    .getByRole('button', { name: /^Actions sur le message du/ })
+    .first()
+    .click();
+  await client.getByRole('menuitem', { name: 'Signaler' }).click();
   await confirmer(client, 'Signaler');
   await expect(client.getByText('Message signalé à notre équipe.')).toBeVisible();
 });
@@ -314,7 +329,7 @@ test('l’artisan mène la mission à son terme', async () => {
   await verifierAccessibilite(artisan);
 
   await client.goto(cheminMission);
-  await expect(client.getByText('Terminée', { exact: true })).toBeVisible();
+  await expect(titre(client, 'Travaux terminés')).toBeVisible();
 });
 
 test('le client déclare avoir payé, l’artisan déclare le paiement reçu', async () => {
@@ -372,7 +387,7 @@ test('après la déconnexion, le retour arrière ne montre plus rien', async () 
   await client.goto(cheminDemande);
   await expect(titre(client, titreDemande)).toBeVisible();
   const [cookie] = await client.context().cookies();
-  await client.getByRole('button', { name: 'Se déconnecter' }).click();
+  await choisirDansLeMenuDuCompte(client, 'Se déconnecter');
   await expect(client.getByRole('link', { name: 'Se connecter' })).toBeVisible();
   await client.goBack();
   await expect(titre(client, 'Se connecter')).toBeVisible();

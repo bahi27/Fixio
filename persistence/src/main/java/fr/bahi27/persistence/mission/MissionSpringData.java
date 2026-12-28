@@ -1,5 +1,7 @@
 package fr.bahi27.persistence.mission;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -12,6 +14,8 @@ interface MissionSpringData
     extends JpaRepository<MissionEntity, Long>, JpaSpecificationExecutor<MissionEntity> {
 
   Optional<MissionEntity> findByOffreId(Long offreId);
+
+  List<MissionEntity> findByOffreIdIn(Collection<Long> offreIds);
 
   /**
    * Le client se deduit de la demande, l'artisan de l'offre : la mission ne les recopie pas. Une

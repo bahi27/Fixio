@@ -121,12 +121,12 @@ class DocumentVerificationRepositoryJpaTest {
             () ->
                 repository.sauvegarder(
                     new DocumentVerification(
-                        profilId + 1000, "a.pdf", FormatDocument.PDF, 10, ENVOI)))
+                        profilId + 1000, "a.pdf", FormatDocument.PDF, 10, false, ENVOI)))
         .isInstanceOf(DataIntegrityViolationException.class);
   }
 
   private DocumentVerification document(String nom, Instant envoi) {
-    return new DocumentVerification(profilId, nom, FormatDocument.PDF, 2048, envoi);
+    return new DocumentVerification(profilId, nom, FormatDocument.PDF, 2048, false, envoi);
   }
 
   /** SIRET valide et different a chaque appel : prefixe variable, cle de Luhn calculee. */

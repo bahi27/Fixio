@@ -205,6 +205,18 @@ main section {
   width: 100%;
 }
 
+/* Téléphone : les boutons d'une page prennent toute la largeur, faciles à toucher. */
+@media (width <= 48rem) {
+  main .bouton-principal,
+  main .bouton-secondaire,
+  main .bouton-danger,
+  main .bouton-inverse {
+    width: 100%;
+    text-align: center;
+    white-space: normal;
+  }
+}
+
 .bouton[aria-disabled='true'] {
   cursor: progress;
   opacity: 0.75;
@@ -215,10 +227,6 @@ main section {
   flex-wrap: wrap;
   gap: var(--espace-1) var(--espace-2);
   margin-top: var(--espace-2);
-}
-
-.actions-tete {
-  margin-bottom: var(--espace-2);
 }
 
 .description-page {

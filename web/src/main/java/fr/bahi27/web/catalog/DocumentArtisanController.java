@@ -2,6 +2,7 @@ package fr.bahi27.web.catalog;
 
 import fr.bahi27.application.catalog.DocumentVerificationService;
 import fr.bahi27.application.catalog.VerificationArtisanService;
+import fr.bahi27.domain.common.Acteur;
 import fr.bahi27.web.common.ActeurCourant;
 import fr.bahi27.web.common.UtilisateurCourant;
 import jakarta.servlet.http.HttpServletRequest;
@@ -37,13 +38,19 @@ public class DocumentArtisanController {
     this.verificationService = verificationService;
   }
 
+  /** L'attestation d'assurance s'envoie a tout moment ; les autres, avant la decision. */
   @PostMapping(value = "/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   @ResponseStatus(HttpStatus.CREATED)
   public DocumentReponse envoyer(
-      HttpServletRequest requete, @RequestParam("fichier") MultipartFile fichier) {
+      HttpServletRequest requete,
+      @RequestParam("fichier") MultipartFile fichier,
+      @RequestParam(defaultValue = "false") boolean assurance) {
+    Acteur artisan = ActeurCourant.depuis(requete);
+    String nom = fichier.getOriginalFilename();
     return DocumentReponse.depuis(
-        documentService.envoyer(
-            ActeurCourant.depuis(requete), fichier.getOriginalFilename(), octets(fichier)));
+        assurance
+            ? documentService.envoyerAssurance(artisan, nom, octets(fichier))
+            : documentService.envoyer(artisan, nom, octets(fichier)));
   }
 
   @GetMapping("/documents")

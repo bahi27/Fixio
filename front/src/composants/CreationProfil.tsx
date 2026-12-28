@@ -2,8 +2,9 @@ import { z } from 'zod';
 import { creerProfil } from '../api/artisan';
 import { nomAffichage, siret, texte, texteFacultatif } from '../regles';
 import { textes } from '../textes';
-import { Champ, ChampLong } from './Champ';
+import { Champ } from './Champ';
 import { Formulaire } from './Formulaire';
+import { ChampPresentation, ChampVille } from './FormulairesProfil';
 import { useFormulaire } from './useFormulaire';
 
 const { profil: t } = textes;
@@ -38,27 +39,8 @@ function ChampsProfil() {
         autoComplete="organization"
       />
       <Champ nom="numeroSiret" etiquette={t.siret} aide={t.siretAide} inputMode="numeric" />
-      <ChampsPresentation />
-    </>
-  );
-}
-
-function ChampsPresentation() {
-  return (
-    <>
-      <Champ
-        nom="villeIntervention"
-        etiquette={t.ville}
-        aide={t.villeAide}
-        autoComplete="address-level2"
-      />
-      <ChampLong
-        nom="description"
-        etiquette={t.description}
-        aide={t.descriptionAide}
-        maxLength={2000}
-        facultatif
-      />
+      <ChampVille />
+      <ChampPresentation />
     </>
   );
 }

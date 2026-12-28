@@ -14,6 +14,7 @@ import fr.bahi27.domain.user.AdresseRepository;
 import fr.bahi27.domain.user.JetonCourrielRepository;
 import fr.bahi27.domain.user.JetonRepository;
 import fr.bahi27.domain.user.PasswordHasher;
+import fr.bahi27.domain.user.PhotoProfil;
 import fr.bahi27.domain.user.Utilisateur;
 import fr.bahi27.domain.user.UtilisateurRepository;
 import java.time.Instant;
@@ -67,7 +68,7 @@ public class SuppressionCompteService {
     verifierMotDePasse(titulaire.utilisateurId(), motDePasse);
     String empreinteInutilisable = passwordHasher.hacher(UUID.randomUUID().toString());
     Cles cles = transaction.executer(() -> anonymiser(titulaire, empreinteInutilisable));
-    fichiers.effacer(cles.photos(), cles.documents());
+    fichiers.effacer(cles.photos(), cles.documents(), cles.photoProfil());
   }
 
   private void verifierMotDePasse(Long utilisateurId, String motDePasse) {
@@ -86,10 +87,12 @@ public class SuppressionCompteService {
     List<String> documents = profils.anonymiser(id, maintenant);
     missions.anonymiser(sesMissions, maintenant);
     echanges.anonymiser(id);
-    comptes.anonymiser(trouver(id), empreinteInutilisable, maintenant);
+    Utilisateur compte = trouver(id);
+    List<String> photoProfil = compte.getPhoto().map(PhotoProfil::cleStockage).stream().toList();
+    comptes.anonymiser(compte, empreinteInutilisable, maintenant);
     audit.enregistrer(
         EvenementAudit.nouveau(titulaire, ActionAudit.COMPTE_SUPPRIME, id, null, maintenant));
-    return new Cles(photos, documents);
+    return new Cles(photos, documents, photoProfil);
   }
 
   private Utilisateur trouver(Long utilisateurId) {
@@ -98,7 +101,7 @@ public class SuppressionCompteService {
         .orElseThrow(() -> new RessourceIntrouvableException("Utilisateur introuvable"));
   }
 
-  private record Cles(List<String> photos, List<String> documents) {}
+  private record Cles(List<String> photos, List<String> documents, List<String> photoProfil) {}
 
   /** Compte, adresses et jetons du titulaire. */
   public static class ComptesEtJetons {
@@ -136,15 +139,19 @@ public class SuppressionCompteService {
 
     private final FileStorage photos;
     private final FileStorage documents;
+    private final FileStorage photosProfil;
 
-    public FichiersSupprimes(FileStorage photos, FileStorage documents) {
+    public FichiersSupprimes(FileStorage photos, FileStorage documents, FileStorage photosProfil) {
       this.photos = photos;
       this.documents = documents;
+      this.photosProfil = photosProfil;
     }
 
-    void effacer(List<String> clesPhotos, List<String> clesDocuments) {
+    void effacer(
+        List<String> clesPhotos, List<String> clesDocuments, List<String> clesPhotosProfil) {
       clesPhotos.forEach(photos::supprimer);
       clesDocuments.forEach(documents::supprimer);
+      clesPhotosProfil.forEach(photosProfil::supprimer);
     }
   }
 }

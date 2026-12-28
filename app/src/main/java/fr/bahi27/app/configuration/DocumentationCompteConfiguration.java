@@ -57,6 +57,78 @@ public class DocumentationCompteConfiguration {
               "Jeton absent ou invalide",
               "429",
               TROP));
+      documenter(
+          openApi,
+          "/api/utilisateurs/moi/email",
+          PathItem::getPost,
+          "Changer d'adresse : mot de passe exige, lien envoye a la nouvelle adresse (24 h)."
+              + " Le lien se confirme par /api/auth/confirmation-email.",
+          Map.of(
+              "202",
+              "Lien envoye ; l'adresse du compte change au clic",
+              "400",
+              "Mot de passe incorrect, adresse invalide, deja prise ou identique",
+              "401",
+              "Jeton absent ou invalide",
+              "429",
+              TROP));
+    };
+  }
+
+  private static final String JETON = "Jeton absent ou invalide";
+
+  @Bean
+  public OpenApiCustomizer documentationDesPhotosDeProfil() {
+    String sienne = "/api/utilisateurs/moi/photo";
+    String role = "Role CLIENT ou ARTISAN requis";
+    return openApi -> {
+      documenter(
+          openApi,
+          sienne,
+          PathItem::getPost,
+          "Mettre ou remplacer sa photo de profil (JPEG, PNG ou WebP, 5 Mo au plus) : analysee,"
+              + " sans position GPS, reduite a 512 px (sauf WebP)",
+          Map.of(
+              "200",
+              "Compte a jour, avec l'adresse de la photo",
+              "400",
+              "Format, taille ou contenu refuse",
+              "401",
+              JETON,
+              "403",
+              role));
+      documenter(
+          openApi,
+          sienne,
+          PathItem::getGet,
+          "Lire sa photo de profil",
+          Map.of("200", "Image", "401", JETON, "403", role, "404", "Aucune photo"));
+      documenter(
+          openApi,
+          sienne,
+          PathItem::getDelete,
+          "Retirer sa photo de profil",
+          Map.of("204", "Photo effacee", "401", JETON, "403", role));
+      documenter(
+          openApi,
+          "/api/clients/moi/demandes/{demandeId}/offres/{offreId}/photo",
+          PathItem::getGet,
+          "Lire la photo de l'artisan dont on a recu une offre (role CLIENT)",
+          Map.of(
+              "200", "Image",
+              "401", JETON,
+              "403", "Role CLIENT requis",
+              "404", "Offre d'un autre client, introuvable, ou artisan sans photo"));
+      documenter(
+          openApi,
+          "/api/artisans/moi/missions/{missionId}/photo",
+          PathItem::getGet,
+          "Lire la photo du client de sa mission (role ARTISAN)",
+          Map.of(
+              "200", "Image",
+              "401", JETON,
+              "403", "Role ARTISAN requis",
+              "404", "Mission d'un autre artisan, introuvable, ou client sans photo"));
     };
   }
 }

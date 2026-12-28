@@ -59,6 +59,11 @@ public class FakeNotificationRepository implements NotificationRepository {
   }
 
   @Override
+  public void supprimerParObjet(TypeNotification type, Long objetId) {
+    notifications.removeIf(n -> n.getType() == type && objetId.equals(n.getObjetId()));
+  }
+
+  @Override
   public void supprimerParUtilisateur(Long utilisateurId) {
     notifications.removeIf(n -> n.getUtilisateurId().equals(utilisateurId));
   }
@@ -73,6 +78,12 @@ public class FakeNotificationRepository implements NotificationRepository {
 
   private static Notification copie(Notification n, Long id) {
     return new Notification(
-        id, n.getUtilisateurId(), n.getType(), n.getCibleId(), n.getCreeLe(), n.getLueLe());
+        id,
+        n.getUtilisateurId(),
+        n.getType(),
+        n.getCibleId(),
+        n.getObjetId(),
+        n.getCreeLe(),
+        n.getLueLe());
   }
 }

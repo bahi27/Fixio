@@ -1,50 +1,47 @@
-import { Icone } from '../composants/Icone';
 import { textes } from '../textes';
 
 const { apercus } = textes.accueil;
 
-/** Petits écrans de l'application, dessinés en HTML. Purement décoratifs : le texte de l'étape suffit. */
+/**
+ * Petits dessins de « Comment ça marche ». Purement décoratifs : le texte de l'étape suffit. Les visages
+ * dessinés ne servent qu'ici, jamais pour une vraie personne.
+ */
 export function Apercu({ rang }: { rang: number }) {
   return (
     <div className="apercu" aria-hidden="true">
-      <div className="apercu-ecran">
-        {[<Demande key="d" />, <Offres key="o" />, <Suivi key="s" />][rang]}
-      </div>
+      {[<Demande key="d" />, <Offres key="o" />, <Passage key="p" />][rang]}
     </div>
   );
 }
 
+const Visage = ({ dessin, taille }: { dessin: string; taille: number }) => (
+  <img src={`/illustrations/${dessin}`} alt="" width={taille} height={taille} />
+);
+
 const Demande = () => (
-  <>
-    <p className="apercu-question">{apercus.demande.question}</p>
-    <p className="apercu-champ">{apercus.demande.reponse}</p>
-    <div className="apercu-photos">
-      <span className="apercu-photo">
-        <Icone nom="cadenas" />
-      </span>
-      <span className="apercu-photo apercu-ajout">{apercus.demande.photo}</span>
-    </div>
-  </>
+  <div className="apercu-carte apercu-demande">
+    <img src="/illustrations/photo-fuite.svg" alt="" width={84} height={48} />
+    <span>{apercus.citation}</span>
+  </div>
 );
 
 const Offres = () => (
-  <ul className="apercu-offres">
-    {apercus.offres.map(([quand, prix], rang) => (
-      <li key={quand} className={rang === 0 ? 'apercu-choisie' : undefined}>
-        <span>{quand}</span>
+  <div className="apercu-carte">
+    {apercus.prix.map((prix, rang) => (
+      <p key={prix}>
+        <Visage dessin={rang === 0 ? 'visage-a.svg' : 'visage-b.svg'} taille={30} />
         <strong>{prix}</strong>
-      </li>
+      </p>
     ))}
-  </ul>
+  </div>
 );
 
-const Suivi = () => (
-  <ul className="apercu-suivi">
-    {apercus.suivi.map(([etape, faite]) => (
-      <li key={etape} className={faite ? 'apercu-faite' : undefined}>
-        <span className="apercu-puce">{faite && <Icone nom="coche" />}</span>
-        {etape}
-      </li>
-    ))}
-  </ul>
+const Passage = () => (
+  <div className="apercu-carte apercu-passage">
+    <Visage dessin="visage-b.svg" taille={44} />
+    <span>
+      <strong>{apercus.passage}</strong>
+      {apercus.heure}
+    </span>
+  </div>
 );

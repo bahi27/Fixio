@@ -2,6 +2,7 @@ package fr.bahi27.web.mission;
 
 import fr.bahi27.application.mission.MissionPourClient;
 import fr.bahi27.domain.catalog.MoyenPaiement;
+import fr.bahi27.web.common.AdressePhoto;
 import java.util.Set;
 
 /**
@@ -15,9 +16,10 @@ public record MissionClientDetailReponse(
     AdresseMissionReponse adresse,
     String artisanNomAffichage,
     String artisanTelephone,
-    Set<MoyenPaiement> moyensPaiement) {
+    Set<MoyenPaiement> moyensPaiement,
+    String artisanPhoto) {
 
-  public static MissionClientDetailReponse depuis(MissionPourClient detail) {
+  public static MissionClientDetailReponse depuis(MissionPourClient detail, String versionPhoto) {
     return new MissionClientDetailReponse(
         MissionReponse.depuis(detail.mission()),
         detail.demandeId(),
@@ -25,6 +27,8 @@ public record MissionClientDetailReponse(
         AdresseMissionReponse.depuis(detail.mission()),
         detail.artisanNomAffichage(),
         detail.artisanTelephone(),
-        detail.moyensPaiement());
+        detail.moyensPaiement(),
+        AdressePhoto.artisanDeLOffre(
+            detail.demandeId(), detail.mission().getOffreId(), versionPhoto));
   }
 }

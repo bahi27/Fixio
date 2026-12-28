@@ -41,6 +41,18 @@ export async function lireProfil(): Promise<ProfilArtisan | null> {
 export const creerProfil = (corps: NouveauProfil) =>
   appeler('POST', `${RACINE}/profil`, { schema: schemaProfilArtisan, corps });
 
+type ProfilModifiable = Pick<
+  ProfilArtisan,
+  'nomAffichage' | 'villeIntervention' | 'description' | 'disponible'
+>;
+
+/** Le serveur remplace les quatre valeurs : on renvoie aussi celles qui n'ont pas changé. */
+export const modifierProfil = (profil: ProfilModifiable) => {
+  const { nomAffichage, villeIntervention, description, disponible } = profil;
+  const corps = { nomAffichage, villeIntervention, description, disponible };
+  return appeler('PUT', `${RACINE}/profil`, { schema: schemaProfilArtisan, corps });
+};
+
 export const enregistrerMetiers = (specialites: MetierArtisan[]) =>
   appeler('PUT', `${RACINE}/profil/specialites`, {
     schema: schemaProfilArtisan,
@@ -58,11 +70,17 @@ const DOCUMENTS = `${RACINE}/profil/documents`;
 export const lireMesDocuments = () =>
   appeler('GET', DOCUMENTS, { schema: z.array(schemaDocument) });
 
-export function envoyerDocument(fichier: File) {
+function envoyerVers(chemin: string, fichier: File) {
   const corps = new FormData();
   corps.append('fichier', fichier);
-  return appeler('POST', DOCUMENTS, { schema: schemaDocument, corps });
+  return appeler('POST', chemin, { schema: schemaDocument, corps });
 }
+
+export const envoyerDocument = (fichier: File) => envoyerVers(DOCUMENTS, fichier);
+
+/** L'attestation d'assurance s'envoie à tout moment et remplace la précédente. */
+export const envoyerAttestation = (fichier: File) =>
+  envoyerVers(`${DOCUMENTS}?assurance=true`, fichier);
 
 export const retirerDocument = (id: number) =>
   appeler('DELETE', `${DOCUMENTS}/${id}`, { schema: rien });

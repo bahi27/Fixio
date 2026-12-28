@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   formaterBudget,
+  formaterDuree,
   formaterPrix,
   jourDans,
   lireEuros,
@@ -52,4 +53,8 @@ describe('dates', () => {
     expect(jourDans(0)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(jourDans(2) > jourDans(1)).toBe(true);
   });
+});
+
+it('écrit une durée en heures et minutes', () => {
+  expect([0.5, 1, 1.5, 2.25].map(formaterDuree)).toEqual(['30 min', '1 h', '1 h 30', '2 h 15']);
 });

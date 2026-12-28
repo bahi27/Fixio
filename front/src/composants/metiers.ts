@@ -73,34 +73,6 @@ export function nomCategorie(metiers: Metiers, specialite: Specialite): string {
   return metiers.categories.find(({ id }) => id === specialite.categorieId)?.nom ?? '';
 }
 
-/**
- * Métiers généraux qui répondent à une recherche libre. Chaque mot est réduit à ses cinq premières
- * lettres : « plombier » trouve « Plomberie ». Les métiers précis d'une catégorie comptent aussi :
- * « fuite » trouve « Plomberie ».
- */
-export function chercherMetiers(metiers: Metiers, texte: string): Specialite[] {
-  const racines = normaliser(texte)
-    .split(/[^a-z]+/)
-    .filter((mot) => mot.length >= 3)
-    .map((mot) => mot.slice(0, 5));
-  const generaux = metiersGeneraux(metiers);
-  if (racines.length === 0) return generaux;
-  const score = (general: Specialite) => {
-    const cible = normaliser(motsDeLaCategorie(metiers, general));
-    return racines.filter((racine) => cible.includes(racine)).length;
-  };
-  return generaux
-    .map((specialite) => ({ specialite, points: score(specialite) }))
-    .filter(({ points }) => points > 0)
-    .sort((a, b) => b.points - a.points)
-    .map(({ specialite }) => specialite);
-}
-
-function motsDeLaCategorie(metiers: Metiers, general: Specialite): string {
-  const memeCategorie = metiers.specialites.filter((s) => s.categorieId === general.categorieId);
-  return [nomCategorie(metiers, general), ...memeCategorie.map(({ nom }) => nom)].join(' ');
-}
-
 function normaliser(texte: string): string {
   return texte
     .normalize('NFD')

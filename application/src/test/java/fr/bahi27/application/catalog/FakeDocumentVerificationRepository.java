@@ -47,6 +47,7 @@ public class FakeDocumentVerificationRepository implements DocumentVerificationR
             document.getCleStockage(),
             document.getTypeMime(),
             document.getTailleOctets(),
+            document.estAssurance(),
             document.getEnvoyeLe(),
             document.getSupprimerApres());
     documents.put(id, enregistre);

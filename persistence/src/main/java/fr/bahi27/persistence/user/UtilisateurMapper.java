@@ -21,23 +21,27 @@ final class UtilisateurMapper {
         entity.getModifieLe(),
         entity.getNbEchecsConnexion(),
         entity.getVerrouilleJusqua(),
-        entity.getEmailConfirmeLe());
+        entity.getEmailConfirmeLe(),
+        entity.getPhoto());
   }
 
   static UtilisateurEntity versEntite(Utilisateur utilisateur) {
-    return new UtilisateurEntity(
-        utilisateur.getId(),
-        utilisateur.getEmail(),
-        utilisateur.getMotDePasseHash(),
-        utilisateur.getNom(),
-        utilisateur.getPrenom(),
-        utilisateur.getTelephone(),
-        utilisateur.getRole(),
-        utilisateur.getStatut(),
-        utilisateur.getCreeLe(),
-        utilisateur.getModifieLe(),
-        utilisateur.getNbEchecsConnexion(),
-        utilisateur.getVerrouilleJusqua(),
-        utilisateur.getEmailConfirmeLe());
+    UtilisateurEntity entity =
+        new UtilisateurEntity(
+            utilisateur.getId(),
+            utilisateur.getEmail(),
+            utilisateur.getMotDePasseHash(),
+            utilisateur.getNom(),
+            utilisateur.getPrenom(),
+            utilisateur.getTelephone(),
+            utilisateur.getRole(),
+            utilisateur.getStatut(),
+            utilisateur.getCreeLe(),
+            utilisateur.getModifieLe(),
+            utilisateur.getNbEchecsConnexion(),
+            utilisateur.getVerrouilleJusqua(),
+            utilisateur.getEmailConfirmeLe());
+    entity.definirPhoto(utilisateur.getPhoto().orElse(null));
+    return entity;
   }
 }

@@ -4,6 +4,7 @@ import type { Demande, OffreRecue } from '../api/schemas';
 import { Action, ActionConfirmee } from '../composants/Action';
 import { BoiteEtape } from '../composants/BoiteEtape';
 import { Chargement, Donnees } from '../composants/Donnees';
+import { Icone } from '../composants/Icone';
 import { useMetiers } from '../composants/metiers';
 import { OffresRecues } from '../composants/OffresRecues';
 import { PageDetail } from '../composants/PageDetail';
@@ -13,9 +14,10 @@ import { etapeDemandeClient } from '../composants/prochaineEtape';
 import { resumeDemande, sousTitreDemande } from '../composants/resumeDemande';
 import { HistoriqueSimple, ResumeDetail, SectionDetail } from '../composants/SectionDetail';
 import { pageDecrite } from '../composants/sections';
+import { formaterDate } from '../format';
 import { textes } from '../textes';
 
-const { demandes: t, detail: titres } = textes;
+const { demandes: t, detail: titres, offresRecues: o } = textes;
 
 export function DemandeClient() {
   const id = useIdentifiant();
@@ -26,16 +28,60 @@ export function DemandeClient() {
     <PageDetail
       retour={pageDecrite('/demandes')}
       titre={data?.titre ?? t.detail}
-      sousTitre={data ? sousTitreDemande(data, metiers) : []}
-      statut={data?.statut}
+      sousTitre={data && data.statut !== 'PUBLIEE' ? sousTitreDemande(data, metiers) : []}
+      statut={data?.statut === 'PUBLIEE' ? undefined : data?.statut}
     >
       <Donnees requete={requete}>{(demande) => <Contenu demande={demande} />}</Donnees>
     </PageDetail>
   );
 }
 
-/** Les offres déjà reçues décident de la prochaine étape. */
+/** Publiée : les offres d'abord, la demande sur le côté. Sinon, la page de détail habituelle. */
 function Contenu({ demande }: { demande: Demande }) {
+  if (demande.statut === 'PUBLIEE') return <OffresEnPremier demande={demande} />;
+  return <Detail demande={demande} />;
+}
+
+function OffresEnPremier({ demande }: { demande: Demande }) {
+  const { enChargement, recues } = usePremieresOffres(demande);
+  if (enChargement) return <Chargement />;
+  const enAttente = recues.filter((offre) => offre.statut === 'EN_ATTENTE').length;
+  return (
+    <div className="demande-offres">
+      <section aria-labelledby="titre-offres" id="offres">
+        <h2 id="titre-offres">{enAttente > 0 ? o.reponses(enAttente) : titres.offres}</h2>
+        {enAttente > 0 && <p className="description-page">{o.choisirAide}</p>}
+        <OffresRecues demandeId={demande.id} />
+      </section>
+      <VotreDemande demande={demande} />
+    </div>
+  );
+}
+
+/** Rappel de la demande à côté des offres : texte, photos, date, ville, annulation. */
+function VotreDemande({ demande }: { demande: Demande }) {
+  return (
+    <aside className="votre-demande" aria-labelledby="titre-votre-demande">
+      <h2 id="titre-votre-demande">{o.votreDemande}</h2>
+      <PhotosDemande demande={demande} discretSiVide />
+      <p className="texte-libre">{demande.description}</p>
+      <ul className="offre-conditions">
+        <li className="avec-icone">
+          <Icone nom="calendrier" />
+          {o.vers(formaterDate(demande.dateInterventionSouhaitee))}
+        </li>
+        <li className="avec-icone">
+          <Icone nom="lieu" />
+          {`${demande.codePostal} ${demande.ville}`}
+        </li>
+      </ul>
+      <Annulation id={demande.id} libelle={o.annulerDemande} apparence="discret" />
+    </aside>
+  );
+}
+
+/** Les offres déjà reçues décident de la prochaine étape. */
+function Detail({ demande }: { demande: Demande }) {
   const metiers = useMetiers().data;
   const { enChargement, recues } = usePremieresOffres(demande);
   if (enChargement) return <Chargement />;
@@ -97,12 +143,22 @@ const Publication = ({ id }: { id: number }) => (
   <Action libelle={t.publier} action={() => publierDemande(id)} reussite={t.publiee} />
 );
 
-const Annulation = ({ id }: { id: number }) => (
+interface ProprietesAnnulation {
+  id: number;
+  libelle?: string;
+  apparence?: 'danger' | 'discret';
+}
+
+const Annulation = ({
+  id,
+  libelle = t.annulerAction,
+  apparence = 'danger',
+}: ProprietesAnnulation) => (
   <ActionConfirmee
-    libelle={t.annulerAction}
+    libelle={libelle}
     titre={t.annulerTitre}
     texte={t.annulerConfirmation}
-    apparence="danger"
+    apparence={apparence}
     action={() => annulerDemande(id)}
     reussite={t.annulee}
   />

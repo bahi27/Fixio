@@ -29,6 +29,9 @@ public class NotificationEntity {
   @Column(name = "cible_id", nullable = false)
   private Long cibleId;
 
+  @Column(name = "objet_id")
+  private Long objetId;
+
   @Column(name = "cree_le", nullable = false)
   private Instant creeLe;
 
@@ -44,12 +47,14 @@ public class NotificationEntity {
       Long utilisateurId,
       TypeNotification type,
       Long cibleId,
+      Long objetId,
       Instant creeLe,
       Instant lueLe) {
     this.id = id;
     this.utilisateurId = utilisateurId;
     this.type = type;
     this.cibleId = cibleId;
+    this.objetId = objetId;
     this.creeLe = creeLe;
     this.lueLe = lueLe;
   }
@@ -68,6 +73,10 @@ public class NotificationEntity {
 
   public Long getCibleId() {
     return cibleId;
+  }
+
+  public Long getObjetId() {
+    return objetId;
   }
 
   public Instant getCreeLe() {

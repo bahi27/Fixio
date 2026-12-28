@@ -11,7 +11,7 @@ export const formaterNote = (note: number) =>
 export function Note({ moyenne, nombre }: { moyenne: number; nombre: number }) {
   if (nombre === 0) return <span className="note discret">{t.aucun}</span>;
   return (
-    <span className="note" aria-label={t.note(formaterNote(moyenne), nombre)}>
+    <span className="note" role="img" aria-label={t.note(formaterNote(moyenne), nombre)}>
       <Icone nom="etoile" />
       <strong aria-hidden="true">{formaterNote(moyenne)}</strong>
       <span aria-hidden="true">({nombre})</span>

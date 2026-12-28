@@ -6,7 +6,6 @@ const JOUR = 24 * 60 * MINUTE;
 const prix = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
 const jour = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
 const jourEtHeure = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
-const decimal = new Intl.NumberFormat('fr-FR');
 
 const prixRond = new Intl.NumberFormat('fr-FR', {
   style: 'currency',
@@ -28,7 +27,65 @@ export function formaterBudget(minimum: number | null, maximum: number | null, s
 export const formaterDateCourte = (iso: string) => jourCourt.format(new Date(iso));
 export const formaterDate = (iso: string) => jour.format(new Date(iso));
 export const formaterDateHeure = (iso: string) => jourEtHeure.format(new Date(iso));
-export const formaterDuree = (heures: number) => `${decimal.format(heures)} h`;
+const heure = new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', minute: '2-digit' });
+const jourSemaine = new Intl.DateTimeFormat('fr-FR', { weekday: 'long' });
+const jourSemaineCourt = new Intl.DateTimeFormat('fr-FR', { weekday: 'short' });
+const moisLong = new Intl.DateTimeFormat('fr-FR', { month: 'long' });
+const jourEtMois = new Intl.DateTimeFormat('fr-FR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
+
+/** « 11 h » ou « 11 h 30 », comme on le dit. */
+export function formaterHeure(iso: string): string {
+  const [heures, minutes] = heure.format(new Date(iso)).split(':');
+  return minutes === '00' ? `${Number(heures)} h` : `${Number(heures)} h ${minutes}`;
+}
+
+/** « Vendredi 8 janvier » */
+export const formaterJour = (iso: string) => majuscule(jourEtMois.format(new Date(iso)));
+
+/** Les trois morceaux de la pastille d'un rendez-vous : « VEN. », « 8 », « janvier ». */
+export const morceauxDate = (iso: string) => {
+  const quand = new Date(iso);
+  return {
+    jourSemaine: jourSemaineCourt.format(quand).toUpperCase(),
+    jour: String(quand.getDate()),
+    mois: moisLong.format(quand),
+  };
+};
+
+/** « aujourd'hui », « hier », « dimanche » dans la semaine, puis « le 8 janv. ». */
+export function formaterJourRelatif(iso: string, maintenant = new Date()): string {
+  const ecart = Math.round((debutDuJour(maintenant) - debutDuJour(new Date(iso))) / JOUR);
+  if (ecart <= 0) return 'aujourd’hui';
+  if (ecart === 1) return 'hier';
+  if (ecart < 7) return jourSemaine.format(new Date(iso));
+  return `le ${formaterDateCourte(iso)}`;
+}
+
+/** « aujourd'hui », « demain », « vendredi » dans la semaine, puis « le 8 janv. ». */
+export function formaterJourAVenir(iso: string, maintenant = new Date()): string {
+  const ecart = Math.round((debutDuJour(new Date(iso)) - debutDuJour(maintenant)) / JOUR);
+  if (ecart === 0) return 'aujourd’hui';
+  if (ecart === 1) return 'demain';
+  if (ecart > 1 && ecart < 7) return jourSemaine.format(new Date(iso));
+  return `le ${formaterDateCourte(iso)}`;
+}
+
+const debutDuJour = (quand: Date) =>
+  new Date(quand.getFullYear(), quand.getMonth(), quand.getDate()).getTime();
+
+const majuscule = (texte: string) => texte.charAt(0).toUpperCase() + texte.slice(1);
+
+/** 1.5 → « 1 h 30 », 0.5 → « 30 min ». */
+export function formaterDuree(heures: number): string {
+  const minutes = Math.round(heures * 60);
+  const reste = minutes % 60;
+  if (minutes < 60) return `${minutes} min`;
+  return `${Math.floor(minutes / 60)} h${reste ? ` ${String(reste).padStart(2, '0')}` : ''}`;
+}
 
 /** « 1 250,50 » → 125050. Calcul sur les chiffres, sans arrondi de nombre à virgule. */
 export function lireEuros(texte: string): number | null {

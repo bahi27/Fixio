@@ -33,22 +33,29 @@ export function Action({ libelle, nomComplet, apparence, large, action, reussite
 /** Bouton qui demande confirmation dans une fenêtre, avec ce que l'action entraîne. */
 export function ActionConfirmee(proprietes: Proprietes & { titre: string; texte: string }) {
   const { libelle, nomComplet, apparence, large } = proprietes;
-  const fenetre = useRef<HTMLDialogElement>(null);
+  const { ouvrir, fenetre } = useFenetreConfirmation(proprietes);
   return (
     <div>
-      <Bouton
-        apparence={apparence}
-        large={large}
-        aria-label={nomComplet}
-        onClick={() => fenetre.current?.showModal()}
-      >
+      <Bouton apparence={apparence} large={large} aria-label={nomComplet} onClick={ouvrir}>
         {libelle}
       </Bouton>
-      <dialog ref={fenetre} aria-label={proprietes.titre}>
-        <Confirmation {...proprietes} fermer={() => fenetre.current?.close()} />
-      </dialog>
+      {fenetre}
     </div>
   );
+}
+
+/** La fenêtre seule, pour qu'une entrée de menu puisse l'ouvrir : elle reste hors du menu caché. */
+export function useFenetreConfirmation(
+  proprietes: Proprietes & { titre: string; texte: string },
+  apresFermeture?: () => void,
+) {
+  const element = useRef<HTMLDialogElement>(null);
+  const fenetre = (
+    <dialog ref={element} aria-label={proprietes.titre} onClose={apresFermeture}>
+      <Confirmation {...proprietes} fermer={() => element.current?.close()} />
+    </dialog>
+  );
+  return { ouvrir: () => element.current?.showModal(), fenetre };
 }
 
 interface Contenu extends Proprietes {

@@ -17,6 +17,7 @@ import fr.bahi27.persistence.common.TransactionSpring;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -85,6 +86,22 @@ class OffreRepositoryJpaTest {
     assertThat(repository.trouverParDemande(demandeId))
         .extracting(Offre::getId)
         .containsExactly(premiere, seconde);
+  }
+
+  @Test
+  void lesOffresDePlusieursDemandesEtPlusieursIdsSontLuesDUnCoup() {
+    Long autreDemande = creerDemande();
+    Long premiere = repository.sauvegarder(offre(demandeId, artisanId)).getId();
+    Long seconde = repository.sauvegarder(offre(autreDemande, artisanId)).getId();
+    repository.sauvegarder(offre(creerDemande(), artisanId));
+
+    assertThat(repository.trouverParDemandes(List.of(demandeId, autreDemande)))
+        .extracting(Offre::getId)
+        .containsExactly(premiere, seconde);
+    assertThat(repository.trouverParIds(List.of(seconde)))
+        .extracting(Offre::getId)
+        .containsExactly(seconde);
+    assertThat(repository.trouverParDemandes(List.of())).isEmpty();
   }
 
   @Test

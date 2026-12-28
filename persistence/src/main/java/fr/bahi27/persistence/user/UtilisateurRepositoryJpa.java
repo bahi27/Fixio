@@ -11,6 +11,7 @@ import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
@@ -30,6 +31,16 @@ public class UtilisateurRepositoryJpa implements UtilisateurRepository {
   @Override
   public Optional<Utilisateur> trouverParId(Long id) {
     return springData.findById(id).map(UtilisateurMapper::versDomaine);
+  }
+
+  @Override
+  public List<Utilisateur> trouverParIds(Collection<Long> ids) {
+    return springData.findAllById(ids).stream().map(UtilisateurMapper::versDomaine).toList();
+  }
+
+  @Override
+  public boolean existePhoto(String cleStockage) {
+    return springData.existsByPhotoCle(cleStockage);
   }
 
   @Override

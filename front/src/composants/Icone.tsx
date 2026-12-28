@@ -58,6 +58,10 @@ const TRACES = {
   telephone: [
     'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',
   ],
+  maison: ['M3 11l9-7 9 7', 'M5 9.5V20h14V9.5', 'M10 20v-6h4v6'],
+  retour: ['M19 12H5M11 6l-6 6 6 6'],
+  chevron: ['M9 6l6 6-6 6'],
+  points: [cercle(5, 12, 1), cercle(12, 12, 1), cercle(19, 12, 1)],
 } satisfies Record<string, string[]>;
 
 export type NomIcone = keyof typeof TRACES;

@@ -1,6 +1,8 @@
 package fr.bahi27.web.mission;
 
 import fr.bahi27.application.mission.MissionClientService;
+import fr.bahi27.application.mission.MissionPourClient;
+import fr.bahi27.application.mission.PhotosMissionService;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.mission.StatutMission;
 import fr.bahi27.web.common.PageReponse;
@@ -22,9 +24,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class MissionClientController {
 
   private final MissionClientService missionClientService;
+  private final PhotosMissionService photos;
 
-  public MissionClientController(MissionClientService missionClientService) {
+  public MissionClientController(
+      MissionClientService missionClientService, PhotosMissionService photos) {
     this.missionClientService = missionClientService;
+    this.photos = photos;
   }
 
   @GetMapping
@@ -43,8 +48,9 @@ public class MissionClientController {
   @GetMapping("/{missionId}")
   public MissionClientDetailReponse consulter(
       HttpServletRequest requete, @PathVariable Long missionId) {
+    MissionPourClient detail = missionClientService.consulterSienne(clientId(requete), missionId);
     return MissionClientDetailReponse.depuis(
-        missionClientService.consulterSienne(clientId(requete), missionId));
+        detail, photos.versionDeLArtisan(detail.mission()).orElse(null));
   }
 
   @PostMapping("/{missionId}/annulation")

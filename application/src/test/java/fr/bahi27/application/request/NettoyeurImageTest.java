@@ -37,6 +37,24 @@ class NettoyeurImageTest {
     assertFalse(estRouge(image, 56, 16));
   }
 
+  @Test
+  void reduire_ramene_le_plus_grand_cote_a_la_limite_sans_agrandir_une_petite_image()
+      throws IOException {
+    byte[] grande = ImagesDeTest.encoder(ImagesDeTest.rougeEtBleu(2000, 1000), "jpg");
+    byte[] petite = ImagesDeTest.encoder(ImagesDeTest.rougeEtBleu(64, 32), "png");
+
+    BufferedImage reduite =
+        ImagesDeTest.decoder(NettoyeurImage.reduire(grande, FormatImage.JPEG, 512));
+    BufferedImage gardee =
+        ImagesDeTest.decoder(NettoyeurImage.reduire(petite, FormatImage.PNG, 512));
+
+    assertEquals(512, reduite.getWidth());
+    assertEquals(256, reduite.getHeight());
+    assertTrue(estRouge(reduite, 60, 128));
+    assertFalse(estRouge(reduite, 450, 128));
+    assertEquals(64, gardee.getWidth());
+  }
+
   /** Rouge a gauche, bleu a droite : la position du rouge apres nettoyage donne le sens. */
   @Test
   void les_huit_orientations_sont_appliquees_avant_d_etre_effacees() throws IOException {

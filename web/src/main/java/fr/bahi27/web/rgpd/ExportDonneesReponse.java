@@ -32,7 +32,7 @@ public record ExportDonneesReponse(
   public static ExportDonneesReponse depuis(DonneesPersonnelles donnees, Instant maintenant) {
     return new ExportDonneesReponse(
         maintenant,
-        Compte.depuis(donnees.compte()),
+        Compte.depuis(donnees.compte(), donnees.photo()),
         donnees.adresses().stream().map(AdresseExportee::depuis).toList(),
         donnees.profilArtisan().map(ProfilExporte::depuis).orElse(null),
         donnees.demandes().stream().map(DemandeExportee::depuis).toList(),
@@ -90,8 +90,9 @@ public record ExportDonneesReponse(
       String role,
       String statut,
       Instant emailConfirmeLe,
-      Instant creeLe) {
-    static Compte depuis(Utilisateur u) {
+      Instant creeLe,
+      String photo) {
+    static Compte depuis(Utilisateur u, String photo) {
       return new Compte(
           u.getEmail(),
           u.getNom(),
@@ -100,7 +101,8 @@ public record ExportDonneesReponse(
           u.getRole().name(),
           u.getStatut().name(),
           u.getEmailConfirmeLe(),
-          u.getCreeLe());
+          u.getCreeLe(),
+          photo);
     }
   }
 

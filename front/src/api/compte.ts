@@ -50,10 +50,11 @@ export const inscrire = (corps: Inscription) =>
 export const lireAdresses = () =>
   appeler('GET', '/api/utilisateurs/moi/adresses', { schema: z.array(schemaAdresse) });
 
-export const creerAdresse = (adresse: NouvelleAdresse) =>
+/** Par défaut, celle qu'on propose en premier pour une nouvelle demande. */
+export const creerAdresse = (adresse: NouvelleAdresse, parDefaut = false) =>
   appeler('POST', '/api/utilisateurs/moi/adresses', {
     schema: schemaAdresse,
-    corps: { ...adresse, pays: 'France', parDefaut: false },
+    corps: { ...adresse, pays: 'France', parDefaut },
   });
 
 /** Réponse 202 sans contenu. */
@@ -97,3 +98,31 @@ export async function supprimerCompte(motDePasse: string): Promise<void> {
 
 /** Téléchargé par un simple lien : le cookie de session part avec la requête. */
 export const CHEMIN_EXPORT = '/api/utilisateurs/moi/export';
+
+/** Nom, prénom et téléphone ; l'adresse e-mail envoyée reste celle du compte. */
+export const modifierIdentite = (
+  identite: Pick<Utilisateur, 'email' | 'nom' | 'prenom' | 'telephone'>,
+) => appeler('PUT', '/api/utilisateurs/moi', { schema: schemaUtilisateur, corps: identite });
+
+const PHOTO = '/api/utilisateurs/moi/photo';
+
+export function envoyerPhotoProfil(fichier: File) {
+  const corps = new FormData();
+  corps.append('fichier', fichier);
+  return appeler('POST', PHOTO, { schema: schemaUtilisateur, corps });
+}
+
+export const retirerPhotoProfil = () => appeler('DELETE', PHOTO, { schema: rien });
+
+/** 202 : l'adresse du compte ne change qu'au clic sur le lien envoyé à la nouvelle. */
+export const changerEmail = (email: string, motDePasse: string) =>
+  appeler('POST', '/api/utilisateurs/moi/email', { schema: accepte, corps: { email, motDePasse } });
+
+/** Le serveur ferme toutes les sessions, celle-ci comprise. */
+export async function changerMotDePasse(ancienMotDePasse: string, nouveauMotDePasse: string) {
+  await appeler('PUT', '/api/utilisateurs/moi/mot-de-passe', {
+    schema: rien,
+    corps: { ancienMotDePasse, nouveauMotDePasse },
+  });
+  oublierJetonCsrf();
+}

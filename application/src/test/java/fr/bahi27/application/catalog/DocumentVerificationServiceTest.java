@@ -124,6 +124,31 @@ class DocumentVerificationServiceTest {
   }
 
   @Test
+  void l_attestation_d_assurance_s_envoie_apres_la_decision_et_remplace_l_ancienne() {
+    profils.marquerVerifie(profilId);
+    service.envoyerAssurance(ACTEUR, "2026.pdf", PDF);
+
+    DocumentVerification nouvelle = service.envoyerAssurance(ACTEUR, "2027.pdf", PDF);
+
+    assertEquals(
+        java.util.List.of(nouvelle.getId()),
+        service.lister(ARTISAN).stream().map(DocumentVerification::getId).toList());
+    assertTrue(nouvelle.estAssurance());
+    assertEquals(1, stockage.nombreFichiers());
+  }
+
+  @Test
+  void une_attestation_refusee_laisse_l_ancienne_en_place() {
+    service.envoyerAssurance(ACTEUR, "2026.pdf", PDF);
+    antivirus.infecter();
+
+    assertThrows(
+        RegleMetierException.class, () -> service.envoyerAssurance(ACTEUR, "2027.pdf", PDF));
+
+    assertEquals("2026.pdf", service.lister(ARTISAN).getFirst().getNomFichier());
+  }
+
+  @Test
   void sans_profil_aucun_document() {
     Acteur inconnu = new Acteur(404L, null);
 

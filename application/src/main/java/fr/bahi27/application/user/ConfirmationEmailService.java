@@ -12,11 +12,15 @@ import fr.bahi27.domain.user.Utilisateur;
 import fr.bahi27.domain.user.UtilisateurRepository;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.Set;
 
 /** Confirmation de l'adresse email : lien envoye a l'inscription ou sur demande, valable 48 h. */
 public class ConfirmationEmailService {
 
   static final String SUJET = "Confirmez votre adresse e-mail";
+
+  private static final Set<UsageJeton> USAGES =
+      Set.of(UsageJeton.CONFIRMATION_EMAIL, UsageJeton.CHANGEMENT_EMAIL);
 
   private final UtilisateurRepository utilisateurRepository;
   private final EmissionJetonCourriel emission;
@@ -60,18 +64,31 @@ public class ConfirmationEmailService {
         + "\n\nSi vous n'êtes pas à l'origine de cette inscription, ignorez ce message.\n";
   }
 
+  /** Confirme l'adresse d'inscription, ou bascule sur la nouvelle adresse demandee. */
   public void confirmer(String jeton) {
     transaction.executer(
         () -> {
           Instant maintenant = Instant.now();
-          JetonCourriel consomme =
-              emission.consommer(jeton, UsageJeton.CONFIRMATION_EMAIL, maintenant);
+          JetonCourriel consomme = emission.consommerParmi(jeton, USAGES, maintenant);
           Utilisateur utilisateur =
               utilisateurRepository
                   .trouverParId(consomme.getUtilisateurId())
                   .orElseThrow(() -> new RegleMetierException(JetonCourriel.LIEN_INVALIDE));
+          basculerSiDemande(utilisateur, consomme);
           utilisateur.confirmerEmail(maintenant);
           return utilisateurRepository.sauvegarder(utilisateur);
         });
+  }
+
+  /** L'adresse a pu etre prise par un autre compte depuis la demande : on refuse alors. */
+  private void basculerSiDemande(Utilisateur utilisateur, JetonCourriel consomme) {
+    if (consomme.getUsage() != UsageJeton.CHANGEMENT_EMAIL) {
+      return;
+    }
+    String cible = consomme.getEmailCible();
+    if (utilisateurRepository.trouverParEmail(cible).isPresent()) {
+      throw new RegleMetierException(ChangementEmailService.ADRESSE_PRISE);
+    }
+    utilisateur.changerEmail(cible);
   }
 }

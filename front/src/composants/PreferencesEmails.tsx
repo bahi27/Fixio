@@ -7,6 +7,7 @@ import { useAnnoncer } from './annonce';
 import { Donnees } from './Donnees';
 import { Formulaire } from './Formulaire';
 import { useFormulaire } from './useFormulaire';
+import { useSectionVisee } from './useSectionVisee';
 
 const { monCompte: t } = textes;
 
@@ -26,8 +27,10 @@ const CASES: [keyof Preferences, string][] = [
 export function PreferencesEmails() {
   const requete = useQuery({ queryKey: ['preferences'], queryFn: lirePreferences });
   return (
-    <section aria-labelledby="titre-emails">
-      <h2 id="titre-emails">{t.emailsTitre}</h2>
+    <section id="emails" aria-labelledby="titre-emails" className="carte">
+      <h2 id="titre-emails" ref={useSectionVisee('emails')} tabIndex={-1}>
+        {t.emailsTitre}
+      </h2>
       <p>{t.emailsAide}</p>
       <Donnees requete={requete}>{(lues) => <Choix preferences={lues} />}</Donnees>
     </section>

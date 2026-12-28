@@ -41,7 +41,6 @@ import { PageEnErreur } from './pages/PageEnErreur';
 import { PageIntrouvable } from './pages/PageIntrouvable';
 import { Cgu, Confidentialite, Contact, MentionsLegales } from './pages/PagesLegales';
 import { ProfilArtisan } from './pages/ProfilArtisan';
-import { Recherche } from './pages/Recherche';
 import { Securite } from './pages/Securite';
 import { Reinitialisation } from './pages/Reinitialisation';
 
@@ -109,7 +108,6 @@ export const routes: RouteObject[] = [
       { path: '/', element: <Accueil /> },
       { path: '/connexion', element: <Connexion /> },
       { path: '/inscription', element: <Inscription /> },
-      { path: '/recherche', element: <Recherche /> },
       ...publiques,
       { element: <Garde role={['CLIENT', 'ARTISAN']} />, children: compte },
       { element: <Garde role="CLIENT" />, children: client },

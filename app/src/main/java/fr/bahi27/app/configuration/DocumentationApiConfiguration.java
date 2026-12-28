@@ -25,7 +25,11 @@ public class DocumentationApiConfiguration {
           "/api/auth/inscription",
           PathItem::getPost,
           "Creer un compte CLIENT ou ARTISAN",
-          Map.of("201", "Compte cree", "400", "Donnees invalides ou email deja utilise"));
+          Map.of(
+              "201",
+              "Compte cree",
+              "400",
+              "Donnees invalides, email deja utilise ou artisan sans telephone"));
       documenter(
           openApi,
           "/api/auth/connexion",

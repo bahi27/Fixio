@@ -2,6 +2,7 @@ package fr.bahi27.persistence.notification;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.notification.CategorieNotification;
@@ -97,6 +98,22 @@ class NotificationRepositoryJpaTest {
     assertThat(modifiees.accepteCourriel(CategorieNotification.OFFRES)).isFalse();
     assertThat(modifiees.accepteCourriel(CategorieNotification.MESSAGES)).isTrue();
     assertThat(modifiees.getModifieLe()).isEqualTo(MAINTENANT.plusSeconds(1));
+  }
+
+  @Test
+  void lObjetEstGardeEtSaSuppressionEmporteSesNotificationsSeulement() {
+    TypeNotification message = TypeNotification.NOUVEAU_MESSAGE;
+    notifications.sauvegarder(Notification.nouvelle(moi, message, 7L, 40L, MAINTENANT));
+    notifications.sauvegarder(Notification.nouvelle(moi, message, 7L, 41L, MAINTENANT));
+    notifications.sauvegarder(
+        Notification.nouvelle(moi, TypeNotification.NOUVELLE_OFFRE, 5L, 40L, MAINTENANT));
+
+    notifications.supprimerParObjet(message, 40L);
+
+    assertThat(notifications.trouverParUtilisateur(moi, new PageRequete(0, 20)).elements())
+        .extracting(Notification::getType, Notification::getObjetId)
+        .containsExactlyInAnyOrder(
+            tuple(message, 41L), tuple(TypeNotification.NOUVELLE_OFFRE, 40L));
   }
 
   @Test

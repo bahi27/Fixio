@@ -9,6 +9,7 @@ import fr.bahi27.domain.request.FiltreDemandes;
 import fr.bahi27.domain.request.StatutDemande;
 import fr.bahi27.persistence.common.FiltresJpa;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -34,6 +35,11 @@ public class DemandeRepositoryJpa implements DemandeRepository {
   @Override
   public Optional<Demande> trouverParId(Long id) {
     return springData.findById(id).map(DemandeMapper::versDomaine);
+  }
+
+  @Override
+  public List<Demande> trouverParIds(Collection<Long> ids) {
+    return springData.findAllById(ids).stream().map(DemandeMapper::versDomaine).toList();
   }
 
   @Override

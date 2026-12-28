@@ -120,6 +120,17 @@ class DemandeRepositoryJpaTest {
   }
 
   @Test
+  void plusieursDemandesSontLuesDUnCoupParLeurIdentifiant() {
+    Long premiere = repository.sauvegarder(demande(clientId, specialiteId, MAINTENANT)).getId();
+    Long seconde = repository.sauvegarder(demande(clientId, specialiteId, MAINTENANT)).getId();
+    repository.sauvegarder(demande(clientId, specialiteId, MAINTENANT));
+
+    assertThat(repository.trouverParIds(List.of(premiere, seconde)))
+        .extracting(Demande::getId)
+        .containsExactlyInAnyOrder(premiere, seconde);
+  }
+
+  @Test
   void lesDemandesDUnClientSontPagineesDesPlusRecentesAuxPlusAnciennes() {
     Long autreClient = donnees.creerUtilisateur("CLIENT");
     repository.sauvegarder(demande(clientId, specialiteId, MAINTENANT));

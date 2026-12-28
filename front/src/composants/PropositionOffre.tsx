@@ -1,10 +1,12 @@
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { proposerOffre } from '../api/artisan';
+import { useSession } from '../auth/session';
 import { jourDans } from '../format';
 import { euros, heures, texteFacultatif, validiteOffre } from '../regles';
 import { textes } from '../textes';
 import { ActionFormulaire } from './ActionFormulaire';
+import { AjoutTelephone } from './AjoutTelephone';
 import { useAnnoncer } from './annonce';
 import { Champ, ChampLong } from './Champ';
 import { Formulaire } from './Formulaire';
@@ -24,6 +26,8 @@ const schema = z.object({
 
 /** Bouton qui ouvre le formulaire de l'offre, puis sa page une fois envoyée. */
 export function PropositionOffre({ demandeId }: { demandeId: number }) {
+  const { data: utilisateur } = useSession();
+  if (utilisateur && !utilisateur.telephone) return <AjoutTelephone utilisateur={utilisateur} />;
   return (
     <ActionFormulaire libelle={t.offreTitre} titre={t.offreTitre}>
       {() => <Saisie demandeId={demandeId} />}

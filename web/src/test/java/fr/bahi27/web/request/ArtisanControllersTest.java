@@ -10,6 +10,7 @@ import fr.bahi27.application.request.DemandeCommand;
 import fr.bahi27.application.request.DemandeService;
 import fr.bahi27.application.request.OffreArtisanService;
 import fr.bahi27.application.request.OffreClientService;
+import fr.bahi27.application.request.PhotosArtisansService;
 import fr.bahi27.application.request.PieceJointeService;
 import fr.bahi27.application.user.AdresseService;
 import fr.bahi27.domain.catalog.MoyenPaiement;
@@ -96,7 +97,8 @@ class ArtisanControllersTest {
                 NotificationsMuettes.pour(utilisateurs, profils)));
     offreClientController =
         new OffreClientController(
-            new OffreClientService(demandeService, demandes, offres, profilService, transaction));
+            new OffreClientService(demandeService, demandes, offres, profilService, transaction),
+            new PhotosArtisansService(null, profils, utilisateurs, null));
     requeteClient = requetePour(client);
     requeteArtisan = requetePour(artisan);
     requeteArtisanNonVerifie = requetePour(nonVerifie);

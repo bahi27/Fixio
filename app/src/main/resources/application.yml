@@ -113,6 +113,10 @@ bahi27:
   stockage:
     # Dossier des pieces jointes, jamais servi directement (telechargement par l'API seulement).
     dossier: ${BAHI27_STOCKAGE_DOSSIER}
+  profil:
+    photos:
+      # Photos de profil : sous-dossier prive du stockage, lues seulement par l'API et selon les droits.
+      dossier: ${bahi27.stockage.dossier}/photos-profil
   verification:
     documents:
       # Documents des artisans (Kbis, identite) : sous-dossier prive du stockage, jamais servi

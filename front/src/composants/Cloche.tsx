@@ -6,7 +6,7 @@ import { Icone } from './Icone';
 
 const { navigation } = textes;
 
-/** Lien vers les notifications, avec le nombre de non lues ; relu chaque minute. */
+/** Lien vers les notifications ; un point signale les non lues. Relu chaque minute. */
 export function Cloche() {
   const { data } = useQuery({
     queryKey: ['notifications-non-lues'],
@@ -15,22 +15,13 @@ export function Cloche() {
   });
   const nombre = data?.nombre ?? 0;
   return (
-    <NavLink to="/notifications" className="lien-menu cloche">
+    <NavLink to="/notifications" className="cloche">
       <Icone nom="cloche" />
-      <span className="cloche-libelle">
+      <span className="visuellement-cache">
         {navigation.notifications}
-        {nombre > 0 && <span className="visuellement-cache">{navigation.nonLues(nombre)}</span>}
+        {nombre > 0 && navigation.nonLues(nombre)}
       </span>
-      <Pastille nombre={nombre} />
+      {nombre > 0 && <span className="cloche-point" aria-hidden="true" />}
     </NavLink>
-  );
-}
-
-function Pastille({ nombre }: { nombre: number }) {
-  if (nombre === 0) return null;
-  return (
-    <span className="pastille" aria-hidden="true">
-      {nombre > 99 ? '99+' : nombre}
-    </span>
   );
 }

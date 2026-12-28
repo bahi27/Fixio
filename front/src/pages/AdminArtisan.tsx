@@ -129,10 +129,10 @@ function LiensDocuments({ profilId, documents }: Liens) {
   if (documents.length === 0) return <EtatVide texte={t.sansDocument} />;
   return (
     <ul className="liste-documents">
-      {documents.map(({ id, nomFichier }) => (
+      {documents.map(({ id, nomFichier, assurance }) => (
         <li key={id}>
           <a href={cheminDocument(profilId, id)} download aria-label={t.telecharger(nomFichier)}>
-            {nomFichier}
+            {assurance ? t.attestation(nomFichier) : nomFichier}
           </a>
         </li>
       ))}

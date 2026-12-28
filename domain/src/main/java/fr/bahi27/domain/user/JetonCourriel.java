@@ -18,12 +18,34 @@ public class JetonCourriel {
   private final String empreinte;
   private final Instant creeLe;
   private final Instant expireLe;
+  private final String emailCible;
   private Instant utiliseLe;
 
   public static JetonCourriel nouveau(
       Long utilisateurId, UsageJeton usage, String empreinte, Instant maintenant) {
     return new JetonCourriel(
         null, utilisateurId, usage, empreinte, maintenant, maintenant.plus(usage.validite()), null);
+  }
+
+  /** Le lien part a la nouvelle adresse ; elle ne remplace l'ancienne qu'une fois le lien suivi. */
+  public static JetonCourriel pourNouvelEmail(
+      Long utilisateurId, String emailCible, String empreinte, Instant maintenant) {
+    UsageJeton usage = UsageJeton.CHANGEMENT_EMAIL;
+    Instant expire = maintenant.plus(usage.validite());
+    return new JetonCourriel(
+        null, utilisateurId, usage, empreinte, maintenant, expire, null, emailCible);
+  }
+
+  /** Reconstitue un jeton sans adresse cible. */
+  public JetonCourriel(
+      Long id,
+      Long utilisateurId,
+      UsageJeton usage,
+      String empreinte,
+      Instant creeLe,
+      Instant expireLe,
+      Instant utiliseLe) {
+    this(id, utilisateurId, usage, empreinte, creeLe, expireLe, utiliseLe, null);
   }
 
   /** Reconstitue un jeton deja enregistre. */
@@ -34,7 +56,8 @@ public class JetonCourriel {
       String empreinte,
       Instant creeLe,
       Instant expireLe,
-      Instant utiliseLe) {
+      Instant utiliseLe,
+      String emailCible) {
     if (utilisateurId == null || usage == null || empreinte == null || empreinte.isBlank()) {
       throw new RegleMetierException(
           "Un jeton de courriel exige un compte, un usage et une empreinte");
@@ -46,6 +69,7 @@ public class JetonCourriel {
     this.creeLe = creeLe;
     this.expireLe = expireLe;
     this.utiliseLe = utiliseLe;
+    this.emailCible = emailCible;
   }
 
   /** Consomme le jeton pour cet usage, ou refuse avec le meme message dans tous les cas. */
@@ -82,5 +106,10 @@ public class JetonCourriel {
 
   public Instant getUtiliseLe() {
     return utiliseLe;
+  }
+
+  /** Nouvelle adresse demandee, pour un changement d'e-mail seulement. */
+  public String getEmailCible() {
+    return emailCible;
   }
 }

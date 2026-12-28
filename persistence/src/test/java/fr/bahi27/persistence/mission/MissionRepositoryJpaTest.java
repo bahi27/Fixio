@@ -15,6 +15,7 @@ import fr.bahi27.persistence.PersistenceTestConfiguration;
 import fr.bahi27.persistence.common.TransactionSpring;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -155,6 +156,29 @@ class MissionRepositoryJpaTest {
                 jdbcTemplate.update(
                     "UPDATE mission SET motif_annulation = 'x' WHERE id = ?", mission.getId()))
         .isInstanceOf(DataIntegrityViolationException.class);
+  }
+
+  @Test
+  void lesMissionsDePlusieursOffresSontLuesDUnCoup() {
+    Long premiereOffre = offres.creerOffre(client, artisan);
+    Long secondeOffre = offres.creerOffre(client, artisan);
+    Long sansMission = offres.creerOffre(client, artisan);
+    repository.sauvegarder(mission(premiereOffre));
+    repository.sauvegarder(mission(secondeOffre));
+
+    assertThat(repository.trouverParOffres(List.of(premiereOffre, secondeOffre, sansMission)))
+        .extracting(Mission::getOffreId)
+        .containsExactlyInAnyOrder(premiereOffre, secondeOffre);
+  }
+
+  @Test
+  void plusieursMissionsSontLuesDUnCoupParLeurIdentifiant() {
+    Mission premiere = repository.sauvegarder(mission(offres.creerOffre(client, artisan)));
+    Mission seconde = repository.sauvegarder(mission(offres.creerOffre(client, artisan)));
+
+    assertThat(repository.trouverParIds(List.of(premiere.getId(), seconde.getId(), -1L)))
+        .extracting(Mission::getId)
+        .containsExactlyInAnyOrder(premiere.getId(), seconde.getId());
   }
 
   @Test

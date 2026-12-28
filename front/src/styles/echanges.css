@@ -4,7 +4,6 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  margin-left: var(--espace-1);
   font-size: var(--taille-petit);
   color: var(--couleur-texte-secondaire);
 }
@@ -26,26 +25,6 @@
   color: var(--couleur-bordure-champ);
 }
 
-.cloche {
-  position: relative;
-}
-
-/* Posée sur la cloche, pour ne pas agrandir l'en-tête. */
-.pastille {
-  position: absolute;
-  top: 0;
-  left: calc(50% + 0.25rem);
-  min-width: 1.4rem;
-  padding: 0 0.35rem;
-  border-radius: var(--rayon-pilule);
-  background: var(--couleur-marque);
-  color: var(--couleur-surface);
-  font-size: 0.75rem;
-  font-weight: 700;
-  line-height: 1.4rem;
-  text-align: center;
-}
-
 .pastille-texte {
   display: inline-block;
   padding: 0 var(--espace-1);
@@ -56,45 +35,78 @@
   font-weight: 600;
 }
 
-.notification {
-  padding: var(--espace-2);
+/* Notifications : rangées par jour, une ligne cliquable par événement, un point si non lue. */
+
+.groupe-liste h2 {
+  margin: var(--espace-3) 0 var(--espace-1);
+  font-size: var(--taille-texte);
+}
+
+.groupe-liste .pile {
+  gap: 0;
+  overflow: hidden;
   border: 1px solid var(--couleur-bordure);
   border-radius: var(--rayon-grand);
   background: var(--couleur-surface);
 }
 
+.groupe-liste .pile > li {
+  margin: 0;
+  border-radius: 0;
+}
+
+.groupe-liste .pile > li + li {
+  border-top: 1px solid var(--couleur-bordure);
+}
+
+.notification {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4rem;
+  padding: 0.75rem var(--espace-2);
+  color: inherit;
+  text-decoration: none;
+}
+
+.notification:hover {
+  background: var(--couleur-fond);
+}
+
 .notification.non-lue {
-  border-left: 4px solid var(--couleur-marque);
-}
-
-.fil-messages {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espace-1);
-  margin: 0 0 var(--espace-2);
-  padding: 0;
-  list-style: none;
-}
-
-.message {
-  max-width: 85%;
-  padding: var(--espace-1) var(--espace-2);
-  border-radius: var(--rayon-grand);
-  background: var(--couleur-surface);
-}
-
-.message-moi {
-  align-self: flex-end;
   background: var(--couleur-teinte);
 }
 
-.message p {
-  margin: 0.25rem 0;
+.notification-texte {
+  display: grid;
+  gap: 0.125rem;
 }
 
-.message-entete {
+.notification-texte .discret {
+  overflow-wrap: anywhere;
+}
+
+.notification time {
   font-size: var(--taille-petit);
   color: var(--couleur-texte-secondaire);
+}
+
+.notification-icone {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--couleur-teinte);
+  color: var(--couleur-marque);
+}
+
+.point-non-lu {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--couleur-marque);
 }
 
 .cases {

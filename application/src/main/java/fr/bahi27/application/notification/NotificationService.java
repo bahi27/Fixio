@@ -47,8 +47,9 @@ public class NotificationService {
     this.liens = liens;
   }
 
-  public void nouvelleOffre(Long clientId, Long demandeId) {
-    notifier(clientId, TypeNotification.NOUVELLE_OFFRE, demandeId);
+  /** La notification garde l'offre : son prix et son artisan sont relus a l'affichage. */
+  public void nouvelleOffre(Long clientId, Long demandeId, Long offreId) {
+    protege(() -> envoyer(clientId, TypeNotification.NOUVELLE_OFFRE, demandeId, offreId, true));
   }
 
   public void offreAcceptee(Long profilArtisanId, Long missionId) {
@@ -71,13 +72,12 @@ public class NotificationService {
   }
 
   /** Pas de rafale : un seul email tant qu'un message de cette mission reste non lu. */
-  public void nouveauMessage(Long destinataireId, Long missionId) {
+  public void nouveauMessage(Long destinataireId, Long missionId, Long messageId) {
     protege(
         () -> {
-          boolean dejaPrevenu =
-              notifications.existeNonLue(
-                  destinataireId, TypeNotification.NOUVEAU_MESSAGE, missionId);
-          envoyer(destinataireId, TypeNotification.NOUVEAU_MESSAGE, missionId, !dejaPrevenu);
+          TypeNotification type = TypeNotification.NOUVEAU_MESSAGE;
+          boolean dejaPrevenu = notifications.existeNonLue(destinataireId, type, missionId);
+          envoyer(destinataireId, type, missionId, messageId, !dejaPrevenu);
         });
   }
 
@@ -87,21 +87,22 @@ public class NotificationService {
             profilArtisanRepository
                 .trouverParId(profilArtisanId)
                 .map(ProfilArtisan::getUtilisateurId)
-                .ifPresent(utilisateurId -> envoyer(utilisateurId, type, cibleId, true)));
+                .ifPresent(utilisateurId -> envoyer(utilisateurId, type, cibleId, null, true)));
   }
 
   private void notifier(Long utilisateurId, TypeNotification type, Long cibleId) {
-    protege(() -> envoyer(utilisateurId, type, cibleId, true));
+    protege(() -> envoyer(utilisateurId, type, cibleId, null, true));
   }
 
-  private void envoyer(Long utilisateurId, TypeNotification type, Long cibleId, boolean email) {
+  private void envoyer(
+      Long utilisateurId, TypeNotification type, Long cibleId, Long objetId, boolean email) {
     utilisateurRepository
         .trouverParId(utilisateurId)
         .filter(u -> u.getStatut() == StatutUtilisateur.ACTIF)
         .ifPresent(
             u -> {
               notifications.sauvegarder(
-                  Notification.nouvelle(u.getId(), type, cibleId, Instant.now()));
+                  Notification.nouvelle(u.getId(), type, cibleId, objetId, Instant.now()));
               if (email && accepteCourriel(u, type)) {
                 courriel.envoyer(message(u, type, cibleId));
               }

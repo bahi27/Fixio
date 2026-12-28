@@ -39,3 +39,10 @@ test('un mot interdit est reconnu entier, au pluriel et sans tenir compte des ma
   expect(motsInterditsDans('Vos jetons et le siret')).toEqual(['jetons', 'siret']);
   expect(motsInterditsDans('Un logo exceptionnel, un logement')).toEqual([]);
 });
+
+/** Le site ne contrôle pas l'assurance des artisans : il ne doit jamais laisser croire l'inverse. */
+test('aucun texte ne dit qu’un artisan est assuré', () => {
+  expect(
+    phrases(textes, '').filter(([, phrase]) => /\bassurée?s?(?!\p{L})/iu.test(phrase)),
+  ).toEqual([]);
+});

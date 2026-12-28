@@ -37,14 +37,21 @@ class MissionReponsesTest {
             "adresse",
             "artisanNomAffichage",
             "artisanTelephone",
-            "moyensPaiement");
+            "moyensPaiement",
+            "artisanPhoto");
   }
 
   @Test
   void l_artisan_ne_voit_du_client_que_son_prenom_son_telephone_et_l_adresse() {
     assertThat(noms(MissionArtisanDetailReponse.class))
         .containsExactly(
-            "mission", "demandeId", "titreDemande", "adresse", "clientPrenom", "clientTelephone");
+            "mission",
+            "demandeId",
+            "titreDemande",
+            "adresse",
+            "clientPrenom",
+            "clientTelephone",
+            "clientPhoto");
     assertThat(noms(AdresseMissionReponse.class))
         .containsExactly("rue", "codePostal", "ville", "pays");
   }

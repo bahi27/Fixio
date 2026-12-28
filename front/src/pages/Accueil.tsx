@@ -1,25 +1,22 @@
 import { Link } from 'react-router-dom';
 import { useSession } from '../auth/session';
+import { Icone } from '../composants/Icone';
 import { Page } from '../composants/Page';
 import { TuilesMetiers } from '../composants/TuilesMetiers';
 import { useTitrePage } from '../composants/useTitrePage';
 import { textes } from '../textes';
 import { AccueilAdmin } from './AccueilAdmin';
-import { BandeauArtisan, Confiance, Etapes } from './AccueilSections';
-import { DernieresArtisan, DernieresClient } from './DernieresDemandes';
+import { AccueilArtisan } from './AccueilArtisan';
+import { AccueilClient } from './AccueilClient';
+import { BandeauArtisan, ConfianceEtQuestions, Etapes } from './AccueilSections';
 
 const { accueil: t } = textes;
 
-/** L'artisan et l'administration arrivent sur leur travail ; les autres, sur la présentation. */
+/** Chaque personne connectée arrive sur son travail ; un visiteur, sur la présentation. */
 export function Accueil() {
   const role = useSession().data?.role;
-  if (role === 'ARTISAN') {
-    return (
-      <Page titre={t.titreArtisan}>
-        <DernieresArtisan />
-      </Page>
-    );
-  }
+  if (role === 'CLIENT') return <AccueilClient />;
+  if (role === 'ARTISAN') return <AccueilArtisan />;
   if (role === 'ADMIN') {
     return (
       <Page titre={t.titreAdmin}>
@@ -27,19 +24,18 @@ export function Accueil() {
       </Page>
     );
   }
-  return <Presentation connecte={role === 'CLIENT'} />;
+  return <Presentation />;
 }
 
-/** Un client déjà inscrit connaît le service : il retrouve ses demandes à la place des explications. */
-function Presentation({ connecte }: { connecte: boolean }) {
-  return (
-    <div className="accueil">
-      <HautDePage />
-      <TuilesMetiers />
-      {connecte ? <DernieresClient /> : <Explications />}
-    </div>
-  );
-}
+const Presentation = () => (
+  <div className="accueil">
+    <HautDePage />
+    <TuilesMetiers />
+    <Etapes />
+    <ConfianceEtQuestions />
+    <BandeauArtisan />
+  </div>
+);
 
 function HautDePage() {
   const titre = useTitrePage(t.titre);
@@ -47,23 +43,24 @@ function HautDePage() {
     <section className="accueil-haut" aria-labelledby="titre-accueil">
       <div>
         <h1 id="titre-accueil" ref={titre} tabIndex={-1}>
-          {t.titre}
+          {`${t.titreLignes[0]} `}
+          <br />
+          {t.titreLignes[1]}
         </h1>
         <p className="accueil-accroche">{t.accroche}</p>
         <Link to="/demandes/nouvelle" className="bouton bouton-principal">
-          {t.deposer}
+          {t.decrire}
         </Link>
-        <p className="accueil-gratuit">{t.gratuit}</p>
+        <Gratuit />
       </div>
-      <img src="/illustrations/accueil-maison.svg" alt={t.illustration} width={600} height={480} />
+      <img src="/illustrations/accueil-maison.svg" alt={t.illustration} width={760} height={602} />
     </section>
   );
 }
 
-const Explications = () => (
-  <>
-    <Etapes />
-    <Confiance />
-    <BandeauArtisan />
-  </>
+const Gratuit = () => (
+  <p className="accueil-gratuit avec-icone">
+    <Icone nom="coche" />
+    {t.gratuit}
+  </p>
 );

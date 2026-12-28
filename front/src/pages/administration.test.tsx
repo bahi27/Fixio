@@ -45,6 +45,7 @@ describe('vérification des artisans', () => {
             nomFichier: 'kbis.pdf',
             typeMime: 'application/pdf',
             tailleOctets: 10,
+            assurance: false,
             envoyeLe: date,
             supprimerApres: null,
           },
@@ -187,6 +188,9 @@ describe('profil artisan refusé', () => {
       description: null,
       statutVerification: 'REFUSE',
       motifRefus: 'Kbis illisible',
+      disponible: true,
+      noteMoyenne: 0,
+      nombreAvis: 0,
       specialites: [],
     };
     const appels = fauxServeur({

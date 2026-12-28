@@ -1,12 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
-import { accepterOffre, lireDemande, lireOffreRecue } from '../api/demandes';
+import { lireDemande, lireOffreRecue } from '../api/demandes';
 import type { OffreRecue } from '../api/schemas';
-import { ActionConfirmee } from '../composants/Action';
-import { useAnnoncer } from '../composants/annonce';
 import { BoiteEtape } from '../composants/BoiteEtape';
 import { Donnees } from '../composants/Donnees';
-import { Confiance } from '../composants/OffresRecues';
+import { ChoisirOffre, nomArtisan } from '../composants/ChoisirOffre';
+import { Confiance } from '../composants/Confiance';
 import { MoyensPaiement } from '../composants/PaiementDirect';
 import { PageDetail } from '../composants/PageDetail';
 import { useIdentifiant } from '../composants/parametres';
@@ -16,8 +14,6 @@ import { formaterDate, formaterDuree, formaterPrix } from '../format';
 import { textes } from '../textes';
 
 const { offresRecues: t, demandes, detail } = textes;
-
-const nomArtisan = (offre?: OffreRecue) => offre?.artisan?.nomAffichage ?? t.artisan;
 
 /** Une offre reçue : le client la lit en entier, puis l'accepte. */
 export function OffreClient() {
@@ -100,22 +96,6 @@ function resume(offre: OffreRecue): [string, string][] {
   ];
 }
 
-function Acceptation({ offre, demandeId }: Proprietes) {
-  const naviguer = useNavigate();
-  const annoncer = useAnnoncer();
-  const artisan = nomArtisan(offre);
-  const accepter = async () => {
-    const { missionId } = await accepterOffre(demandeId, offre.id);
-    annoncer(t.acceptee, { chemin: `/missions/${missionId}` });
-    await naviguer(`/missions/${missionId}`);
-  };
-  return (
-    <ActionConfirmee
-      libelle={t.accepter}
-      nomComplet={t.accepterOffre(artisan)}
-      titre={t.confirmationTitre}
-      texte={t.confirmation(artisan, formaterPrix(offre.prixProposeCentimes))}
-      action={accepter}
-    />
-  );
-}
+const Acceptation = ({ offre, demandeId }: Proprietes) => (
+  <ChoisirOffre offre={offre} demandeId={demandeId} />
+);

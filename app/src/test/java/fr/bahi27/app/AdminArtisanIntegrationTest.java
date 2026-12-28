@@ -233,7 +233,7 @@ class AdminArtisanIntegrationTest {
             "POST",
             "/api/auth/inscription",
             """
-            {"email":"%s","motDePasse":"%s","nom":"Test","prenom":"Compte","role":"%s"}
+            {"email":"%s","motDePasse":"%s","nom":"Test","prenom":"Compte","telephone":"0611223344","role":"%s"}
             """
                 .formatted(email, MOT_DE_PASSE, role),
             null);

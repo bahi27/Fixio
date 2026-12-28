@@ -11,10 +11,13 @@ import { historiqueMission } from '../composants/historiqueMission';
 import { PageDetail } from '../composants/PageDetail';
 import { useIdentifiant } from '../composants/parametres';
 import { etapeMissionClient } from '../composants/prochaineEtape';
-import { ResumeMission, sousTitreMission } from '../composants/ResumeMission';
+import { Conversation } from '../composants/Conversation';
+import { PaiementMission } from '../composants/PaiementMission';
+import { ProgressionMission } from '../composants/ProgressionMission';
+import { ResumeMission } from '../composants/ResumeMission';
 import { HistoriqueSimple, SectionDetail } from '../composants/SectionDetail';
 import { pageDecrite } from '../composants/sections';
-import { SectionsMission } from '../composants/SectionsMission';
+import { etapesFaites, titreMission } from '../composants/titreMission';
 import { useSuiviPaiement } from '../composants/useSuiviPaiement';
 import { textes } from '../textes';
 
@@ -27,9 +30,8 @@ export function MissionClient() {
   return (
     <PageDetail
       retour={pageDecrite('/missions')}
-      titre={data?.titreDemande ?? t.detail}
-      sousTitre={data ? sousTitreMission(data.mission) : []}
-      statut={data?.mission.statut}
+      titre={data ? titreMission(data.mission, { cote: 'clients', autre: nom(data) }) : t.detail}
+      sousTitre={data ? [t.pour(data.titreDemande)] : []}
     >
       <Donnees requete={requete}>{(detail) => <Contenu detail={detail} />}</Donnees>
     </PageDetail>
@@ -42,25 +44,40 @@ function Contenu({ detail }: { detail: Detail }) {
   const { requete: paiement, retour } = useSuiviPaiement('clients', mission.id);
   const avis = useAvis(mission);
   if (paiement.isPending || avis.isLoading) return <Chargement />;
+  const avisDonne = Boolean(avis.data?.avis);
   const { data: suivi } = paiement;
   return (
     <>
-      <Etape situation={{ mission, suivi, retour, avisDonne: Boolean(avis.data?.avis) }} />
-      <Resume detail={detail} />
-      <SectionsMission {...{ mission, paiement }} {...COTE} moyens={detail.moyensPaiement} />
+      <ProgressionMission etapes={t.etapesClient} faites={etapesFaites(mission, avisDonne)} />
+      <Etape situation={{ mission, suivi, retour, avisDonne }} />
+      <Rencontre detail={detail} />
+      <PaiementMission cote="clients" mission={mission} paiement={paiement} />
       {mission.statut === 'TERMINEE' && <SectionAvis missionId={mission.id} requete={avis} />}
       <HistoriqueSimple evenements={historiqueMission(mission, suivi?.paiement, 'clients')} />
     </>
   );
 }
 
-const COTE = { cote: 'clients', autre: t.artisan } as const;
+/** Le rendez-vous à côté des messages ; sur téléphone, le rendez-vous d'abord. */
+const Rencontre = ({ detail }: { detail: Detail }) => (
+  <div className="mission-grille">
+    <Resume detail={detail} />
+    <Conversation
+      cote="clients"
+      mission={detail.mission}
+      autre={nom(detail)}
+      photo={detail.artisanPhoto}
+    />
+  </div>
+);
+
+const nom = (detail: Detail) => detail.artisanNomAffichage ?? t.artisan;
 
 function Resume({ detail }: { detail: Detail }) {
-  const { mission, adresse, artisanNomAffichage: nom, artisanTelephone: telephone } = detail;
+  const { mission, adresse, artisanTelephone: telephone, moyensPaiement: moyens } = detail;
   return (
     <ResumeMission
-      contact={{ mission, adresse, role: t.artisan, nom, telephone }}
+      contact={{ mission, adresse, nom: nom(detail), telephone, moyens }}
       actions={mission.statut === 'PLANIFIEE' && <Annulation id={mission.id} />}
     />
   );

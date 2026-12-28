@@ -10,8 +10,8 @@ export function useSession() {
 
 /** Première page utile de chaque rôle. */
 export const ACCUEILS: Record<Role, string> = {
-  CLIENT: '/demandes',
-  ARTISAN: '/artisan/demandes',
+  CLIENT: '/',
+  ARTISAN: '/',
   ADMIN: '/admin/artisans',
 };
 

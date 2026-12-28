@@ -57,6 +57,19 @@ class JetonCourrielRepositoryJpaTest {
   }
 
   @Test
+  void leJetonDeChangementDAdresseGardeLaNouvelleAdresse() {
+    Long id = creerUtilisateur("paul@example.com").getId();
+    repository.sauvegarder(
+        JetonCourriel.pourNouvelEmail(id, "paul.neuf@example.com", "emp-cible", MAINTENANT));
+
+    JetonCourriel relu = repository.trouverParEmpreinte("emp-cible").orElseThrow();
+
+    assertThat(relu.getUsage()).isEqualTo(UsageJeton.CHANGEMENT_EMAIL);
+    assertThat(relu.getEmailCible()).isEqualTo("paul.neuf@example.com");
+    assertThat(relu.getExpireLe()).isEqualTo(MAINTENANT.plusSeconds(24 * 3600));
+  }
+
+  @Test
   void invaliderOuvertsNeToucheQueLUsageEtLeCompteVises() {
     Long marie = creerUtilisateur("marie@example.com").getId();
     Long paul = creerUtilisateur("paul@example.com").getId();

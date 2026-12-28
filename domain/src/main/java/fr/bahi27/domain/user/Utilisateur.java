@@ -3,6 +3,7 @@ package fr.bahi27.domain.user;
 import fr.bahi27.domain.common.RegleMetierException;
 import java.time.Instant;
 import java.util.Locale;
+import java.util.Optional;
 
 public class Utilisateur {
 
@@ -24,6 +25,7 @@ public class Utilisateur {
   private int nbEchecsConnexion;
   private Instant verrouilleJusqua;
   private Instant emailConfirmeLe;
+  private PhotoProfil photo;
 
   public Utilisateur(
       String email, String motDePasseHash, String nom, String prenom, String telephone, Role role) {
@@ -97,7 +99,7 @@ public class Utilisateur {
         null);
   }
 
-  /** Reconstitue un utilisateur complet, date de confirmation de l'adresse comprise. */
+  /** Reconstitue un utilisateur sans photo, date de confirmation de l'adresse comprise. */
   public Utilisateur(
       Long id,
       String email,
@@ -112,6 +114,39 @@ public class Utilisateur {
       int nbEchecsConnexion,
       Instant verrouilleJusqua,
       Instant emailConfirmeLe) {
+    this(
+        id,
+        email,
+        motDePasseHash,
+        nom,
+        prenom,
+        telephone,
+        role,
+        statut,
+        creeLe,
+        modifieLe,
+        nbEchecsConnexion,
+        verrouilleJusqua,
+        emailConfirmeLe,
+        null);
+  }
+
+  /** Reconstitue un utilisateur complet, photo comprise (null s'il n'en a pas). */
+  public Utilisateur(
+      Long id,
+      String email,
+      String motDePasseHash,
+      String nom,
+      String prenom,
+      String telephone,
+      Role role,
+      StatutUtilisateur statut,
+      Instant creeLe,
+      Instant modifieLe,
+      int nbEchecsConnexion,
+      Instant verrouilleJusqua,
+      Instant emailConfirmeLe,
+      PhotoProfil photo) {
     this.id = id;
     this.email = normaliserEmail(email);
     this.motDePasseHash = motDePasseHash;
@@ -125,6 +160,17 @@ public class Utilisateur {
     this.nbEchecsConnexion = nbEchecsConnexion;
     this.verrouilleJusqua = verrouilleJusqua;
     this.emailConfirmeLe = emailConfirmeLe;
+    this.photo = photo;
+  }
+
+  /** null retire la photo : les initiales reviennent. */
+  public void changerPhoto(PhotoProfil nouvelle) {
+    photo = nouvelle;
+    modifieLe = Instant.now();
+  }
+
+  public Optional<PhotoProfil> getPhoto() {
+    return Optional.ofNullable(photo);
   }
 
   /** Une nouvelle adresse n'est pas encore confirmee. */
@@ -238,6 +284,7 @@ public class Utilisateur {
     telephone = null;
     statut = StatutUtilisateur.DESACTIVE;
     emailConfirmeLe = null;
+    photo = null;
     modifieLe = maintenant;
   }
 

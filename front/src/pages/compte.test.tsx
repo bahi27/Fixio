@@ -101,13 +101,94 @@ describe('mon compte', () => {
       'POST /api/utilisateurs/moi/suppression': [204],
     });
     const routeur = ouvrirSite('/compte');
-    expect(await screen.findByText(textes.monCompte.confirmee)).toBeTruthy();
+    expect(await screen.findByText(textes.monCompte.informations)).toBeTruthy();
     saisir(textes.monCompte.motDePasse, 'mon mot de passe');
     cliquer(textes.monCompte.supprimer);
     await waitFor(() => expect(routeur.state.location.pathname).toBe('/'));
     const suppression = appels.find((appel) => appel.chemin.endsWith('/suppression'));
     expect(suppression?.corps).toEqual({ motDePasse: 'mon mot de passe' });
     await waitFor(() => expect(screen.queryByRole('link', { name: 'Camille' })).toBeNull());
+  });
+
+  it('« Modifier » n’ouvre que le champ de sa ligne', async () => {
+    fauxServeur({
+      [SESSION]: connecte('CLIENT'),
+      'GET /api/utilisateurs/moi': profil(true),
+      'GET /api/utilisateurs/moi/adresses': [200, []],
+    });
+    ouvrirSite('/compte');
+    await screen.findByText(textes.monCompte.informations);
+    const modifierEmail = await screen.findByRole('button', { name: /Modifier ?: E-mail/ });
+    fireEvent.click(modifierEmail);
+    expect(modifierEmail.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByLabelText(textes.monCompte.nouvelEmail)).toBeTruthy();
+    expect(screen.queryByLabelText(textes.inscription.telephone, { exact: false })).toBeNull();
+    expect(screen.queryByLabelText(textes.nouvelleDemande.rue)).toBeNull();
+  });
+
+  it('change l’e-mail avec le mot de passe et annonce le lien envoyé à la nouvelle adresse', async () => {
+    const appels = fauxServeur({
+      [SESSION]: connecte('CLIENT'),
+      'GET /api/utilisateurs/moi': profil(true),
+      'GET /api/utilisateurs/moi/adresses': [200, []],
+      [CSRF]: [200, { jetonCsrf: 'abc' }],
+      'POST /api/utilisateurs/moi/email': [202],
+    });
+    ouvrirSite('/compte');
+    fireEvent.click(await screen.findByRole('button', { name: /Modifier ?: E-mail/ }));
+    saisir(textes.monCompte.nouvelEmail, 'nouvelle@exemple.fr');
+    const ligne = screen.getByLabelText(textes.monCompte.nouvelEmail).closest('form');
+    const motDePasse = ligne?.querySelector<HTMLInputElement>('input[name="motDePasse"]');
+    fireEvent.change(motDePasse as HTMLInputElement, { target: { value: 'secret' } });
+    cliquer(textes.monCompte.envoyerLien);
+    expect(
+      await screen.findByText(textes.monCompte.lienEnvoye('nouvelle@exemple.fr')),
+    ).toBeTruthy();
+    const envoi = appels.find((appel) => appel.chemin.endsWith('/moi/email'));
+    expect(envoi?.corps).toEqual({ email: 'nouvelle@exemple.fr', motDePasse: 'secret' });
+  });
+
+  it('enregistre le téléphone en gardant l’adresse e-mail du compte', async () => {
+    const appels = fauxServeur({
+      [SESSION]: connecte('CLIENT'),
+      'GET /api/utilisateurs/moi': profil(true),
+      'GET /api/utilisateurs/moi/adresses': [200, []],
+      [CSRF]: [200, { jetonCsrf: 'abc' }],
+      'PUT /api/utilisateurs/moi': [200, { ...utilisateur('CLIENT'), telephone: '0611223344' }],
+    });
+    ouvrirSite('/compte');
+    fireEvent.click(await screen.findByRole('button', { name: /Modifier ?: Téléphone/ }));
+    saisir(`${textes.inscription.telephone} ${textes.commun.facultatif}`, '0611223344');
+    cliquer(textes.monCompte.valider);
+    expect(await screen.findByText('0611223344')).toBeTruthy();
+    const envoi = appels.find((appel) => appel.methode === 'PUT');
+    expect(envoi?.corps).toMatchObject({
+      email: utilisateur('CLIENT').email,
+      telephone: '0611223344',
+    });
+  });
+
+  it('change la photo, qui remplace aussitôt les initiales du menu', async () => {
+    const photo = '/api/utilisateurs/moi/photo?v=abcd1234';
+    const avec = { ...utilisateur('CLIENT'), photo };
+    const appels = fauxServeur({
+      [SESSION]: [connecte('CLIENT'), [200, { utilisateur: avec }]],
+      'GET /api/utilisateurs/moi': profil(true),
+      'GET /api/utilisateurs/moi/adresses': [200, []],
+      [CSRF]: [200, { jetonCsrf: 'abc' }],
+      'POST /api/utilisateurs/moi/photo': [200, avec],
+    });
+    ouvrirSite('/compte');
+    const champ = await screen.findByLabelText(textes.monCompte.ajouterPhoto);
+    const lourd = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'x.png', { type: 'image/png' });
+    fireEvent.change(champ, { target: { files: [lourd] } });
+    expect(await screen.findByText(textes.erreurs.photoTropGrosse)).toBeTruthy();
+    expect(appels.some((appel) => appel.chemin.endsWith('/photo'))).toBe(false);
+    const image = new File(['image'], 'moi.png', { type: 'image/png' });
+    fireEvent.change(champ, { target: { files: [image] } });
+    expect(await screen.findByText(textes.monCompte.photoEnregistree)).toBeTruthy();
+    const menu = screen.getByRole('button', { name: textes.navigation.menuCompte('Camille') });
+    await waitFor(() => expect(menu.querySelector('img')?.getAttribute('src')).toBe(photo));
   });
 
   it('n’existe pas pour un administrateur', async () => {

@@ -6,13 +6,16 @@ import fr.bahi27.application.mission.MissionArtisanService;
 import fr.bahi27.application.mission.MissionClientService;
 import fr.bahi27.application.mission.MissionService;
 import fr.bahi27.application.mission.ParticipationMission;
+import fr.bahi27.application.mission.PhotosMissionService;
 import fr.bahi27.application.mission.ReglesPaiement;
 import fr.bahi27.application.request.AttributionService;
 import fr.bahi27.application.request.DemandeCommand;
 import fr.bahi27.application.request.DemandeService;
 import fr.bahi27.application.request.OffreClientService;
+import fr.bahi27.application.request.PhotosArtisansService;
 import fr.bahi27.application.user.AdresseCommand;
 import fr.bahi27.application.user.AdresseService;
+import fr.bahi27.application.user.PhotoProfilService;
 import fr.bahi27.application.user.ProfilService;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ResultatAnnuaire;
@@ -29,6 +32,7 @@ import fr.bahi27.web.common.FakeSpecialiteRepository;
 import fr.bahi27.web.common.FakeUtilisateurRepository;
 import fr.bahi27.web.common.NotificationsMuettes;
 import fr.bahi27.web.request.FakeDemandeRepository;
+import fr.bahi27.web.request.FakeFileStorage;
 import fr.bahi27.web.request.FakeOffreRepository;
 import fr.bahi27.web.request.TransactionDirecte;
 import java.time.Duration;
@@ -49,6 +53,9 @@ public final class ScenarioMission {
   public final MissionService missionService;
   public final MissionClientService clientService;
   public final MissionArtisanService artisanService;
+  public final OffreClientService offresRecues;
+  public final PhotosArtisansService photosArtisans;
+  public final PhotosMissionService photosMission;
   public final Utilisateur client =
       creerUtilisateur("client@exemple.fr", "Lea", "0600000001", Role.CLIENT);
   public final Utilisateur artisan =
@@ -71,12 +78,12 @@ public final class ScenarioMission {
     profilService =
         new ProfilArtisanService(profils, specialites, numeroSiret -> ResultatAnnuaire.ACTIF);
     demandeService = new DemandeService(demandes, offres, adresseService, catalogue, transaction);
-    OffreClientService offreClientService =
+    offresRecues =
         new OffreClientService(demandeService, demandes, offres, profilService, transaction);
     missionService =
         new MissionService(
             missions,
-            offreClientService,
+            offresRecues,
             adresseService,
             transaction,
             NotificationsMuettes.pour(utilisateurs, profils));
@@ -100,6 +107,12 @@ public final class ScenarioMission {
             transaction,
             NotificationsMuettes.pour(utilisateurs, profils),
             ReglesPaiement.AUCUNE);
+    PhotoProfilService photos =
+        new PhotoProfilService(utilisateurs, new FakeFileStorage(), contenu -> {}, transaction);
+    photosArtisans = new PhotosArtisansService(offresRecues, profils, utilisateurs, photos);
+    photosMission =
+        new PhotosMissionService(
+            artisanService, attributionService, photosArtisans, utilisateurs, photos);
     adresseId =
         adresseService
             .ajouter(

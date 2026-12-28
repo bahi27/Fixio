@@ -7,7 +7,7 @@ import { textes } from './textes';
 const { erreurs } = textes;
 const NOM_MIN = 2;
 const JOURS_VALIDITE_MAX = 30;
-const TAILLE_PHOTO_MAX = 5 * 1024 * 1024;
+export const TAILLE_PHOTO_MAX = 5 * 1024 * 1024;
 const JOUR = 86_400_000;
 
 export const texte = (maximum: number) =>

@@ -6,8 +6,6 @@
   --couleur-marque: #c2410c;
   --couleur-marque-survol: #9a3412;
   --couleur-teinte: #fff1e8;
-  /* « Pro » dans le logo posé sur un fond sombre. */
-  --couleur-marque-claire: #fdba8c;
   --couleur-texte: #1f2430;
   --couleur-texte-secondaire: #5a5348;
   --couleur-fond: #f7f5f2;
@@ -46,9 +44,11 @@
   /* Fond assombri derrière une fenêtre de confirmation. */
   --couleur-voile: rgb(31 36 48 / 55%);
 
-  --hauteur-bouton: 44px;
+  /* 48 px : la taille d'un doigt sur téléphone. */
+  --hauteur-bouton: 48px;
   --hauteur-bouton-accueil: 52px;
-  --hauteur-entete: 4.5rem;
+  --hauteur-entete: 4rem;
+  --hauteur-menu-bas: 4.25rem;
   --espace-1: 0.5rem;
   --espace-2: 1rem;
   --espace-3: 1.5rem;

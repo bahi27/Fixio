@@ -1,5 +1,6 @@
 package fr.bahi27.persistence.user;
 
+import fr.bahi27.domain.user.PhotoProfil;
 import fr.bahi27.domain.user.Role;
 import fr.bahi27.domain.user.StatutUtilisateur;
 import jakarta.persistence.Column;
@@ -56,6 +57,15 @@ public class UtilisateurEntity {
 
   @Column(name = "email_confirme_le")
   private Instant emailConfirmeLe;
+
+  @Column(name = "photo_cle")
+  private String photoCle;
+
+  @Column(name = "photo_type_mime")
+  private String photoTypeMime;
+
+  @Column(name = "photo_taille_octets")
+  private Long photoTailleOctets;
 
   protected UtilisateurEntity() {
     // requis par JPA
@@ -140,5 +150,16 @@ public class UtilisateurEntity {
 
   public Instant getEmailConfirmeLe() {
     return emailConfirmeLe;
+  }
+
+  public PhotoProfil getPhoto() {
+    return photoCle == null ? null : new PhotoProfil(photoCle, photoTypeMime, photoTailleOctets);
+  }
+
+  /** Les trois colonnes sont remplies ou vides ensemble. */
+  void definirPhoto(PhotoProfil photo) {
+    photoCle = photo == null ? null : photo.cleStockage();
+    photoTypeMime = photo == null ? null : photo.typeMime();
+    photoTailleOctets = photo == null ? null : photo.tailleOctets();
   }
 }
