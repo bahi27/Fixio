@@ -14,19 +14,10 @@ const { nouvelleDemande: t } = textes;
 /** Choix d'adresse qui ouvre la saisie d'une nouvelle. */
 export const NOUVELLE = 'nouvelle';
 
-/** Choisi avant d'arriver : `?metier=12` depuis la recherche, `?domaine=1` depuis l'accueil. */
-function useChoixDAvance() {
-  const [parametres] = useSearchParams();
-  return {
-    choisi: parametres.get('metier') ?? '',
-    domaine: Number(parametres.get('domaine')),
-  };
-}
-
-/** Étape 1 : le métier de l'artisan qu'il faut. */
+/** Étape 1 : le métier de l'artisan. L'accueil peut le choisir d'avance : `?domaine=1`. */
 export function MetierDuBesoin() {
   const metiers = useMetiers();
-  const choix = useChoixDAvance();
+  const domaine = Number(useSearchParams()[0].get('domaine'));
   return (
     <Donnees requete={metiers}>
       {(liste) => (
@@ -35,7 +26,7 @@ export function MetierDuBesoin() {
           precision={t.precisionMetier}
           aide={t.metierAide}
           metiers={liste}
-          {...choix}
+          domaine={domaine}
         />
       )}
     </Donnees>
