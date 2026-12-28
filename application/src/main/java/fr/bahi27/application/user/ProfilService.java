@@ -5,7 +5,6 @@ import fr.bahi27.domain.common.RessourceIntrouvableException;
 import fr.bahi27.domain.user.JetonRepository;
 import fr.bahi27.domain.user.Utilisateur;
 import fr.bahi27.domain.user.UtilisateurRepository;
-import java.util.Optional;
 
 /** Consultation et modification du profil de l'utilisateur connecte. */
 public class ProfilService {
@@ -31,11 +30,15 @@ public class ProfilService {
     return new ContactUtilisateur(utilisateur.getPrenom(), utilisateur.getTelephone());
   }
 
+  static final String EMAIL_PAR_CONFIRMATION =
+      "Changez d'adresse e-mail avec votre mot de passe : un lien sera envoye a la nouvelle";
+
+  /** L'adresse e-mail ne change pas ici : elle passe par ChangementEmailService. */
   public Utilisateur modifier(Long utilisateurId, ModificationProfilCommand commande) {
     Utilisateur utilisateur = consulter(utilisateurId);
-    String emailNormalise = Utilisateur.normaliserEmail(commande.email());
-    verifierEmailDisponible(utilisateur, emailNormalise);
-    utilisateur.changerEmail(emailNormalise);
+    if (!Utilisateur.normaliserEmail(commande.email()).equals(utilisateur.getEmail())) {
+      throw new RegleMetierException(EMAIL_PAR_CONFIRMATION);
+    }
     utilisateur.modifierIdentite(commande.nom(), commande.prenom(), commande.telephone());
     return utilisateurRepository.sauvegarder(utilisateur);
   }
@@ -46,13 +49,5 @@ public class ProfilService {
     utilisateur.desactiver();
     utilisateurRepository.sauvegarder(utilisateur);
     jetonRepository.supprimerTousPourUtilisateur(utilisateurId);
-  }
-
-  /** L'email normalise ne doit pas appartenir a un autre compte. */
-  private void verifierEmailDisponible(Utilisateur utilisateur, String emailNormalise) {
-    Optional<Utilisateur> titulaire = utilisateurRepository.trouverParEmail(emailNormalise);
-    if (titulaire.isPresent() && !titulaire.get().getId().equals(utilisateur.getId())) {
-      throw new RegleMetierException("Cet email est deja utilise");
-    }
   }
 }

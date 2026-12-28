@@ -1,15 +1,29 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
-import { CHEMIN_EXPORT, lireProfil, renvoyerConfirmation, supprimerCompte } from '../api/compte';
+import {
+  CHEMIN_EXPORT,
+  lireAdresses,
+  lireProfil,
+  renvoyerConfirmation,
+  supprimerCompte,
+} from '../api/compte';
 import { messageDe } from '../api/erreurs';
-import type { Profil } from '../api/schemas';
-import { useActionsSession } from '../auth/session';
+import type { Adresse, Profil } from '../api/schemas';
+import { useActionsSession, useSession } from '../auth/session';
 import { useAnnoncer } from '../composants/annonce';
+import { Avatar } from '../composants/Avatar';
 import { Bouton } from '../composants/Bouton';
 import { ChampMotDePasse } from '../composants/Champ';
 import { Donnees } from '../composants/Donnees';
 import { Formulaire } from '../composants/Formulaire';
+import {
+  FormulaireAdresse,
+  FormulaireEmail,
+  FormulaireMotDePasse,
+  FormulaireTelephone,
+} from '../composants/FormulairesCompte';
+import { LigneModifiable } from '../composants/LigneModifiable';
 import { Page } from '../composants/Page';
 import { PreferencesEmails } from '../composants/PreferencesEmails';
 import { useFormulaire } from '../composants/useFormulaire';
@@ -17,12 +31,13 @@ import { textes } from '../textes';
 
 const { monCompte: t } = textes;
 
-/** Adresse e-mail, export des données et suppression du compte (client et artisan). */
+/** Informations modifiables une à une, e-mails reçus, export et suppression (client et artisan). */
 export function MonCompte() {
   const profil = useQuery({ queryKey: ['profil'], queryFn: lireProfil });
   return (
     <Page titre={t.titre} classe="page-etroite">
-      <Donnees requete={profil}>{(lu) => <AdresseEmail profil={lu} />}</Donnees>
+      <Donnees requete={profil}>{(lu) => <Informations profil={lu} />}</Donnees>
+      <PreferencesEmails />
       <section aria-labelledby="titre-donnees">
         <h2 id="titre-donnees">{t.donneesTitre}</h2>
         <p>{t.donneesAide}</p>
@@ -30,27 +45,79 @@ export function MonCompte() {
           {t.exporter}
         </a>
       </section>
-      <PreferencesEmails />
       <Suppression />
     </Page>
   );
 }
 
-function AdresseEmail({ profil }: { profil: Profil }) {
+function Informations({ profil }: { profil: Profil }) {
+  const nom = `${profil.prenom} ${profil.nom}`;
+  return (
+    <section aria-labelledby="titre-informations" className="carte informations-compte">
+      <div className="identite-compte">
+        <Avatar nom={nom} photo={profil.photo} />
+        <p className="identite-compte-nom">{nom}</p>
+      </div>
+      <h2 id="titre-informations">{t.informations}</h2>
+      <LignesInformations profil={profil} />
+    </section>
+  );
+}
+
+function LignesInformations({ profil }: { profil: Profil }) {
+  return (
+    <ul className="lignes-modifiables">
+      <LigneModifiable etiquette={t.email} valeur={<Email profil={profil} />}>
+        <FormulaireEmail />
+      </LigneModifiable>
+      <LigneTelephone profil={profil} />
+      {profil.role === 'CLIENT' && <LigneAdresse />}
+      <LigneModifiable etiquette={t.motDePasseLigne} valeur="••••••••••••">
+        <FormulaireMotDePasse />
+      </LigneModifiable>
+    </ul>
+  );
+}
+
+/** La session porte le téléphone à jour : il change sans recharger le profil. */
+function LigneTelephone({ profil }: { profil: Profil }) {
+  const telephone = useSession().data?.telephone ?? profil.telephone;
+  return (
+    <LigneModifiable etiquette={textes.inscription.telephone} valeur={telephone ?? t.aucun}>
+      <FormulaireTelephone />
+    </LigneModifiable>
+  );
+}
+
+function LigneAdresse() {
+  const adresses = useQuery({ queryKey: ['adresses'], queryFn: lireAdresses });
+  const principale = adresses.data?.find((a) => a.parDefaut) ?? adresses.data?.[0];
+  return (
+    <LigneModifiable
+      etiquette={t.adresseLigne}
+      valeur={principale ? enLigne(principale) : t.aucune}
+    >
+      <FormulaireAdresse />
+    </LigneModifiable>
+  );
+}
+
+const enLigne = ({ rue, codePostal, ville }: Adresse) => `${rue}, ${codePostal} ${ville}`;
+
+function Email({ profil }: { profil: Profil }) {
   const renvoi = useMutation({ mutationFn: renvoyerConfirmation });
   return (
-    <section aria-labelledby="titre-adresse">
-      <h2 id="titre-adresse">{t.adresse}</h2>
-      <p>{profil.email}</p>
-      <p className="information">{profil.emailConfirme ? t.confirmee : t.nonConfirmee}</p>
+    <>
+      {profil.email}
+      {!profil.emailConfirme && <span className="information">{t.nonConfirmee}</span>}
       {!profil.emailConfirme && !renvoi.isSuccess && (
         <Bouton apparence="secondaire" enCours={renvoi.isPending} onClick={() => renvoi.mutate()}>
           {t.renvoyer}
         </Bouton>
       )}
-      {renvoi.isSuccess && <p role="status">{t.renvoye}</p>}
-      {renvoi.isError && <p role="alert">{messageDe(renvoi.error)}</p>}
-    </section>
+      {renvoi.isSuccess && <span role="status">{t.renvoye}</span>}
+      {renvoi.isError && <span role="alert">{messageDe(renvoi.error)}</span>}
+    </>
   );
 }
 

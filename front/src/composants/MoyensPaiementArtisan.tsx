@@ -4,6 +4,7 @@ import { schemaMoyenPaiement } from '../api/schemas';
 import type { MoyenPaiement } from '../api/schemas';
 import { textes } from '../textes';
 import { useAnnoncer } from './annonce';
+import { useFermerLigne } from './fermetureLigne';
 import { Formulaire } from './Formulaire';
 import { useFormulaire } from './useFormulaire';
 
@@ -18,18 +19,19 @@ const schemaChoix = z
 /** Le client paie l'artisan directement : il voit ces moyens sur chaque offre. */
 export function MoyensPaiementArtisan({ choisis }: { choisis: MoyenPaiement[] }) {
   const annoncer = useAnnoncer();
+  const fermer = useFermerLigne();
   const etat = useFormulaire(schemaChoix, async (moyens) => {
     await choisirMoyensPaiement(moyens);
     annoncer(t.enregistres);
+    fermer();
   });
   return (
-    <section aria-labelledby="titre-moyens">
-      <h2 id="titre-moyens">{t.profilTitre}</h2>
+    <>
       <p className="discret">{t.profilAide}</p>
       <Formulaire etat={etat} envoi={t.enregistrer} apparence="secondaire" toutFacultatif>
         <Cases choisis={choisis} />
       </Formulaire>
-    </section>
+    </>
   );
 }
 

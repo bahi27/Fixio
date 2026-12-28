@@ -57,6 +57,21 @@ public class DocumentationCompteConfiguration {
               "Jeton absent ou invalide",
               "429",
               TROP));
+      documenter(
+          openApi,
+          "/api/utilisateurs/moi/email",
+          PathItem::getPost,
+          "Changer d'adresse : mot de passe exige, lien envoye a la nouvelle adresse (24 h)."
+              + " Le lien se confirme par /api/auth/confirmation-email.",
+          Map.of(
+              "202",
+              "Lien envoye ; l'adresse du compte change au clic",
+              "400",
+              "Mot de passe incorrect, adresse invalide, deja prise ou identique",
+              "401",
+              "Jeton absent ou invalide",
+              "429",
+              TROP));
     };
   }
 }

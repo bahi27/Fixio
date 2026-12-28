@@ -1,5 +1,6 @@
 package fr.bahi27.web.user;
 
+import fr.bahi27.application.user.ChangementEmailService;
 import fr.bahi27.application.user.ConfirmationEmailService;
 import fr.bahi27.application.user.MotDePasseOublieService;
 import fr.bahi27.web.common.UtilisateurCourant;
@@ -14,7 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Liens envoyes par email. Les trois routes /api/auth sont publiques (le jeton du lien fait foi) ;
- * le renvoi du lien de confirmation exige d'etre connecte.
+ * le renvoi du lien de confirmation et le changement d'adresse exigent d'etre connecte. Le lien
+ * envoye a la nouvelle adresse est confirme par la meme route publique que celui de l'inscription.
  */
 @RestController
 @RequestMapping("/api")
@@ -22,12 +24,15 @@ public class CourrielCompteController {
 
   private final MotDePasseOublieService motDePasseOublieService;
   private final ConfirmationEmailService confirmationEmailService;
+  private final ChangementEmailService changementEmailService;
 
   public CourrielCompteController(
       MotDePasseOublieService motDePasseOublieService,
-      ConfirmationEmailService confirmationEmailService) {
+      ConfirmationEmailService confirmationEmailService,
+      ChangementEmailService changementEmailService) {
     this.motDePasseOublieService = motDePasseOublieService;
     this.confirmationEmailService = confirmationEmailService;
+    this.changementEmailService = changementEmailService;
   }
 
   /** Toujours 202, que l'adresse existe ou non. */
@@ -53,5 +58,14 @@ public class CourrielCompteController {
   @ResponseStatus(HttpStatus.ACCEPTED)
   public void renvoyerConfirmation(HttpServletRequest requete) {
     confirmationEmailService.envoyer(UtilisateurCourant.depuis(requete).getId());
+  }
+
+  /** 202 : l'adresse du compte ne change qu'au clic sur le lien envoye a la nouvelle. */
+  @PostMapping("/utilisateurs/moi/email")
+  @ResponseStatus(HttpStatus.ACCEPTED)
+  public void changerEmail(
+      HttpServletRequest requete, @Valid @RequestBody ChangementEmailRequete corps) {
+    changementEmailService.demander(
+        UtilisateurCourant.depuis(requete).getId(), corps.email(), corps.motDePasse());
   }
 }

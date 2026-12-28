@@ -176,6 +176,9 @@ export const schemaProfilArtisan = z.object({
   numeroSiret: z.string(),
   villeIntervention: z.string(),
   description: z.string().nullable(),
+  disponible: z.boolean(),
+  noteMoyenne: z.number(),
+  nombreAvis: z.number().int(),
   statutVerification: statutVerification,
   motifRefus: z.string().nullable(),
   specialites: z.array(

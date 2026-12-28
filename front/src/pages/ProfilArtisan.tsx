@@ -8,9 +8,12 @@ import { CreationProfil } from '../composants/CreationProfil';
 import { Details } from '../composants/Details';
 import { DocumentsVerification } from '../composants/DocumentsVerification';
 import { Donnees } from '../composants/Donnees';
-import { useMetiers } from '../composants/metiers';
+import { FormulairePresentation, FormulaireVille } from '../composants/FormulairesProfil';
+import { LigneModifiable } from '../composants/LigneModifiable';
+import { nomMetier, useMetiers } from '../composants/metiers';
 import { MetiersArtisan } from '../composants/MetiersArtisan';
 import { MoyensPaiementArtisan } from '../composants/MoyensPaiementArtisan';
+import { Note } from '../composants/Note';
 import { PageDeSection } from '../composants/PageDeSection';
 import { Statut } from '../composants/Statut';
 import { textes } from '../textes';
@@ -31,19 +34,72 @@ export function ProfilArtisan() {
 const MESSAGES = { EN_ATTENTE: t.enAttente, VERIFIE: t.verifie, REFUSE: t.refuse };
 
 function Fiche({ profil }: { profil: Profil }) {
-  const metiers = useMetiers();
   return (
     <>
-      <EnTeteProfil profil={profil} />
-      <Verification profil={profil} />
-      <Informations profil={profil} />
-      <MoyensPaiementArtisan choisis={profil.moyensPaiement} />
-      <section>
-        <h2>{t.metiersTitre}</h2>
-        <p className="discret">{t.metiersAide}</p>
-        <Donnees requete={metiers}>
-          {(liste) => <MetiersArtisan metiers={liste} choisis={profil.specialites} />}
-        </Donnees>
+      <section className="carte" aria-label={t.monEntreprise}>
+        <EnTeteProfil profil={profil} />
+        <Verification profil={profil} />
+        <Informations profil={profil} />
+      </section>
+      <VuParLesClients profil={profil} />
+    </>
+  );
+}
+
+function Informations({ profil }: { profil: Profil }) {
+  return (
+    <ul className="lignes-modifiables">
+      <LigneModifiable etiquette={t.description} valeur={profil.description ?? t.sansDescription}>
+        <FormulairePresentation profil={profil} />
+      </LigneModifiable>
+      <LigneMetiers profil={profil} />
+      <LigneModifiable etiquette={t.ouJeTravaille} valeur={profil.villeIntervention}>
+        <FormulaireVille profil={profil} />
+      </LigneModifiable>
+      <LigneMoyensPaiement choisis={profil.moyensPaiement} />
+    </ul>
+  );
+}
+
+/** Sans métier, l'artisan ne voit aucune demande : la ligne est déjà ouverte. */
+function LigneMetiers({ profil: { specialites } }: { profil: Profil }) {
+  const metiers = useMetiers();
+  const noms = specialites.map((choisi) =>
+    metiers.data ? nomMetier(metiers.data, choisi.specialiteId, choisi.precisionMetier) : '…',
+  );
+  return (
+    <LigneModifiable
+      etiquette={t.metiersTitre}
+      valeur={noms.join(', ') || t.aucunMetier}
+      ouverteAuDepart={specialites.length === 0}
+    >
+      <p className="discret">{t.metiersAide}</p>
+      <Donnees requete={metiers}>
+        {(liste) => <MetiersArtisan metiers={liste} choisis={specialites} />}
+      </Donnees>
+    </LigneModifiable>
+  );
+}
+
+function LigneMoyensPaiement({ choisis }: { choisis: Profil['moyensPaiement'] }) {
+  const { moyens, profilTitre, aucun } = textes.paiementDirect;
+  return (
+    <LigneModifiable
+      etiquette={profilTitre}
+      valeur={choisis.map((moyen) => moyens[moyen]).join(', ') || aucun}
+    >
+      <MoyensPaiementArtisan choisis={choisis} />
+    </LigneModifiable>
+  );
+}
+
+function VuParLesClients({ profil }: { profil: Profil }) {
+  return (
+    <>
+      <section aria-labelledby="titre-vue-clients" className="carte vue-clients">
+        <h2 id="titre-vue-clients">{t.vueClients}</h2>
+        <p className="entete-profil-nom">{profil.nomAffichage}</p>
+        <Note moyenne={profil.noteMoyenne} nombre={profil.nombreAvis} />
       </section>
       <AvisRecus />
     </>
@@ -84,18 +140,6 @@ function Reexamen({ profil }: { profil: Profil }) {
   );
 }
 
-function Informations({ profil }: { profil: Profil }) {
-  return (
-    <Details
-      lignes={[
-        [t.siretEnregistre, profil.numeroSiret],
-        [t.ville, profil.villeIntervention],
-        [t.description, profil.description ?? t.sansDescription],
-      ]}
-    />
-  );
-}
-
 function EnTeteProfil({ profil }: { profil: Profil }) {
   return (
     <div className="entete-profil">
@@ -103,6 +147,7 @@ function EnTeteProfil({ profil }: { profil: Profil }) {
       <div>
         <p className="entete-profil-nom">{profil.nomAffichage}</p>
         <Statut valeur={profil.statutVerification} />
+        <p className="discret">{t.numeroPrive(profil.numeroSiret)}</p>
       </div>
     </div>
   );

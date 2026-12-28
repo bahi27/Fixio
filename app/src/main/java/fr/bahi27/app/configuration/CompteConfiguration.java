@@ -2,6 +2,7 @@ package fr.bahi27.app.configuration;
 
 import fr.bahi27.application.notification.LiensApplication;
 import fr.bahi27.application.notification.NotificationService;
+import fr.bahi27.application.user.ChangementEmailService;
 import fr.bahi27.application.user.ConfirmationEmailService;
 import fr.bahi27.application.user.EmissionJetonCourriel;
 import fr.bahi27.application.user.MotDePasseOublieService;
@@ -45,6 +46,18 @@ public class CompteConfiguration {
       Transaction transaction) {
     return new ConfirmationEmailService(
         utilisateurRepository, emission, courriel, liens, transaction);
+  }
+
+  @Bean
+  public ChangementEmailService changementEmailService(
+      UtilisateurRepository utilisateurRepository,
+      PasswordHasher passwordHasher,
+      EmissionJetonCourriel emission,
+      Courriel courriel,
+      LiensApplication liens,
+      Transaction transaction) {
+    return new ChangementEmailService(
+        utilisateurRepository, passwordHasher, emission, courriel, liens, transaction);
   }
 
   @Bean

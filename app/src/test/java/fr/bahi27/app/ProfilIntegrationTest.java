@@ -69,7 +69,7 @@ class ProfilIntegrationTest {
   }
 
   @Test
-  void refuse_de_prendre_l_email_d_un_autre_utilisateur() throws Exception {
+  void refuse_de_changer_l_email_par_le_profil_sans_reveler_s_il_est_pris() throws Exception {
     inscrireEtConnecter("deja.pris@exemple.fr");
     String jeton = inscrireEtConnecter("jaloux@exemple.fr");
 
@@ -83,7 +83,9 @@ class ProfilIntegrationTest {
             jeton);
 
     assertThat(response.statusCode()).isEqualTo(400);
-    assertThat(response.body()).contains("Cet email est deja utilise");
+    assertThat(response.body())
+        .contains("Changez d'adresse e-mail avec votre mot de passe")
+        .doesNotContain("deja utilise");
   }
 
   @Test

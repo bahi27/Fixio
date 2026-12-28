@@ -5,7 +5,8 @@ import java.time.Duration;
 /** Ce qu'un lien envoye par courriel permet de faire, et combien de temps. */
 public enum UsageJeton {
   CONFIRMATION_EMAIL(Duration.ofHours(48)),
-  REINITIALISATION_MOT_DE_PASSE(Duration.ofHours(1));
+  REINITIALISATION_MOT_DE_PASSE(Duration.ofHours(1)),
+  CHANGEMENT_EMAIL(Duration.ofHours(24));
 
   private final Duration validite;
 

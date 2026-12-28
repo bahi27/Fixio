@@ -38,6 +38,9 @@ public class JetonCourrielEntity {
   @Column(name = "utilise_le")
   private Instant utiliseLe;
 
+  @Column(name = "email_cible")
+  private String emailCible;
+
   protected JetonCourrielEntity() {
     // requis par JPA
   }
@@ -49,7 +52,8 @@ public class JetonCourrielEntity {
       String empreinte,
       Instant creeLe,
       Instant expireLe,
-      Instant utiliseLe) {
+      Instant utiliseLe,
+      String emailCible) {
     this.id = id;
     this.utilisateurId = utilisateurId;
     this.usage = usage;
@@ -57,6 +61,7 @@ public class JetonCourrielEntity {
     this.creeLe = creeLe;
     this.expireLe = expireLe;
     this.utiliseLe = utiliseLe;
+    this.emailCible = emailCible;
   }
 
   public Long getId() {
@@ -85,5 +90,9 @@ public class JetonCourrielEntity {
 
   public Instant getUtiliseLe() {
     return utiliseLe;
+  }
+
+  public String getEmailCible() {
+    return emailCible;
   }
 }

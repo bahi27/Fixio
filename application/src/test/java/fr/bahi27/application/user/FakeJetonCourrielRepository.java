@@ -24,7 +24,8 @@ public class FakeJetonCourrielRepository implements JetonCourrielRepository {
             jeton.getEmpreinte(),
             jeton.getCreeLe(),
             jeton.getExpireLe(),
-            jeton.getUtiliseLe());
+            jeton.getUtiliseLe(),
+            jeton.getEmailCible());
     jetons.removeIf(j -> j.getId().equals(enregistre.getId()));
     jetons.add(enregistre);
     return enregistre;
@@ -51,7 +52,8 @@ public class FakeJetonCourrielRepository implements JetonCourrielRepository {
         j.getEmpreinte(),
         j.getCreeLe(),
         j.getExpireLe(),
-        maintenant);
+        maintenant,
+        j.getEmailCible());
   }
 
   @Override

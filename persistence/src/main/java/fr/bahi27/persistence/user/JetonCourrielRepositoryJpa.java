@@ -48,7 +48,8 @@ public class JetonCourrielRepositoryJpa implements JetonCourrielRepository {
         e.getEmpreinte(),
         e.getCreeLe(),
         e.getExpireLe(),
-        e.getUtiliseLe());
+        e.getUtiliseLe(),
+        e.getEmailCible());
   }
 
   private static JetonCourrielEntity versEntite(JetonCourriel j) {
@@ -59,6 +60,7 @@ public class JetonCourrielRepositoryJpa implements JetonCourrielRepository {
         j.getEmpreinte(),
         j.getCreeLe(),
         j.getExpireLe(),
-        j.getUtiliseLe());
+        j.getUtiliseLe(),
+        j.getEmailCible());
   }
 }

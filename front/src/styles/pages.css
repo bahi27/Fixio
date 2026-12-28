@@ -234,3 +234,71 @@
   min-height: var(--hauteur-bouton);
   color: var(--couleur-marque-survol);
 }
+
+.identite-compte {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+}
+
+.identite-compte-nom {
+  margin: 0;
+  font-family: var(--police-titres);
+  font-size: var(--taille-accueil);
+  font-weight: 700;
+}
+
+.lignes-modifiables {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* L'étiquette et la valeur à gauche, « Modifier » à droite, le formulaire dessous. */
+.ligne-modifiable {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'etiquette bouton'
+    'valeur bouton'
+    'formulaire formulaire';
+  align-items: center;
+  column-gap: var(--espace-2);
+  padding: var(--espace-2) 0;
+  border-top: 1px solid var(--couleur-bordure);
+}
+
+.ligne-modifiable-etiquette {
+  grid-area: etiquette;
+  color: var(--couleur-texte-secondaire);
+  font-size: var(--taille-petit);
+}
+
+.ligne-modifiable-valeur {
+  grid-area: valeur;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espace-1);
+  overflow-wrap: anywhere;
+}
+
+.ligne-modifiable > .lien-bouton {
+  grid-area: bouton;
+  min-height: var(--hauteur-bouton);
+  padding: 0 var(--espace-1);
+  border: 0;
+  background: none;
+  color: var(--couleur-marque-survol);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ligne-modifiable-formulaire {
+  grid-area: formulaire;
+}
+
+.ligne-modifiable-formulaire > form {
+  margin-top: var(--espace-2);
+}

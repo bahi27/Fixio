@@ -42,33 +42,31 @@ class ProfilServiceTest {
   }
 
   @Test
-  void modifie_l_email_et_l_identite() {
+  void modifie_l_identite_en_gardant_l_email_ecrit_autrement() {
     Utilisateur modifie =
         profilService.modifier(
             utilisateur.getId(),
-            new ModificationProfilCommand(
-                " Nouvelle.Adresse@Exemple.FR ", "Martin", "Alice", "0600000000"));
+            new ModificationProfilCommand(" Jean@Exemple.FR ", "Martin", "Alice", "0600000000"));
 
-    assertEquals("nouvelle.adresse@exemple.fr", modifie.getEmail());
+    assertEquals("jean@exemple.fr", modifie.getEmail());
     assertEquals("Martin", modifie.getNom());
     assertEquals("Alice", modifie.getPrenom());
     assertEquals("0600000000", modifie.getTelephone());
   }
 
   @Test
-  void refuse_l_email_d_un_autre_utilisateur() {
-    utilisateurRepository.sauvegarder(
-        new Utilisateur("deja.pris@exemple.fr", "hache", "Martin", "Alice", null, Role.CLIENT));
-
+  void ne_change_pas_l_email_sans_mot_de_passe_ni_confirmation() {
     RegleMetierException erreur =
         assertThrows(
             RegleMetierException.class,
             () ->
                 profilService.modifier(
                     utilisateur.getId(),
-                    new ModificationProfilCommand("deja.pris@exemple.fr", "Dupont", "Jean", null)));
+                    new ModificationProfilCommand("autre@exemple.fr", "Dupont", "Jean", null)));
 
-    assertEquals("Cet email est deja utilise", erreur.getMessage());
+    assertEquals(ProfilService.EMAIL_PAR_CONFIRMATION, erreur.getMessage());
+    assertEquals(
+        "jean@exemple.fr", utilisateurRepository.retrouver(utilisateur.getId()).getEmail());
   }
 
   @Test

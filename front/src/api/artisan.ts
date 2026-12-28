@@ -41,6 +41,18 @@ export async function lireProfil(): Promise<ProfilArtisan | null> {
 export const creerProfil = (corps: NouveauProfil) =>
   appeler('POST', `${RACINE}/profil`, { schema: schemaProfilArtisan, corps });
 
+type ProfilModifiable = Pick<
+  ProfilArtisan,
+  'nomAffichage' | 'villeIntervention' | 'description' | 'disponible'
+>;
+
+/** Le serveur remplace les quatre valeurs : on renvoie aussi celles qui n'ont pas changé. */
+export const modifierProfil = (profil: ProfilModifiable) => {
+  const { nomAffichage, villeIntervention, description, disponible } = profil;
+  const corps = { nomAffichage, villeIntervention, description, disponible };
+  return appeler('PUT', `${RACINE}/profil`, { schema: schemaProfilArtisan, corps });
+};
+
 export const enregistrerMetiers = (specialites: MetierArtisan[]) =>
   appeler('PUT', `${RACINE}/profil/specialites`, {
     schema: schemaProfilArtisan,

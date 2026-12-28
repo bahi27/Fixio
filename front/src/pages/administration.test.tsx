@@ -187,6 +187,9 @@ describe('profil artisan refusé', () => {
       description: null,
       statutVerification: 'REFUSE',
       motifRefus: 'Kbis illisible',
+      disponible: true,
+      noteMoyenne: 0,
+      nombreAvis: 0,
       specialites: [],
     };
     const appels = fauxServeur({

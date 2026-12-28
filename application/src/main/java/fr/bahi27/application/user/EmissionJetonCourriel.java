@@ -6,6 +6,7 @@ import fr.bahi27.domain.user.JetonCourrielRepository;
 import fr.bahi27.domain.user.JetonService;
 import fr.bahi27.domain.user.UsageJeton;
 import java.time.Instant;
+import java.util.Set;
 
 /**
  * Emet et consomme les jetons envoyes par email. Un seul jeton ouvert par compte et par usage ;
@@ -31,8 +32,24 @@ public class EmissionJetonCourriel {
     return jeton;
   }
 
+  /** Comme emettre, la nouvelle adresse attendant dans le jeton jusqu'au clic sur le lien. */
+  public String emettreVers(Long utilisateurId, String emailCible, Instant maintenant) {
+    UsageJeton usage = UsageJeton.CHANGEMENT_EMAIL;
+    jetonCourrielRepository.invaliderOuverts(utilisateurId, usage, maintenant);
+    String jeton = jetonService.generer();
+    jetonCourrielRepository.sauvegarder(
+        JetonCourriel.pourNouvelEmail(
+            utilisateurId, emailCible, jetonService.empreinte(jeton), maintenant));
+    return jeton;
+  }
+
   /** Meme refus quel que soit le motif : jeton inconnu, expire, deja utilise ou mauvais usage. */
   public JetonCourriel consommer(String jeton, UsageJeton usage, Instant maintenant) {
+    return consommerParmi(jeton, Set.of(usage), maintenant);
+  }
+
+  /** Un seul lien de confirmation sert a l'inscription et au changement d'adresse. */
+  public JetonCourriel consommerParmi(String jeton, Set<UsageJeton> acceptes, Instant maintenant) {
     if (jeton == null || jeton.isBlank()) {
       throw new RegleMetierException(JetonCourriel.LIEN_INVALIDE);
     }
@@ -40,7 +57,10 @@ public class EmissionJetonCourriel {
         jetonCourrielRepository
             .trouverParEmpreinte(jetonService.empreinte(jeton))
             .orElseThrow(() -> new RegleMetierException(JetonCourriel.LIEN_INVALIDE));
-    trouve.utiliser(usage, maintenant);
+    if (!acceptes.contains(trouve.getUsage())) {
+      throw new RegleMetierException(JetonCourriel.LIEN_INVALIDE);
+    }
+    trouve.utiliser(trouve.getUsage(), maintenant);
     return jetonCourrielRepository.sauvegarder(trouve);
   }
 }
