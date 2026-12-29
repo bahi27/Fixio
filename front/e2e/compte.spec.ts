@@ -12,7 +12,9 @@ import {
 
 /** Comptes et RGPD : liens par e-mail, mon compte, export, suppression, pages légales. */
 
-test('les pages légales sont liées en pied de page et marquées comme modèles', async ({ page }) => {
+test('les pages légales sont liées en pied de page et sans information à remplir', async ({
+  page,
+}) => {
   await page.goto('/');
   const pied = page.getByRole('navigation', { name: 'Informations légales' });
   for (const [lien, titre] of [
@@ -22,9 +24,7 @@ test('les pages légales sont liées en pied de page et marquées comme modèles
   ] as const) {
     await pied.getByRole('link', { name: lien }).click();
     await expect(page.getByRole('heading', { level: 1, name: titre })).toBeVisible();
-    await expect(
-      page.getByText(/MODÈLE — texte provisoire à faire valider par un juriste/),
-    ).toBeVisible();
+    await expect(page.getByText(/À REMPLIR|MODÈLE/)).toHaveCount(0);
   }
 });
 
