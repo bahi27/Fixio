@@ -4,8 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import fr.bahi27.application.catalog.CatalogueService;
+import fr.bahi27.application.catalog.ProfilArtisanService;
 import fr.bahi27.application.request.DemandeService;
+import fr.bahi27.application.request.PublicationDemandeService;
 import fr.bahi27.application.user.AdresseService;
+import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.common.RegleMetierException;
 import fr.bahi27.domain.common.RessourceIntrouvableException;
@@ -16,8 +19,10 @@ import fr.bahi27.domain.user.Role;
 import fr.bahi27.domain.user.Utilisateur;
 import fr.bahi27.web.common.FakeAdresseRepository;
 import fr.bahi27.web.common.FakeCategorieMetierRepository;
+import fr.bahi27.web.common.FakeProfilArtisanRepository;
 import fr.bahi27.web.common.FakeSpecialiteRepository;
 import fr.bahi27.web.common.FakeUtilisateurRepository;
+import fr.bahi27.web.common.NotificationsMuettes;
 import fr.bahi27.web.common.PageReponse;
 import fr.bahi27.web.common.UtilisateurCourant;
 import java.time.Duration;
@@ -51,7 +56,13 @@ class DemandeClientControllerTest {
             new CatalogueService(
                 new FakeCategorieMetierRepository(), specialites, new TransactionDirecte()),
             new TransactionDirecte());
-    controller = new DemandeClientController(service);
+    FakeProfilArtisanRepository profils = new FakeProfilArtisanRepository();
+    PublicationDemandeService publication =
+        new PublicationDemandeService(
+            service,
+            new ProfilArtisanService(profils, specialites, numeroSiret -> ResultatAnnuaire.ACTIF),
+            NotificationsMuettes.pour(utilisateurs, profils));
+    controller = new DemandeClientController(service, publication);
     requete = requetePour(client);
     requeteAutreClient = requetePour(autre);
   }

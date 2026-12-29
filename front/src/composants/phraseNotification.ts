@@ -28,6 +28,7 @@ export function phraseNotification(notification: Notification, role: Role): Phra
 }
 
 const AUTRES: Record<Notification['type'], string> = {
+  NOUVELLE_DEMANDE: p.nouvelleDemande,
   NOUVELLE_OFFRE: p.offreSansDetail,
   NOUVEAU_MESSAGE: p.messageSansDetail,
   OFFRE_ACCEPTEE: p.acceptee,

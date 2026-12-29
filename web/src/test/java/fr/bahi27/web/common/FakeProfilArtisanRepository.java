@@ -60,6 +60,14 @@ public class FakeProfilArtisanRepository implements ProfilArtisanRepository {
   }
 
   @Override
+  public List<ProfilArtisan> trouverDisponibles(String villeNormalisee) {
+    return profils.values().stream()
+        .filter(profil -> profil.estVerifie() && profil.estDisponible())
+        .filter(profil -> profil.getVilleNormalisee().equals(villeNormalisee))
+        .toList();
+  }
+
+  @Override
   public List<ProfilArtisan> trouverParIds(List<Long> ids) {
     List<ProfilArtisan> trouves = new ArrayList<>();
     for (Long id : ids) {

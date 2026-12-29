@@ -237,7 +237,7 @@ export const textes = {
     supprime: 'Votre compte est supprimé.',
     emailsTitre: 'Me prévenir par e-mail quand…',
     emailsAide: 'Les notifications restent toujours visibles sur le site.',
-    emailsOffres: 'une offre arrive ou est acceptée',
+    emailsOffres: 'une demande ou une offre arrive, ou une offre est acceptée',
     emailsMessages: 'je reçois un message',
     emailsMissions: 'un rendez-vous change ou un avis arrive',
     enregistrer: 'Enregistrer mes choix',
@@ -294,6 +294,7 @@ export const textes = {
     citation: (extrait: string) => `« ${extrait} »`,
     leJour: (jour: string, heure: string) => `${jour} à ${heure}`,
     phrases: {
+      nouvelleDemande: 'Nouvelle demande dans votre ville',
       offre: (nom: string, prix: string) => `${nom} vous propose ${prix}`,
       offreSansDetail: 'Nouvelle offre sur votre demande',
       message: (nom: string) => `${nom} vous a écrit`,

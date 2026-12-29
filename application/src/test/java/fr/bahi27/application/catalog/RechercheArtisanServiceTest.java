@@ -84,6 +84,21 @@ class RechercheArtisanServiceTest {
   }
 
   @Test
+  void une_nouvelle_demande_previent_les_artisans_verifies_du_metier_et_de_la_ville() {
+    Long memeCategorie =
+        specialiteRepository.sauvegarder(new Specialite(1L, "Chauffe-eau", null)).getId();
+    Long autreCategorie =
+        specialiteRepository.sauvegarder(new Specialite(2L, "Tableau", null)).getId();
+    enregistrer(10L, "73282932000074", "Lyon", StatutVerification.VERIFIE, plomberieId);
+    enregistrer(11L, "55210055400013", "Lyon", StatutVerification.VERIFIE, memeCategorie);
+    enregistrer(12L, "35600000000048", "Lyon", StatutVerification.VERIFIE, autreCategorie);
+    enregistrer(13L, "10000000000008", "Lyon", StatutVerification.EN_ATTENTE, plomberieId);
+    enregistrer(14L, "10000000000016", "Marseille", StatutVerification.VERIFIE, plomberieId);
+
+    assertEquals(List.of(10L, 11L), service.artisansAPrevenir(plomberieId, "LYON"));
+  }
+
+  @Test
   void pagine_les_artisans_trouves() {
     enregistrer(10L, "73282932000074", "Marseille", StatutVerification.VERIFIE, plomberieId);
     enregistrer(11L, "55210055400013", "Marseille", StatutVerification.VERIFIE, plomberieId);

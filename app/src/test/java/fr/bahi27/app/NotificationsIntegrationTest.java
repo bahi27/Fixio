@@ -81,6 +81,24 @@ class NotificationsIntegrationTest {
   }
 
   @Test
+  void l_artisan_de_la_ville_est_prevenu_d_une_nouvelle_demande() throws Exception {
+    jdbcTemplate.update(
+        "UPDATE profil_artisan SET ville_intervention = 'Marseille', ville_normalisee = 'marseille'"
+            + " WHERE utilisateur_id = (SELECT id FROM utilisateur WHERE email = ?)",
+        emailArtisan);
+    Long demandeId =
+        new DemandesDeTest(requetes, comptes)
+            .creerEtPublier(client, comptes.specialite(0), "Robinet", "14 rue Cachee");
+
+    assertThat(requetes.envoyer("GET", NOTIFICATIONS, null, artisan).body())
+        .contains("\"type\":\"NOUVELLE_DEMANDE\",\"cibleId\":" + demandeId, "\"titre\":\"Robinet\"")
+        .doesNotContain("Lea", "Clientissime", "0600000021", "14 rue", "@");
+    assertThat(pour(emailArtisan))
+        .filteredOn(email -> email.sujet().equals("Nouvelle demande dans votre ville"))
+        .hasSize(1);
+  }
+
+  @Test
   void des_messages_non_lus_ne_donnent_qu_un_email_puis_tout_se_marque_lu() throws Exception {
     ecrire("Premier");
     ecrire("Second");

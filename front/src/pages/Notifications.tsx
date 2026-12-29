@@ -19,6 +19,7 @@ const { notifications: t } = textes;
 
 /** Page où mène une notification ; chaque participant a ses propres routes. */
 export function lienDe({ type, cibleId }: Notification, role: Role): string {
+  if (type === 'NOUVELLE_DEMANDE') return `/artisan/demandes/${cibleId}`;
   if (type === 'NOUVELLE_OFFRE') return `/demandes/${cibleId}#offres`;
   if (type === 'NOUVEL_AVIS') return '/artisan/profil';
   const mission = role === 'ARTISAN' ? `/artisan/missions/${cibleId}` : `/missions/${cibleId}`;
@@ -96,6 +97,7 @@ function useLecture({ id, lue }: Notification) {
 }
 
 const ICONES: Record<Notification['type'], NomIcone> = {
+  NOUVELLE_DEMANDE: 'demandes',
   NOUVELLE_OFFRE: 'offres',
   NOUVEAU_MESSAGE: 'message',
   OFFRE_ACCEPTEE: 'coche',

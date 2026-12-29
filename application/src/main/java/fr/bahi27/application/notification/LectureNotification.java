@@ -24,11 +24,20 @@ record LectureNotification(
 
   Optional<NotificationLue> lire(Notification notification) {
     return switch (notification.getType()) {
+      case NOUVELLE_DEMANDE -> Optional.of(demande(notification));
       case NOUVELLE_OFFRE -> Optional.of(offre(notification));
       case NOUVEAU_MESSAGE -> message(notification);
       case NOUVEL_AVIS -> Optional.of(NotificationLue.seule(notification));
       default -> Optional.of(mission(notification, notification.getCibleId()));
     };
+  }
+
+  /** Le titre, tant que la demande est ouverte aux artisans. */
+  private NotificationLue demande(Notification notification) {
+    Demande demande = demandes.get(notification.getCibleId());
+    return demande != null && demande.peutRecevoirOffre()
+        ? new NotificationLue(notification, null, null, demande.getTitre(), null, null)
+        : NotificationLue.seule(notification);
   }
 
   /** Le client voit l'artisan et le prix de l'offre recue sur sa propre demande. */

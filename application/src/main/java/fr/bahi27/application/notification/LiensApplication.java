@@ -27,6 +27,10 @@ public record LiensApplication(String base) {
     return base + "/demandes/" + demandeId;
   }
 
+  public String demandeArtisan(Long demandeId) {
+    return base + "/artisan/demandes/" + demandeId;
+  }
+
   public String missionArtisan(Long missionId) {
     return base + "/artisan/missions/" + missionId;
   }
