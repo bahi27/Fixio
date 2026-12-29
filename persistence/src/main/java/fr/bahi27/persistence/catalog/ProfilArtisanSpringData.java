@@ -1,5 +1,6 @@
 package fr.bahi27.persistence.catalog;
 
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -14,6 +15,9 @@ interface ProfilArtisanSpringData extends JpaRepository<ProfilArtisanEntity, Lon
   Page<ProfilArtisanEntity> findByStatutVerification(String statut, Pageable pageable);
 
   Optional<ProfilArtisanEntity> findByNumeroSiret(String numeroSiret);
+
+  List<ProfilArtisanEntity> findByStatutVerificationAndVilleNormaliseeAndDisponibleTrue(
+      String statut, String villeNormalisee);
 
   /** Recherche publique : seuls les profils verifies ayant la specialite dans la ville demandee. */
   @Query(

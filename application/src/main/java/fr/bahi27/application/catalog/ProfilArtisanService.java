@@ -127,6 +127,14 @@ public class ProfilArtisanService {
         .toList();
   }
 
+  /** Comptes des artisans verifies et disponibles de la ville qui voient ce metier. */
+  public List<Long> artisansAPrevenir(Long specialiteId, String ville) {
+    return profilRepository.trouverDisponibles(TexteProfilArtisan.normaliserVille(ville)).stream()
+        .filter(profil -> metiersVisibles(profil).contains(specialiteId))
+        .map(ProfilArtisan::getUtilisateurId)
+        .toList();
+  }
+
   public ProfilArtisan consulter(Long utilisateurId) {
     return profilRepository
         .trouverParUtilisateur(utilisateurId)

@@ -1,6 +1,7 @@
 package fr.bahi27.web.request;
 
 import fr.bahi27.application.request.DemandeService;
+import fr.bahi27.application.request.PublicationDemandeService;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.request.StatutDemande;
 import fr.bahi27.web.common.PageReponse;
@@ -25,9 +26,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class DemandeClientController {
 
   private final DemandeService demandeService;
+  private final PublicationDemandeService publicationDemandeService;
 
-  public DemandeClientController(DemandeService demandeService) {
+  public DemandeClientController(
+      DemandeService demandeService, PublicationDemandeService publicationDemandeService) {
     this.demandeService = demandeService;
+    this.publicationDemandeService = publicationDemandeService;
   }
 
   @PostMapping
@@ -68,7 +72,8 @@ public class DemandeClientController {
 
   @PostMapping("/{demandeId}/publication")
   public DemandeClientReponse publier(HttpServletRequest requete, @PathVariable Long demandeId) {
-    return DemandeClientReponse.depuis(demandeService.publier(clientId(requete), demandeId));
+    return DemandeClientReponse.depuis(
+        publicationDemandeService.publier(clientId(requete), demandeId));
   }
 
   @PostMapping("/{demandeId}/annulation")

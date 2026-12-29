@@ -11,6 +11,7 @@ import fr.bahi27.application.request.ModerationDemandeService;
 import fr.bahi27.application.request.OffreArtisanService;
 import fr.bahi27.application.request.OffreClientService;
 import fr.bahi27.application.request.PieceJointeService;
+import fr.bahi27.application.request.PublicationDemandeService;
 import fr.bahi27.application.user.AdresseService;
 import fr.bahi27.domain.common.Antivirus;
 import fr.bahi27.domain.common.Audit;
@@ -35,6 +36,14 @@ public class RequestConfiguration {
       Transaction transaction) {
     return new DemandeService(
         demandeRepository, offreRepository, adresseService, catalogueService, transaction);
+  }
+
+  @Bean
+  public PublicationDemandeService publicationDemandeService(
+      DemandeService demandeService,
+      ProfilArtisanService profilArtisanService,
+      NotificationService notificationService) {
+    return new PublicationDemandeService(demandeService, profilArtisanService, notificationService);
   }
 
   @Bean

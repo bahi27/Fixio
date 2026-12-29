@@ -59,14 +59,13 @@ public class DetailsNotifications {
         parId(missions.trouverParIds(missionsCitees(liste, lesMessages)), Mission::getId);
     Map<Long, Offre> lesOffres =
         parId(offres.trouverParIds(offresCitees(liste, lesMissions)), Offre::getId);
-    List<Long> demandeIds = lesOffres.values().stream().map(Offre::getDemandeId).toList();
     List<Long> artisanIds = lesOffres.values().stream().map(Offre::getArtisanId).toList();
     return new LectureNotification(
         lecteurId,
         lesMessages,
         lesMissions,
         lesOffres,
-        parId(demandes.trouverParIds(demandeIds), Demande::getId),
+        parId(demandes.trouverParIds(demandesCitees(liste, lesOffres)), Demande::getId),
         parId(profils.trouverParIds(artisanIds), ProfilArtisan::getId));
   }
 
@@ -80,7 +79,7 @@ public class DetailsNotifications {
   private static List<Long> missionsCitees(
       List<Notification> liste, Map<Long, MessageMission> lesMessages) {
     Stream<Long> cibles =
-        liste.stream().filter(DetailsNotifications::visePasDemande).map(Notification::getCibleId);
+        liste.stream().filter(DetailsNotifications::viseUneMission).map(Notification::getCibleId);
     Stream<Long> desMessages = lesMessages.values().stream().map(MessageMission::getMissionId);
     return Stream.concat(cibles, desMessages).distinct().toList();
   }
@@ -94,9 +93,19 @@ public class DetailsNotifications {
     return Stream.concat(recues, desMissions).distinct().toList();
   }
 
-  /** Une nouvelle offre vise une demande, un avis vise un avis ; tout le reste vise une mission. */
-  private static boolean visePasDemande(Notification notification) {
-    return notification.getType() != TypeNotification.NOUVELLE_OFFRE
+  private static List<Long> demandesCitees(List<Notification> liste, Map<Long, Offre> lesOffres) {
+    Stream<Long> publiees =
+        liste.stream()
+            .filter(n -> n.getType() == TypeNotification.NOUVELLE_DEMANDE)
+            .map(Notification::getCibleId);
+    Stream<Long> desOffres = lesOffres.values().stream().map(Offre::getDemandeId);
+    return Stream.concat(publiees, desOffres).distinct().toList();
+  }
+
+  /** Les autres types visent une demande (nouvelle demande, nouvelle offre) ou un avis. */
+  private static boolean viseUneMission(Notification notification) {
+    return notification.getType() != TypeNotification.NOUVELLE_DEMANDE
+        && notification.getType() != TypeNotification.NOUVELLE_OFFRE
         && notification.getType() != TypeNotification.NOUVEL_AVIS;
   }
 

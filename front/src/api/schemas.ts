@@ -352,6 +352,7 @@ export const schemaMessageSignale = z.object({
 });
 
 const schemaTypeNotification = z.enum([
+  'NOUVELLE_DEMANDE',
   'NOUVELLE_OFFRE',
   'OFFRE_ACCEPTEE',
   'NOUVEAU_MESSAGE',

@@ -13,6 +13,7 @@ final class TextesNotification {
 
   static String sujet(TypeNotification type) {
     return switch (type) {
+      case NOUVELLE_DEMANDE -> "Nouvelle demande dans votre ville";
       case NOUVELLE_OFFRE -> "Nouvelle offre sur votre demande";
       case OFFRE_ACCEPTEE -> "Votre offre a été acceptée";
       case NOUVEAU_MESSAGE -> "Nouveau message sur votre mission";
@@ -26,6 +27,7 @@ final class TextesNotification {
 
   static String phrase(TypeNotification type, Long cibleId) {
     return switch (type) {
+      case NOUVELLE_DEMANDE -> "Un client de votre ville cherche un artisan de votre métier.";
       case NOUVELLE_OFFRE -> "Un artisan a fait une offre sur votre demande n° " + cibleId + ".";
       case OFFRE_ACCEPTEE ->
           "Un client a accepté votre offre : la mission n° " + cibleId + " est créée.";
@@ -40,6 +42,7 @@ final class TextesNotification {
 
   static String lien(LiensApplication liens, TypeNotification type, Long cibleId, Role role) {
     return switch (type) {
+      case NOUVELLE_DEMANDE -> liens.demandeArtisan(cibleId);
       case NOUVELLE_OFFRE -> liens.demandeClient(cibleId);
       case NOUVEL_AVIS -> liens.profilArtisan();
       default ->

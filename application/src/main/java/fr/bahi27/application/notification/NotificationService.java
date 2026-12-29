@@ -15,6 +15,7 @@ import fr.bahi27.domain.user.UtilisateurRepository;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 import java.time.Instant;
+import java.util.List;
 
 /**
  * Notifications, appelees apres la transaction du cas d'usage : une ligne dans l'interface pour
@@ -45,6 +46,10 @@ public class NotificationService {
     this.preferences = preferences;
     this.courriel = courriel;
     this.liens = liens;
+  }
+
+  public void nouvelleDemande(List<Long> artisanIds, Long demandeId) {
+    artisanIds.forEach(id -> notifier(id, TypeNotification.NOUVELLE_DEMANDE, demandeId));
   }
 
   /** La notification garde l'offre : son prix et son artisan sont relus a l'affichage. */

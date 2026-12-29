@@ -210,6 +210,7 @@ describe('notifications', () => {
   });
 
   it('mène chaque participant vers ses propres pages', () => {
+    expect(lienDe(notification('NOUVELLE_DEMANDE'), 'ARTISAN')).toBe('/artisan/demandes/7');
     expect(lienDe(notification('NOUVELLE_OFFRE'), 'CLIENT')).toBe('/demandes/7#offres');
     expect(lienDe(notification('NOUVEAU_MESSAGE'), 'CLIENT')).toBe('/missions/7#messages');
     expect(lienDe(notification('NOUVEAU_MESSAGE'), 'ARTISAN')).toBe('/artisan/missions/7#messages');

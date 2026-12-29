@@ -52,6 +52,22 @@ class DetailsNotificationsTest {
   }
 
   @Test
+  void l_artisan_lit_le_titre_d_une_nouvelle_demande_tant_qu_elle_est_ouverte() {
+    Notification notification =
+        Notification.nouvelle(
+            scenario.artisan.getId(),
+            TypeNotification.NOUVELLE_DEMANDE,
+            scenario.demandeId,
+            null,
+            MAINTENANT);
+    assertEquals(titre, seule(scenario.artisan.getId(), notification).titre());
+
+    scenario.accepter();
+
+    assertNull(seule(scenario.artisan.getId(), notification).titre());
+  }
+
+  @Test
   void le_client_lit_l_artisan_et_un_extrait_du_message_recu() {
     Long missionId = scenario.accepter();
     MessageMission message = ecrire(missionId, scenario.artisan.getId(), "J'apporte deux modeles.");

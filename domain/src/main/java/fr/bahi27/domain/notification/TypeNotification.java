@@ -1,10 +1,11 @@
 package fr.bahi27.domain.notification;
 
 /**
- * Evenements notifies. La cible est une demande (nouvelle offre), un avis (nouvel avis) ou une
- * mission (tous les autres).
+ * Evenements notifies. La cible est une demande (nouvelle demande, nouvelle offre), un avis (nouvel
+ * avis) ou une mission (tous les autres).
  */
 public enum TypeNotification {
+  NOUVELLE_DEMANDE(CategorieNotification.OFFRES),
   NOUVELLE_OFFRE(CategorieNotification.OFFRES),
   OFFRE_ACCEPTEE(CategorieNotification.OFFRES),
   NOUVEAU_MESSAGE(CategorieNotification.MESSAGES),
