@@ -78,7 +78,7 @@ function Telephone({ facultatif }: { facultatif: boolean }) {
   );
 }
 
-function Identifiants() {
+export function Identifiants() {
   return (
     <>
       <Champ nom="email" type="email" etiquette={inscription.email} autoComplete="username" />

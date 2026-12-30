@@ -104,6 +104,10 @@ export const textes = {
         'Artisans à vérifier',
         'Contrôlez le SIRET et les documents, puis approuvez ou refusez.',
       ],
+      invitations: [
+        'Inviter un artisan',
+        'Préparez sa fiche, puis envoyez-lui le lien par SMS : il n’a plus qu’à la confirmer.',
+      ],
       utilisateurs: ['Utilisateurs', 'Retrouver un compte, le suspendre ou le réactiver.'],
       activite: ['Demandes', 'Suivre les demandes, offres, missions, avis et messages signalés.'],
       demandes: [
@@ -191,6 +195,34 @@ export const textes = {
     fait: 'Mot de passe changé. Connectez-vous avec le nouveau.',
     lienAbsent: 'Ce lien est incomplet. Demandez un nouveau lien.',
     nouveauLien: 'Demander un nouveau lien',
+  },
+  /** Page que l'artisan ouvre avec le lien reçu par SMS. */
+  invitation: {
+    titre: 'Créer mon compte artisan',
+    aide: 'Votre fiche est déjà préparée. Vérifiez-la, puis créez votre compte.',
+    fiche: 'Votre entreprise',
+    erreur: 'Une erreur ? Répondez au SMS reçu avant de valider.',
+    conditionsAvant: 'En validant, vous acceptez les ',
+    conditionsEt: ' et la ',
+    envoyer: 'Valider et créer mon compte',
+    fait: 'Votre compte est créé. Ajoutez vos documents pour que nous vérifiions votre entreprise.',
+    lienAbsent: 'Ce lien est incomplet. Ouvrez-le directement depuis le SMS reçu.',
+    dejaConnecte:
+      'Vous êtes déjà connecté à un compte. Déconnectez-vous pour utiliser cette invitation.',
+  },
+  adminInvitation: {
+    telephone: 'Téléphone de l’artisan',
+    telephoneAide: 'Le numéro qui recevra le SMS.',
+    creer: 'Créer le lien',
+    pret: (nom: string) => `Le lien pour ${nom} est prêt`,
+    unique:
+      'Il est valable 7 jours et ne sert qu’une fois. Envoyez-le maintenant : il ne sera plus affiché.',
+    sms: (lien: string) =>
+      `Bonjour, votre fiche artisan est prête sur ${NOM_APPLICATION}. Vérifiez-la et choisissez votre mot de passe : ${lien}`,
+    envoyerSms: 'Envoyer par SMS',
+    copier: 'Copier le lien',
+    copie: 'Lien copié',
+    autre: 'Inviter un autre artisan',
   },
   confirmation: {
     titre: 'Confirmer mon adresse',

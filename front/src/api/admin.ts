@@ -8,6 +8,7 @@ import {
   schemaFicheCompte,
   schemaDemandeAdmin,
   schemaDocument,
+  schemaInvitationEnvoyable,
   schemaEvenementAudit,
   schemaMission,
   schemaOffreAdmin,
@@ -134,3 +135,14 @@ export const relancerVersement = (id: number) =>
 
 export const annulerVersement = (id: number) =>
   appeler('POST', `${RACINE}/versements/${id}/annulation`, { schema: schemaVersementAdmin });
+
+export interface FicheInvitation {
+  numeroSiret: string;
+  telephone: string;
+  nomAffichage: string;
+  villeIntervention: string;
+  specialiteId: number;
+}
+
+export const inviterArtisan = (corps: FicheInvitation) =>
+  appeler('POST', `${RACINE}/invitations`, { schema: schemaInvitationEnvoyable, corps });
