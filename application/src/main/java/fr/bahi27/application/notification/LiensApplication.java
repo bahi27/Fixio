@@ -23,6 +23,10 @@ public record LiensApplication(String base) {
     return base + "/reinitialisation#jeton=" + jeton;
   }
 
+  public String invitationArtisan(String jeton) {
+    return base + "/invitation#jeton=" + jeton;
+  }
+
   public String demandeClient(Long demandeId) {
     return base + "/demandes/" + demandeId;
   }

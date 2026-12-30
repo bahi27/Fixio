@@ -1,7 +1,7 @@
 import { beforeEach, expect, it } from 'vitest';
 import { fauxServeur, refus } from '../tests/serveur';
 import { oublierJetonCsrf } from './client';
-import { creerEtPublier } from './creationDemande';
+import { creerDepuisSaisie } from './creationDemande';
 import type { Saisie } from './creationDemande';
 
 const DEMANDES = '/api/clients/moi/demandes';
@@ -45,7 +45,7 @@ it('crée l’adresse, le brouillon, la photo, puis publie', async () => {
     ...communes,
     [`POST ${DEMANDES}/7/pieces-jointes`]: [201, { id: 1, nomFichier: 'evier.jpg' }],
   });
-  const resultat = await creerEtPublier({ ...saisie, photos: [photo] }, new Map());
+  const resultat = await creerDepuisSaisie({ ...saisie, photos: [photo] }, new Map());
   expect(resultat).toEqual({ id: 7, publiee: true, photosRefusees: [] });
   const envois = appels.filter(({ methode }) => methode === 'POST').map(({ chemin }) => chemin);
   expect(envois).toEqual([
@@ -61,7 +61,7 @@ it('garde le brouillon sans le publier si une photo est refusée', async () => {
     ...communes,
     [`POST ${DEMANDES}/7/pieces-jointes`]: [400, refus("L'image est illisible")],
   });
-  const resultat = await creerEtPublier({ ...saisie, photos: [photo] }, new Map());
+  const resultat = await creerDepuisSaisie({ ...saisie, photos: [photo] }, new Map());
   expect(resultat).toEqual({ id: 7, publiee: false, photosRefusees: ['evier.jpg'] });
 });
 
@@ -74,7 +74,7 @@ it('ne crée pas deux fois l’adresse quand la demande échoue puis réussit', 
     ],
   });
   const creees = new Map<string, number>();
-  await expect(creerEtPublier(saisie, creees)).rejects.toThrow();
-  await creerEtPublier(saisie, creees);
+  await expect(creerDepuisSaisie(saisie, creees)).rejects.toThrow();
+  await creerDepuisSaisie(saisie, creees);
   expect(appels.filter(({ chemin }) => chemin === ADRESSES)).toHaveLength(1);
 });

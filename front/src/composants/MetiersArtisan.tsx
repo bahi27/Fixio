@@ -92,7 +92,7 @@ function AjoutMetier({ metiers, choisis }: ChoixMetiers) {
   );
 }
 
-function TarifEtExperience() {
+export function TarifEtExperience() {
   return (
     <>
       <Champ

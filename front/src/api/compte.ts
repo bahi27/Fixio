@@ -1,7 +1,13 @@
 import { z } from 'zod';
 import { appeler, oublierJetonCsrf, rien } from './client';
 import { ErreurApi } from './erreurs';
-import { schemaAdresse, schemaProfil, schemaSession, schemaUtilisateur } from './schemas';
+import {
+  schemaAdresse,
+  schemaInvitation,
+  schemaProfil,
+  schemaSession,
+  schemaUtilisateur,
+} from './schemas';
 import type { Adresse, Role, Utilisateur } from './schemas';
 
 export interface Inscription {
@@ -11,6 +17,16 @@ export interface Inscription {
   prenom: string;
   telephone: string | null;
   role: Exclude<Role, 'ADMIN'>;
+}
+
+export interface AcceptationInvitation {
+  jeton: string;
+  email: string;
+  motDePasse: string;
+  nom: string;
+  prenom: string;
+  tarifHoraireIndicatifCentimes: number;
+  anneesExperience: number;
 }
 
 export type NouvelleAdresse = Pick<Adresse, 'rue' | 'codePostal' | 'ville'>;
@@ -46,6 +62,16 @@ export async function deconnecter(): Promise<void> {
 
 export const inscrire = (corps: Inscription) =>
   appeler('POST', '/api/auth/inscription', { schema: schemaUtilisateur, corps, sansSession: true });
+
+export const lireInvitation = (jeton: string) =>
+  appeler('POST', '/api/auth/invitation', {
+    schema: schemaInvitation,
+    corps: { jeton },
+    sansSession: true,
+  });
+
+export const accepterInvitation = (corps: AcceptationInvitation) =>
+  appeler('POST', '/api/auth/invitation/acceptation', { schema: rien, corps, sansSession: true });
 
 export const lireAdresses = () =>
   appeler('GET', '/api/utilisateurs/moi/adresses', { schema: z.array(schemaAdresse) });

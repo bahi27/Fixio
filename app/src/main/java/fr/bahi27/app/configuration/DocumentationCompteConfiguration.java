@@ -15,6 +15,41 @@ public class DocumentationCompteConfiguration {
   private static final String TROP = "Trop de demandes depuis cette adresse (5 par heure)";
 
   @Bean
+  public OpenApiCustomizer documentationDesInvitations() {
+    String lien = "Lien invalide, expire ou deja utilise";
+    return openApi -> {
+      documenter(
+          openApi,
+          "/api/admin/invitations",
+          PathItem::getPost,
+          "Preparer la fiche d'un artisan et obtenir le lien a lui envoyer (7 jours, une fois)",
+          Map.of(
+              "201", "Lien, montre une seule fois, et controle du SIRET dans l'annuaire",
+              "400", "Donnees invalides, SIRET deja inscrit ou metier Autre",
+              "401", "Jeton absent ou invalide",
+              "403", "Role ADMIN requis"));
+      documenter(
+          openApi,
+          "/api/auth/invitation",
+          PathItem::getPost,
+          "Lire la fiche preparee, avec le jeton du lien",
+          Map.of("200", "Fiche preparee", "400", lien));
+      documenter(
+          openApi,
+          "/api/auth/invitation/acceptation",
+          PathItem::getPost,
+          "Confirmer la fiche : cree le compte et le profil de l'artisan",
+          Map.of(
+              "204",
+              "Compte et profil crees",
+              "400",
+              lien + ", ou donnees invalides",
+              "429",
+              TROP));
+    };
+  }
+
+  @Bean
   public OpenApiCustomizer documentationDesLiensParEmail() {
     return openApi -> {
       documenter(

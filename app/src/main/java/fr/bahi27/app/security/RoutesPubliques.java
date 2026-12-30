@@ -21,6 +21,9 @@ public final class RoutesPubliques {
           "/api/auth/mot-de-passe-oublie",
           "/api/auth/reinitialisation",
           "/api/auth/confirmation-email",
+          // Lien d'invitation recu par SMS : l'artisan n'a pas encore de compte.
+          "/api/auth/invitation",
+          "/api/auth/invitation/acceptation",
           "/actuator/health",
           "/actuator/health/**",
           "/api/categories",

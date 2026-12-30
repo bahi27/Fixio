@@ -19,14 +19,18 @@ export interface Resultat {
 export type AdressesCreees = Map<string, number>;
 
 /**
- * Crée le brouillon, y joint les photos, puis le publie. Une fois le brouillon créé, rien n'échoue
+ * Crée le brouillon, y joint les photos, puis le publie si la personne le veut. Une fois le brouillon créé, rien n'échoue
  * plus : la personne continue depuis le brouillon au lieu de tout ressaisir.
  */
-export async function creerEtPublier(saisie: Saisie, creees: AdressesCreees): Promise<Resultat> {
+export async function creerDepuisSaisie(
+  saisie: Saisie,
+  creees: AdressesCreees,
+  publier = true,
+): Promise<Resultat> {
   const adresseId = await trouverAdresse(saisie.adresse, creees);
   const { id } = await creerDemande({ ...saisie.besoin, adresseId });
   const photosRefusees = await envoyerPhotos(id, saisie.photos);
-  const publiee = photosRefusees.length === 0 && (await reussit(publierDemande(id)));
+  const publiee = publier && photosRefusees.length === 0 && (await reussit(publierDemande(id)));
   return { id, publiee, photosRefusees };
 }
 

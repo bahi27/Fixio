@@ -45,40 +45,50 @@ export function Inscription() {
   );
 }
 
-/** Six champs : trois étapes numérotées, dans une seule page. */
-function FormulaireInscription() {
+/** Trois étapes numérotées, dans une seule page. Qui dépose une demande est client : pas de choix. */
+export function FormulaireInscription({ clientSeulement = false }: { clientSeulement?: boolean }) {
   const etat = useFormulaire(schema, useCreation());
-  const parametre = useSearchParams()[0].get('role') === 'artisan' ? 'ARTISAN' : 'CLIENT';
-  const [role, setRole] = useState<Role>(parametre);
+  const [role, setRole] = useState<Role>(useRoleDuLien());
+  const debut = clientSeulement ? 1 : 2;
   return (
     <Formulaire etat={etat} envoi={inscription.envoyer}>
-      <ChoixRole role={role} choisir={setRole} />
-      <Etape numero={2} titre={inscription.coordonnees}>
-        <Champ nom="prenom" etiquette={inscription.prenom} autoComplete="given-name" />
-        <Champ nom="nom" etiquette={inscription.nom} autoComplete="family-name" />
-        <Telephone facultatif={role === 'CLIENT'} />
+      {clientSeulement ? (
+        <input type="hidden" name="role" value="CLIENT" />
+      ) : (
+        <ChoixRole role={role} choisir={setRole} />
+      )}
+      <Etape numero={debut} titre={inscription.coordonnees}>
+        <Coordonnees telephoneFacultatif={role === 'CLIENT'} />
       </Etape>
-      <Etape numero={3} titre={inscription.identifiants}>
+      <Etape numero={debut + 1} titre={inscription.identifiants}>
         <Identifiants />
       </Etape>
     </Formulaire>
   );
 }
 
-function Telephone({ facultatif }: { facultatif: boolean }) {
+/** L'accueil choisit d'avance : `?role=artisan`. */
+const useRoleDuLien = (): Role =>
+  useSearchParams()[0].get('role') === 'artisan' ? 'ARTISAN' : 'CLIENT';
+
+function Coordonnees({ telephoneFacultatif }: { telephoneFacultatif: boolean }) {
   return (
-    <Champ
-      nom="telephone"
-      type="tel"
-      etiquette={inscription.telephone}
-      aide={facultatif ? inscription.telephoneAide : inscription.telephoneAideArtisan}
-      autoComplete="tel"
-      facultatif={facultatif}
-    />
+    <>
+      <Champ nom="prenom" etiquette={inscription.prenom} autoComplete="given-name" />
+      <Champ nom="nom" etiquette={inscription.nom} autoComplete="family-name" />
+      <Champ
+        nom="telephone"
+        type="tel"
+        etiquette={inscription.telephone}
+        aide={telephoneFacultatif ? inscription.telephoneAide : inscription.telephoneAideArtisan}
+        autoComplete="tel"
+        facultatif={telephoneFacultatif}
+      />
+    </>
   );
 }
 
-function Identifiants() {
+export function Identifiants() {
   return (
     <>
       <Champ nom="email" type="email" etiquette={inscription.email} autoComplete="username" />

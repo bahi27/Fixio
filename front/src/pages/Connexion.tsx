@@ -37,7 +37,7 @@ export function Connexion() {
   );
 }
 
-function FormulaireConnexion() {
+export function FormulaireConnexion() {
   const { ouvrir } = useActionsSession();
   const etat = useFormulaire(schema, ({ email, motDePasse }) => ouvrir(email, motDePasse));
   return (

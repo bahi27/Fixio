@@ -249,6 +249,17 @@ export const schemaArtisanAVerifier = z.object({
   specialites: z.array(z.object({ specialiteId: identifiant, precisionMetier })).default([]),
 });
 
+/** Lien à envoyer à l'artisan invité : le serveur ne le redonne jamais. */
+export const schemaInvitationEnvoyable = z.object({ lien: z.url(), resultatAnnuaire });
+
+export const schemaInvitation = z.object({
+  numeroSiret: z.string(),
+  telephone: z.string(),
+  nomAffichage: z.string(),
+  villeIntervention: z.string(),
+  specialiteId: identifiant,
+});
+
 export const schemaDocument = z.object({
   id: identifiant,
   nomFichier: z.string(),
@@ -516,6 +527,8 @@ export type MissionArtisan = z.infer<typeof schemaMissionArtisan>;
 export type ProfilArtisan = z.infer<typeof schemaProfilArtisan>;
 export type MetierArtisan = ProfilArtisan['specialites'][number];
 export type ArtisanAVerifier = z.infer<typeof schemaArtisanAVerifier>;
+export type InvitationEnvoyable = z.infer<typeof schemaInvitationEnvoyable>;
+export type Invitation = z.infer<typeof schemaInvitation>;
 export type DocumentVerification = z.infer<typeof schemaDocument>;
 export type Compte = z.infer<typeof schemaCompte>;
 export type FicheCompte = z.infer<typeof schemaFicheCompte>;

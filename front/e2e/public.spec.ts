@@ -1,5 +1,14 @@
 import { expect, test } from '@playwright/test';
-import { connecter, nouveauVisiteur, verifierAccessibilite, verifierVocabulaire } from './outils';
+import {
+  MOT_DE_PASSE,
+  PHOTO,
+  connecter,
+  dans,
+  nouveauVisiteur,
+  personne,
+  verifierAccessibilite,
+  verifierVocabulaire,
+} from './outils';
 
 const PAGES_PUBLIQUES = [
   '/',
@@ -120,10 +129,39 @@ test('la présentation mène à ses parties, à la page Sécurité et aux pages 
     await expect(pied.getByRole('link', { name: nom, exact: true })).toBeVisible();
 });
 
-test('une tuile demande la connexion, puis ouvre le formulaire', async ({ page }) => {
+test('un visiteur décrit son problème, crée son compte, puis publie sa demande', async ({
+  page,
+}) => {
   await page.goto('/');
   await page.getByRole('main').getByRole('link', { name: 'Plomberie' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Se connecter' })).toBeVisible();
+  const continuer = page.getByRole('button', { name: 'Continuer' });
+  await continuer.click();
+  await page.getByLabel('Titre').fill('Fuite sous l’évier');
+  await page.getByLabel('Description').fill('L’eau coule depuis hier soir.');
+  await page.getByLabel('Photos').setInputFiles(PHOTO);
+  await continuer.click();
+  await page.getByLabel('Date souhaitée').fill(dans(5));
+  await page.getByLabel('Numéro et rue').fill('1 rue Haute');
+  await page.getByLabel('Code postal').fill('69001');
+  await page.getByLabel('Ville').fill('Lyon');
+  await verifierAccessibilite(page);
+  await continuer.click();
+
+  await expect(page.getByRole('heading', { name: 'Dernière étape : votre compte' })).toBeFocused();
+  await verifierAccessibilite(page);
+  const { prenom, nom, email } = personne('Sacha', '');
+  await page.getByLabel('Prénom').fill(prenom);
+  await page.getByLabel('Nom', { exact: true }).fill(nom);
+  await page.getByLabel('Adresse e-mail').fill(email);
+  await page.getByLabel('Mot de passe', { exact: true }).fill(MOT_DE_PASSE);
+  await page.getByRole('button', { name: 'Créer mon compte' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Votre demande est prête' })).toBeVisible();
+  await verifierAccessibilite(page);
+  await page.getByRole('button', { name: 'Publier la demande' }).click();
+  await expect(page.getByText('Votre demande est publiée.')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Fuite sous l’évier' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Photo 1 de la demande' })).toBeAttached();
 });
 
 test('le site porte le nom, le logo, la police et les icônes de Coup de Pro', async ({ page }) => {

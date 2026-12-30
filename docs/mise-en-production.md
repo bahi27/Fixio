@@ -184,6 +184,7 @@ docker run --rm --network bahi27_default --env-file /opt/bahi27/sauvegarde.env \
 - [ ] Confirmer les durées de conservation :
   - adresses IP du journal d'audit : 90 jours ;
   - documents des artisans : 7 jours après la décision ;
+  - invitation d'un artisan restée sans réponse : 7 jours ;
   - demandes inactives annulées : 60 jours ;
   - sauvegardes.
 - [ ] Registre des traitements, liste des sous-traitants (hébergeur, SMTP, Stripe,

@@ -1,11 +1,13 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import {
+  MOT_DE_PASSE,
   administrateur,
   connecter,
   inscrire,
   nouveauVisiteur,
   personne,
+  siret,
   verifierAccessibilite,
   visage,
 } from './outils';
@@ -87,4 +89,38 @@ test('le journal garde la suspension et la réactivation', async () => {
   await admin.getByRole('button', { name: 'Filtrer' }).click();
   await expect(admin.getByRole('heading', { name: 'Compte suspendu' }).first()).toBeVisible();
   await verifierAccessibilite(admin);
+});
+
+test('un artisan invité par SMS confirme sa fiche et arrive sur son profil', async ({
+  browser,
+}) => {
+  await admin.goto('/admin/invitations');
+  await admin.getByLabel('Numéro SIRET').fill(siret());
+  await admin.getByLabel('Téléphone de l’artisan').fill('0611223344');
+  await admin.getByLabel('Métier').selectOption({ index: 1 });
+  await admin.getByLabel('Nom affiché aux clients').fill('Artisan invité');
+  await admin.getByLabel('Ville d’intervention').fill('Lyon');
+  await verifierAccessibilite(admin);
+  await admin.getByRole('button', { name: 'Créer le lien' }).click();
+  const sms = admin.getByRole('link', { name: 'Envoyer par SMS' });
+  await expect(sms).toHaveAttribute('href', /^sms:0611223344\?&body=/);
+  await verifierAccessibilite(admin);
+  const lien = new URL(await admin.getByLabel('Copier le lien').inputValue());
+
+  const artisan = await nouveauVisiteur(browser);
+  await artisan.goto(`/invitation${lien.hash}`);
+  await expect(artisan.getByText('Artisan invité')).toBeVisible();
+  await verifierAccessibilite(artisan);
+  const invite = personne('Invite', '0611223344');
+  await artisan.getByLabel('Tarif horaire indicatif').fill('45');
+  await artisan.getByLabel('Années d’expérience').fill('8');
+  await artisan.getByLabel('Prénom').fill(invite.prenom);
+  await artisan.getByLabel('Nom', { exact: true }).fill(invite.nom);
+  await artisan.getByLabel('Adresse e-mail').fill(invite.email);
+  await artisan.getByLabel('Mot de passe', { exact: true }).fill(MOT_DE_PASSE);
+  await artisan.getByRole('button', { name: 'Valider et créer mon compte' }).click();
+  await expect(artisan.getByRole('heading', { level: 1, name: 'Mon profil' })).toBeVisible();
+  await expect(artisan.getByText('Votre profil est en cours de vérification.')).toBeVisible();
+  await expect(artisan.getByText(/Ajoutez vos documents/)).toBeVisible();
+  await artisan.context().close();
 });

@@ -45,7 +45,12 @@ export const SECTIONS: Record<Role, Section[]> = {
     section(artisan.missions, 'missions', page('/artisan/missions', artisan.missions)),
   ],
   ADMIN: [
-    section(admin.verifications, 'verifie', page('/admin/artisans', admin.artisans)),
+    section(
+      admin.verifications,
+      'verifie',
+      page('/admin/artisans', admin.artisans),
+      page('/admin/invitations', admin.invitations),
+    ),
     section(admin.utilisateurs, 'utilisateur', page('/admin/comptes', admin.utilisateurs)),
     section(
       admin.activite,

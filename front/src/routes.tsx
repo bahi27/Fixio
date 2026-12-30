@@ -5,6 +5,7 @@ import { Accueil } from './pages/Accueil';
 import { AdminAvis } from './pages/AdminAvis';
 import { AdminComptes } from './pages/AdminComptes';
 import { AdminDemandes } from './pages/AdminDemandes';
+import { AdminInvitation } from './pages/AdminInvitation';
 import { AdminJournal } from './pages/AdminJournal';
 import { AdminMessages } from './pages/AdminMessages';
 import { AdminComptesVersement } from './pages/AdminComptesVersement';
@@ -25,6 +26,7 @@ import { DemandeArtisan } from './pages/DemandeArtisan';
 import { DemandeClient } from './pages/DemandeClient';
 import { DemandesDisponibles } from './pages/DemandesDisponibles';
 import { Inscription } from './pages/Inscription';
+import { Invitation } from './pages/Invitation';
 import { MesDemandes } from './pages/MesDemandes';
 import { MesOffres } from './pages/MesOffres';
 import { MesPaiements } from './pages/MesPaiements';
@@ -46,7 +48,6 @@ import { Reinitialisation } from './pages/Reinitialisation';
 
 const client: RouteObject[] = [
   { path: '/demandes', element: <MesDemandes /> },
-  { path: '/demandes/nouvelle', element: <NouvelleDemande /> },
   { path: '/demandes/:id', element: <DemandeClient /> },
   { path: '/demandes/:id/offres/:offreId', element: <OffreClient /> },
   { path: '/missions', element: <MissionsClient /> },
@@ -56,6 +57,7 @@ const client: RouteObject[] = [
 const admin: RouteObject[] = [
   { path: '/admin/artisans', element: <ArtisansAVerifier /> },
   { path: '/admin/artisans/:id', element: <AdminArtisan /> },
+  { path: '/admin/invitations', element: <AdminInvitation /> },
   { path: '/admin/comptes', element: <AdminComptes /> },
   { path: '/admin/comptes/:id', element: <AdminCompte /> },
   { path: '/admin/demandes', element: <AdminDemandes /> },
@@ -83,11 +85,12 @@ const artisan: RouteObject[] = [
   { path: '/artisan/versements/:missionId', element: <VersementArtisan /> },
 ];
 
-/** Liens reçus par e-mail, pages légales et page Sécurité : ouverts à tous. */
+/** Liens reçus par e-mail ou par SMS, pages légales et page Sécurité : ouverts à tous. */
 const publiques: RouteObject[] = [
   { path: '/mot-de-passe-oublie', element: <MotDePasseOublie /> },
   { path: '/reinitialisation', element: <Reinitialisation /> },
   { path: '/confirmation-email', element: <ConfirmationEmail /> },
+  { path: '/invitation', element: <Invitation /> },
   { path: '/cgu', element: <Cgu /> },
   { path: '/confidentialite', element: <Confidentialite /> },
   { path: '/mentions-legales', element: <MentionsLegales /> },
@@ -108,6 +111,8 @@ export const routes: RouteObject[] = [
       { path: '/', element: <Accueil /> },
       { path: '/connexion', element: <Connexion /> },
       { path: '/inscription', element: <Inscription /> },
+      // Ouverte à tous : le visiteur décrit son problème d'abord, son compte vient à la fin.
+      { path: '/demandes/nouvelle', element: <NouvelleDemande /> },
       ...publiques,
       { element: <Garde role={['CLIENT', 'ARTISAN']} />, children: compte },
       { element: <Garde role="CLIENT" />, children: client },
