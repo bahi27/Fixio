@@ -1,94 +1,101 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { z } from 'zod';
 import { lireAdresses } from '../api/compte';
-import { creerEtPublier } from '../api/creationDemande';
+import { creerDepuisSaisie } from '../api/creationDemande';
 import type { AdressesCreees, Resultat } from '../api/creationDemande';
-import { schemaUrgence } from '../api/schemas';
-import type { Adresse } from '../api/schemas';
+import { ErreurApi } from '../api/erreurs';
+import type { Utilisateur } from '../api/schemas';
+import { useSession } from '../auth/session';
+import { Action } from '../composants/Action';
 import { useAnnoncer } from '../composants/annonce';
-import {
-  ChampsProbleme,
-  ChampsQuandEtOu,
-  MetierDuBesoin,
-  NOUVELLE,
-} from '../composants/ChampsDemande';
 import { Donnees } from '../composants/Donnees';
-import { FormulaireEnEtapes } from '../composants/FormulaireEnEtapes';
+import { FormulaireDemande } from '../composants/FormulaireDemande';
+import type { SaisieDemande } from '../composants/FormulaireDemande';
 import { Page } from '../composants/Page';
-import { useFormulaire } from '../composants/useFormulaire';
-import { choix, eurosFacultatif, jourFutur, photos, precisionMetier, texte } from '../regles';
 import { textes } from '../textes';
+import { CompteDemande } from './CompteDemande';
 
 const { nouvelleDemande: t } = textes;
-const PHOTOS_MAX = 5;
-
-/** Les trois étapes : le métier ; le problème et ses photos ; la date, l'adresse et le budget. */
-const metier = z.object({ specialiteId: choix, precisionMetier });
-const probleme = z.object({
-  titre: texte(120),
-  description: texte(5000),
-  photos: photos.refine((choisies) => choisies.length <= PHOTOS_MAX, { error: t.tropDePhotos }),
-});
-const quand = z.object({
-  budgetCentimes: eurosFacultatif,
-  dateInterventionSouhaitee: jourFutur('12:00'),
-  urgence: schemaUrgence,
-});
-const adresseConnue = quand.extend({ adresseId: choix });
-const nouvelleAdresse = quand.extend({ rue: texte(200), codePostal: texte(20), ville: texte(100) });
-
-const besoin = metier.extend(probleme.shape);
-const avecAdresseConnue = besoin.extend(adresseConnue.shape);
-const avecNouvelleAdresse = besoin.extend(nouvelleAdresse.shape);
-
-type Valeurs = z.output<typeof avecAdresseConnue> | z.output<typeof avecNouvelleAdresse>;
 
 export function NouvelleDemande() {
-  const adresses = useQuery({ queryKey: ['adresses'], queryFn: lireAdresses });
+  const session = useSession();
   return (
     <Page titre={t.titre} classe="page-etroite">
-      <Donnees requete={adresses}>{(liste) => <FormulaireDemande adresses={liste} />}</Donnees>
+      <Donnees requete={session}>{(utilisateur) => <Parcours utilisateur={utilisateur} />}</Donnees>
     </Page>
   );
 }
 
-function FormulaireDemande({ adresses }: { adresses: Adresse[] }) {
-  const parDefaut = adresses.find((adresse) => adresse.parDefaut) ?? adresses[0];
-  const [choisie, setChoisie] = useState(String(parDefaut?.id ?? NOUVELLE));
-  const creer = useCreation();
-  const schema = choisie === NOUVELLE ? avecNouvelleAdresse : avecAdresseConnue;
-  const etat = useFormulaire<typeof avecAdresseConnue | typeof avecNouvelleAdresse>(schema, creer);
-  const etapes = etapesDemande({ adresses, choisie, surChoix: setChoisie });
-  return <FormulaireEnEtapes etat={etat} etapes={etapes} envoi={t.envoyer} />;
+/** Un visiteur décrit d'abord son problème ; sa saisie attend ici pendant qu'il ouvre son compte. */
+function Parcours({ utilisateur }: { utilisateur: Utilisateur | null }) {
+  const [saisie, setSaisie] = useState<SaisieDemande | null>(null);
+  if (!utilisateur && !saisie) return <FormulaireVisiteur garder={setSaisie} />;
+  if (!utilisateur) return <CompteDemande />;
+  if (utilisateur.role !== 'CLIENT') return <p className="information">{t.compteClient}</p>;
+  if (saisie) return <DemandePrete saisie={saisie} />;
+  return <FormulaireClient garder={setSaisie} />;
 }
 
-const etapesDemande = (adresse: Parameters<typeof ChampsQuandEtOu>[0]) => [
-  { titre: t.etapeMetier, schema: metier, contenu: <MetierDuBesoin />, suite: t.suiteMetier },
-  { titre: t.etapeProbleme, schema: probleme, contenu: <ChampsProbleme />, suite: t.suiteProbleme },
-  {
-    titre: t.etapeQuandOu,
-    schema: adresse.choisie === NOUVELLE ? nouvelleAdresse : adresseConnue,
-    contenu: <ChampsQuandEtOu {...adresse} />,
-  },
-];
+interface Garder {
+  garder: (saisie: SaisieDemande) => void;
+}
+
+const FormulaireVisiteur = ({ garder }: Garder) => (
+  <FormulaireDemande
+    adresses={[]}
+    envoyer={(saisie) => Promise.resolve(garder(saisie))}
+    envoi={textes.commun.continuer}
+    suite={t.suiteCompte}
+  />
+);
+
+function FormulaireClient({ garder }: Garder) {
+  const adresses = useQuery({ queryKey: ['adresses'], queryFn: lireAdresses });
+  const creer = useCreation();
+  const envoyer = (saisie: SaisieDemande) =>
+    creer(saisie).catch((erreur: unknown) => {
+      // Session expirée pendant la saisie : elle est gardée le temps de se reconnecter.
+      if (erreur instanceof ErreurApi && erreur.statut === 401) garder(saisie);
+      throw erreur;
+    });
+  return (
+    <Donnees requete={adresses}>
+      {(liste) => <FormulaireDemande adresses={liste} envoyer={envoyer} envoi={t.envoyer} />}
+    </Donnees>
+  );
+}
+
+function DemandePrete({ saisie }: { saisie: SaisieDemande }) {
+  const creer = useCreation();
+  return (
+    <>
+      <h2>{t.prete}</h2>
+      <p>{saisie.titre}</p>
+      <div className="actions">
+        <Action libelle={t.envoyer} action={() => creer(saisie)} />
+        <Action libelle={t.garder} apparence="secondaire" action={() => creer(saisie, false)} />
+      </div>
+    </>
+  );
+}
 
 function useCreation() {
   const naviguer = useNavigate();
   const annoncer = useAnnoncer();
   const [creees] = useState<AdressesCreees>(() => new Map());
-  return async ({ photos: choisies, ...valeurs }: Valeurs) => {
+  return async ({ photos: choisies, ...valeurs }: SaisieDemande, publier = true) => {
     const { adresse, besoin: saisi } = separer(valeurs);
-    const resultat = await creerEtPublier({ besoin: saisi, adresse, photos: choisies }, creees);
-    annoncer(bilan(resultat), { chemin: `/demandes/${resultat.id}` });
+    const saisie = { besoin: saisi, adresse, photos: choisies };
+    const resultat = await creerDepuisSaisie(saisie, creees, publier);
+    annoncer(bilan(resultat, publier), { chemin: `/demandes/${resultat.id}` });
     await naviguer(`/demandes/${resultat.id}`);
   };
 }
 
 /** Sépare l'adresse, connue ou saisie, du reste de la demande. */
-function separer(valeurs: Omit<Valeurs, 'photos'>) {
-  const lues = valeurs as Valeurs;
+function separer(valeurs: Omit<SaisieDemande, 'photos'>) {
+  const lues = valeurs as SaisieDemande;
   if ('adresseId' in lues) {
     const { adresseId, ...reste } = lues;
     return { adresse: adresseId, besoin: avecBudget(reste) };
@@ -102,8 +109,8 @@ function avecBudget<T extends { budgetCentimes: number | null }>({ budgetCentime
   return { ...reste, budgetMinCentimes: budgetCentimes, budgetMaxCentimes: budgetCentimes };
 }
 
-function bilan({ publiee, photosRefusees }: Resultat): string {
+function bilan({ publiee, photosRefusees }: Resultat, publier: boolean): string {
   if (publiee) return textes.demandes.publiee;
   if (photosRefusees.length > 0) return t.photosRefusees(photosRefusees.join(', '));
-  return t.publicationImpossible;
+  return publier ? t.publicationImpossible : t.brouillonGarde;
 }

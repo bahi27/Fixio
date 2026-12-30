@@ -48,7 +48,6 @@ import { Reinitialisation } from './pages/Reinitialisation';
 
 const client: RouteObject[] = [
   { path: '/demandes', element: <MesDemandes /> },
-  { path: '/demandes/nouvelle', element: <NouvelleDemande /> },
   { path: '/demandes/:id', element: <DemandeClient /> },
   { path: '/demandes/:id/offres/:offreId', element: <OffreClient /> },
   { path: '/missions', element: <MissionsClient /> },
@@ -112,6 +111,8 @@ export const routes: RouteObject[] = [
       { path: '/', element: <Accueil /> },
       { path: '/connexion', element: <Connexion /> },
       { path: '/inscription', element: <Inscription /> },
+      // Ouverte à tous : le visiteur décrit son problème d'abord, son compte vient à la fin.
+      { path: '/demandes/nouvelle', element: <NouvelleDemande /> },
       ...publiques,
       { element: <Garde role={['CLIENT', 'ARTISAN']} />, children: compte },
       { element: <Garde role="CLIENT" />, children: client },

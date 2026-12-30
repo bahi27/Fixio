@@ -476,6 +476,15 @@ export const textes = {
     retirerPhoto: (nom: string) => `Retirer la photo ${nom}`,
     tropDePhotos: 'Choisissez 5 photos au maximum.',
     envoyer: 'Publier la demande',
+    suiteCompte: 'Ensuite : votre compte, pour recevoir les réponses des artisans.',
+    compteTitre: 'Dernière étape : votre compte',
+    compteAide: 'Votre demande est gardée ici : restez sur cette page pour la retrouver.',
+    jaiUnCompte: 'J’ai déjà un compte',
+    creerUnCompte: 'Créer un compte',
+    compteClient: 'Pour déposer une demande, connectez-vous avec un compte client.',
+    prete: 'Votre demande est prête',
+    garder: 'Garder en brouillon',
+    brouillonGarde: 'Votre demande est gardée en brouillon. Publiez-la quand vous voulez.',
     photosRefusees: (noms: string) =>
       `Votre demande est enregistrée en brouillon, mais ces photos ont été refusées : ${noms}. Ajoutez-en d’autres ou publiez sans elles.`,
     publicationImpossible:
