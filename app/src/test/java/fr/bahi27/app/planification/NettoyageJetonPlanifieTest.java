@@ -1,8 +1,10 @@
 package fr.bahi27.app.planification;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
 
 import fr.bahi27.application.user.NettoyageJetonService;
+import fr.bahi27.domain.catalog.InvitationArtisanRepository;
 import fr.bahi27.domain.user.Jeton;
 import fr.bahi27.domain.user.JetonRepository;
 import java.time.Instant;
@@ -18,7 +20,8 @@ class NettoyageJetonPlanifieTest {
   private final DepotJetonEnMemoire depot = new DepotJetonEnMemoire();
   private final NettoyageJetonPlanifie tache =
       new NettoyageJetonPlanifie(
-          new NettoyageJetonService(depot), new ExecutionUnique((nom, bail) -> true));
+          new NettoyageJetonService(depot, mock(InvitationArtisanRepository.class)),
+          new ExecutionUnique((nom, bail) -> true));
 
   @Test
   void efface_les_jetons_perimes_quand_la_tache_s_execute() {

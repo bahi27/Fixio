@@ -10,6 +10,7 @@ import fr.bahi27.application.user.InscriptionService;
 import fr.bahi27.application.user.MotDePasseService;
 import fr.bahi27.application.user.NettoyageJetonService;
 import fr.bahi27.application.user.ProfilService;
+import fr.bahi27.domain.catalog.InvitationArtisanRepository;
 import fr.bahi27.domain.common.Audit;
 import fr.bahi27.domain.common.Transaction;
 import fr.bahi27.domain.user.AdresseRepository;
@@ -84,8 +85,9 @@ public class UserConfiguration {
   }
 
   @Bean
-  public NettoyageJetonService nettoyageJetonService(JetonRepository jetonRepository) {
-    return new NettoyageJetonService(jetonRepository);
+  public NettoyageJetonService nettoyageJetonService(
+      JetonRepository jetonRepository, InvitationArtisanRepository invitationRepository) {
+    return new NettoyageJetonService(jetonRepository, invitationRepository);
   }
 
   @Bean

@@ -20,3 +20,4 @@ conséquences. Une décision qui change donne un nouveau fichier ; l'ancien le s
 | [013](013-pages-de-detail-en-un-seul-fil.md) | Pages de détail en un seul fil |
 | [014](014-paiement-direct.md) | Paiement direct entre client et artisan, sans le site |
 | [015](015-metiers-generaux.md) | Métiers généraux : un artisan voit toute sa catégorie |
+| [016](016-invitation-artisan-par-sms.md) | Inviter un artisan par un lien envoyé par SMS |

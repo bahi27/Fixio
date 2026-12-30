@@ -18,7 +18,8 @@ import org.springframework.stereotype.Component;
 public class LimitesApi {
 
   private static final RequestMatcher CONNEXION = post("/api/auth/connexion");
-  private static final RequestMatcher INSCRIPTION = post("/api/auth/inscription");
+  private static final RequestMatcher INSCRIPTION =
+      new OrRequestMatcher(post("/api/auth/inscription"), post("/api/auth/invitation/acceptation"));
 
   /** Routes qui envoient un email ou consomment le jeton d'un lien recu par email. */
   private static final RequestMatcher COURRIEL =

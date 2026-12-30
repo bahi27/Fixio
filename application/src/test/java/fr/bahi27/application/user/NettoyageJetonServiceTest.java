@@ -3,6 +3,7 @@ package fr.bahi27.application.user;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import fr.bahi27.application.catalog.FakeInvitationArtisanRepository;
 import fr.bahi27.domain.user.Jeton;
 import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,7 +17,8 @@ class NettoyageJetonServiceTest {
   @BeforeEach
   void preparer() {
     jetonRepository = new FakeJetonRepository();
-    nettoyageJetonService = new NettoyageJetonService(jetonRepository);
+    nettoyageJetonService =
+        new NettoyageJetonService(jetonRepository, new FakeInvitationArtisanRepository());
   }
 
   @Test

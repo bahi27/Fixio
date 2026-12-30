@@ -30,7 +30,8 @@ public class InscriptionService {
     return cree;
   }
 
-  private Utilisateur creer(InscriptionCommand commande) {
+  /** Le compte seul, sans email : pour une transaction qui cree aussi le profil de l'artisan. */
+  public Utilisateur creer(InscriptionCommand commande) {
     validerRoleEtTelephone(commande);
     RegleMotDePasse.valider(commande.motDePasse());
     Utilisateur utilisateur =

@@ -5,6 +5,7 @@ import fr.bahi27.domain.catalog.MoyenPaiement;
 import fr.bahi27.domain.catalog.NumeroSiret;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ProfilArtisanRepository;
+import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
 import fr.bahi27.domain.catalog.SpecialiteRepository;
 import fr.bahi27.domain.catalog.StatutVerification;
@@ -55,6 +56,15 @@ public class ProfilArtisanService {
             commande.description());
     profil.noterResultatAnnuaire(verificationEntreprise.verifier(siret));
     return profilRepository.sauvegarder(profil);
+  }
+
+  /** Refuse un SIRET deja inscrit et le metier Autre, que seul l'artisan peut preciser. */
+  public ResultatAnnuaire controlerAvantInvitation(String siret, Long specialiteId) {
+    verifierSiretDisponible(siret, null);
+    if (trouverSpecialiteCitee(specialiteId).estAutre()) {
+      throw new RegleMetierException("Choisissez un metier de la liste, autre que Autre");
+    }
+    return verificationEntreprise.verifier(siret);
   }
 
   /** Utilise par les demandes et les offres : un artisan sans profil n'est habilite a rien. */
