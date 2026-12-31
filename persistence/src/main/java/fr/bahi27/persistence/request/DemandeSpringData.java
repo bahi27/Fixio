@@ -17,8 +17,11 @@ interface DemandeSpringData
 
   long countByClientIdAndStatutIn(Long clientId, Collection<String> statuts);
 
-  Page<DemandeEntity> findByStatutAndSpecialiteIdInAndMasqueeLeIsNull(
-      String statut, Collection<Long> specialiteIds, Pageable page);
+  Page<DemandeEntity> findByStatutAndSpecialiteIdInAndCodePostalNotInAndMasqueeLeIsNull(
+      String statut,
+      Collection<Long> specialiteIds,
+      Collection<String> codesPostauxExclus,
+      Pageable page);
 
   @Query(
       "select d.id from DemandeEntity d where d.statut = 'PUBLIEE'"

@@ -63,10 +63,9 @@ public class ProfilArtisanRepositoryJpa implements ProfilArtisanRepository {
   }
 
   @Override
-  public List<ProfilArtisan> trouverDisponibles(String villeNormalisee) {
+  public List<ProfilArtisan> trouverDisponibles() {
     return versDomaine(
-        springData.findByStatutVerificationAndVilleNormaliseeAndDisponibleTrue(
-            StatutVerification.VERIFIE.name(), villeNormalisee));
+        springData.findByStatutVerificationAndDisponibleTrue(StatutVerification.VERIFIE.name()));
   }
 
   @Override

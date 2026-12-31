@@ -106,6 +106,8 @@ export const accueil = {
       voirMission: 'Voir la mission',
       nouvelles: 'Nouvelles demandes près de chez vous',
       voirToutes: 'Voir toutes les demandes',
+      sansMetier: 'Ajoutez au moins un métier à votre profil pour voir des demandes.',
+      ajouterMetier: 'Ajouter un métier',
       aucuneDemande: 'Aucune nouvelle demande dans vos métiers pour le moment.',
     },
   },

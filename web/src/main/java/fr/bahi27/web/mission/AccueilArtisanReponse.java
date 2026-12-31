@@ -8,12 +8,14 @@ import java.util.List;
 public record AccueilArtisanReponse(
     List<RendezVousReponse> rendezVous,
     List<DemandeArtisanReponse> nouvellesDemandes,
-    boolean profilVerifie) {
+    boolean profilVerifie,
+    boolean aUnMetier) {
 
   public static AccueilArtisanReponse depuis(AccueilArtisan accueil) {
     return new AccueilArtisanReponse(
         accueil.rendezVous().stream().map(RendezVousReponse::depuis).toList(),
         accueil.nouvellesDemandes().stream().map(DemandeArtisanReponse::depuis).toList(),
-        accueil.profilVerifie());
+        accueil.profilVerifie(),
+        accueil.aUnMetier());
   }
 }

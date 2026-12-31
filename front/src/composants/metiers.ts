@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { lireMetiers } from '../api/metiers';
 import type { Metiers } from '../api/metiers';
-import type { Specialite } from '../api/schemas';
+import type { MetiersChoisis, Specialite } from '../api/schemas';
+import { textes } from '../textes';
 import type { NomIcone } from './Icone';
 
 /** Le catalogue change rarement : une lecture par heure suffit. */
@@ -26,6 +27,12 @@ export function nomMetier(
   if (!metiers || !specialite) return '…';
   return specialite.generale ? nomCategorie(metiers, specialite) : specialite.nom;
 }
+
+/** Les métiers d'un artisan sur une ligne, pour l'administrateur. */
+export const nomsMetiers = (metiers: Metiers | undefined, choisis: MetiersChoisis) =>
+  choisis
+    .map(({ specialiteId, precisionMetier }) => nomMetier(metiers, specialiteId, precisionMetier))
+    .join(', ') || textes.admin.aucunMetier;
 
 /** Le métier Autre, ajouté par le serveur : il demande une précision et vient en dernier. */
 export const estAutre = ({ generale, nom }: Specialite) => generale && nom === 'Autre';

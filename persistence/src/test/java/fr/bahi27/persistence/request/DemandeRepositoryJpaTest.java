@@ -15,6 +15,7 @@ import fr.bahi27.persistence.common.TransactionSpring;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -169,22 +170,35 @@ class DemandeRepositoryJpaTest {
     repository.sauvegarder(demande(clientId, specialiteId, MAINTENANT));
 
     PageResultat<Demande> trouvees =
-        repository.trouverPubliees(List.of(specialiteId), new PageRequete(0, 20));
+        repository.trouverPubliees(List.of(specialiteId), Set.of(), new PageRequete(0, 20));
 
     assertThat(trouvees.total()).isEqualTo(1);
     assertThat(trouvees.elements()).extracting(Demande::getId).containsExactly(publieeId);
     assertThat(
             repository
-                .trouverPubliees(List.of(specialiteId, autreSpecialite), new PageRequete(0, 20))
+                .trouverPubliees(
+                    List.of(specialiteId, autreSpecialite), Set.of(), new PageRequete(0, 20))
                 .total())
         .isEqualTo(2);
+  }
+
+  @Test
+  void lesDemandesDesCodesPostauxExclusNeSontPasTrouvees() {
+    Demande publiee = publier(demande(clientId, specialiteId, MAINTENANT));
+    PageRequete page = new PageRequete(0, 20);
+    Set<String> sonCode = Set.of(publiee.getCodePostal());
+
+    assertThat(repository.trouverPubliees(List.of(specialiteId), sonCode, page).total()).isZero();
+    assertThat(repository.trouverPubliees(List.of(specialiteId), Set.of("00000"), page).total())
+        .isEqualTo(1);
   }
 
   @Test
   void sansSpecialiteAucuneDemandeNEstTrouvee() {
     publier(demande(clientId, specialiteId, MAINTENANT));
 
-    PageResultat<Demande> trouvees = repository.trouverPubliees(List.of(), new PageRequete(0, 20));
+    PageResultat<Demande> trouvees =
+        repository.trouverPubliees(List.of(), Set.of(), new PageRequete(0, 20));
 
     assertThat(trouvees.total()).isZero();
     assertThat(trouvees.elements()).isEmpty();

@@ -22,14 +22,28 @@ export function AccueilArtisan() {
   return (
     <Page titre={t.bonjour(prenom)} classe="accueil-connecte">
       <Donnees requete={requete}>
-        {({ rendezVous, nouvellesDemandes, profilVerifie }) => (
+        {({ rendezVous, nouvellesDemandes, profilVerifie, aUnMetier }) => (
           <>
             <ProchainsRendezVous rendezVous={rendezVous} />
-            {profilVerifie ? <Nouvelles demandes={nouvellesDemandes} /> : <ProfilAVerifier />}
+            {!aUnMetier && <SansMetier />}
+            {aUnMetier && !profilVerifie && <ProfilAVerifier />}
+            {aUnMetier && profilVerifie && <Nouvelles demandes={nouvellesDemandes} />}
           </>
         )}
       </Donnees>
     </Page>
+  );
+}
+
+function SansMetier() {
+  return (
+    <div className="information avec-icone-bloc">
+      <Icone nom="outil" />
+      <div>
+        <p>{t.artisan.sansMetier}</p>
+        <Link to="/artisan/profil">{t.artisan.ajouterMetier}</Link>
+      </div>
+    </div>
   );
 }
 

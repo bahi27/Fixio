@@ -5,7 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import fr.bahi27.application.catalog.ProfilArtisanService;
 import fr.bahi27.application.user.AdministrationUtilisateurService;
+import fr.bahi27.domain.catalog.ProfilArtisan;
+import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.common.ActionAudit;
 import fr.bahi27.domain.common.EvenementAudit;
 import fr.bahi27.domain.common.RegleMetierException;
@@ -16,6 +19,8 @@ import fr.bahi27.domain.user.StatutUtilisateur;
 import fr.bahi27.domain.user.Utilisateur;
 import fr.bahi27.web.common.FakeAudit;
 import fr.bahi27.web.common.FakeJetonRepository;
+import fr.bahi27.web.common.FakeProfilArtisanRepository;
+import fr.bahi27.web.common.FakeSpecialiteRepository;
 import fr.bahi27.web.common.FakeUtilisateurRepository;
 import fr.bahi27.web.common.PageReponse;
 import fr.bahi27.web.common.RequetesDeTest;
@@ -32,6 +37,7 @@ import tools.jackson.databind.json.JsonMapper;
 class AdminUtilisateurControllerTest {
 
   private FakeUtilisateurRepository utilisateurs;
+  private FakeProfilArtisanRepository profils;
   private FakeJetonRepository jetons;
   private FakeAudit audit;
   private AdminUtilisateurController controller;
@@ -41,12 +47,15 @@ class AdminUtilisateurControllerTest {
   @BeforeEach
   void preparer() {
     utilisateurs = new FakeUtilisateurRepository();
+    profils = new FakeProfilArtisanRepository();
     jetons = new FakeJetonRepository();
     audit = new FakeAudit();
     controller =
         new AdminUtilisateurController(
             new AdministrationUtilisateurService(
-                utilisateurs, jetons, audit, new TransactionDirecte()));
+                utilisateurs, jetons, audit, new TransactionDirecte()),
+            new ProfilArtisanService(
+                profils, new FakeSpecialiteRepository(), siret -> ResultatAnnuaire.ACTIF));
     requeteAdmin = RequetesDeTest.de(1L, Role.ADMIN);
     clientId =
         utilisateurs
@@ -104,9 +113,22 @@ class AdminUtilisateurControllerTest {
   }
 
   @Test
+  void la_fiche_d_un_artisan_montre_ses_metiers() {
+    ProfilArtisan profil =
+        new ProfilArtisan(clientId, "Plomberie Durand", "73282932000074", "Lyon", null);
+    profil.ajouterSpecialite(5L, 4500L, 8);
+    profils.sauvegarder(profil);
+
+    CompteFicheAdminReponse fiche = controller.consulter(requeteAdmin, clientId);
+
+    assertEquals(5L, fiche.specialites().getFirst().specialiteId());
+  }
+
+  @Test
   void la_fiche_a_exactement_ces_champs_jamais_le_mot_de_passe() {
     assertEquals(
-        List.of("id", "email", "nom", "prenom", "telephone", "role", "statut", "creeLe"),
+        List.of(
+            "id", "email", "nom", "prenom", "telephone", "role", "statut", "creeLe", "specialites"),
         Arrays.stream(CompteFicheAdminReponse.class.getRecordComponents())
             .map(RecordComponent::getName)
             .toList());

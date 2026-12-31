@@ -29,10 +29,14 @@ public class DemandeArtisanService {
     this.profilArtisanService = profilArtisanService;
   }
 
-  /** Demandes publiees de ses specialites ; un artisan non verifie n'y a pas acces (403). */
+  /**
+   * Demandes publiees de ses specialites, a moins de 100 km ; un artisan non verifie n'y a pas
+   * acces (403).
+   */
   public PageResultat<Demande> listerPubliees(Long artisanUtilisateurId, PageRequete page) {
     HabilitationArtisan habilitation = habilitationVerifiee(artisanUtilisateurId);
-    return demandeRepository.trouverPubliees(habilitation.specialiteIds(), page);
+    return demandeRepository.trouverPubliees(
+        habilitation.specialiteIds(), habilitation.codesPostauxTropLoin(), page);
   }
 
   /** Demande hors de sa portee : meme reponse qu'une demande qui n'existe pas. */
@@ -64,6 +68,7 @@ public class DemandeArtisanService {
     return new AccesArtisan(
         habilitation.verifie(),
         habilitation.specialiteIds(),
+        habilitation.codesPostauxTropLoin(),
         aEteRetenu(habilitation.profilId(), demandeId));
   }
 

@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /** Depot en memoire : rend des copies pour que seule la sauvegarde change l'etat enregistre. */
 public class FakeDemandeRepository implements DemandeRepository {
@@ -26,10 +27,13 @@ public class FakeDemandeRepository implements DemandeRepository {
   }
 
   @Override
-  public PageResultat<Demande> trouverPubliees(List<Long> specialiteIds, PageRequete page) {
+  public PageResultat<Demande> trouverPubliees(
+      List<Long> specialiteIds, Set<String> codesPostauxExclus, PageRequete page) {
     List<Demande> trouvees = new ArrayList<>();
     for (Demande demande : demandes.values()) {
-      if (demande.peutRecevoirOffre() && specialiteIds.contains(demande.getSpecialiteId())) {
+      if (demande.peutRecevoirOffre()
+          && specialiteIds.contains(demande.getSpecialiteId())
+          && !codesPostauxExclus.contains(demande.getCodePostal())) {
         trouvees.add(demande);
       }
     }

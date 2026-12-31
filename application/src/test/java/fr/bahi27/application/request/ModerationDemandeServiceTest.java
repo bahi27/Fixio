@@ -23,6 +23,7 @@ import fr.bahi27.domain.request.StatutOffre;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -67,7 +68,7 @@ class ModerationDemandeServiceTest {
     Demande masquee = service.masquer(ADMIN, demandeId, "Annonce frauduleuse");
 
     assertTrue(masquee.estMasquee());
-    assertTrue(demandes.trouverPubliees(List.of(7L), PAGE).elements().isEmpty());
+    assertTrue(demandes.trouverPubliees(List.of(7L), Set.of(), PAGE).elements().isEmpty());
     assertEquals(ActionAudit.DEMANDE_MASQUEE, audit.evenements().getFirst().action());
     assertEquals(EvenementAudit.MOTIF_FOURNI, audit.evenements().getFirst().detail());
     assertEquals(

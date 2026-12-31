@@ -16,8 +16,7 @@ interface ProfilArtisanSpringData extends JpaRepository<ProfilArtisanEntity, Lon
 
   Optional<ProfilArtisanEntity> findByNumeroSiret(String numeroSiret);
 
-  List<ProfilArtisanEntity> findByStatutVerificationAndVilleNormaliseeAndDisponibleTrue(
-      String statut, String villeNormalisee);
+  List<ProfilArtisanEntity> findByStatutVerificationAndDisponibleTrue(String statut);
 
   /** Recherche publique : seuls les profils verifies ayant la specialite dans la ville demandee. */
   @Query(

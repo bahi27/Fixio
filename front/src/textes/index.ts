@@ -326,7 +326,7 @@ export const textes = {
     citation: (extrait: string) => `« ${extrait} »`,
     leJour: (jour: string, heure: string) => `${jour} à ${heure}`,
     phrases: {
-      nouvelleDemande: 'Nouvelle demande dans votre ville',
+      nouvelleDemande: 'Nouvelle demande près de chez vous',
       offre: (nom: string, prix: string) => `${nom} vous propose ${prix}`,
       offreSansDetail: 'Nouvelle offre sur votre demande',
       message: (nom: string) => `${nom} vous a écrit`,
@@ -677,7 +677,7 @@ export const textes = {
     vueClients: 'Ce que voient les clients',
     siretAide: '14 chiffres, sur votre Kbis ou avis de situation. Jamais montré aux clients.',
     ville: 'Ville d’intervention',
-    villeAide: 'La ville où vous travaillez le plus.',
+    villeAide: 'Vous voyez les demandes jusqu’à 100 km environ autour de cette ville.',
     description: 'Présentation',
     descriptionAide: 'Votre expérience en quelques phrases, sans téléphone ni adresse.',
     sansDescription: 'Aucune',
@@ -713,6 +713,7 @@ export const textes = {
     voirCompte: 'Voir le compte et ses coordonnées',
     siret: 'SIRET',
     metiers: 'Métiers',
+    aucunMetier: 'Aucun métier choisi',
     ville: 'Ville',
     annuaire: 'Annuaire des entreprises',
     annuaires: {

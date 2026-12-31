@@ -112,18 +112,22 @@ public class ProfilArtisanService {
         profil.getId(),
         profil.estVerifie(),
         metiersVisibles(profil),
+        CommunesDeFrance.codesPostauxTropLoin(profil.getVilleIntervention()),
         !profil.getMoyensPaiement().isEmpty());
   }
 
   /**
    * LA regle des metiers, ecrite ici seulement : un artisan voit les demandes de tous les metiers
    * des categories qu'il a choisies, generaux ou precis, plus le metier Autre, que tous voient.
-   * Elle vaut pour la liste des demandes, l'acces a leur detail et l'envoi d'une offre
-   * (HabilitationArtisan).
+   * Sans aucun metier choisi, il ne voit rien. Elle vaut pour la liste des demandes, l'acces a leur
+   * detail et l'envoi d'une offre (HabilitationArtisan).
    */
   private List<Long> metiersVisibles(ProfilArtisan profil) {
     List<Long> siens =
         profil.getSpecialites().stream().map(ArtisanSpecialite::getSpecialiteId).toList();
+    if (siens.isEmpty()) {
+      return List.of();
+    }
     List<Long> categories =
         specialiteRepository.trouverParIds(siens).stream()
             .map(Specialite::getCategorieId)
@@ -137,10 +141,14 @@ public class ProfilArtisanService {
         .toList();
   }
 
-  /** Comptes des artisans verifies et disponibles de la ville qui voient ce metier. */
-  public List<Long> artisansAPrevenir(Long specialiteId, String ville) {
-    return profilRepository.trouverDisponibles(TexteProfilArtisan.normaliserVille(ville)).stream()
+  /** Comptes des artisans verifies et disponibles qui voient ce metier, a moins de 100 km. */
+  public List<Long> artisansAPrevenir(Long specialiteId, String codePostal) {
+    return profilRepository.trouverDisponibles().stream()
         .filter(profil -> metiersVisibles(profil).contains(specialiteId))
+        .filter(
+            profil ->
+                !CommunesDeFrance.codesPostauxTropLoin(profil.getVilleIntervention())
+                    .contains(codePostal))
         .map(ProfilArtisan::getUtilisateurId)
         .toList();
   }
@@ -149,6 +157,14 @@ public class ProfilArtisanService {
     return profilRepository
         .trouverParUtilisateur(utilisateurId)
         .orElseThrow(() -> new RessourceIntrouvableException(PROFIL_INTROUVABLE));
+  }
+
+  /** ADMIN : metiers choisis par ce compte ; vide sans profil artisan. */
+  public List<ArtisanSpecialite> metiersDuCompte(Long utilisateurId) {
+    return profilRepository
+        .trouverParUtilisateur(utilisateurId)
+        .map(ProfilArtisan::getSpecialites)
+        .orElse(List.of());
   }
 
   public ProfilArtisan modifier(Long utilisateurId, ModificationProfilCommand commande) {

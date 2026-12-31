@@ -21,3 +21,4 @@ conséquences. Une décision qui change donne un nouveau fichier ; l'ancien le s
 | [014](014-paiement-direct.md) | Paiement direct entre client et artisan, sans le site |
 | [015](015-metiers-generaux.md) | Métiers généraux : un artisan voit toute sa catégorie |
 | [016](016-invitation-artisan-par-sms.md) | Inviter un artisan par un lien envoyé par SMS |
+| [017](017-distance-de-100-km.md) | Un artisan voit les demandes à moins de 100 km de sa ville |

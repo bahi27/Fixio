@@ -1,10 +1,12 @@
 package fr.bahi27.web.user;
 
+import fr.bahi27.application.catalog.ProfilArtisanService;
 import fr.bahi27.application.user.AdministrationUtilisateurService;
 import fr.bahi27.domain.common.PageRequete;
 import fr.bahi27.domain.user.FiltreUtilisateurs;
 import fr.bahi27.domain.user.Role;
 import fr.bahi27.domain.user.StatutUtilisateur;
+import fr.bahi27.domain.user.Utilisateur;
 import fr.bahi27.web.common.ActeurCourant;
 import fr.bahi27.web.common.PageReponse;
 import fr.bahi27.web.common.PaginationRequete;
@@ -24,9 +26,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminUtilisateurController {
 
   private final AdministrationUtilisateurService service;
+  private final ProfilArtisanService profilArtisanService;
 
-  public AdminUtilisateurController(AdministrationUtilisateurService service) {
+  public AdminUtilisateurController(
+      AdministrationUtilisateurService service, ProfilArtisanService profilArtisanService) {
     this.service = service;
+    this.profilArtisanService = profilArtisanService;
   }
 
   /** L'email se cherche en entier (insensible a la casse). */
@@ -47,8 +52,7 @@ public class AdminUtilisateurController {
   @GetMapping("/{utilisateurId}")
   public CompteFicheAdminReponse consulter(
       HttpServletRequest requete, @PathVariable Long utilisateurId) {
-    return CompteFicheAdminReponse.depuis(
-        service.consulter(ActeurCourant.depuis(requete), utilisateurId));
+    return fiche(service.consulter(ActeurCourant.depuis(requete), utilisateurId));
   }
 
   @PostMapping("/{utilisateurId}/suspension")
@@ -57,14 +61,17 @@ public class AdminUtilisateurController {
       @PathVariable Long utilisateurId,
       @Valid @RequestBody(required = false) SuspensionRequete corps) {
     String motif = corps == null ? null : corps.motif();
-    return CompteFicheAdminReponse.depuis(
-        service.suspendre(ActeurCourant.depuis(requete), utilisateurId, motif));
+    return fiche(service.suspendre(ActeurCourant.depuis(requete), utilisateurId, motif));
   }
 
   @PostMapping("/{utilisateurId}/reactivation")
   public CompteFicheAdminReponse reactiver(
       HttpServletRequest requete, @PathVariable Long utilisateurId) {
+    return fiche(service.reactiver(ActeurCourant.depuis(requete), utilisateurId));
+  }
+
+  private CompteFicheAdminReponse fiche(Utilisateur utilisateur) {
     return CompteFicheAdminReponse.depuis(
-        service.reactiver(ActeurCourant.depuis(requete), utilisateurId));
+        utilisateur, profilArtisanService.metiersDuCompte(utilisateur.getId()));
   }
 }

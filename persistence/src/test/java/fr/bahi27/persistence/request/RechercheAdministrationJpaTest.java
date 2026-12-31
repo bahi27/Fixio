@@ -15,6 +15,7 @@ import fr.bahi27.persistence.PersistenceTestConfiguration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,7 +62,7 @@ class RechercheAdministrationJpaTest {
 
     assertThat(demandes.trouverParId(masquee.getId()).orElseThrow().getMasqueeLe())
         .isEqualTo(MAINTENANT.plusSeconds(2));
-    assertThat(demandes.trouverPubliees(List.of(specialiteId), PAGE).elements())
+    assertThat(demandes.trouverPubliees(List.of(specialiteId), Set.of(), PAGE).elements())
         .extracting(Demande::getId)
         .containsExactly(visible.getId());
     assertThat(ids(new FiltreDemandes(null, null, null, true))).containsExactly(masquee.getId());

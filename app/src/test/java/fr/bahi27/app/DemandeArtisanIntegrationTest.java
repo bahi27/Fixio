@@ -81,7 +81,7 @@ class DemandeArtisanIntegrationTest {
 
     assertThat(liste.statusCode()).isEqualTo(200);
     assertThat(liste.body())
-        .contains("Fuite visible", "\"ville\":\"Marseille\"", "\"codePostal\":\"13008\"")
+        .contains("Fuite visible", "\"ville\":\"Lyon\"", "\"codePostal\":\"69003\"")
         .contains("\"taille\":20")
         .doesNotContain("Brouillon cache", "Autre specialite");
     assertThat(detail.statusCode()).isEqualTo(200);

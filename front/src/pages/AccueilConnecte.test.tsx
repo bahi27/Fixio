@@ -99,7 +99,7 @@ test('l’artisan voit ses rendez-vous, sans adresse, et les nouvelles demandes 
     'GET /api/auth/session': [200, { utilisateur: utilisateur('ARTISAN') }],
     'GET /api/artisans/moi/accueil': [
       200,
-      { rendezVous: [RENDEZ_VOUS], nouvellesDemandes: [], profilVerifie: true },
+      { rendezVous: [RENDEZ_VOUS], nouvellesDemandes: [], profilVerifie: true, aUnMetier: true },
     ],
     ...CATALOGUE,
   });
@@ -110,4 +110,21 @@ test('l’artisan voit ses rendez-vous, sans adresse, et les nouvelles demandes 
   expect(lien.getAttribute('href')).toBe('/artisan/missions/7');
   expect(lien.textContent).toContain('Lyon');
   expect(screen.getByText(t.artisan.aucuneDemande)).toBeTruthy();
+});
+
+test('un artisan sans métier est invité à en ajouter un pour voir des demandes', async () => {
+  fauxServeur({
+    'GET /api/auth/session': [200, { utilisateur: utilisateur('ARTISAN') }],
+    'GET /api/artisans/moi/accueil': [
+      200,
+      { rendezVous: [], nouvellesDemandes: [], profilVerifie: true, aUnMetier: false },
+    ],
+    ...CATALOGUE,
+  });
+  ouvrirSite('/');
+
+  await screen.findByText(t.artisan.sansMetier);
+  const lien = screen.getByRole('link', { name: t.artisan.ajouterMetier });
+  expect(lien.getAttribute('href')).toBe('/artisan/profil');
+  expect(screen.queryByText(t.artisan.aucuneDemande)).toBeNull();
 });

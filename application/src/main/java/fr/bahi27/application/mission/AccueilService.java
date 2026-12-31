@@ -87,7 +87,11 @@ public class AccueilService {
                       .listerPubliees(utilisateurId, new PageRequete(0, NOMBRE_NOUVELLES_DEMANDES))
                       .elements()
                   : List.of();
-          return new AccueilArtisan(rendezVous(utilisateurId), nouvelles, habilitation.verifie());
+          return new AccueilArtisan(
+              rendezVous(utilisateurId),
+              nouvelles,
+              habilitation.verifie(),
+              !habilitation.specialiteIds().isEmpty());
         });
   }
 
