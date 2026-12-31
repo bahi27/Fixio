@@ -265,16 +265,15 @@ class ProfilArtisanRepositoryJpaTest {
   }
 
   @Test
-  void trouverDisponiblesNeRendQueLesArtisansVerifiesDeLaVille() {
+  void trouverDisponiblesNeRendQueLesArtisansVerifies() {
     ProfilArtisan verifie = unProfil(creerUtilisateur(), "73282932000074");
     verifie.verifier();
     Long attendu = repository.sauvegarder(verifie).getId();
     repository.sauvegarder(unProfil(creerUtilisateur(), "55210055400013"));
 
-    assertThat(repository.trouverDisponibles("lyon"))
+    assertThat(repository.trouverDisponibles())
         .extracting(ProfilArtisan::getId)
         .containsExactly(attendu);
-    assertThat(repository.trouverDisponibles("marseille")).isEmpty();
   }
 
   private Long creerUtilisateur() {

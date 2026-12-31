@@ -19,8 +19,8 @@ public interface ProfilArtisanRepository {
   /** Profils d'un statut, les plus anciens d'abord : le premier arrive est le premier traite. */
   PageResultat<ProfilArtisan> trouverParStatut(StatutVerification statut, PageRequete page);
 
-  /** Artisans verifies et disponibles d'une ville (nom normalise). */
-  List<ProfilArtisan> trouverDisponibles(String villeNormalisee);
+  /** Artisans verifies et disponibles, de toutes les villes. */
+  List<ProfilArtisan> trouverDisponibles();
 
   /**
    * Profils demandes en une seule lecture, dans un ordre quelconque ; les ids inconnus sont

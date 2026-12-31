@@ -60,7 +60,7 @@ test('un client et un artisan s’inscrivent', async () => {
   await expect(titre(client, `Bonjour ${camille.prenom}`)).toBeVisible();
   await verifierAccessibilite(client);
   await inscrire(artisan, alex, 'artisan');
-  await expect(artisan.getByText(/une fois votre profil complété et vérifié/)).toBeVisible();
+  await expect(artisan.getByText(/Ajoutez au moins un métier/)).toBeVisible();
   await verifierAccessibilite(artisan);
 });
 
@@ -75,7 +75,7 @@ test('aucun jeton n’est lisible par les scripts', async () => {
 });
 
 test('l’artisan complète son profil', async () => {
-  await artisan.getByRole('link', { name: 'Voir mon profil' }).click();
+  await artisan.getByRole('link', { name: 'Ajouter un métier' }).click();
   await expect(titre(artisan, 'Mon profil')).toBeVisible();
   await verifierAccessibilite(artisan);
   await artisan.getByLabel('Nom affiché aux clients').fill(entreprise);

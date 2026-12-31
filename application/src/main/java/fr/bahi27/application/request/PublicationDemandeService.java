@@ -5,7 +5,7 @@ import fr.bahi27.application.notification.NotificationService;
 import fr.bahi27.domain.request.Demande;
 import java.util.List;
 
-/** Publie une demande, puis previent les artisans de la ville qui exercent ce metier. */
+/** Publie une demande, puis previent les artisans de ce metier a moins de 100 km. */
 public class PublicationDemandeService {
 
   private final DemandeService demandeService;
@@ -24,7 +24,7 @@ public class PublicationDemandeService {
   public Demande publier(Long clientId, Long demandeId) {
     Demande demande = demandeService.publier(clientId, demandeId);
     List<Long> artisans =
-        profilArtisanService.artisansAPrevenir(demande.getSpecialiteId(), demande.getVille());
+        profilArtisanService.artisansAPrevenir(demande.getSpecialiteId(), demande.getCodePostal());
     notificationService.nouvelleDemande(artisans, demandeId);
     return demande;
   }

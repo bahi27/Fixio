@@ -141,6 +141,19 @@ describe('comptes', () => {
     expect(screen.getByText(comptes.sansTelephone)).toBeTruthy();
   });
 
+  it('montre les métiers d’un artisan sur la fiche de son compte', async () => {
+    const fiche = {
+      ...compte(4, 'ARTISAN', 'ACTIF'),
+      specialites: [{ specialiteId: 1, precisionMetier: 'Vitrier' }],
+    };
+    fauxServeur({
+      ...compteOuvert(4, 'ARTISAN', 'ACTIF'),
+      'GET /api/admin/utilisateurs/4': [200, fiche],
+    });
+    ouvrirSite('/admin/comptes/4');
+    expect(await screen.findByText('Vitrier')).toBeTruthy();
+  });
+
   it('ne propose pas de suspendre un administrateur', async () => {
     fauxServeur(compteOuvert(3, 'ADMIN', 'ACTIF'));
     ouvrirSite('/admin/comptes/3');

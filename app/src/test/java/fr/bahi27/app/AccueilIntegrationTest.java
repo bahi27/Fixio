@@ -112,7 +112,8 @@ class AccueilIntegrationTest {
     assertThat(requetes.envoyer("GET", ACCUEIL_CLIENT, null, intrus).body())
         .isEqualTo("{\"demandes\":[],\"prochainRendezVous\":null}");
     assertThat(requetes.envoyer("GET", ACCUEIL_ARTISAN, null, nonVerifie).body())
-        .isEqualTo("{\"rendezVous\":[],\"nouvellesDemandes\":[],\"profilVerifie\":false}");
+        .isEqualTo(
+            "{\"rendezVous\":[],\"nouvellesDemandes\":[],\"profilVerifie\":false,\"aUnMetier\":true}");
   }
 
   @Test

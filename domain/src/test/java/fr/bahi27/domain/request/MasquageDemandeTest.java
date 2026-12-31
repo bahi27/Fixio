@@ -10,6 +10,7 @@ import fr.bahi27.domain.common.RegleMetierException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class MasquageDemandeTest {
@@ -27,7 +28,7 @@ class MasquageDemandeTest {
     assertEquals(PLUS_TARD, demande.getMasqueeLe());
     assertEquals(PLUS_TARD, demande.getModifieLe());
     assertFalse(demande.peutRecevoirOffre());
-    assertFalse(new AccesArtisan(true, List.of(7L), false).peutConsulter(demande));
+    assertFalse(new AccesArtisan(true, List.of(7L), Set.of(), false).peutConsulter(demande));
   }
 
   @Test

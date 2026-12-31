@@ -47,7 +47,7 @@ class MetierAutreIntegrationTest {
   @Test
   void une_demande_autre_sans_precision_ou_avec_un_telephone_est_refusee() throws Exception {
     String client = comptes.inscrireEtConnecter("autre.refus@exemple.fr", "CLIENT");
-    Long adresse = comptes.ajouterAdresse(client, "1 rue A", "13008", "Marseille");
+    Long adresse = comptes.ajouterAdresse(client, "1 rue A", "69003", "Lyon");
 
     for (String precision : new String[] {"null", "\"  \"", "\"Appelez le 0612345678\""}) {
       HttpResponse<String> reponse = creer(client, adresse, precision);
@@ -58,7 +58,7 @@ class MetierAutreIntegrationTest {
   @Test
   void la_precision_est_vue_par_tout_artisan_verifie_et_par_l_administrateur() throws Exception {
     String client = comptes.inscrireEtConnecter("autre.client@exemple.fr", "CLIENT");
-    Long adresse = comptes.ajouterAdresse(client, "1 rue A", "13008", "Marseille");
+    Long adresse = comptes.ajouterAdresse(client, "1 rue A", "69003", "Lyon");
     HttpResponse<String> creee = creer(client, adresse, "\"Poser une etagere\"");
     Long demande = ComptesDeTest.premierId(creee.body());
     demandes.publier(client, demande);

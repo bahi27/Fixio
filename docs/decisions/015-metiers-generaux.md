@@ -7,6 +7,8 @@ les demandes d'un métier voisin. Demandes, offres et profils existants pointent
 `CatalogueService.creerCategorie` pour les suivantes). Le formulaire ne propose que ceux-là.
 LA règle, dans `ProfilArtisanService.metiersVisibles` : un artisan voit les demandes de tous les
 métiers des catégories des siens. Liste, détail et offre passent par `HabilitationArtisan`.
+Une demande « Autre » va à tous
+les artisans ayant au moins un métier ; sans métier, on ne voit rien. Distance : décision 017.
 
 **Écarté.** Supprimer les métiers précis (casse les données) ; mettre la catégorie sur la demande.
 

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class AccesArtisanTest {
@@ -17,28 +18,40 @@ class AccesArtisanTest {
   void unArtisanVerifieDeLaSpecialiteVoitUneDemandePubliee() {
     Demande demande = demande(StatutDemande.PUBLIEE);
 
-    assertTrue(new AccesArtisan(true, List.of(3L, SPECIALITE), false).peutConsulter(demande));
+    assertTrue(
+        new AccesArtisan(true, List.of(3L, SPECIALITE), Set.of(), false).peutConsulter(demande));
   }
 
   @Test
   void unArtisanNonVerifieOuDUneAutreSpecialiteNeVoitRien() {
     Demande demande = demande(StatutDemande.PUBLIEE);
 
-    assertFalse(new AccesArtisan(false, List.of(SPECIALITE), false).peutConsulter(demande));
-    assertFalse(new AccesArtisan(true, List.of(3L), false).peutConsulter(demande));
+    assertFalse(
+        new AccesArtisan(false, List.of(SPECIALITE), Set.of(), false).peutConsulter(demande));
+    assertFalse(new AccesArtisan(true, List.of(3L), Set.of(), false).peutConsulter(demande));
+  }
+
+  @Test
+  void uneDemandeTropLoinNEstPasVisible() {
+    Demande demande = demande(StatutDemande.PUBLIEE);
+    Set<String> tropLoin = Set.of(demande.getCodePostal());
+
+    assertFalse(
+        new AccesArtisan(true, List.of(SPECIALITE), tropLoin, false).peutConsulter(demande));
   }
 
   @Test
   void uneDemandeAttribueeNEstVisibleQueDeLArtisanRetenu() {
     Demande demande = demande(StatutDemande.ATTRIBUEE);
 
-    assertTrue(new AccesArtisan(true, List.of(SPECIALITE), true).peutConsulter(demande));
-    assertFalse(new AccesArtisan(true, List.of(SPECIALITE), false).peutConsulter(demande));
+    assertTrue(new AccesArtisan(true, List.of(SPECIALITE), Set.of(), true).peutConsulter(demande));
+    assertFalse(
+        new AccesArtisan(true, List.of(SPECIALITE), Set.of(), false).peutConsulter(demande));
   }
 
   @Test
   void unBrouillonUneDemandeAnnuleeOuTermineeNeSontJamaisVisibles() {
-    AccesArtisan toutPermis = new AccesArtisan(true, List.of(SPECIALITE), true);
+    AccesArtisan toutPermis = new AccesArtisan(true, List.of(SPECIALITE), Set.of(), true);
 
     assertFalse(toutPermis.peutConsulter(demande(StatutDemande.BROUILLON)));
     assertFalse(toutPermis.peutConsulter(demande(StatutDemande.ANNULEE)));

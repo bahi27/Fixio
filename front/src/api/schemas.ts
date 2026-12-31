@@ -234,7 +234,13 @@ export const schemaAccueilArtisan = z.object({
   rendezVous: z.array(schemaRendezVous),
   nouvellesDemandes: z.array(schemaDemandeArtisan),
   profilVerifie: z.boolean(),
+  aUnMetier: z.boolean(),
 });
+
+/** Métiers choisis par un artisan, vus par l'administrateur. */
+const metiersChoisis = z
+  .array(z.object({ specialiteId: identifiant, precisionMetier }))
+  .default([]);
 
 export const schemaArtisanAVerifier = z.object({
   id: identifiant,
@@ -246,7 +252,7 @@ export const schemaArtisanAVerifier = z.object({
   statutVerification: statutVerification,
   resultatAnnuaire: resultatAnnuaire,
   creeLe: date,
-  specialites: z.array(z.object({ specialiteId: identifiant, precisionMetier })).default([]),
+  specialites: metiersChoisis,
 });
 
 /** Lien à envoyer à l'artisan invité : le serveur ne le redonne jamais. */
@@ -283,6 +289,7 @@ export const schemaFicheCompte = schemaCompte.extend({
   nom: z.string(),
   prenom: z.string(),
   telephone: z.string().nullable(),
+  specialites: metiersChoisis,
 });
 
 export const schemaDemandeAdmin = z.object({
@@ -531,6 +538,7 @@ export type InvitationEnvoyable = z.infer<typeof schemaInvitationEnvoyable>;
 export type Invitation = z.infer<typeof schemaInvitation>;
 export type DocumentVerification = z.infer<typeof schemaDocument>;
 export type Compte = z.infer<typeof schemaCompte>;
+export type MetiersChoisis = z.infer<typeof metiersChoisis>;
 export type FicheCompte = z.infer<typeof schemaFicheCompte>;
 export type DemandeAdmin = z.infer<typeof schemaDemandeAdmin>;
 export type OffreAdmin = z.infer<typeof schemaOffreAdmin>;

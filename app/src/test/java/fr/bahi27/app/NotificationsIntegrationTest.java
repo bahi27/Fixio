@@ -48,6 +48,7 @@ class NotificationsIntegrationTest {
   private String emailArtisan;
   private Long missionId;
 
+  /** L'artisan a deja deux notifications : la demande publiee, puis son offre acceptee. */
   @BeforeEach
   void preparer() throws Exception {
     requetes = new RequetesHttp(port);
@@ -75,17 +76,14 @@ class NotificationsIntegrationTest {
     assertThat(liste)
         .contains("\"type\":\"OFFRE_ACCEPTEE\",\"cibleId\":" + missionId, "\"lue\":false")
         .doesNotContain("Lea", "Clientissime", "0600000021", "12 rue", "@");
-    assertThat(nonLues(artisan)).isEqualTo(1);
+    assertThat(nonLues(artisan)).isEqualTo(2);
     assertThat(requetes.envoyer("GET", NOTIFICATIONS + "?taille=51", null, artisan).statusCode())
         .isEqualTo(400);
   }
 
   @Test
-  void l_artisan_de_la_ville_est_prevenu_d_une_nouvelle_demande() throws Exception {
-    jdbcTemplate.update(
-        "UPDATE profil_artisan SET ville_intervention = 'Marseille', ville_normalisee = 'marseille'"
-            + " WHERE utilisateur_id = (SELECT id FROM utilisateur WHERE email = ?)",
-        emailArtisan);
+  void l_artisan_d_une_ville_proche_est_prevenu_d_une_nouvelle_demande() throws Exception {
+    demenager("Villeurbanne");
     Long demandeId =
         new DemandesDeTest(requetes, comptes)
             .creerEtPublier(client, comptes.specialite(0), "Robinet", "14 rue Cachee");
@@ -94,8 +92,22 @@ class NotificationsIntegrationTest {
         .contains("\"type\":\"NOUVELLE_DEMANDE\",\"cibleId\":" + demandeId, "\"titre\":\"Robinet\"")
         .doesNotContain("Lea", "Clientissime", "0600000021", "14 rue", "@");
     assertThat(pour(emailArtisan))
-        .filteredOn(email -> email.sujet().equals("Nouvelle demande dans votre ville"))
-        .hasSize(1);
+        .filteredOn(email -> email.sujet().equals("Nouvelle demande près de chez vous"))
+        .hasSize(2);
+  }
+
+  @Test
+  void a_plus_de_100_km_l_artisan_n_est_pas_prevenu_et_ne_voit_pas_la_demande() throws Exception {
+    demenager("Lille");
+    Long demandeId =
+        new DemandesDeTest(requetes, comptes)
+            .creerEtPublier(client, comptes.specialite(0), "Lointaine", "14 rue Cachee");
+
+    String chemin = "/api/artisans/moi/demandes";
+    assertThat(nonLues(artisan)).isEqualTo(2);
+    assertThat(requetes.envoyer("GET", chemin, null, artisan).body()).doesNotContain("Lointaine");
+    assertThat(requetes.envoyer("GET", chemin + "/" + demandeId, null, artisan).statusCode())
+        .isEqualTo(404);
   }
 
   @Test
@@ -103,7 +115,7 @@ class NotificationsIntegrationTest {
     ecrire("Premier");
     ecrire("Second");
 
-    assertThat(nonLues(artisan)).isEqualTo(3);
+    assertThat(nonLues(artisan)).isEqualTo(4);
     assertThat(emailsDeMessage()).isEqualTo(1);
     Long notificationId =
         ComptesDeTest.premierId(requetes.envoyer("GET", NOTIFICATIONS, null, artisan).body());
@@ -125,7 +137,7 @@ class NotificationsIntegrationTest {
     ecrire("Silencieux");
 
     assertThat(emailsDeMessage()).isZero();
-    assertThat(nonLues(artisan)).isEqualTo(2);
+    assertThat(nonLues(artisan)).isEqualTo(3);
     assertThat(requetes.envoyer("PUT", PREFERENCES, "{\"offres\":true}", artisan).statusCode())
         .isEqualTo(400);
   }
@@ -155,7 +167,7 @@ class NotificationsIntegrationTest {
         .isEqualTo(200);
     String apres = requetes.envoyer("GET", NOTIFICATIONS, null, artisan).body();
     assertThat(apres).doesNotContain("NOUVEAU_MESSAGE", "Je serai en retard");
-    assertThat(nonLues(artisan)).isEqualTo(1);
+    assertThat(nonLues(artisan)).isEqualTo(2);
   }
 
   @Test
@@ -165,6 +177,14 @@ class NotificationsIntegrationTest {
     assertThat(requetes.envoyer("GET", PREFERENCES, null, admin).statusCode()).isEqualTo(403);
     assertThat(requetes.envoyer("GET", NOTIFICATIONS, null, null).statusCode()).isEqualTo(401);
     assertThat(marquerLue(artisan, 999999L).statusCode()).isEqualTo(404);
+  }
+
+  private void demenager(String ville) {
+    jdbcTemplate.update(
+        "UPDATE profil_artisan SET ville_intervention = ?"
+            + " WHERE utilisateur_id = (SELECT id FROM utilisateur WHERE email = ?)",
+        ville,
+        emailArtisan);
   }
 
   private void ecrire(String texte) throws Exception {

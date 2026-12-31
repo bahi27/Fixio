@@ -14,7 +14,7 @@ import { ActionMotif } from '../composants/ActionMotif';
 import { BoiteEtape } from '../composants/BoiteEtape';
 import { Donnees } from '../composants/Donnees';
 import { HistoriqueAdmin } from '../composants/HistoriqueAdmin';
-import { nomMetier, useMetiers } from '../composants/metiers';
+import { nomsMetiers, useMetiers } from '../composants/metiers';
 import { EtatVide } from '../composants/Liste';
 import { PageDetail } from '../composants/PageDetail';
 import { useIdentifiant } from '../composants/parametres';
@@ -67,17 +67,11 @@ function Contenu({ artisan }: Proprietes) {
 
 const resume = (artisan: ArtisanAVerifier, metiers?: Metiers): [string, string][] => [
   [t.siret, artisan.numeroSiret],
-  [t.metiers, metiersDe(artisan, metiers)],
+  [t.metiers, nomsMetiers(metiers, artisan.specialites)],
   [t.annuaire, t.annuaires[artisan.resultatAnnuaire]],
   [t.ville, artisan.villeIntervention],
   [t.inscription, formaterDate(artisan.creeLe)],
 ];
-
-/** La précision d'un artisan qui a choisi Autre remplace ce mot : l'administrateur la lit ici. */
-const metiersDe = (artisan: ArtisanAVerifier, metiers?: Metiers) =>
-  artisan.specialites
-    .map(({ specialiteId, precisionMetier }) => nomMetier(metiers, specialiteId, precisionMetier))
-    .join(', ') || '—';
 
 /** Le SIRET est ici ; l'e-mail et le téléphone sont sur la fiche du compte, journalisée. */
 const LienCompte = ({ artisan }: Proprietes) => (

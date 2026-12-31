@@ -1,12 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { lireCompte, reactiverCompte, suspendreCompte } from '../api/admin';
+import type { Metiers } from '../api/metiers';
 import type { FicheCompte as Compte } from '../api/schemas';
 import { Action } from '../composants/Action';
 import { ActionMotif } from '../composants/ActionMotif';
 import { BoiteEtape } from '../composants/BoiteEtape';
 import { Donnees } from '../composants/Donnees';
 import { HistoriqueAdmin, cheminJournal } from '../composants/HistoriqueAdmin';
+import { nomsMetiers, useMetiers } from '../composants/metiers';
 import { PageDetail } from '../composants/PageDetail';
 import { useIdentifiant } from '../composants/parametres';
 import { COMPTE_ADMIN } from '../composants/prochaineEtape';
@@ -35,12 +37,16 @@ export function AdminCompte() {
 
 function Contenu({ compte }: { compte: Compte }) {
   const { id, role, creeLe } = compte;
+  const metiers = useMetiers().data;
   return (
     <>
       <BoiteEtape etape={COMPTE_ADMIN[compte.statut]}>
         {() => <Reactivation compte={compte} />}
       </BoiteEtape>
-      <ResumeDetail lignes={resume(compte)} actions={<ActionsSecondaires compte={compte} />} />
+      <ResumeDetail
+        lignes={resume(compte, metiers)}
+        actions={<ActionsSecondaires compte={compte} />}
+      />
       <HistoriqueAdmin
         cible="UTILISATEUR"
         cibleId={id}
@@ -50,14 +56,18 @@ function Contenu({ compte }: { compte: Compte }) {
   );
 }
 
-const resume = (compte: Compte): [string, string][] => [
+const resume = (compte: Compte, metiers?: Metiers): [string, string][] => [
   [t.numeroIntitule, String(compte.id)],
   [t.emailIntitule, compte.email],
   [t.nom, `${compte.prenom} ${compte.nom}`],
   [t.telephone, compte.telephone ?? t.sansTelephone],
   [admin.role, admin.roles[compte.role]],
+  ...metiersArtisan(compte, metiers),
   [admin.creeLe, formaterDate(compte.creeLe)],
 ];
+
+const metiersArtisan = (compte: Compte, metiers?: Metiers): [string, string][] =>
+  compte.role === 'ARTISAN' ? [[admin.metiers, nomsMetiers(metiers, compte.specialites)]] : [];
 
 /** Un compte administrateur ne se suspend pas : aucun bouton ne le propose. */
 const ActionsSecondaires = ({ compte }: { compte: Compte }) => (

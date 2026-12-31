@@ -23,7 +23,7 @@ public final class DemandesDeTest {
   /** Demande en brouillon a l'adresse donnee ; rend son identifiant. */
   public Long creer(String jetonClient, Long specialiteId, String titre, String rue)
       throws Exception {
-    Long adresseId = comptes.ajouterAdresse(jetonClient, rue, "13008", "Marseille");
+    Long adresseId = comptes.ajouterAdresse(jetonClient, rue, "69003", "Lyon");
     String corps =
         """
         {"specialiteId":%d,"adresseId":%d,"titre":"%s","description":"Description de %s",

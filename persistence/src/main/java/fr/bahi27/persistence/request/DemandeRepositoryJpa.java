@@ -12,6 +12,7 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -43,13 +44,14 @@ public class DemandeRepositoryJpa implements DemandeRepository {
   }
 
   @Override
-  public PageResultat<Demande> trouverPubliees(List<Long> specialiteIds, PageRequete page) {
+  public PageResultat<Demande> trouverPubliees(
+      List<Long> specialiteIds, Set<String> codesPostauxExclus, PageRequete page) {
     if (specialiteIds.isEmpty()) {
       return new PageResultat<>(List.of(), 0);
     }
     return versPageResultat(
-        springData.findByStatutAndSpecialiteIdInAndMasqueeLeIsNull(
-            StatutDemande.PUBLIEE.name(), specialiteIds, versPageable(page)));
+        springData.findByStatutAndSpecialiteIdInAndCodePostalNotInAndMasqueeLeIsNull(
+            StatutDemande.PUBLIEE.name(), specialiteIds, codesPostauxExclus, versPageable(page)));
   }
 
   @Override

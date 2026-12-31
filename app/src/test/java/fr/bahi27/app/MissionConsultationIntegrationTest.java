@@ -83,7 +83,7 @@ class MissionConsultationIntegrationTest {
 
     assertThat(detail.statusCode()).isEqualTo(200);
     assertThat(detail.body())
-        .contains("\"clientPrenom\":\"Leopoldine\"", "0600000001", RUE, "13008")
+        .contains("\"clientPrenom\":\"Leopoldine\"", "0600000001", RUE, "69003")
         .doesNotContain("Clientissime", "@exemple.fr");
   }
 
@@ -188,8 +188,8 @@ class MissionConsultationIntegrationTest {
     for (HttpResponse<String> vue : List.of(vueClient, vueArtisan)) {
       assertThat(vue.statusCode()).isEqualTo(200);
       assertThat(vue.body())
-          .contains("\"statut\":\"" + statut + "\"", "\"ville\":\"Marseille\"")
-          .doesNotContain(RUE, "13008", "0600000001", "0600000002", "Leopoldine", "Hortense");
+          .contains("\"statut\":\"" + statut + "\"", "\"ville\":\"Lyon\"")
+          .doesNotContain(RUE, "69003", "0600000001", "0600000002", "Leopoldine", "Hortense");
     }
     assertThat(vueClient.body()).contains("Artisan Test");
   }

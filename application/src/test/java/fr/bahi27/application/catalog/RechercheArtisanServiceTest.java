@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import fr.bahi27.domain.catalog.ArtisanSpecialite;
+import fr.bahi27.domain.catalog.CategorieMetier;
 import fr.bahi27.domain.catalog.ProfilArtisan;
 import fr.bahi27.domain.catalog.ResultatAnnuaire;
 import fr.bahi27.domain.catalog.Specialite;
@@ -13,6 +14,7 @@ import fr.bahi27.domain.common.PageResultat;
 import fr.bahi27.domain.common.RegleMetierException;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -84,7 +86,7 @@ class RechercheArtisanServiceTest {
   }
 
   @Test
-  void une_nouvelle_demande_previent_les_artisans_verifies_du_metier_et_de_la_ville() {
+  void une_nouvelle_demande_previent_les_artisans_verifies_du_metier_a_moins_de_100_km() {
     Long memeCategorie =
         specialiteRepository.sauvegarder(new Specialite(1L, "Chauffe-eau", null)).getId();
     Long autreCategorie =
@@ -94,8 +96,26 @@ class RechercheArtisanServiceTest {
     enregistrer(12L, "35600000000048", "Lyon", StatutVerification.VERIFIE, autreCategorie);
     enregistrer(13L, "10000000000008", "Lyon", StatutVerification.EN_ATTENTE, plomberieId);
     enregistrer(14L, "10000000000016", "Marseille", StatutVerification.VERIFIE, plomberieId);
+    enregistrer(15L, "10000000000024", "Saint-Étienne", StatutVerification.VERIFIE, plomberieId);
 
-    assertEquals(List.of(10L, 11L), service.artisansAPrevenir(plomberieId, "LYON"));
+    assertEquals(
+        Set.of(10L, 11L, 15L), Set.copyOf(service.artisansAPrevenir(plomberieId, "69003")));
+  }
+
+  @Test
+  void une_demande_autre_previent_tous_les_metiers_mais_pas_un_artisan_sans_metier() {
+    Long electricite =
+        specialiteRepository.sauvegarder(new Specialite(2L, "Tableau", null)).getId();
+    Long autre =
+        specialiteRepository
+            .sauvegarder(
+                Specialite.generaleDe(new CategorieMetier(3L, Specialite.AUTRE, null, null, null)))
+            .getId();
+    enregistrer(10L, "73282932000074", "Lyon", StatutVerification.VERIFIE, plomberieId);
+    enregistrer(11L, "55210055400013", "Villeurbanne", StatutVerification.VERIFIE, electricite);
+    enregistrer(12L, "35600000000048", "Lyon", StatutVerification.VERIFIE, null);
+
+    assertEquals(Set.of(10L, 11L), Set.copyOf(service.artisansAPrevenir(autre, "69003")));
   }
 
   @Test
@@ -152,7 +172,9 @@ class RechercheArtisanServiceTest {
             12,
             maintenant,
             maintenant,
-            List.of(new ArtisanSpecialite(specialiteId, 4500L, 8)));
+            specialiteId == null
+                ? List.of()
+                : List.of(new ArtisanSpecialite(specialiteId, 4500L, 8)));
     profilRepository.sauvegarder(profil);
   }
 

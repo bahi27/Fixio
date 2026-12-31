@@ -6,13 +6,15 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 public interface DemandeRepository {
 
   Optional<Demande> trouverParId(Long id);
 
   /** Demandes publiees et non masquees des specialites donnees. */
-  PageResultat<Demande> trouverPubliees(List<Long> specialiteIds, PageRequete page);
+  PageResultat<Demande> trouverPubliees(
+      List<Long> specialiteIds, Set<String> codesPostauxExclus, PageRequete page);
 
   PageResultat<Demande> trouverParClient(Long clientId, PageRequete page);
 
